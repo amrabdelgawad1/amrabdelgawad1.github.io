@@ -12,6 +12,7 @@
   const safe = p => Promise.resolve(p).then(r => r || {}, e => ({ error:e }));
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
   const CAIRO = 'Africa/Cairo', NY = 'America/New_York';
+  const ar = () => !!(window.AppLang && window.AppLang.lang === 'ar');   // dates are written in Arabic directly when Arabic is on
 
   // Arabic for every new label, the same way Round 33 part 2 adds them (AppLang.AR for labels, AppLang.TPL for phrases with a name or number)
   const L = window.AppLang;
@@ -30,7 +31,7 @@
     });
     Object.assign(L.TPL || {}, {
       '{} Cairo · {} New York':'{} القاهرة · {} نيويورك', '{} days late':'متأخر {} أيام', '{} is on shift':'{} في الوردية', 'Shift: {}':'وردية: {}',
-      'Hi, {}':'مرحبًا، {}', '{} of {} today':'{} من {} اليوم'
+      'Hi, {}':'مرحبًا، {}', '{} of {} today':'{} من {} اليوم', '{} item':'{} عنصر', '{} items':'{} عناصر'
     });
   }
 
@@ -102,10 +103,10 @@
     const li = x => '<li class="r39-tl-i' + (x.late ? ' is-late' : '') + '"><span class="r39-tl-when">' + (x.at ? esc(both(x.at)) : x.late ? '<span class="p-pill is-no">' + esc(x.late === 1 ? '1 day late' : x.late + ' days late') + '</span>' : esc('Any time today')) + '</span>' +
       '<a class="r39-tl-what" href="' + esc(x.href) + '"><span class="p-pill is-plain">' + esc(x.kind) + '</span> <span>' + esc(x.text) + '</span></a></li>';
     const body = timed.length || rest.length
-      ? '<ol class="r39-tl">' + timed.map(li).join('') + (rest.length ? '<li class="r39-tl-sep" aria-hidden="true"></li>' + rest.map(li).join('') : '') + '</ol>'
+      ? '<ol class="r39-tl">' + timed.map(li).join('') + (rest.length ? (timed.length ? '<li class="r39-tl-sep" aria-hidden="true"></li>' : '') + rest.map(li).join('') : '') + '</ol>'
       : '<p class="p-empty">Nothing on today. Shifts, tasks, callbacks, follow-ups, closings and study blocks show here.</p>';
     return '<section class="p-card r39-today" aria-labelledby="r39TlH"><div class="p-card-head"><h2 id="r39TlH">Today timeline</h2><span>' +
-      esc(new Date().toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric', timeZone:CAIRO })) + ' · ' + esc(plural(items.length, 'item')) + '</span></div>' + body + '</section>';
+      '<span data-no-ar>' + esc(new Date().toLocaleDateString(ar() ? 'ar-EG' : 'en-US', { weekday:'long', month:'short', day:'numeric', timeZone:CAIRO })) + '</span> · ' + esc(plural(items.length, 'item')) + '</span></div>' + body + '</section>';
   }
 
   // ---------- H8: This week ----------
