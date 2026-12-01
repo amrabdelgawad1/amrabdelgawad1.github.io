@@ -44,7 +44,8 @@
   const cairoDay = () => new Date().toLocaleDateString('en-CA', { timeZone:'Africa/Cairo' });
   const nyDay = () => new Date().toLocaleDateString('en-CA', { timeZone:'America/New_York' });
   const safe = p => Promise.resolve(p).then(x => x, e => ({ error:e }));
-  async function uid(){ const r = await safe(db().auth.getUser()); return r && r.data && r.data.user ? r.data.user.id : null; }
+  // The signed-in person's id from the saved session (no trip to the server, so Save is instant)
+  async function uid(){ const r = await safe(db().auth.getSession()); return r && r.data && r.data.session && r.data.session.user ? r.data.session.user.id : null; }
 
   function kinds(){
     const k = [['task', 'Task', 'Goes to Tasks.']];
@@ -78,7 +79,7 @@
   function menu(){
     panel.innerHTML = head('Quick add') + '<p class="qa-sub">What do you want to add?</p><div class="qa-kinds">' +
       kinds().map(([k, t, sub]) => '<button type="button" class="qa-kind" data-qa-kind="' + k + '"><b>' + esc(t) + '</b><small>' + esc(sub) + '</small></button>').join('') + '</div>';
-    const f = panel.querySelector('.qa-kind'); if (f) f.focus();
+    const f = panel.querySelector('.qa-kind'); if (f) f.focus({ preventScroll:true });   // never scroll the page when the panel opens
   }
   const field = (lab, inner) => '<label class="qa-f"><span>' + esc(lab) + '</span>' + inner + '</label>';
   const msg = '<p class="qa-msg" id="qaMsg" role="status" aria-live="polite"></p>';
@@ -109,7 +110,7 @@
     } else if (kind === 'file') {
       panel.innerHTML = head('Add a file', true) + '<form class="qa-form" data-qa-form="file">' + field('Pick a file (up to 50 MB)', '<input type="file" name="file" required>') + msg + '<button class="p-btn" type="submit">Upload file</button></form>';
     }
-    const f = panel.querySelector('input:not([type=hidden]), textarea'); if (f) f.focus();
+    const f = panel.querySelector('input:not([type=hidden]), textarea'); if (f) f.focus({ preventScroll:true });
   }
 
   function onClick(e){
@@ -156,7 +157,7 @@
     f.reset(); say(done, true);
     const m = panel.querySelector('#qaMsg'); if (m && link) m.insertAdjacentHTML('beforeend', ' <a href="' + esc(link) + '">Open</a>');
   }
-  function close(focusBack){ if (!panel) return; panel.hidden = true; if (anchor) { anchor.setAttribute('aria-expanded', 'false'); if (focusBack) anchor.focus(); } }
+  function close(focusBack){ if (!panel) return; panel.hidden = true; if (anchor) { anchor.setAttribute('aria-expanded', 'false'); if (focusBack) anchor.focus({ preventScroll:true }); } }
 
   window.QuickAdd = {
     open(btn){
