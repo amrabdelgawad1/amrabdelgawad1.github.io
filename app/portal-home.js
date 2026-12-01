@@ -652,6 +652,8 @@
         '<td>' + plural(x.lessons, 'lesson') + ' · ' + plural(x.drills, 'drill') + ' sent<br><small>' + esc((courses[x.user_id] || ['No course started']).join(' · ')) + '</small></td>' +
         '<td>' + esc(ago(x.last_active)) + '</td></tr>').join('') + '</tbody></table></div>' +
       (deals ? '' : '<p class="p-empty">Deal numbers show for people who may see the team’s deals (Deal tools and the authenticator code).</p>');
+    // Round 40 (T13): the rep KPI dashboard, month by month, under the team numbers (r40-team.js)
+    if (window.R40 && my === run) window.R40.kpi($('tvBody'), people, db);
   }
 
   window.PortalHome = {
