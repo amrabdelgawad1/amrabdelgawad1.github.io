@@ -1,0 +1,28 @@
+/* Round 40 (team people): KPI dashboard (T13), rep profile (T10) and Team and shifts on small windows (I13). */
+
+/* T13 KPI dashboard: monthly numbers per rep, with a bar for dials */
+.r40-kpi h3 { margin: 0 0 4px; }
+.r40-kpi .r40-rep { margin-top: 14px; }
+.r40-kpi h4, .r40-prof h4 { margin: 12px 0 6px; }
+.r40-bar { display: block; height: 6px; max-width: 140px; margin-bottom: 4px; border-radius: 3px; background: var(--line, #e4e4e7); overflow: hidden; }
+.r40-bar i { display: block; height: 100%; background: var(--accent, #2b6cb0); }
+
+/* T10 rep profile */
+.r40-prof h3 { margin: 0 0 8px; }
+.r40-prof-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; align-items: start; }
+.r40-list { margin: 0; padding-left: 18px; }
+.r40-list li { margin: 4px 0; }
+
+/* I13 Team and shifts on small windows: tables scroll sideways, panels stack, buttons wrap */
+@media (max-width: 760px) {
+  .r40-prof-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .p-tv-stats { grid-template-columns: 1fr 1fr; }
+  .wk-two { grid-template-columns: 1fr; }
+  .tp-links { flex-wrap: wrap; gap: 8px; }
+  .tp-links .p-btn { flex: 1 1 auto; text-align: center; }
+  .p-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .r40-kt { min-width: 520px; }
+  .r40-kpi, .r40-prof { padding: 14px; }
+}

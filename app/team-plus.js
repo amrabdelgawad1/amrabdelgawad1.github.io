@@ -349,6 +349,7 @@
     const months = mo.data || [], cur = (oo.data || []).find(x => x.week === wk) || {}, past = (oo.data || []).filter(x => x.week !== wk);
     const rate = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
     body.innerHTML = '<div class="wk-row tp-links"><a class="p-btn is-ghost" href="#people/' + esc(id) + '">Access and role</a><a class="p-btn is-ghost" href="#team/' + encodeURIComponent(p.name) + '">Hours and pay</a><a class="p-btn is-ghost" href="#messages/' + esc(id) + '">Message ' + esc(p.name.split(' ')[0]) + '</a></div>' +
+      '<div id="r40Profile"></div>' +
       card('Month by month', 'Last 6 months', table(['Month', 'Shifts', 'Hours', 'Dials', 'Conv.', 'Offers', 'Appts', 'Appt rate', 'Late starts', 'Lessons', 'Call score'],
         months.map(m => tr([esc(monthName(m.month)), m.shifts, m.hours, m.dials, m.conversations, m.offers, m.appointments, rate(m.appointments, m.conversations), m.late ? '<b class="tp-bad">' + m.late + '</b>' : '0', m.lessons, m.score != null ? m.score : (m.scored ? m.scored + ' scored' : '–')])))) +
       '<div class="wk-two"><div>' + card('One-to-one this week', 'Week of ' + fmtDay(wk, { month:'short', day:'numeric' }),
@@ -366,6 +367,7 @@
         ((docs.data || []).length ? (docs.data || []).map(d => '<div class="tp-doc"><span class="tp-row-t"><b>' + esc(d.title) + '</b><small>' + esc(DOCK[d.kind] || 'Other') + ' · ' + esc(fmtDay(d.created_at, { month:'short', day:'numeric', year:'numeric' })) + (d.size_bytes ? ' · ' + Math.max(1, Math.round(d.size_bytes / 1024)) + ' KB' : '') + '</small></span>' +
           '<button type="button" class="p-btn is-ghost" data-pdopen="' + d.id + '">Open</button><button type="button" class="p-btn is-ghost" data-pddel="' + d.id + '">Delete</button></div>').join('') : empty('Agreements, ID copies and offer letters live here. Only you can see them.')) +
         '<p class="tp-note">Files are private to you. Contracts are kept for your records; this is not legal advice.</p>') + '</div></div>';
+    if (window.R40) window.R40.profile($('r40Profile'), id, p.name, db());
     const reload = () => V.person.open(el, ok);
     $('ooForm').addEventListener('submit', async e => {
       e.preventDefault(); say('ooMsg', 'Saving…');
