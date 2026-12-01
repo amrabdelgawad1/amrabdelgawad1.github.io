@@ -97,11 +97,13 @@
         field('Due', '<input type="date" name="due" value="' + cairoDay() + '">') + who + msg + '<button class="p-btn" type="submit">Save task</button></form>';
     } else if (kind === 'expense') {
       if (!cats) { const r = await safe(db().from('cash_entries').select('category').eq('kind', 'expense').order('entry_date', { ascending:false }).limit(300)); cats = [...new Set(((r && r.data) || []).map(x => x.category).filter(Boolean))].slice(0, 30); }
-      panel.innerHTML = head('Add an expense', true) + '<form class="qa-form" data-qa-form="expense">' + field('What you paid for', '<input name="title" maxlength="120" required autocomplete="off">') +
-        '<div class="qa-row">' + field('Amount', '<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required>') +
+      // Two taps: type the amount, then Save. Title, category and date are optional and default to Expense, Other and today.
+      panel.innerHTML = head('Add an expense', true) + '<form class="qa-form" data-qa-form="expense">' +
+        '<div class="qa-row">' + field('Amount', '<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required autofocus>') +
         field('Currency', '<select name="cur"><option>EGP</option><option>USD</option></select>') + '</div>' +
+        field('What you paid for (optional)', '<input name="title" maxlength="120" autocomplete="off" placeholder="Expense">') +
         field('Category', '<input name="cat" list="qaCats" maxlength="40" value="Other"><datalist id="qaCats">' + cats.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist>') +
-        field('Date', '<input type="date" name="date" value="' + cairoDay() + '">') + '<p class="qa-sub">Paid now, at this week’s dollar rate.</p>' + msg + '<button class="p-btn" type="submit">Save expense</button></form>';
+        field('Date', '<input type="date" name="date" value="' + cairoDay() + '">') + '<p class="qa-sub">Paid now, at today’s dollar rate (this week’s rate if today’s is not available).</p>' + msg + '<button class="p-btn" type="submit">Save expense</button></form>';
     } else if (kind === 'note') {
       panel.innerHTML = head('Add a note', true) + '<form class="qa-form" data-qa-form="note">' + field('Your note', '<textarea name="text" rows="3" maxlength="1000" required></textarea>') + msg + '<button class="p-btn" type="submit">Save note</button></form>';
     } else if (kind === 'lead') {
@@ -122,6 +124,12 @@
     const r = await safe(db().from('fx_rates').select('from_date,rate').lte('from_date', cairoDay()).order('from_date', { ascending:false }).limit(1));
     const x = r && r.data && r.data[0]; return x ? Number(x.rate) : null;
   }
+  // Round 42 (F4): today's rate from the Cash daily-rate module; falls back to the saved weekly rate
+  async function dailyNow(){
+    if (!window.DailyRate) await new Promise(ok => { const s = document.createElement('script'); s.src = '/cash/daily-rate.js?v=1'; s.onload = ok; s.onerror = ok; document.head.append(s); });
+    if (!window.DailyRate) return null;
+    const d = await window.DailyRate.get(); return d && d.rate > 0 && !d.stale ? d : null;
+  }
   async function onSubmit(e){
     e.preventDefault();
     const f = e.target, kind = f.dataset.qaForm, v = n => (f.elements[n] ? String(f.elements[n].value || '').trim() : '');
@@ -134,11 +142,11 @@
       r = await safe(db().from('portal_tasks').insert({ title, assigned_to:to, created_by:id, due_on:v('due') || null }));
       done = to === id ? 'Task saved.' : 'Saved for ' + ((members || []).find(m => m.user_id === to) || {}).name + '.'; link = '/app/#tasks';
     } else if (kind === 'expense') {
-      const title = v('title').replace(/\s+/g, ' '), amount = parseFloat(v('amount'));
-      if (!title) return say('Say what you paid for.'); if (!(amount > 0)) return say('Enter the amount, like 20.');
-      busy(true); const rate = await rateNow();
+      const title = v('title').replace(/\s+/g, ' ') || 'Expense', amount = parseFloat(v('amount'));
+      if (!(amount > 0)) return say('Enter the amount, like 20.');
+      busy(true); const daily = await dailyNow(); const rate = daily ? daily.rate : await rateNow();
       const row = { kind:'expense', entry_date:v('date') || cairoDay(), title, category:v('cat').replace(/\s+/g, ' ') || 'Other', amount:Math.round(amount * 100) / 100,
-        currency:v('cur') || 'EGP', fx_rate:rate, fx_source:'week', settled:true, settled_at:new Date().toISOString(), recurring:false, personal:false };
+        currency:v('cur') || 'EGP', fx_rate:rate, fx_source:daily ? 'daily' : 'week', settled:true, settled_at:new Date().toISOString(), recurring:false, personal:false };
       r = await safe(db().from('cash_entries').insert(row)); done = 'Expense saved in Cash.'; link = '/app/#expense'; cats = null;
     } else if (kind === 'note') {
       const text = v('text'); if (!text) return say('Write the note first.');

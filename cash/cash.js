@@ -448,7 +448,48 @@
   });
 
   // ---------- render ----------
+  // ---- Round 42: F4 today's dollar rate, F7 business and personal split, F10 yearly export ----
+  // The daily rate is a default option for new entries; each entry keeps the rate it was saved with.
+  let dailyFx = null;
+  function loadDaily(){
+    if (!window.DailyRate) return;
+    window.DailyRate.get().then(d => { dailyFx = d; drawDaily(); if (!$('addBox').hidden) showFx(); });
+  }
+  function drawDaily(){
+    const el = $('fxDailyLbl'); if (!el) return;
+    if (!dailyFx) { el.textContent = 'Today’s rate: not available right now'; return; }
+    el.innerHTML = 'Today’s rate: ' + dailyFx.rate + (dailyFx.stale ? ' (last one we got)' : ' (updated daily)') + ' · ' + window.DailyRate.credit();
+  }
+  // Business and personal expenses for this month, in pounds and dollars (each at its own rate)
+  function drawSplit(){
+    const box = $('splitBody'); if (!box) return;
+    const month = iso(new Date()).slice(0, 7);
+    const exp = entries.filter(e => e.kind === 'expense' && String(e.date).slice(0, 7) === month);
+    const sum = (list, f) => list.reduce((a, e) => a + f(e), 0);
+    const row = (label, list) => '<div><span>' + label + ' · ' + list.length + ' expense' + (list.length === 1 ? '' : 's') + '</span><span class="mono">' + egp(sum(list, egpOf)) + '</span><small>' + usd(sum(list, usdOf)) + '</small></div>';
+    box.innerHTML = row('Business', exp.filter(e => !e.personal)) + row('Personal', exp.filter(e => e.personal)) +
+      '<div class="split-all"><span>All expenses this month</span><span class="mono">' + egp(sum(exp, egpOf)) + '</span><small>' + usd(sum(exp, usdOf)) + '</small></div>';
+  }
+  // Every income and expense for one year as a spreadsheet file (CSV), each row at the rate it was saved with
+  function exportYear(year){
+    const cell = v => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = entries.filter(e => String(e.date).slice(0, 4) === String(year)).sort((a, b) => String(a.date) < String(b.date) ? -1 : 1);
+    const head = ['Date', 'Kind', 'Title', 'Party', 'Category', 'Business or personal', 'Amount', 'Currency', 'Rate (EGP per $1)', 'Amount in EGP', 'Amount in USD', 'Settled', 'Note'];
+    const lines = [head.join(',')].concat(rows.map(e => [e.date, e.kind, e.title, e.party, e.category, e.personal ? 'Personal' : 'Business',
+      e.amount.toFixed(2), e.currency, e.currency === 'EGP' ? '' : (e.fxRate || rateOn(e.date)), egpOf(e).toFixed(2), usdOf(e).toFixed(2), e.settled ? 'Yes' : 'No', e.note || ''].map(cell).join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' }));
+    a.download = 'cash-' + year + '.csv';
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(rows.length ? rows.length + ' entries downloaded for ' + year : 'No entries in ' + year, false);
+  }
+  if ($('exportYearSel')) {
+    const y = +iso(new Date()).slice(0, 4);
+    $('exportYearSel').innerHTML = [y, y - 1, y - 2].map(v => '<option value="' + v + '">' + v + '</option>').join('');
+    $('exportYearBtn').addEventListener('click', () => exportYear($('exportYearSel').value));
+  }
   function render(){
+    drawSplit();
     if (view === 'team') return;
     fillMonths();
     const label = periodName();
@@ -1214,6 +1255,7 @@
     const { data, error } = await db.from('fx_rates').select('from_date,rate').order('from_date');
     if (!error && data.length) { fx.list = data.map(r => ({ from: r.from_date, rate: Number(r.rate) })); fx.rate = rateOn(iso(new Date())); }
     window.cashFx = fx;
+    loadDaily();
     paintEgp();
     document.dispatchEvent(new Event('fx-ready'));
     if (!$('addBox').hidden) showFx();
@@ -1225,6 +1267,7 @@
     const src = fxPick(), d = $('fDate').value || iso(new Date());
     if (src === 'income') { const inc = entries.find(x => x.id === Number($('fxInc').value)); return inc && inc.fxRate ? { rate: inc.fxRate, src, incId: inc.id } : null; }
     if (src === 'typed') { const r = parseFloat($('fFx').value); return r > 0 ? { rate: r, src } : null; }
+    if (src === 'daily') return dailyFx && dailyFx.rate > 0 ? { rate: dailyFx.rate, src:'daily' } : null;
     return { rate: rateOn(d), src:'week' };
   }
   function fillIncomes(current){
@@ -1238,6 +1281,7 @@
     $('fRateLabel').textContent = 'Rate ' + (isEgp ? 'EGP' : '$') + '/h';
     const d = $('fDate').value || iso(new Date());
     $('fxWeekLbl').textContent = 'The rate for ' + dayDate(d) + ': ' + rateOn(d);
+    drawDaily();
     const c = fxChoice(), a = parseFloat($('fAmount').value);
     $('fFxHint').textContent = !c ? '' : !isNaN(a) && a > 0 ? (isEgp ? '= ' + usd(a / c.rate) : '= ' + egp(a * c.rate)) + ' at ' + c.rate : 'At ' + c.rate + ' EGP per $1';
   }
