@@ -494,6 +494,14 @@
   .backup-card p{ color:var(--light); font-size:14.5px; max-width:620px; }
   .backup-side{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
   .backup-side small{ color:var(--muted); font-size:12.5px; }
+  .split-body > div{ display:grid; grid-template-columns:1fr auto; gap:2px 16px; padding:10px 0; border-bottom:1px solid var(--line, #e6e6e6); }
+  .split-body > div span:first-child{ font-weight:600; }
+  .split-body > div small{ grid-column:2; text-align:right; color:var(--muted); font-size:12.5px; }
+  .split-body .split-all{ border-bottom:0; font-weight:700; }
+  .r42-note{ color:var(--light); font-size:14px; margin:4px 0 12px; max-width:620px; }
+  .r42-export-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .r42-export-row select{ max-width:160px; }
+  .daily-credit{ color:var(--muted); text-decoration:underline; }
   .money .egp{ display:block; color:var(--light); font:500 12.5px "JetBrains Mono", monospace; margin-top:4px; }
   .money .egp:empty{ display:none; }
   .qr{ background:#fff; border-radius:12px; padding:12px; width:204px; height:204px; margin:0 auto 12px; display:grid; place-items:center; }
@@ -738,6 +746,7 @@
           <label class="s2"><span class="label">Amount</span><span class="amt"><select class="field cur" id="fCur" aria-label="Currency"><option value="USD">$ USD</option><option value="EGP">EGP</option></select><input class="field" id="fAmount" type="number" min="0" step="0.01" placeholder="0.00" /></span></label>
           <fieldset class="s6 fx-pick" id="fxWrap"><legend class="label">Which dollar rate? <em class="fx-hint" id="fFxHint"></em></legend>
             <label class="fx-opt"><input type="radio" name="fxSrc" value="week" checked /><span id="fxWeekLbl">The rate for this date</span></label>
+            <label class="fx-opt"><input type="radio" name="fxSrc" value="daily" /><span id="fxDailyLbl">Today’s rate</span></label>
             <label class="fx-opt"><input type="radio" name="fxSrc" value="income" id="fxIncRadio" /><span>The rate an income came in at</span><select class="field" id="fxInc" aria-label="Which income"></select></label>
             <label class="fx-opt"><input type="radio" name="fxSrc" value="typed" /><span>A different rate</span><input class="field" id="fFx" type="number" min="0" step="0.01" placeholder="52.75" aria-label="EGP per $1" /></label>
           </fieldset>
@@ -765,6 +774,15 @@
     <div id="overviewView">
       <div class="notice soft" id="backupNudge" hidden><span>It’s been a while since your last backup. Download a copy and keep it somewhere safe, like Google Drive.</span><button class="btn btn-ghost btn-sm" data-backup>Download backup</button></div>
       <div class="notice" id="teamWarn" hidden></div>
+      <section class="t-card block r42-split">
+        <div class="card-title"><h2>Business and personal this month</h2><span>Expenses only</span></div>
+        <div id="splitBody" class="split-body"></div>
+      </section>
+      <section class="t-card block r42-export">
+        <div class="card-title"><h2>Yearly export</h2><span>One file per year</span></div>
+        <p class="r42-note">Every income and expense for the year as a spreadsheet file. Each row keeps the rate it was saved with.</p>
+        <div class="r42-export-row"><select class="field" id="exportYearSel" aria-label="Year"></select><button type="button" class="btn btn-ghost" id="exportYearBtn">Download CSV</button></div>
+      </section>
       <section class="t-card block">
         <div class="card-title"><h2>Profit</h2><span id="periodLabel"></span></div>
         <div class="totals-grid">
@@ -1223,7 +1241,8 @@
 <script src="../ask.js?v=5"></script>
 <script src="/portal-ui.js?v=2"></script>
 <script src="team.js?v=22"></script>
-<script src="cash.js?v=35"></script>
+<script src="daily-rate.js?v=1"></script>
+<script src="cash.js?v=36"></script>
 <!-- Arabic, when the portal language is Arabic (Round 33 part 2). Saved documents (statement, payslips, reports) stay English. -->
 <script src="/app/i18n.js?v=12"></script>
 <script src="/app/ar-more.js?v=41"></script>
