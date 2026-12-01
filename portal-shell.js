@@ -294,7 +294,7 @@
   let qaLoading = null;
   function quickAdd(btn){
     if (window.QuickAdd) return window.QuickAdd.open(btn);
-    if (!qaLoading) qaLoading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/quick-add.js?v=1'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    if (!qaLoading) qaLoading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/quick-add.js?v=2'; s.onload = ok; s.onerror = no; document.head.append(s); });
     qaLoading.then(() => window.QuickAdd && window.QuickAdd.open(btn), () => { qaLoading = null; });
   }
   // Which help article the ? opens: the /app page in the address, or the app this page belongs to
