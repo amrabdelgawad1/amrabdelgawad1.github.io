@@ -838,11 +838,14 @@ window.CashTeam = function(db){
       '</tbody></table>' +
       '<div class="bottom"><div class="note"><b>Breaks aren’t paid.</b> Amounts are worked hours × hourly rate, rounded to the cent.' + (extras.length ? ' Bonuses, commissions and deductions are listed with their reasons.' : '') + '<br>Questions about this payslip? Reach out to Amr directly.' +
         (note ? '<span class="custom"><b>Note:</b> ' + escHtml(note) + '</span>' : '') + stamp + '</div>' +
+        // Round 40 (I14): the same lines on every payslip, one line each: hours, rate, pay for hours, bonuses, commissions
+        // (only when there are any), deductions, then what was already paid and the total. A $0.00 line says "none" plainly.
         '<div class="totals"><div><span>Total hours</span><span class="mono">' + hm(secs) + '</span></div>' +
-        (oneRate ? '<div><span>Hourly rate</span><span class="mono">' + usd(rates[0]) + '</span></div>' : '') +
+        '<div><span>' + (oneRate || !rates.length ? 'Hourly rate' : 'Hourly rates') + '</span><span class="mono">' + (!rates.length ? 'Commission' : oneRate ? usd(rates[0]) : usd(Math.min(...rates)) + ' to ' + usd(Math.max(...rates))) + '</span></div>' +
+        '<div><span>Pay for hours</span><span class="mono">' + usd(total) + '</span></div>' +
+        ['award', 'commission', 'deduction'].map(k => { const l = extras.filter(x => (k === 'award' ? ['award', 'bonus'].includes(x.t) : x.t === k)); if (k === 'commission' && !l.length) return '';
+          const sum = l.reduce((a, x) => a + Number(x.amt), 0); return '<div><span>' + (k === 'award' ? 'Bonuses' : k === 'commission' ? 'Commissions' : 'Deductions') + '</span><span class="mono">' + (sum ? (k === 'deduction' ? '−' : '+') : '') + usd(sum) + '</span></div>'; }).join('') +
         (!allPaid && !nonePaid ? '<div><span>Already paid</span><span class="mono">' + usd(paidAmt) + '</span></div>' : '') +
-        (extras.length ? '<div><span>Pay for hours</span><span class="mono">' + usd(total) + '</span></div>' +
-          ['award', 'commission', 'deduction'].map(k => { const l = extras.filter(x => (k === 'award' ? ['award', 'bonus'].includes(x.t) : x.t === k)); return l.length ? '<div><span>' + (k === 'award' ? 'Bonuses' : k === 'commission' ? 'Commissions' : 'Deductions') + '</span><span class="mono">' + (k === 'deduction' ? '−' : '+') + usd(l.reduce((a, x) => a + Number(x.amt), 0)) + '</span></div>' : ''; }).join('') : '') +
         '<div class="grand"><span>' + grand[0] + '</span><span class="mono">' + usd(grand[1]) + '</span></div>' + egpRow + '</div></div>' +
       '<div class="foot"><div><span>Amr Abdelgawad Talents · amrabdelgawad.site</span><span>' + number + '</span></div></div>';
   }
