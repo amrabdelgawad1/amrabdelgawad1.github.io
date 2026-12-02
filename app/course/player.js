@@ -11,6 +11,7 @@
   const OWNER_ONLY = !C.team; // COURSE.team in marketing/course.js switches it on for the team
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const IXE = h => window.CourseIX ? window.CourseIX.expand(h) : h;   // interactive blocks inside lesson HTML (/course-ix.js)
   let db = null, uid = 'me', owner = false, asLearner = false;
 
   // ---------- language ----------
@@ -227,9 +228,9 @@
       <div data-a="top"><span class="cp-kick">${t('partKick', m.n + '.' + (i + 1), m.n + '.' + m.parts.length, p.mins)}</span><h1 class="cp-h1">${esc(p.t)}</h1></div>
       <div class="cp-tools"><span class="cp-meta"><span>${t('checked', done, p.q.length)}</span>${s.got ? '<span class="chip b">' + t('gotIt') + '</span>' : ''}</span></div>
       <article class="cp-card cp-lesson"><div class="cp-page">
-        ${p.s.map((x, j) => `<section class="cp-sec" data-a="s${j}"><h3>${esc(x.h)} ${srcChips(x.src)}</h3>${x.b}</section>`).join('')}
-        ${p.ex ? `<section class="cp-box case" data-a="ex"><span class="cp-kick">${t('caseBox')}</span>${p.ex}</section>` : ''}
-        ${p.b2b ? `<section class="cp-box" data-a="b2b"><span class="cp-kick">${t('b2bBox')}</span>${p.b2b}</section>` : ''}
+        ${p.s.map((x, j) => `<section class="cp-sec" data-a="s${j}"><h3>${esc(x.h)} ${srcChips(x.src)}</h3>${IXE(x.b)}</section>`).join('')}
+        ${p.ex ? `<section class="cp-box case" data-a="ex"><span class="cp-kick">${t('caseBox')}</span>${IXE(p.ex)}</section>` : ''}
+        ${p.b2b ? `<section class="cp-box" data-a="b2b"><span class="cp-kick">${t('b2bBox')}</span>${IXE(p.b2b)}</section>` : ''}
         <section class="cp-sec" data-a="terms"><h3>${t('terms')}</h3><dl class="cp-terms">${p.terms.map(([a, b], j) => `<dt data-a="t${j}">${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></section>
       </div></article>
       ${p.q.length ? '' : '<!--'}<section class="cp-qs"><div class="cp-qhead" data-a="qs"><h2>${t('pbH')}</h2><span class="cp-meta">${t('pbBlurb', p.q.length)}</span></div>
@@ -390,6 +391,7 @@
     const same = location.hash === lastHash, y = window.scrollY; lastHash = location.hash;
     const main = $('cpMain'); main.lang = PL; main.dir = PL === 'ar' ? 'rtl' : 'ltr';
     main.innerHTML = html;
+    if (window.CourseIX) window.CourseIX.mount(main);   // flip cards, steppers, hotspots and the rest
     // Round 32 (I17): the example boxes fold away; open on the first visit, then each box keeps the learner's choice (saved with progress)
     if (m && /^\d+$/.test(k || '') && m.parts[+k - 1] && isOpen(m) && window.LessonFold) {
       const ps = P(m.id, +k - 1);
@@ -495,7 +497,7 @@
 
   // ---------- course search: glossary terms first, then lessons, cases and questions ----------
   const idx = {};
-  function textOf(html){ const d = document.createElement('div'); d.innerHTML = html.replace(/</g, ' <'); return d.textContent.replace(/\s+/g, ' ').trim(); }
+  function textOf(html){ if (window.CourseIX) html = window.CourseIX.plain(html || ''); const d = document.createElement('div'); d.innerHTML = html.replace(/</g, ' <'); return d.textContent.replace(/\s+/g, ' ').trim(); }
   function entry(list, o){ o.text = o.text.replace(/\s+/g, ' ').trim(); o.f = fold(o.text); o.ft = fold(o.title); list.push(o); }
   function buildIndex(){
     const keep = PL, list = [];

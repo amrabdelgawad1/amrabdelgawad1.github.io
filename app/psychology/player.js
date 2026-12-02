@@ -271,7 +271,7 @@ function renderItem(m, it) {
   var href = function (x) { return x ? '#/' + x[0].id + (x[1] ? '/' + x[1].id : '') : '#/'; };
   var nextLocked = next && next[0] !== m && !isOpen(next[0]);
   var nextLabel = !next || nextLocked ? t('backToModule') : next[0] !== m ? t('nextModule') : next[1] && next[1].part !== it.part ? fmt(t('nextPart'), { p: partName(findPart(m, next[1].part)) }) : t('next');
-  var body = isQ ? examHTML(m, it) : L(it.html);
+  var body = isQ ? examHTML(m, it) : (window.CourseIX ? window.CourseIX.expand(L(it.html)) : L(it.html));   // interactive blocks (/course-ix.js)
   var h = '<div class="cp-wrap cp-lesson">' + crumbs([[fmt(t('moduleN'), { n: m.num }), '#/' + m.id], [partName(p)]]) +
     (isFirst ? '<span class="cp-thumb">' + partThumb(m, p) + '</span>' : '') +
     '<span class="cp-kick">' + esc(itemLabel(m, it)) + '</span><h1 class="cp-h1">' + esc(L(it.title)) + '</h1>' +
@@ -286,6 +286,7 @@ function renderItem(m, it) {
     '<button class="fab' + (Pad.hasInk(m, it) ? ' has' : '') + '" id="fab" type="button" aria-label="' + esc(t('scratch')) + '">' + (PEN ? PEN.icons.pad : I.pen) + '<span class="lbl">' + esc(t('scratch')) + '</span><span class="dot"></span></button></div>';
   app.innerHTML = h;
   bindGo(); enhance(m, it);
+  if (window.CourseIX && !isQ) window.CourseIX.mount(document.getElementById('content'));
   if (window.LH_STUDY && !isQ) LH_STUDY.attach(document.getElementById('content'), m.id + '/' + it.id, 'psy', lang, L(m.title || '') + ' · ' + L(it.title));
   // Round 32 (I17): "Key idea" and example boxes fold away; open on the first visit, then each box keeps the learner's choice (synced)
   if (!isQ && window.LessonFold) { var fk = 'fold:' + m.id + ':' + it.id;
@@ -410,7 +411,7 @@ var Find = (function () {
     }
     return { t: out, map: map };
   }
-  function plain(h) { var d = document.createElement('div'); d.innerHTML = String(h).replace(/<\/(td|th|li|p|div|h\d|tr|caption)>/g, ' $&'); d.querySelectorAll('textarea,input,script,style').forEach(function (x) { x.remove(); }); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function plain(h) { if (window.CourseIX) h = window.CourseIX.plain(h || ''); var d = document.createElement('div'); d.innerHTML = String(h).replace(/<\/(td|th|li|p|div|h\d|tr|caption)>/g, ' $&'); d.querySelectorAll('textarea,input,script,style').forEach(function (x) { x.remove(); }); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
   function build() {
     if (idx[lang]) return idx[lang];
     var docs = [];

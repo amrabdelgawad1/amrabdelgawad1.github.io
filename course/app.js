@@ -427,7 +427,7 @@
       const out = [];
       S.modules.filter(m => m.open).forEach(m => entries(m).forEach(e => {
         if (e.it.type !== 'lesson') return;
-        out.push({ mod:m, e, title:(e.it.shortTitle || heading(e.it)), text:(e.it.bodyMarkdown || '').replace(/[*_|#\\]|-{2,}/g, ' ').replace(/\s+/g, ' '), href:'#/m/' + m.id + '/l/' + e.it.id });
+        out.push({ mod:m, e, title:(e.it.shortTitle || heading(e.it)), text:(window.CourseIX ? CourseIX.plain(e.it.bodyMarkdown || '') : (e.it.bodyMarkdown || '')).replace(/[*_|#\\]|-{2,}/g, ' ').replace(/\s+/g, ' '), href:'#/m/' + m.id + '/l/' + e.it.id });
       }));
       return out;
     };
@@ -641,7 +641,7 @@
         titleBlock(mod, e, n, ls.length) +
         '<div id="videoBox"></div>' +
         (S.isAdmin ? '<div id="narrBox"></div>' : '') +
-        '<div class="prose" id="lessonText">' + MD.render(it.bodyMarkdown) + '</div>' +
+        '<div class="prose" id="lessonText">' + (window.CourseIX ? CourseIX.render(it.bodyMarkdown, MD.render) : MD.render(it.bodyMarkdown)) + '</div>' +
         '<div id="stateBox"></div>' +
         '<p class="endmark" aria-hidden="true">End of lesson</p>' +
         '<div id="renewBox"></div>' +
@@ -671,6 +671,7 @@
     // Saved with the pen marks (learn_progress, course 'acq-ink'), so it follows the learner to other devices.
     if (window.LessonFold) { const fk = 'fold:' + mod.id + ':' + it.id;
       LessonFold.apply($('lessonText'), { lang:'en', get:() => inkStore.get(fk), set:v => inkStore.set(fk, v ? JSON.stringify(v) : null) }); }
+    if (window.CourseIX) CourseIX.mount($('lessonText'));   // flip cards, steppers, hotspots and the rest (/course-ix.js)
     inkTools(mod, it);
     if (window.CoursePractice && user) CoursePractice.mount($('practiceBox'), { db, user, mod, it, title:it.shortTitle || heading(it), toast }).then(f => { leaving = f; }).catch(() => {});
     if (mod.number === S.totalModules && /staying certified/i.test(it.title || '')) renewCard(it);
