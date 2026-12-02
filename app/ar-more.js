@@ -5958,7 +5958,8 @@
     "Copy a share link (7 days)": "انسخ رابط مشاركة (7 أيام)",
     "Length {}": "المدة {}",
     "Couldn’t make a link.": "تعذّر إنشاء الرابط.",
-    "Link copied. It works for 7 days.": "تم نسخ الرابط. يعمل لمدة 7 أيام."
+    "Link copied. It works for 7 days.": "تم نسخ الرابط. يعمل لمدة 7 أيام.",
+    "Select the link to copy it. It works for 7 days.": "حدّد الرابط لنسخه. يعمل لمدة 7 أيام."
   });
   // Round 47: lead lists (stacking, resting leads, assignment, upload progress, skip trace cost to Cash)
   Object.assign(L.AR, {
