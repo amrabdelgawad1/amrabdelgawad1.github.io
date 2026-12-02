@@ -33,7 +33,7 @@
       const names = new Set(files.map(o => o.name));
       files.filter(o => /^[\d.]+\.mp4$/.test(o.name)).forEach(o => {
         const id = o.name.replace(/\.mp4$/, ''), base = 'course/content/' + m.id + '/videos/' + id;
-        S.list.push({ id, mod:m.id, modTitle:(m.number ? 'Module ' + m.number + ': ' : '') + (m.title || m.id), title:titles.get(m.id + '/' + id) || 'Lesson ' + id,
+        S.list.push({ id, mod:m.id, modTitle:(m.number ? 'Module ' + m.number + ': ' : '') + (m.title || m.id), title:(titles.get(m.id + '/' + id) || '').replace(new RegExp('^' + id.replace(/\./g, '\\.') + '\\s*'), '') || 'Lesson ' + id,
           key:base + '.mp4', cover:names.has(id + '.jpg') ? base + '.jpg' : '', json:names.has(id + '.json') ? base + '.json' : '', size:o.size || 0, at:o.uploaded });
       });
     });
@@ -97,7 +97,11 @@
       if (t.closest('[data-r56vshare]')) {
         const msg = $('r56VMsg'), url = await M.share(S.open, 7);
         if (!url) { msg.textContent = 'Couldn’t make a link.'; return; }
-        try { await navigator.clipboard.writeText(url); msg.textContent = 'Link copied. It works for 7 days.'; } catch (er) { msg.textContent = url; }
+        // show the link straight away (select it to copy), then try the clipboard too
+        msg.innerHTML = '<input type="text" readonly class="r56-share" aria-label="Share link" value="' + esc(url) + '">';
+        const inp = msg.querySelector('input'); inp.focus(); inp.select();
+        try { await Promise.race([navigator.clipboard.writeText(url), new Promise((_, no) => setTimeout(no, 1500))]); msg.insertAdjacentHTML('beforeend', ' <span>Link copied. It works for 7 days.</span>'); }
+        catch (er) { msg.insertAdjacentHTML('beforeend', ' <span>Select the link to copy it. It works for 7 days.</span>'); }
       }
     });
     draw();
