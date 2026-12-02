@@ -94,7 +94,8 @@
       say('shMsg', 'Adding ' + plural(out.length, 'shift') + '…');
       const x = await safe(db().from('schedule_shifts').insert(out));
       if (x.error) return say('shMsg', errText(x, 'Couldn’t add them. Try again.'));
-      await safe(db().from('notifications').insert({ user_id: who, kind: 'schedule', title: 'New shifts on your schedule', body: plural(out.length, 'shift') + ' from ' + fmtDay(out[0].starts_at), link: '/app/#schedule' }));
+      // the notifications table takes no direct inserts (row security), so the alert goes through notify(), like the rest of the portal
+      await safe(db().rpc('notify', { p_user: who, p_kind: 'schedule', p_title: 'New shifts on your schedule', p_body: plural(out.length, 'shift') + ' from ' + fmtDay(out[0].starts_at), p_link: '/app/#schedule' }));
       schedule(el, ok);
     });
 
