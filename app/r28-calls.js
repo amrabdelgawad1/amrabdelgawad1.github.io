@@ -227,7 +227,9 @@
       S.list = lists.find(x => x.id === id) || null; if (!S.list) return listPicker();
       body.innerHTML = PX.loading;
       let recs = [];
-      for (let from = 0; ; from += 1000) { const x = await safe(db().from('lead_records').select('id,owner_name,phone,phone2,address,city,state,zip,county,outcome').eq('list_id', id).eq('dnc', false).eq('dup', false).order('id').range(from, from + 999)); recs = recs.concat(x.data || []); if (!x.data || x.data.length < 1000) break; }
+      for (let from = 0; ; from += 1000) { const x = await safe(db().from('lead_records').select('id,owner_name,phone,phone2,address,city,state,zip,county,outcome,no_answers').eq('list_id', id).eq('dnc', false).eq('dup', false).is('recycle_on', null).order('id').range(from, from + 999)); recs = recs.concat(x.data || []); if (!x.data || x.data.length < 1000) break; }
+      // Round 47: leads on more than one list come first; resting leads are filtered out above
+      S.stack = window.R47Leads ? await R47Leads.stacks(id) : {}; if (window.R47Leads) recs = R47Leads.order(recs, S.stack);
       S.recs = recs; S.skip = new Set(); S.cur = null; S.done = 0;
       await loadCbs();
       if (!ok()) return;
@@ -278,7 +280,7 @@
         : '<a class="p-btn r28-call" href="' + esc(telOf(p)) + '" data-r28call="' + which + '">' + esc(label) + '<small>' + esc(phoneShow(p)) + '</small></a>') : '';
       const showOut = S.mode === 'outcome';
       return '<section class="p-card r28-lead"><div class="r28-who"><h2>' + esc(r.owner_name || 'Owner name missing') + '</h2><p>' + esc(prop || 'No address') + (r.county ? ' · ' + esc(r.county) + ' County' : '') + '</p>' +
-        (r.outcome ? '<p class="p-hint">Last time: ' + esc(r.outcome) + '</p>' : '') + '</div>' + time + consentBox(st) +
+        (window.R47Leads && S.stack && S.stack[r.id] > 1 ? '<p>' + R47Leads.badge(S.stack[r.id]) + '</p>' : '') + (r.outcome ? '<p class="p-hint">Last time: ' + esc(r.outcome) + (r.no_answers > 1 ? ' · ' + r.no_answers + ' no-answers so far' : '') + '</p>' : '') + '</div>' + time + consentBox(st) +
         '<div class="r28-calls">' + callBtn(r.phone, 'Call', 1) + callBtn(r.phone2, 'Call phone 2', 2) + '</div>' +
         (showOut ? '' : '<div class="px-tools r28-row"><button type="button" class="p-btn is-ghost r28-big" data-r28log>Log outcome</button><button type="button" class="p-btn is-ghost r28-big" data-r28skip>Skip</button></div>') +
         (showOut ? outcomesHtml() : '') + (S.mode === 'callback' ? callbackForm(Object.assign({}, r, { state:st })) : '') +
@@ -308,12 +310,15 @@
       const w = await safe(db().rpc('lead_record_outcome', { p_id:r.id, p_outcome:o }));
       if (w.error) return msg(errText(w, 'Couldn’t save. Check your connection and tap again.'));
       r.outcome = o;
+      const res = w.data && typeof w.data === 'object' ? w.data : null;
+      if (res) r.no_answers = res.no_answers;
+      if (res && res.retired_until) { S.recs = S.recs.filter(x => x.id !== r.id); S.skip.delete(r.id); S.retiredNote = ' This lead rests until ' + (window.R47Leads ? R47Leads.day(res.retired_until) : res.retired_until) + '.'; }
       if (o === 'Do not call' && r.phone) await safe(db().rpc('dnc_add', { p_phone:r.phone, p_reason:'asked', p_note:'From the calling queue' }));
       if (o === 'Wrong number' && r.phone) await safe(db().rpc('dnc_add', { p_phone:r.phone, p_reason:'wrong_number', p_note:'From the calling queue' }));
       if (TALKED.has(o)) await logTap('conversation', S.list.id);
       if (o === 'Appointment set') await logTap('appointment', S.list.id);
       const off = body.querySelector('[data-r28offer]'); if (off && off.checked) await logTap('offer', S.list.id);
-      S.done++; S.msg = 'Saved: ' + o + '.';
+      S.done++; S.msg = 'Saved: ' + o + '.' + (S.retiredNote || ''); S.retiredNote = '';
       next();
     }
     // L1: after the dialer, the outcome buttons open for that lead
