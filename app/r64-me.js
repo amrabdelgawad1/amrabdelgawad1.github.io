@@ -8,7 +8,7 @@
 //   #contacts  M12 Networking contacts: who, where you met, last talked, next step (sorted by next step due).
 //   #focus     M9  Focus timer on a Task (Round 22) or a goal step; minutes logged to it, with totals.
 //   #reading   M10 Reading list: books and articles with notes.
-//   #pron      M11 Pronunciation log: record in the browser, saved to Cloudflare R2 (me/pron/...), old vs new side by side.
+//   #pron      M11 Pronunciation log: record in the browser, saved to Cloudflare R2 (voice/me-pron/..., a folder the amr-media Worker allows; Voice Studio never lists it), old vs new side by side.
 //   #gym       M13 Gym log: sessions with exercises, sets, reps and weight. Saving one ticks the Gym habit in Routine.
 // Database (owner only, is_tracker_admin()): me_day_blocks, me_journal_key, me_journal, me_weekly_reviews, me_contacts,
 // me_focus_log, me_reading, me_pron_clips, me_gym_sessions, me_gym_sets. Reads me_study_blocks, me_goals, me_goal_steps,
@@ -628,7 +628,7 @@
   } };
 
   // ======================================================================
-  // #pron  M11  (audio in Cloudflare R2 under me/pron/, never Supabase storage)
+  // #pron  M11  (audio in Cloudflare R2 under voice/me-pron/, never Supabase storage)
   // ======================================================================
   const MAXSEC = 60;
   V.pron = { title:'Pronunciation log', sec:'owner', async open(el, ok){
@@ -691,7 +691,7 @@
       const blob = new Blob(r.chunks, { type }), secs = Math.round((Date.now() - r.t0) / 100) / 10;
       draw(); say('r64PMsg', 'Saving…');
       if (blob.size < 500) return say('r64PMsg', 'Nothing was recorded. Check the microphone.');
-      const key = 'me/pron/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      const key = 'voice/me-pron/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
       const up = await M.put(key, blob, type, { upsert:false });
       if (up.error) return say('r64PMsg', 'Couldn’t upload the clip: ' + up.error.message);
       const x = await safe(db().from('me_pron_clips').insert({ phrase:r.phrase, r2_key:key, seconds:Math.min(MAXSEC, secs), note:r.note || null }));
