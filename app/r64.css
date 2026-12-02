@@ -1,0 +1,68 @@
+/* Rounds 64 and 65 (Dec 2 2026): Me area part 2 (day planner, journal, weekly review, contacts, focus timer,
+   reading list, pronunciation log, gym log). Scoped to #pView like r21.css. No inline style attributes in markup;
+   the day planner sets block positions from data attributes in r64-me.js. */
+#pView .r64-seg{ display:inline-flex; gap:4px; }
+#pView .r64-plan{ padding:0; overflow:hidden; }
+#pView .r64-plan .p-hint{ padding:8px 14px 12px; margin:0; }
+#pView .r64-scroll{ max-height:70vh; overflow:auto; overscroll-behavior:contain; }
+#pView .r64-grid{ display:grid; grid-template-columns:62px 62px repeat(var(--r64-n, 1), minmax(140px, 1fr)); }
+#pView .r64-n1{ --r64-n:1; } #pView .r64-n3{ --r64-n:3; } #pView .r64-n7{ --r64-n:7; }
+#pView .r64-hd{ position:sticky; top:0; z-index:3; padding:8px 6px; background:var(--p-card); border-bottom:1px solid var(--p-line); font-size:13px; min-height:38px; }
+#pView .r64-hd b{ display:block; font-size:13px; }
+#pView .r64-hd.r64-gut{ color:var(--p-muted); font-weight:700; font-size:12px; text-align:center; }
+#pView .r64-hd.r64-today b{ color:var(--p-accent); }
+#pView .r64-allday{ display:block; margin-top:3px; font-size:12px; color:var(--p-ink2); }
+#pView .r64-gcol, #pView .r64-col{ position:relative; height:1152px; }
+#pView .r64-gcol{ border-right:1px solid var(--p-line); }
+#pView .r64-ny{ background:var(--p-soft); }
+#pView .r64-hr{ position:absolute; left:0; right:0; padding:0 6px; transform:translateY(-6px); font-size:11px; color:var(--p-muted); text-align:right; white-space:nowrap; }
+#pView .r64-hr[data-top="0"]{ transform:none; }
+#pView .r64-col{ border-right:1px solid var(--p-line); cursor:crosshair; touch-action:pan-y; user-select:none;
+  background-image:repeating-linear-gradient(to bottom, var(--p-line) 0 1px, transparent 1px 24px), repeating-linear-gradient(to bottom, transparent 0 47px, var(--p-line2, #c9ced8) 47px 48px); }
+#pView .r64-col.r64-today{ background-color:color-mix(in srgb, var(--p-accent) 4%, transparent); }
+#pView .r64-now{ position:absolute; left:0; right:0; height:2px; background:var(--p-accent); z-index:2; pointer-events:none; }
+#pView .r64-ghost{ position:absolute; left:2px; right:2px; border:2px dashed var(--p-accent); border-radius:8px; background:color-mix(in srgb, var(--p-accent) 12%, transparent); pointer-events:none; z-index:2; }
+#pView .r64-blk{ position:absolute; z-index:1; overflow:hidden; display:flex; flex-direction:column; gap:1px; padding:3px 6px; text-align:left; border:0; border-left:4px solid var(--k, var(--p-accent)); border-radius:8px;
+  background:color-mix(in srgb, var(--k, var(--p-accent)) 16%, var(--p-card)); color:var(--p-ink); font:12px/1.25 var(--p-body); cursor:pointer; }
+#pView .r64-blk b{ font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#pView .r64-blk small{ color:var(--p-ink2); font-size:11px; white-space:nowrap; }
+#pView .r64-blk:focus-visible{ outline:2px solid var(--p-accent); outline-offset:1px; }
+#pView .r64-blk.k-work{ --k:#2f6fdb; } #pView .r64-blk.k-calls{ --k:#b4372a; } #pView .r64-blk.k-gym{ --k:#1a7f4b; }
+#pView .r64-blk.k-personal{ --k:#8a5cd1; } #pView .r64-blk.k-rest{ --k:#7a8391; } #pView .r64-blk.k-study{ --k:#c98a12; }
+#pView .r64-blk.is-study{ border-left-style:dotted; }
+#pView .r64-blk.is-done b{ text-decoration:line-through; }
+#pView .r64-warn{ margin:0 0 12px; padding:12px 14px; border:2px solid var(--p-accent); border-radius:12px; background:var(--p-soft); color:var(--p-ink); }
+#pView .r64-ack{ display:flex; gap:8px; align-items:flex-start; font-size:14px; color:var(--p-ink2); }
+#pView .r64-ack input{ width:18px; height:18px; flex:none; margin-top:2px; }
+#pView .r64-jbody{ white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 8px; line-height:1.55; }
+#pView .r64-note{ margin:0 0 14px; }
+#pView .r64-top{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+#pView .r64-topline{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:8px; align-items:end; }
+@media (max-width:700px){ #pView .r64-topline{ grid-template-columns:1fr; } }
+#pView .r64-send{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-bottom:4px; }
+#pView .r64-send select{ min-height:38px; max-width:220px; border:1px solid var(--p-line2); border-radius:8px; background:var(--p-card); color:var(--p-ink); }
+#pView .r64-hist{ list-style:none; margin:0; padding:0; }
+#pView .r64-hist li{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--p-line); }
+#pView .r64-hist li:last-child{ border-bottom:0; }
+#pView .r64-hist small{ color:var(--p-muted); flex:1 1 200px; }
+#pView .r64-timer{ display:grid; gap:2px; margin:0 0 10px; }
+#pView .r64-timer b{ font:800 44px/1.1 var(--p-body); font-variant-numeric:tabular-nums; }
+#pView .r64-timer small{ color:var(--p-muted); }
+#pView .r64-cmp{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+@media (max-width:700px){ #pView .r64-cmp{ grid-template-columns:1fr; } }
+#pView .r64-clip{ display:grid; gap:6px; padding:12px; border:1px solid var(--p-line); border-radius:12px; }
+#pView .r64-clip audio{ width:100%; }
+#pView .r64-clip p{ margin:0; color:var(--p-ink2); }
+#pView .r64-clip small{ color:var(--p-muted); }
+#pView .r64-gs{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--p-line); }
+#pView .r64-gs:last-child{ border-bottom:0; }
+#pView .r64-gs ul{ margin:4px 0; padding-left:18px; }
+#pView .r64-gs small{ color:var(--p-muted); }
+#pView .r64-glines{ display:grid; gap:8px; border:0; padding:0; margin:0; }
+#pView .r64-glines legend{ font-size:14px; font-weight:600; color:var(--p-ink2); margin-bottom:6px; }
+#pView .r64-gline{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+#pView .r64-gline input{ min-height:40px; padding:6px 8px; border:1px solid var(--p-line2); border-radius:8px; background:var(--p-card); color:var(--p-ink); font:400 15px/1.3 var(--p-body); }
+#pView .r64-gline input[name=ex]{ flex:1 1 180px; }
+#pView .r64-gline input[type=number]{ width:72px; }
+#pView .r64-gline span{ color:var(--p-muted); }
+[dir=rtl] #pView .r64-blk, [dir=rtl] #pView .r64-hr{ text-align:right; }
