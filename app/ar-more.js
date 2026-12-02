@@ -5283,3 +5283,42 @@
     'some shifts are at {}/h, but your hourly rate is {}/h. Fix the shifts in Team › History (Change pay rate) before sending, or send anyway if it’s right.':'بعض الورديات بسعر {} للساعة، لكن سعرك بالساعة {}. صحّح الورديات من الفريق › السجل (تغيير سعر الساعة) قبل الإرسال، أو أرسل على أي حال إن كان صحيحًا.'
   });
 })();
+
+// Round 45 (Dec 1 2026): the four new calculators and the contractor bid log (r45-calc.js).
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+    'Rental and DSCR calculator':'حاسبة الإيجار وDSCR', 'Holding cost calculator':'حاسبة تكلفة الاحتفاظ بالعقار',
+    'Equity and payoff estimator':'حاسبة الملكية وسداد القرض', 'Contractor bid log':'سجل عروض المقاولين',
+    'Purchase price ($)':'سعر الشراء ($)', 'Down payment ($)':'الدفعة الأولى ($)', 'Loan rate (% a year)':'نسبة الفائدة (% سنويًا)',
+    'Loan term (years)':'مدة القرض (سنوات)', 'Rent a month ($)':'الإيجار الشهري ($)', 'Vacancy (% of rent)':'الشغور (% من الإيجار)',
+    'Management (% of collected rent)':'الإدارة (% من الإيجار المحصّل)', 'Taxes and insurance a month ($)':'الضرائب والتأمين شهريًا ($)',
+    'Repairs and reserve a month ($)':'الإصلاحات والاحتياطي شهريًا ($)', 'Other costs a month ($)':'تكاليف أخرى شهريًا ($)',
+    'Cash flow a month':'التدفق النقدي شهريًا', 'after every cost and the loan':'بعد كل التكاليف والقرض',
+    'covers the loan payments':'يغطي دفعات القرض', 'below 1.20: tight':'أقل من 1.20: ضيق', 'Cap rate':'معدل الرسملة',
+    'Cash-on-cash':'العائد النقدي', 'Loan payment a month':'دفعة القرض شهريًا', 'Net operating income a year':'صافي الدخل التشغيلي سنويًا',
+    'Yearly breakdown':'التفصيل السنوي', 'Amount a year':'المبلغ سنويًا', 'Rent a year':'الإيجار سنويًا', 'Less vacancy':'ناقص الشغور',
+    'Rent collected':'الإيجار المحصّل', 'Less management':'ناقص الإدارة', 'Less taxes, insurance, repairs and other':'ناقص الضرائب والتأمين والإصلاحات وأخرى',
+    'Net operating income':'صافي الدخل التشغيلي', 'Less loan payments':'ناقص دفعات القرض', 'Cash flow a year':'التدفق النقدي سنويًا',
+    'Loan balance ($, 0 if none)':'رصيد القرض ($، 0 إن لم يوجد)', 'Property taxes a month ($)':'ضرائب العقار شهريًا ($)',
+    'Insurance a month ($)':'التأمين شهريًا ($)', 'Utilities a month ($)':'الخدمات شهريًا ($)', 'HOA or lot fees a month ($)':'رسوم الجمعية أو القطعة شهريًا ($)',
+    'Other a month ($)':'أخرى شهريًا ($)', 'Months you plan to hold':'عدد الأشهر التي تخطط للاحتفاظ بها',
+    'Extra months if the sale slips':'أشهر إضافية إن تأخر البيع', 'Holding cost a month':'تكلفة الاحتفاظ شهريًا',
+    'Holding cost to date':'تكلفة الاحتفاظ حتى الآن', 'Per day':'لليوم الواحد', 'If the sale slips':'إن تأخر البيع',
+    'Cost by time held':'التكلفة حسب مدة الاحتفاظ', 'Months held':'الأشهر', 'Cost to date':'التكلفة حتى الآن', 'your plan':'خطتك',
+    'Loan balance ($)':'رصيد القرض ($)', 'Monthly loan payment ($)':'دفعة القرض الشهرية ($)', 'Payments behind':'الدفعات المتأخرة',
+    'Late fees so far ($)':'غرامات التأخير حتى الآن ($)', 'Other amounts owed: liens, back taxes ($)':'مبالغ أخرى مستحقة: رهونات، ضرائب متأخرة ($)',
+    'Estimated value now ($)':'القيمة التقديرية الآن ($)', 'Selling costs (% of value)':'تكاليف البيع (% من القيمة)',
+    'Estimated payoff':'سداد تقديري', 'Equity':'الملكية', 'Behind now':'المتأخر الآن', 'Time left on the loan':'المدة المتبقية على القرض',
+    'at the current payment':'بالدفعة الحالية', 'Left after selling costs':'المتبقي بعد تكاليف البيع',
+    'Add a bid: ZIP':'أضف عرضًا: الرمز البريدي', 'Trade':'المجال', 'Contractor or company':'المقاول أو الشركة', 'Bid amount ($)':'مبلغ العرض ($)',
+    'Date of the bid':'تاريخ العرض', 'Note (scope, what it covered)':'ملاحظة (نطاق العمل)', 'Save bid':'حفظ العرض',
+    'Check an estimate: ZIP':'تحقق من تقدير: الرمز البريدي', 'Estimate ($)':'التقدير ($)', 'Show ZIP':'عرض الرمز البريدي', 'All trades':'كل المجالات',
+    'Summary by trade':'ملخص حسب المجال', 'Bids':'العروض', 'Lowest':'الأدنى', 'Median':'الوسيط', 'Highest':'الأعلى',
+    'Contractor':'المقاول', 'Nothing to show for these filters.':'لا شيء لعرضه بهذه الفلاتر.', 'No bids yet. Add the first one above.':'لا توجد عروض بعد. أضف الأول أعلاه.',
+    'Roofing':'الأسقف', 'HVAC':'التكييف والتدفئة', 'Plumbing':'السباكة', 'Electrical':'الكهرباء', 'Paint':'الدهان', 'Flooring':'الأرضيات',
+    'Drywall':'الجبس', 'Foundation':'الأساسات', 'Windows and doors':'النوافذ والأبواب', 'Appliances':'الأجهزة', 'Landscaping':'تنسيق الحدائق'
+  });
+})();
