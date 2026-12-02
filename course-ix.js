@@ -62,6 +62,8 @@
     return esc(s).replace(/\[\[([^\]]+?)::([^\]]+?)\]\]/g, (m, a, b) => dot(a.trim(), b.trim()))
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g, '$1<em>$2</em>');
   }
+  // text inside a button (card, tab, choice, point): a dotted word there is shown as the word only, never a button in a button
+  const lab = t => inl(flat(t));
   // dotted words in text that is already HTML (a rendered lesson): only between tags, never inside one
   function dots(html){
     if (String(html).indexOf('[[') < 0) return html;
@@ -103,7 +105,7 @@
     flip(title, lines, L){
       const cards = lines.map(cells).filter(c => c.length > 1 && c[0] && c[1]);
       return shell('flip', title, L, '<p class="ix-meta">' + esc(L.tapCards) + '</p><div class="ix-cards">' + cards.map(c =>
-        '<button type="button" class="ix-card" aria-pressed="false"><span class="ix-f"><b>' + inl(c[0]) + '</b><small>' + esc(L.tapFlip) + '</small></span><span class="ix-b"><b class="ix-bt">' + inl(c[0]) + '</b>' + inl(c.slice(1).join(' | ')) + '</span></button>').join('') + '</div>');
+        '<button type="button" class="ix-card" aria-pressed="false"><span class="ix-f"><b>' + lab(c[0]) + '</b><small>' + esc(L.tapFlip) + '</small></span><span class="ix-b"><b class="ix-bt">' + lab(c[0]) + '</b>' + lab(c.slice(1).join(' | ')) + '</span></button>').join('') + '</div>');
     },
     steps(title, lines, L){
       const st = sections(lines), n = st.length, id = nid();
@@ -116,7 +118,7 @@
     tabs(title, lines, L){
       const st = sections(lines), id = nid();
       return shell('tabs', title, L, '<div class="ix-tablist" role="tablist">' + st.map((s, i) =>
-        '<button type="button" role="tab" id="' + id + 't' + i + '" aria-controls="' + id + 'p' + i + '" aria-selected="' + (i ? 'false' : 'true') + '" tabindex="' + (i ? -1 : 0) + '">' + inl(s.h) + '</button>').join('') + '</div>' +
+        '<button type="button" role="tab" id="' + id + 't' + i + '" aria-controls="' + id + 'p' + i + '" aria-selected="' + (i ? 'false' : 'true') + '" tabindex="' + (i ? -1 : 0) + '">' + lab(s.h) + '</button>').join('') + '</div>' +
         st.map((s, i) => '<section class="ix-tabp" role="tabpanel" id="' + id + 'p' + i + '" aria-labelledby="' + id + 't' + i + '"' + (i ? ' hidden' : '') + '><h4 class="ix-ponly">' + inl(s.h) + '</h4>' + paras(s.body) + '</section>').join(''));
     },
     reveal(title, lines, L){
@@ -138,14 +140,14 @@
       });
       const body = nodes.map((n, i) => '<section class="ix-node" data-id="' + esc(n.id) + '"' + (i ? ' hidden' : '') + '>' + paras(n.text) +
         '<p class="ix-meta">' + esc(L.pick) + '</p><div class="ix-opts">' + n.ch.map((c, k) =>
-          '<button type="button" class="ix-opt" data-k="' + k + '"' + (c.to ? ' data-to="' + esc(c.to) + '"' : ' data-end="' + (c.end || 'ok') + '"') + '>' + inl(c.t) + '</button>').join('') + '</div>' +
+          '<button type="button" class="ix-opt" data-k="' + k + '"' + (c.to ? ' data-to="' + esc(c.to) + '"' : ' data-end="' + (c.end || 'ok') + '"') + '>' + lab(c.t) + '</button>').join('') + '</div>' +
         n.ch.map((c, k) => c.to ? '' : '<div class="ix-out ' + (c.end || 'ok') + '" data-k="' + k + '" hidden><b>' + esc(L[c.end || 'ok']) + '</b> ' + inl(c.why) + '</div>').join('') + '</section>').join('');
       return shell('scenario', title, L, '<div class="ix-path">' + body + '</div><div class="ix-row" hidden><button type="button" class="ix-btn ghost ix-again">' + esc(L.again) + '</button></div>');
     },
     hotspots(title, lines, L){
       const pts = lines.map(cells).filter(c => c.length > 1 && c[0]);
       return shell('hotspots', title, L, '<div class="ix-route" role="list">' + pts.map((c, i) =>
-        '<div role="listitem"><button type="button" class="ix-spot" data-i="' + i + '" aria-expanded="false"><span class="ix-pin">' + (i + 1) + '</span><span class="ix-lab">' + inl(c[0]) + '</span></button></div>').join('') + '</div>' +
+        '<div role="listitem"><button type="button" class="ix-spot" data-i="' + i + '" aria-expanded="false"><span class="ix-pin">' + (i + 1) + '</span><span class="ix-lab">' + lab(c[0]) + '</span></button></div>').join('') + '</div>' +
         panel(L, pts.length) + pts.map((c, i) => tipSrc(i, '<b>' + inl(c[0]) + '</b> ' + inl(c.slice(1).join(' | ')))).join(''));
     },
     split(title, lines, L){
@@ -166,8 +168,8 @@
       const rects = seg.map((s, i) => { const w = Math.max(0, s.v) / total * W, r = '<rect class="ix-seg ix-r-' + s.role + '" data-i="' + i + '" x="' + x.toFixed(1) + '" y="0" width="' + w.toFixed(1) + '" height="40"/>'; x += w; return r; }).join('') +
         (x < W - .5 ? '<rect class="ix-seg ix-r-rest" x="' + x.toFixed(1) + '" y="0" width="' + (W - x).toFixed(1) + '" height="40"/>' : '') +
         marks.filter(m => isFinite(m.v)).map(m => '<line class="ix-mark" x1="' + (m.v / total * W).toFixed(1) + '" x2="' + (m.v / total * W).toFixed(1) + '" y1="-6" y2="46"/>').join('');
-      const items = seg.map((s, i) => ({ html:'<span class="ix-sw ix-r-' + s.role + '"></span><span class="ix-lab">' + inl(s.t) + '</span><b class="ix-v">' + esc(fmt(s.v, unit)) + '</b>', tip:'<b>' + inl(s.t) + ', ' + esc(fmt(s.v, unit)) + '.</b> ' + inl(s.why) }))
-        .concat(marks.map(m => ({ html:'<span class="ix-sw ix-mk"></span><span class="ix-lab">' + inl(m.t) + '</span><b class="ix-v">' + esc(fmt(m.v, unit)) + '</b>', tip:'<b>' + inl(m.t) + ', ' + esc(fmt(m.v, unit)) + '.</b> ' + inl(m.why) })));
+      const items = seg.map((s, i) => ({ html:'<span class="ix-sw ix-r-' + s.role + '"></span><span class="ix-lab">' + lab(s.t) + '</span><b class="ix-v">' + esc(fmt(s.v, unit)) + '</b>', tip:'<b>' + inl(s.t) + ', ' + esc(fmt(s.v, unit)) + '.</b> ' + inl(s.why) }))
+        .concat(marks.map(m => ({ html:'<span class="ix-sw ix-mk"></span><span class="ix-lab">' + lab(m.t) + '</span><b class="ix-v">' + esc(fmt(m.v, unit)) + '</b>', tip:'<b>' + inl(m.t) + ', ' + esc(fmt(m.v, unit)) + '.</b> ' + inl(m.why) })));
       return shell('split', title, L, '<div class="ix-barwrap"><svg class="ix-bar" viewBox="0 -8 1000 56" preserveAspectRatio="none" role="img" aria-label="' + esc(seg.map(s => s.t + ' ' + fmt(s.v, unit)).join(', ')) + '">' + rects + '</svg>' +
         '<div class="ix-total"><span>0</span><span>' + inl(totalLab) + ' ' + esc(fmt(total, unit)) + '</span></div></div>' +
         '<div class="ix-legend" role="list">' + items.map((it, i) => '<div role="listitem"><button type="button" class="ix-spot" data-i="' + i + '" aria-expanded="false">' + it.html + '</button></div>').join('') + '</div>' +
@@ -185,7 +187,7 @@
         // a block under 30 minutes is too thin for its own dot; its legend row still opens it
         return '<path class="ix-arc ix-c' + (i % 6) + '" d="' + arc(b.a, b.b, 72, 110) + '"/>' + (d < .5 ? '' : '<g class="ix-spot ix-svgdot" data-i="' + i + '" role="button" tabindex="0" aria-label="' + esc(b.span + ', ' + b.t) + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11"/><text x="' + x.toFixed(1) + '" y="' + (y + 4.5).toFixed(1) + '" text-anchor="middle">' + (i + 1) + '</text></g>'); }).join('');
       return shell('clock', title, L, '<div class="ix-clockwrap"><svg class="ix-face-svg" viewBox="0 0 320 320" role="img" aria-label="' + esc(title || L.clock) + '">' + face + arcs + '<circle class="ix-hub" cx="160" cy="160" r="5"/></svg>' +
-        '<div class="ix-legend" role="list">' + bl.map((b, i) => '<div role="listitem"><button type="button" class="ix-spot" data-i="' + i + '" aria-expanded="false"><span class="ix-sw ix-c' + (i % 6) + '">' + (i + 1) + '</span><span class="ix-tm">' + esc(b.span) + '</span><span class="ix-lab">' + inl(b.t) + '</span></button></div>').join('') + '</div></div>' +
+        '<div class="ix-legend" role="list">' + bl.map((b, i) => '<div role="listitem"><button type="button" class="ix-spot" data-i="' + i + '" aria-expanded="false"><span class="ix-sw ix-c' + (i % 6) + '">' + (i + 1) + '</span><span class="ix-tm">' + esc(b.span) + '</span><span class="ix-lab">' + lab(b.t) + '</span></button></div>').join('') + '</div></div>' +
         panel(L, bl.length) + bl.map((b, i) => tipSrc(i, '<b>' + esc(b.span) + ', ' + inl(b.t) + '.</b> ' + inl(b.why))).join(''));
     },
     kpi(title, lines, L){
@@ -230,7 +232,11 @@
 
   // ---------- finding blocks in lesson text ----------
   const OPEN = /^[ \t]*:::[ \t]*([a-z]+)\b[ \t]*(.*?)[ \t]*$/i, CLOSE = /^[ \t]*:::[ \t]*$/;
-  function parts(src){
+  const ENT = { amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ', '#39':"'" };
+  const untag = t => String(t).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&(#\d+|#x[0-9a-f]+|\w+);/gi, (m, k) => k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : +k.slice(1)) : ENT[k.toLowerCase()] != null ? ENT[k.toLowerCase()] : m);
+  // html: the lesson is HTML (Learning Hub, Psychology), so a block's own lines are read as plain text
+  function parts(src, html){
+    if (html) src = String(src == null ? '' : src).replace(/<p>\s*(:::[^<]*)<\/p>/g, '\n$1\n');
     const lines = String(src == null ? '' : src).replace(/\r/g, '').split('\n'), out = []; let buf = [];
     for (let i = 0; i < lines.length; i++) {
       const m = lines[i].match(OPEN), kind = m && KIND[m[1].toLowerCase()];
@@ -238,7 +244,7 @@
       if (kind) for (let k = i + 1; k < lines.length; k++) { if (CLOSE.test(lines[k])) { j = k; break; } if (OPEN.test(lines[k]) && KIND[(lines[k].match(OPEN)[1] || '').toLowerCase()]) break; }
       if (!kind || j < 0) { buf.push(lines[i]); continue; }
       if (buf.length) { out.push({ text:buf.join('\n') }); buf = []; }
-      out.push({ kind, title:m[2], lines:lines.slice(i + 1, j) });
+      out.push(html ? { kind, title:untag(m[2]), lines:lines.slice(i + 1, j).map(untag) } : { kind, title:m[2], lines:lines.slice(i + 1, j) });
       i = j;
     }
     if (buf.length) out.push({ text:buf.join('\n') });
@@ -251,13 +257,17 @@
   }
   // Markdown lessons (Acquisitions): text between blocks goes through the course's own Markdown renderer
   function render(md, mdRender){
-    return parts(md).map(p => p.kind ? block(p) : dots(mdRender(p.text))).join('\n');
+    const ps = parts(md), bl = [];
+    if (!ps.some(p => p.kind)) return dots(mdRender(md));
+    const tok = i => 'IXBLOCK' + i + 'IXEND';
+    const html = dots(mdRender(ps.map(p => p.kind ? '\n\n' + tok(bl.push(block(p)) - 1) + '\n\n' : p.text).join('\n')));
+    return html.replace(/<p[^>]*>\s*IXBLOCK(\d+)IXEND\s*<\/p>/g, (m, i) => bl[+i]).replace(/IXBLOCK(\d+)IXEND/g, (m, i) => bl[+i]);
   }
   // HTML lessons (Learning Hub, Psychology): marker lines sit between the HTML on their own lines
   function expand(html){
     const s = String(html == null ? '' : html);
     if (s.indexOf(':::') < 0) return dots(s);
-    return parts(s.replace(/<p>\s*(:::[^<]*)<\/p>/g, '\n$1\n')).map(p => p.kind ? block(p) : dots(p.text)).join('\n');
+    return parts(s, true).map(p => p.kind ? block(p) : dots(p.text)).join('\n');
   }
   const has = s => /(^|\n)[ \t]*:::[ \t]*[a-z]/i.test(String(s || '')) || String(s || '').indexOf('[[') >= 0;
 
@@ -294,17 +304,18 @@
   // { html:true } for HTML lessons: each sentence group comes back as its own <p>, so an HTML-reading narrator keeps it
   function speak(src, o){
     const html = o && o.html;
-    return parts(html ? String(src || '').replace(/<p>\s*(:::[^<]*)<\/p>/g, '\n$1\n') : src)
+    return parts(src, html)
       .map(p => !p.kind ? flat(p.text) : html ? says(p).split('\n\n').map(s => /^\*\*[^*]+\*\*$/.test(s) ? '<h3>' + esc(s.slice(2, -2)) + '</h3>' : '<p>' + esc(s) + '</p>').join('') : says(p)).join('\n\n');
   }
-  function plain(src){ return speak(src); }
+  // search text: HTML lessons read in HTML mode, and block titles without their ** marks
+  function plain(src){ src = String(src || ''); return speak(src, { html:/<[a-z][^>]*>/i.test(src) }).replace(/\*\*([^*]+)\*\*/g, '$1'); }
 
   // ---------- interaction (one delegated listener per root) ----------
   const LANG = el => { const b = el.closest('.ix'); return b && b.getAttribute('lang') === 'ar' ? S.ar : S.en; };
-  function closeTips(except){ document.querySelectorAll('.ix-dw[aria-expanded="true"]').forEach(b => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
+  function closeTips(except, doc){ (doc || document).querySelectorAll('.ix-dw[aria-expanded="true"]').forEach(b => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
   function step(box, i){
     const st = box.querySelectorAll('.ix-step'), n = st.length, L = LANG(box);
-    i = Math.max(0, Math.min(n - 1, i)); box.dataset.at = i;
+    i = Math.max(0, Math.min(n - 1, i)); box.dataset.at = i; box.classList.remove('done');
     st.forEach((s, k) => { s.hidden = k !== i; });
     box.querySelectorAll('.ix-dot').forEach((d, k) => { d.classList.toggle('on', k === i); d.classList.toggle('past', k < i); if (k === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     box.querySelector('.ix-prev').disabled = i === 0;
@@ -332,7 +343,8 @@
     node.querySelectorAll('.ix-opt').forEach(o => { o.disabled = true; o.classList.toggle('picked', o === btn); });
     if (btn.dataset.to) {
       const nx = path.querySelector('.ix-node[data-id="' + CSS.escape(btn.dataset.to) + '"]');
-      if (nx) { path.appendChild(nx); nx.hidden = false; nx.querySelectorAll('.ix-opt').forEach(o => { o.disabled = false; o.classList.remove('picked'); }); nx.querySelectorAll('.ix-out').forEach(o => { o.hidden = true; }); }
+      if (!nx) { box.querySelector('.ix-row').hidden = false; return; }
+      { path.appendChild(nx); nx.hidden = false; nx.querySelectorAll('.ix-opt').forEach(o => { o.disabled = false; o.classList.remove('picked'); }); nx.querySelectorAll('.ix-out').forEach(o => { o.hidden = true; }); }
     } else {
       const out = node.querySelector('.ix-out[data-k="' + btn.dataset.k + '"]'); if (out) out.hidden = false;
       btn.classList.add(btn.dataset.end);
@@ -359,8 +371,8 @@
     root.addEventListener('click', e => {
       const t = e.target, q = sel => t.closest && t.closest(sel);
       let b;
-      if ((b = q('.ix-dw'))) { const on = b.getAttribute('aria-expanded') !== 'true'; closeTips(b); b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; return; }
-      if (!q('.ix-tip')) closeTips();
+      if ((b = q('.ix-dw'))) { const on = b.getAttribute('aria-expanded') !== 'true'; closeTips(b, root.ownerDocument); b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; return; }
+      if (!q('.ix-tip')) closeTips(null, root.ownerDocument);
       if ((b = q('.ix-card'))) { const on = b.classList.toggle('flipped'); b.setAttribute('aria-pressed', on); b.classList.add('seen'); return; }
       if ((b = q('.ix-steps .ix-dot'))) return step(b.closest('.ix'), +b.dataset.go);
       if ((b = q('.ix-steps .ix-prev'))) { const box = b.closest('.ix'); return step(box, (+box.dataset.at || 0) - 1); }
@@ -375,7 +387,7 @@
     });
     root.addEventListener('keydown', e => {
       const t = e.target;
-      if (e.key === 'Escape') { closeTips(); return; }
+      if (e.key === 'Escape') { closeTips(null, root.ownerDocument); return; }
       if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('.ix [role="button"]:not(button)')) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles:true })); return; }   // SVG points have no .click()
       if (t.matches && t.matches('.ix-tabs [role="tab"]') && /^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) {
         const all = [...t.parentNode.querySelectorAll('[role="tab"]')], rtl = getComputedStyle(t).direction === 'rtl';

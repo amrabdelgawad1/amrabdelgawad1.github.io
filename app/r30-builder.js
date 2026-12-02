@@ -301,7 +301,7 @@
           html:'<div class="cp" id="cp"><div class="cp-body"><main class="cp-main" id="cpMain"><div class="cp-wrap"><span class="cp-kick">' + esc((lang === 'ar' ? 'الجزء ' : 'Part ') + w.en.n + '.' + key) + '</span><h1 class="cp-h1">' + esc(p.t || '') + '</h1>' +
             '<article class="cp-card cp-lesson"><div class="cp-page">' + (p.s || []).map(s => '<section class="cp-sec"><h3>' + esc(s.h || '') + ' ' + src(s.src) + '</h3>' + IXE(s.b || '') + '</section>').join('') +
             '<section class="cp-box case"><span class="cp-kick">' + (lang === 'ar' ? 'مثال' : 'Example') + '</span>' + IXE(p.ex || '') + '</section>' +
-            (p.b2b ? '<section class="cp-box"><span class="cp-kick">B2B</span>' + p.b2b + '</section>' : '') +
+            (p.b2b ? '<section class="cp-box"><span class="cp-kick">B2B</span>' + IXE(p.b2b) + '</section>' : '') +
             ((p.terms || []).length ? '<section class="cp-sec"><h3>' + (lang === 'ar' ? 'المصطلحات' : 'Terms') + '</h3><dl class="cp-terms">' + p.terms.map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('') + '</dl></section>' : '') +
             '</div></article></div></main></div></div>' };
       },
