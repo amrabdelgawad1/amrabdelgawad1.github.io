@@ -267,7 +267,7 @@
     function drawRules(){ const b = $('llRules'); if (b) b.innerHTML = rulesCard(); }
     const stacked2 = () => Object.values(counts).reduce((a, c) => a + (+c.stack2 || 0), 0);
     function stackCard(){
-      return card('Stacked leads', stacked2() ? plural(stacked2(), 'row') + ' on 2+ lists' : 'None yet',
+      return card('Stacked leads', stacked2() ? num(stacked2()) + ' leads on 2+ lists' : 'None yet',
         '<div class="px-form r17-row">' + f('On at least', '<select id="stMin">' + opt('2', '2 lists') + opt('3', '3 lists') + opt('4', '4 lists') + '</select>') +
         f('List', '<select id="stList">' + opt('', 'All lists') + lists.map(l => opt(l.id, l.name)).join('') + '</select>') + '</div>' +
         '<div class="px-tools"><button type="button" class="p-btn is-ghost" data-stackgo>Show stacked leads</button><button type="button" class="p-btn is-ghost" data-stackcsv>Download CSV</button><span class="p-hint" id="llStackMsg" role="status"></span></div>' +
@@ -391,7 +391,7 @@
         const patch = { [k]:v }; if (k === 'skip_status' && v === 'sent' && !l.skip_sent_on) patch.skip_sent_on = PX.isoDay(new Date()); if (k === 'skip_status' && v === 'back' && !l.skip_back_on) patch.skip_back_on = PX.isoDay(new Date());
         const had = !!l.skip_cash_entry_id, x = await patchList(l, patch); if (!x) return;
         const cash = k === 'skip_cost' || patch.skip_sent_on || patch.skip_back_on || k === 'skip_vendor';
-        say('llm' + id, 'Saved.' + (cash && x.skip_cash_entry_id ? ' The Cash expense is ' + (had ? 'updated.' : 'added.') : cash && had && !x.skip_cash_entry_id ? ' The Cash expense is removed.' : ''));
+        say('llm' + id, cash && x.skip_cash_entry_id ? (had ? 'Saved. The Cash expense is updated.' : 'Saved. The Cash expense is added.') : cash && had && !x.skip_cash_entry_id ? 'Saved. The Cash expense is removed.' : 'Saved.');
         say('llcash' + id, cashLine(l)); if (patch.skip_sent_on || patch.skip_back_on) { drawLists(); }
         return; }
       const up = t.closest('[data-skipup]');
