@@ -49,7 +49,7 @@
   let modsCache = null;
   async function modules(){
     if (modsCache) return modsCache;
-    const r = await safe(db().from('course_modules').select('id,number,title:content->>title').order('number'));
+    const r = await safe(db().rpc('hire_module_list'));   // course_modules has no read policy
     modsCache = r.data || []; return modsCache;
   }
   const companyName = id => ((T().companies || []).find(c => c.id === id) || {}).name || '';
