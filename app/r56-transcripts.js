@@ -79,7 +79,13 @@
       const st = STATUS[t.status] || [t.status, 'plain'];
       const words = S.q ? S.q.toLowerCase().split(/\s+/).filter(w => w.length > 1) : [];
       let hit = '';
-      if (words.length && t.text) { const i = t.text.toLowerCase().indexOf(words[0]); if (i >= 0) hit = '<p class="r56-hit">…' + mark(t.text.slice(Math.max(0, i - 60), i + 120), words) + '…</p>'; }
+      if (words.length && t.text) {
+        // the whole phrase first, then the longest word as a whole word (so 'all' does not match inside 'call')
+        const low = t.text.toLowerCase(), whole = words.join(' '), longest = words.slice().sort((a, b) => b.length - a.length)[0];
+        let i = low.indexOf(whole);
+        if (i < 0) { const m = new RegExp('\\b' + longest.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').exec(low); i = m ? m.index : low.indexOf(longest); }
+        if (i >= 0) hit = '<p class="r56-hit">…' + mark(t.text.slice(Math.max(0, i - 60), i + 120), words) + '…</p>';
+      }
       return '<li class="r56-row' + (S.open === t.id ? ' on' : '') + '"><button type="button" class="r56-open" data-r56open="' + t.id + '"><b>' + mark(t.title, words) + '</b>' +
         '<small>' + esc(KIND[t.kind] || t.kind) + ' · ' + esc(when(t.created_at)) + (t.duration_s ? ' · ' + esc(clock(t.duration_s)) : '') + '</small></button>' +
         pill(st[0], st[1]) + hit + (S.open === t.id ? '<div class="r56-detail" id="r56D"><p class="p-hint">Loading…</p></div>' : '') + '</li>';

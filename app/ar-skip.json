@@ -403,6 +403,10 @@
   "Offer letter - {} - {}.docx",
   "Offer letter template.docx",
   "Offer letter.docx",
-  "p-card r52-gate"
+  "p-card r52-gate",
+  "llm{} leads given to reps.",
+  "mvFrom{}",
+  "mvTo{}",
+  "llm{} leads moved to {}."
  ]
 }
