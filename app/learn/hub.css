@@ -145,3 +145,8 @@ a.lh-course:hover .lh-go{ filter:brightness(1.08); }
 .lh-step-body small{ opacity:.75; }
 .lh-step-state{ font-size:14px; white-space:nowrap; }
 .lh-step-state a{ min-height:44px; display:inline-flex; align-items:center; }
+
+/* Round 53: the resume row fits a 375 px screen (its long title shrinks and ellipses) */
+.lh-res{ min-width:0; max-width:100%; box-sizing:border-box; }
+.lh-res-t{ min-width:0; flex:1 1 0; }
+.lh-res-t small, .lh-res-t b{ display:block; }
