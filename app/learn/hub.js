@@ -174,6 +174,27 @@
       review = (a.data.cards || []).length + Math.min(20, (b && !b.error && b.count) || 0); draw();
     });
   }
+  // Round 53 (E4): learning paths, the order to take the courses in. A step with no course yet says Material coming.
+  const PATHS = [{ name:'Cold caller, lead manager, acquisitions', blurb:'Start on the phone, then run the lead list, then take deals from first call to signed contract.',
+    steps:[{ name:'Cold caller', course:null, blurb:'Calls, scripts and objections' }, { name:'Lead manager', course:null, blurb:'Running the lead list and follow-ups' }, { name:'Acquisitions', course:'acq', blurb:'From first call to signed contract' }] }];
+  function pathHtml(){
+    return PATHS.map(p => {
+      let next = true;
+      const steps = p.steps.map((s, i) => {
+        const c = s.course ? COURSES.find(x => x.id === s.course) : null, ok = c && canOpen(c), pr = c && prog[c.id];
+        const total = pr && pr.total || (c && c.modules) || 0, done = pr ? pr.done : 0;
+        const fin = !!c && ok && total > 0 && done >= total;
+        const state = !c ? 'Material coming' : !ok ? 'Locked' : fin ? 'Done' : done ? 'In progress' : 'Not started';
+        const cur = !fin && next; if (!fin) next = false;
+        const pct = total ? Math.round(done / total * 100) : 0;
+        return `<li class="lh-step${fin ? ' is-done' : ''}${cur ? ' is-next' : ''}"><span class="lh-step-n">${i + 1}</span>
+          <span class="lh-step-body"><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small>${ok && total ? `<span class="cp-bar"><i style="width:${pct}%"></i></span>` : ''}</span>
+          <span class="lh-step-state">${ok && c ? `<a href="/app/#coursehome/${c.id}">${state}</a>` : state}</span></li>`;
+      }).join('');
+      return `<section class="lh-path" aria-label="${esc(p.name)}"><span class="cp-kick">Learning path</span><h2 class="lh-h2">${esc(p.name)}</h2><p class="lh-sub">${esc(p.blurb)}</p><ol class="lh-steps">${steps}</ol></section>`;
+    }).join('');
+  }
+
   function draw(){
     const mine = COURSES.filter(canOpen).length;
     $('lhMain').innerHTML = `<div class="lh-wrap">
@@ -184,6 +205,7 @@
       </section>
       ${resumeHtml()}
       <section class="lh-grid" aria-label="Courses">${COURSES.map(card).join('')}</section>
+      ${pathHtml()}
       ${mine ? `<section aria-label="Daily review"><div class="lh-tools">
           <a class="lh-tool" href="/app/#daily"><span class="lh-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg></span>
             <span><b>Daily review</b><small>${review == null ? 'Questions you missed come back until they stick' : review ? review + ' card' + (review === 1 ? '' : 's') + ' today · about ' + Math.max(1, Math.round(review / 2)) + ' min' : 'Nothing due today'}</small></span>${review ? `<span class="lh-count">${review} today</span>` : ''}</a>
