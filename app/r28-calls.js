@@ -318,7 +318,7 @@
       if (TALKED.has(o)) await logTap('conversation', S.list.id);
       if (o === 'Appointment set') await logTap('appointment', S.list.id);
       const off = body.querySelector('[data-r28offer]'); if (off && off.checked) await logTap('offer', S.list.id);
-      S.done++; S.msg = 'Saved: ' + o + '.' + (S.retiredNote || ''); S.retiredNote = '';
+      S.done++; S.msg = S.retiredNote ? S.retiredNote.trim() : 'Saved: ' + o + '.'; S.retiredNote = '';
       next();
     }
     // L1: after the dialer, the outcome buttons open for that lead
