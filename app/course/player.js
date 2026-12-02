@@ -228,12 +228,12 @@
       <div class="cp-tools"><span class="cp-meta"><span>${t('checked', done, p.q.length)}</span>${s.got ? '<span class="chip b">' + t('gotIt') + '</span>' : ''}</span></div>
       <article class="cp-card cp-lesson"><div class="cp-page">
         ${p.s.map((x, j) => `<section class="cp-sec" data-a="s${j}"><h3>${esc(x.h)} ${srcChips(x.src)}</h3>${x.b}</section>`).join('')}
-        <section class="cp-box case" data-a="ex"><span class="cp-kick">${t('caseBox')}</span>${p.ex}</section>
+        ${p.ex ? `<section class="cp-box case" data-a="ex"><span class="cp-kick">${t('caseBox')}</span>${p.ex}</section>` : ''}
         ${p.b2b ? `<section class="cp-box" data-a="b2b"><span class="cp-kick">${t('b2bBox')}</span>${p.b2b}</section>` : ''}
         <section class="cp-sec" data-a="terms"><h3>${t('terms')}</h3><dl class="cp-terms">${p.terms.map(([a, b], j) => `<dt data-a="t${j}">${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></section>
       </div></article>
-      <section class="cp-qs"><div class="cp-qhead" data-a="qs"><h2>${t('pbH')}</h2><span class="cp-meta">${t('pbBlurb', p.q.length)}</span></div>
-        <div class="cp-filter" role="group" aria-label="${esc(t('showQs'))}">${[['all', t('all'), p.q.length, done], ['b', t('lv').b, cnt('b'), doneL('b')], ['a', t('lv').a, cnt('a'), doneL('a')], ['t', t('lv').t, cnt('t'), doneL('t')]].map(([k, l, n, d]) => `<button type="button" data-lv="${k}" aria-pressed="${k === 'all'}">${l} <small>${d}/${n}</small></button>`).join('')}</div>${qs}</section>
+      ${p.q.length ? '' : '<!--'}<section class="cp-qs"><div class="cp-qhead" data-a="qs"><h2>${t('pbH')}</h2><span class="cp-meta">${t('pbBlurb', p.q.length)}</span></div>
+        <div class="cp-filter" role="group" aria-label="${esc(t('showQs'))}">${[['all', t('all'), p.q.length, done], ['b', t('lv').b, cnt('b'), doneL('b')], ['a', t('lv').a, cnt('a'), doneL('a')], ['t', t('lv').t, cnt('t'), doneL('t')]].map(([k, l, n, d]) => `<button type="button" data-lv="${k}" aria-pressed="${k === 'all'}">${l} <small>${d}/${n}</small></button>`).join('')}</div>${qs}</section>${p.q.length ? '' : '-->'}
       ${foot(m, String(i + 1))}</div>`;
   }
 
@@ -330,9 +330,9 @@
       <span class="pbar"><i style="width:${Math.round(i / m.quiz.length * 100)}%"></i></span>
       <h2>${esc(q.q)}</h2>${multi ? '<span class="chip a" style="justify-self:start">' + t('pickAll') + '</span>' : ''}
       <div class="cp-opts" role="${multi ? 'group' : 'radiogroup'}">${order.map(j => {
-        const sel = pick.includes(j), cls = shown ? (right.has(j) ? ' right' : sel ? ' wrong' : '') : sel ? ' sel' : '';
+        const sel = pick.includes(j), cls = shown ? (C.hideRight ? (sel ? (right.has(j) ? ' right' : ' wrong') : '') : right.has(j) ? ' right' : sel ? ' wrong' : '') : sel ? ' sel' : '';
         return `<label class="cp-opt${cls}${shown ? ' locked' : ''}"><input type="${multi ? 'checkbox' : 'radio'}" name="qo" value="${j}"${sel ? ' checked' : ''}${shown ? ' disabled' : ''}><span>${esc(q.o[j])}</span></label>`; }).join('')}</div>
-      ${shown ? `<div class="cp-verdict ${ok ? 'ok' : 'no'}"><b>${ok ? t('correct') : t('notQuite')}</b><p>${ok ? '' : t('rightAns') + esc(q.c.map(x => q.o[x]).join(' + ')) + '. '}${esc(q.why)}</p></div>
+      ${shown ? `<div class="cp-verdict ${ok ? 'ok' : 'no'}"><b>${ok ? t('correct') : t('notQuite')}</b><p>${ok || C.hideRight ? '' : t('rightAns') + esc(q.c.map(x => q.o[x]).join(' + ')) + '. '}${!ok && C.hideRight ? esc(t('wrongWhy')) : esc(q.why)}</p></div>
         <button class="btn" type="button" data-qnext>${i + 1 < m.quiz.length ? t('nextQ') : t('seeRes')}</button>`
       : `<button class="btn" type="button" data-qsubmit${pick.length ? '' : ' disabled'}>${t('submitAns')}</button>`}</div></div>`;
   }

@@ -10,6 +10,7 @@ window.DSP_COURSE = {
   access:"dsp",   // the course switch in Invite and access, and its folder in the course-content bucket
   path:"/app/dispo/",
   noAr:true,      // English only for now
+  hideRight:true, // checkpoint: show right or wrong and why, never the right option (same rule as the Acquisitions Playbook)
   sub:"Sell the contract acq signed: from the handoff to a funded closing, with buyers who trust your numbers.",
   stages:["The dispo seat and your buyers","Launching and selling the deal","Closing, saving and other exits"],
   plan:[
@@ -34,7 +35,9 @@ window.DSP_COURSE = {
     caseKick:"The deals you’ll work on", b2bCase:"Second case:", caseBox:"Worked examples", b2bBox:"Case B",
     rebuilt:"Coming soon", rebuiltNote:"This module is being written.",
     pbH:"Lesson quiz", pbBlurb:n => n + " questions on this lesson. Type the letter (A, B, C or D) or the answer in your own words, then check it.",
-    gl2:n => "<b>" + n + "</b> lesson quiz questions", gl3:"<b>1</b> written skill drill with what a good answer includes",
+    gl2:() => "A lesson quiz, practice drills and interactive pieces in every part",
+    partLine:m => "· " + m + " min", checked:() => "Interactive lesson",
+    wrongWhy:"Not this one. Look back at the lesson it comes from and think about why; you can retake the quiz.", gl3:"<b>1</b> written skill drill with what a good answer includes",
     asgItem:"Written skill drill", asgCrumb:"Skill drill", asgKick:n => "Module " + n + " · Written skill drill", asgTitleKick:n => "Module " + n + " written skill drill",
     asgFoot:n => n + " tasks · what a good answer includes, after you submit", key:"What a good answer includes",
     markSelfP:"Give each task up to 5 points against what a good answer includes. Your manager reviews it too.",
