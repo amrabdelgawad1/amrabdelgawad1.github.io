@@ -233,7 +233,8 @@
   // ---------- finding blocks in lesson text ----------
   const OPEN = /^[ \t]*:::[ \t]*([a-z]+)\b[ \t]*(.*?)[ \t]*$/i, CLOSE = /^[ \t]*:::[ \t]*$/;
   const ENT = { amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ', '#39':"'" };
-  const untag = t => String(t).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&(#\d+|#x[0-9a-f]+|\w+);/gi, (m, k) => k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : +k.slice(1)) : ENT[k.toLowerCase()] != null ? ENT[k.toLowerCase()] : m);
+  const cp = n => n > 0 && n <= 0x10FFFF ? String.fromCodePoint(n) : '';   // a bad number entity is dropped, never thrown
+  const untag = t => String(t).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&(#\d+|#x[0-9a-f]+|\w+);/gi, (m, k) => k[0] === '#' ? cp(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : +k.slice(1)) : ENT[k.toLowerCase()] != null ? ENT[k.toLowerCase()] : m);
   // html: the lesson is HTML (Learning Hub, Psychology), so a block's own lines are read as plain text
   function parts(src, html){
     if (html) src = String(src == null ? '' : src).replace(/<p>\s*(:::[^<]*)<\/p>/g, '\n$1\n');
@@ -367,6 +368,8 @@
     if (!root) return;
     prep(root);
     if (root.__ix) return; root.__ix = true;
+    const own = root.ownerDocument;   // the builder preview mounts a lesson inside a frame: close its tips on outside taps there too
+    if (own && own !== document && !own.__ix) { own.__ix = true; own.addEventListener('click', e => { if (!(e.target.closest && e.target.closest('.ix-dwrap'))) closeTips(null, own); }); }
     new MutationObserver(() => prep(root)).observe(root, { childList:true, subtree:true });
     root.addEventListener('click', e => {
       const t = e.target, q = sel => t.closest && t.closest(sel);
