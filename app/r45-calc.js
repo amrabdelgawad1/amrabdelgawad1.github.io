@@ -164,6 +164,7 @@
       return '<p class="p-hint">Your estimate of ' + usd(amt) + ' is ' + where + '.</p>';
     }
     function draw(){
+      const est = S.est;
       const inZip = S.zip && zipOk(S.zip) ? S.rows.filter(x => x.zip === S.zip) : S.rows;
       const trades = [...new Set(inZip.map(x => x.trade))].sort();
       const shown = (S.trade === 'all' ? inZip : inZip.filter(x => x.trade === S.trade));
