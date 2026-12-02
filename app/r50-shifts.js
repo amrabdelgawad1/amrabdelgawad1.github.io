@@ -28,7 +28,7 @@
   if (!document.getElementById('r50-css')) {
     const st = document.createElement('style'); st.id = 'r50-css';
     st.textContent = '.r50-faded{opacity:.45}.px-day.is-over{outline:2px dashed currentColor;outline-offset:-4px}.px-slot[draggable="true"]{cursor:grab}' +
-      '.r50-panels{display:grid;gap:12px}.r50-tight{max-width:9ch}.r50-note{white-space:pre-wrap}';
+      '.r50-panels{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;max-width:100%}.r50-panels>*{min-width:0;max-width:100%}.r50-tight{max-width:9ch}.r50-note{white-space:pre-wrap}';
     document.head.appendChild(st);
   }
 
