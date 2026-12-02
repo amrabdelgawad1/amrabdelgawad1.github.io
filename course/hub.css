@@ -163,7 +163,7 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus{ outline:none; }
   .cp-back{ padding:8px 9px; font-size:13px; }
 }
 @media (max-width:420px){
-  .cp-top{ gap:4px; padding:0 6px; }
+  .cp-top{ gap:2px; padding:0 6px; }
   .cp-brand{ display:none; }
   .cp-find input{ font-size:16px; }
 }
