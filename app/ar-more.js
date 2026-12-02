@@ -5348,3 +5348,17 @@
     'Couldn’t save the note.':'تعذّر حفظ الملاحظة.', 'The end is before the start.':'النهاية قبل البداية.', 'Pick the start and the end.':'اختر البداية والنهاية.'
   });
 })();
+
+// Round 53 (Dec 1 2026): learning paths on the Learning Hub (learn.js). Flashcards, highlights and glossary carry their own Arabic (course/study.js).
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+    'Learning path':'مسار تعلّم', 'Cold caller, lead manager, acquisitions':'المتصل البارد، ثم مدير العملاء المحتملين، ثم الاستحواذ',
+    'Start on the phone, then run the lead list, then take deals from first call to signed contract.':'ابدأ بالهاتف، ثم أدِر قائمة العملاء المحتملين، ثم تابع الصفقات من أول مكالمة حتى العقد الموقّع.',
+    'Cold caller':'المتصل البارد', 'Lead manager':'مدير العملاء المحتملين', 'Calls, scripts and objections':'المكالمات والنصوص والاعتراضات',
+    'Running the lead list and follow-ups':'إدارة قائمة العملاء المحتملين والمتابعات', 'From first call to signed contract':'من أول مكالمة حتى العقد الموقّع',
+    'Not started':'لم يبدأ', 'In progress':'قيد التقدم', 'Done':'تم'
+  });
+})();

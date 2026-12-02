@@ -157,6 +157,9 @@ function partThumb(m, p) {
   return mthumb({ kick: fmt(t('moduleN'), { n: m.num }) + ' · ' + partName(p), num: /^\d+$/.test(String(p.n)) ? m.num + '.' + p.n : '', title: L(p.title), foot: fmt(t('of'), { d: its.filter(function (x) { return itemDone(m, x); }).length, n: its.length }) });
 }
 
+/* ---------- study tools (course/study.js): flashcards and the glossary come from the course's terms ---------- */
+if (window.LH_STUDY) LH_STUDY.terms('psy', function (lg) { return (C.glossary || []).map(function (x) { return { term: lg === 'ar' && x.ar ? x.ar : x.en, def: (x.d && (x.d[lg] || x.d.en)) || '', where: '' }; }); });
+
 /* ---------- router ---------- */
 function go(h) { if (location.hash === h) render(); else location.hash = h; }
 window.addEventListener('hashchange', function () { Pad.close(); Find.close(); Ink.detach(); menu(false); render(); window.scrollTo(0, 0); });
@@ -169,6 +172,7 @@ function render() {
   side(m, it); topProg();
   if (parts[0] === 'review' || parts[0] === 'mistakes') return Rev.render(parts[0], parts[1] || '', parts[2] || '');
   if (parts[0] === 'glossary') return Find.glossary();
+  if ((parts[0] === 'cards' || parts[0] === 'notes') && window.LH_STUDY) { document.title = LH_STUDY.label(parts[0] === 'cards' ? 'cards' : 'notesH', lang) + ' · ' + L(C.title); return LH_STUDY.page(document.getElementById('cpMain'), parts[0], 'psy', lang); }
   if (parts[0] === 'tools' && window.LH_TOOLS) { document.title = LH_TOOLS.label(lang) + ' · ' + L(C.title); return LH_TOOLS.render(document.getElementById('cpMain'), { course: 'psy', lang: lang, path: parts.slice(1) }); }
   if (!m) return renderHome();
   if (!isOpen(m)) return renderLocked(m);
@@ -218,7 +222,7 @@ function renderHome() {
   var h = '<div class="cp-wrap"><section class="cp-hero"><span class="cp-thumb">' + mthumb({ kick: t('courseKick'), title: L(C.title), foot: fmt(t('homeFoot'), { n: C.modules.length }) }) + '</span>' +
     '<h1 class="cp-h1">' + esc(L(C.title)) + '</h1><p class="cp-sub">' + esc(L(C.desc)) + '</p>' +
     '<div class="row"><a class="btn" href="#/' + nx.id + '">' + esc(fmt(t(started ? 'contN' : 'startN'), { n: nx.num })) + '</a><span class="cp-meta"><span><b>' + C.modules.length + '</b> ' + esc(t('modulesL')) + '</span><span>' + esc(t('passMark')) + '</span></span></div>' +
-    '<div class="row">' + Rev.buttons('') + '<a class="btn ghost" href="#/glossary">' + esc(t('glossary')) + '</a>' + (window.LH_TOOLS ? '<a class="btn ghost" href="#/tools">' + esc(LH_TOOLS.label(lang)) + '</a>' : '') + '</div></section>';
+    '<div class="row">' + Rev.buttons('') + (window.LH_STUDY ? LH_STUDY.links('psy', lang) : '') + '<a class="btn ghost" href="#/glossary">' + esc(t('glossary')) + '</a>' + (window.LH_TOOLS ? '<a class="btn ghost" href="#/tools">' + esc(LH_TOOLS.label(lang)) + '</a>' : '') + '</div></section>';
   STAGES.forEach(function (list, si) {
     h += '<h2 class="cp-stagehead">' + esc(t('stage' + si)) + '</h2><div class="cp-grid">';
     list.forEach(function (n) {
@@ -282,6 +286,7 @@ function renderItem(m, it) {
     '<button class="fab' + (Pad.hasInk(m, it) ? ' has' : '') + '" id="fab" type="button" aria-label="' + esc(t('scratch')) + '">' + (PEN ? PEN.icons.pad : I.pen) + '<span class="lbl">' + esc(t('scratch')) + '</span><span class="dot"></span></button></div>';
   app.innerHTML = h;
   bindGo(); enhance(m, it);
+  if (window.LH_STUDY && !isQ) LH_STUDY.attach(document.getElementById('content'), m.id + '/' + it.id, 'psy', lang, L(m.title || '') + ' · ' + L(it.title));
   // Round 32 (I17): "Key idea" and example boxes fold away; open on the first visit, then each box keeps the learner's choice (synced)
   if (!isQ && window.LessonFold) { var fk = 'fold:' + m.id + ':' + it.id;
     window.LessonFold.apply(document.getElementById('content'), { lang: lang, get: function () { return Store.get(fk); },

@@ -145,3 +145,14 @@ html body .lh-page .lh-ltitle{ font-size:clamp(24px, 3.4vw, 30px); margin:0; }
 .lh-intro h3{ font-size:19px; margin:0 0 6px; }
 .lh-intro ol, .lh-intro ul{ margin:0; padding-left:20px; display:grid; gap:5px; }
 .lh-prev{ margin:-4px 0 0; } .lh-prev a{ color:var(--text); }
+
+/* Round 53 (E4): learning paths */
+.lh-path .lh-steps{ counter-reset:none; margin-top:12px; }
+.lh-step{ display:grid; grid-template-columns:36px 1fr auto; gap:12px; align-items:center; border:1px solid var(--border); padding:12px 14px; }
+.lh-step.is-next{ border-color:currentColor; }
+.lh-step.is-done .lh-step-n{ background:currentColor; }
+.lh-step-n{ width:36px; height:36px; border-radius:50%; border:1px solid currentColor; display:grid; place-items:center; font-weight:700; }
+.lh-step-body{ display:grid; gap:4px; min-width:0; }
+.lh-step-body small{ opacity:.75; }
+.lh-step-state{ font-size:14px; white-space:nowrap; }
+.lh-step-state a{ min-height:44px; display:inline-flex; align-items:center; }
