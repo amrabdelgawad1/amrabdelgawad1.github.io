@@ -5480,3 +5480,13 @@
   keys.forEach(k => out[k] = add[k]);
   Object.assign(L.AR, out);
 })();
+
+// Round 59 fix: the home team count reads "9 people on the team"; translate the whole phrase so "people" is not left in English.
+(function () {
+  const T = (window.AppLang && window.AppLang.TPL) ? window.AppLang.TPL : null;
+  const add = {
+    '{} people on the team': '{} أشخاص في الفريق',
+    '{} person on the team': '{} شخص في الفريق'
+  };
+  if (T) Object.keys(add).forEach(k => { if (!(k in T)) T[k] = add[k]; });
+})();
