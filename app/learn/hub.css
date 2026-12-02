@@ -133,6 +133,16 @@ a.lh-course:hover .lh-go{ filter:brightness(1.08); }
 .lh-cv-dsp .lh-cv-stat{ left:7%; bottom:8%; }
 .lh-cv-dsp .lh-cv-stat b{ font:400 clamp(24px, 9cqw, 34px)/.9 'Anton', Impact, sans-serif; color:#FFD400; }
 .lh-cv-dsp .lh-cv-stat i{ color:#B8D6CE; }
+.lh-cv-hts{ background:#1C1640; }
+.lh-cv-hts .lh-cv-bar{ background:linear-gradient(90deg,#8B7DFF,#2DD4BF); }
+.lh-cv-hts .lh-cv-disc{ right:-8%; top:50%; width:52%; aspect-ratio:1; transform:translateY(-50%); background:#28205A; }
+.lh-cv-hts .lh-cv-em{ right:2%; bottom:5%; width:54%; height:80%; }
+.lh-cv-hts .lh-cv-tag b{ background:#8B7DFF; color:#fff; }
+.lh-cv-hts .lh-cv-tag i{ color:#B9B2F0; }
+.lh-cv-hts .lh-cv-title{ max-width:46%; font:400 clamp(24px, 9.5cqw, 38px)/.95 'Anton', Impact, sans-serif; color:#F3F1FF; text-transform:uppercase; }
+.lh-cv-hts .lh-cv-stat{ left:7%; bottom:8%; }
+.lh-cv-hts .lh-cv-stat b{ font:400 clamp(24px, 9cqw, 34px)/.9 'Anton', Impact, sans-serif; color:#2DD4BF; }
+.lh-cv-hts .lh-cv-stat i{ color:#C9C3F2; }
 
 /* locked: same cover, dimmed, with the lock */
 .lh-cv.is-locked{ background-color:#2A2D34; }

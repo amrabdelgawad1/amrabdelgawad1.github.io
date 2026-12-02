@@ -7,7 +7,7 @@
 (function(){
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  const MKT = window.COURSE || {}, PSY = window.PSY_COURSE || {}, DSP = window.DSP_COURSE || {};
+  const MKT = window.COURSE || {}, PSY = window.PSY_COURSE || {}, DSP = window.DSP_COURSE || {}, HTS = window.HTS_COURSE || {};
 
   // Only the public facts live here (titles, blurbs, module counts). Lessons stay in the private storage bucket.
   const COURSES = [
@@ -22,7 +22,10 @@
       tags:['English and Arabic', 'Thought record', 'Goal planner'] },
     { id:'dsp', key:DSP.access || 'dsp', team:DSP.team !== false, letter:'D', title:'Real Estate Dispositions', href:DSP.path || '/app/dispo/', modules:(DSP.plan || []).length || 10,
       sub:'Sell the contract acquisitions signed: from the handoff to a funded closing, with buyers who trust your numbers.',
-      tags:['Module 1 open', 'Linda and Brenda cases'] }
+      tags:['Module 1 open', 'Linda and Brenda cases'] },
+    { id:'hts', key:HTS.access || 'hts', team:HTS.team !== false, letter:'H', title:'High-Ticket Sales', href:HTS.path || '/app/hts/', modules:(HTS.plan || []).length || 10,
+      sub:'Close big purchases honestly: coaching programs, software and done-for-you services, from the first question to a clear decision.',
+      tags:['Module 1 open', 'Coaching, SaaS and services'] }
   ];
 
   let db = null, uid = null, owner = false, asLearner = false;
@@ -92,7 +95,8 @@
     mkt:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><rect x="36" y="62" width="22" height="38" fill="#111"/><polygon points="58,62 138,28 138,134 58,100" fill="#E4007C" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M78 104L86 134H100L94 108" fill="#FFD400" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M154 60Q168 81 154 102M168 46Q190 81 168 116" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/></svg>',
     dsp:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#7FBFAE" stroke-width="2" stroke-dasharray="6 5"/><polygon points="40,80 100,30 160,80" fill="rgba(15,138,114,.25)" stroke="#3FD3B2" stroke-width="3" stroke-linejoin="round"/><rect x="54" y="80" width="92" height="66" fill="rgba(15,138,114,.12)" stroke="#3FD3B2" stroke-width="3"/><rect x="88" y="104" width="24" height="42" fill="none" stroke="#3FD3B2" stroke-width="3"/><g transform="rotate(-12 150 66)"><rect x="118" y="52" width="64" height="28" rx="4" fill="#FFD400"/><text x="150" y="72" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="18" fill="#0B2A24">SOLD</text></g></svg>'
   };
-  const CODE = { acq:'ACQ', psy:'PSY · EN / ع', mkt:'MKT', dsp:'DSP' };
+  EMBLEM.hts = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 146H192" stroke="#8C84D8" stroke-width="2" stroke-dasharray="6 5"/><path d="M40 132V96M70 132V78M100 132V58M130 132V40" stroke="#8B7DFF" stroke-width="14"/><path d="M34 84L72 60L100 70L150 30" stroke="#2DD4BF" stroke-width="4"/><path d="M136 28H152V44" stroke="#2DD4BF" stroke-width="4"/><g transform="rotate(-14 160 100)"><path d="M136 86H178L188 100L178 114H136Z" fill="#F59E0B" stroke="#1C1640" stroke-width="3"/><circle cx="146" cy="100" r="4" fill="#1C1640"/><text x="166" y="106" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="16" fill="#1C1640" stroke="none">$$$</text></g></svg>';
+  const CODE = { acq:'ACQ', psy:'PSY · EN / ع', mkt:'MKT', dsp:'DSP', hts:'HTS' };
   function art(c, locked, mods){
     return `<span class="lh-art lh-cv lh-cv-${c.id}${locked ? ' is-locked' : ''}" aria-hidden="true">
       <span class="lh-cv-bar"></span>${c.id === 'mkt' ? '<span class="lh-cv-dots"></span>' : '<span class="lh-cv-disc"></span>'}${EMBLEM[c.id] || ''}
@@ -106,7 +110,7 @@
   // Round 29 (E2): "Request access" sends Amr the same bell alert as before (request_course_access, once a day per course;
   // it also shows on his command center under Waiting for you). The card then shows when this person last asked
   // (my_course_requests). Nothing here changes who can open what: Amr still switches courses on in Invite and access.
-  const LABEL = { course:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy', dsp:'Real Estate Dispositions' };
+  const LABEL = { course:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy', dsp:'Real Estate Dispositions', hts:'High-Ticket Sales' };
   const labelOf = key => LABEL[key] || key.replace(/_/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
   const asked = {};   // label -> last time this person asked
   const fmtWhen = at => { if (window.PortalUI && window.PortalUI.when) return window.PortalUI.when(at, { zone:false });
@@ -259,7 +263,7 @@
     // The shared top bar (portal-shell.js): Apps menu and the person's name. "Back to app" moves into the Apps menu.
     if (window.PortalShell) window.PortalShell.start({ db, header:document.querySelector('.cp-top'), page:'learn', brand:document.querySelector('.cp-brand'),
       hide:[document.querySelector('.lh-back')],
-      test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : []) } : null });
+      test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : [], open.hts ? ['learn', 'hts'] : []) } : null });
     draw();                                         // show the cards at once, then fill in progress
     loadReview();
     await Promise.all([loadProgress(), owner ? loadOwner() : null, loadResume(), loadAsked()]).catch(() => {});
