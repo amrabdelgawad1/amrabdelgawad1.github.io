@@ -7,7 +7,7 @@
 (function(){
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  const MKT = window.COURSE || {}, PSY = window.PSY_COURSE || {};
+  const MKT = window.COURSE || {}, PSY = window.PSY_COURSE || {}, DSP = window.DSP_COURSE || {};
 
   // Only the public facts live here (titles, blurbs, module counts). Lessons stay in the private storage bucket.
   const COURSES = [
@@ -19,7 +19,10 @@
       tags:['English and Arabic', 'Cost per deal calculator'] },
     { id:'psy', key:PSY.access || 'psy', team:PSY.team !== false, letter:'P', title:'Psychology and Therapy', href:'/app/psychology/', modules:PSY.modules || 30,
       sub:'From the foundations of psychology to therapy models, crisis skills, ethics and coaching practice.',
-      tags:['English and Arabic', 'Thought record', 'Goal planner'] }
+      tags:['English and Arabic', 'Thought record', 'Goal planner'] },
+    { id:'dsp', key:DSP.access || 'dsp', team:DSP.team !== false, letter:'D', title:'Real Estate Dispositions', href:DSP.path || '/app/dispo/', modules:(DSP.plan || []).length || 10,
+      sub:'Sell the contract acquisitions signed: from the handoff to a funded closing, with buyers who trust your numbers.',
+      tags:['Module 1 open', 'Linda and Brenda cases'] }
   ];
 
   let db = null, uid = null, owner = false, asLearner = false;
@@ -47,12 +50,13 @@
   async function loadProgress(){
     if (window.HUB_TEST) { Object.assign(prog, window.HUB_TEST.prog || {}); return; }
     const jobs = [];
-    if (open.mkt || open.psy) jobs.push(db.from('learn_progress').select('course,data').eq('user_id', uid).in('course', [MKT.id || 'mkt2', PSY.id || 'psy']).then(({ data }) => {
+    if (open.mkt || open.psy || open.dsp) jobs.push(db.from('learn_progress').select('course,data').eq('user_id', uid).in('course', [MKT.id || 'mkt2', PSY.id || 'psy', DSP.id || 'dsp1']).then(({ data }) => {
       const row = id => ((data || []).find(r => r.course === id) || {}).data;
       // The device copy wins when it's newer (it saves first, the table a moment later)
       const pick = (a, b) => (b && (b.at || 0) > ((a && a.at) || 0)) ? b : a;
       if (open.mkt) prog.mkt = { done:mktDone(pick(row(MKT.id || 'mkt2'), local('cp1:' + uid + ':' + (MKT.id || 'mkt2')))), total:COURSES[1].modules };
       if (open.psy) prog.psy = { done:psyDone(pick(row(PSY.id || 'psy'), local('lh-psy-sync:' + uid))), total:COURSES[2].modules };
+      if (open.dsp) { const d = pick(row(DSP.id || 'dsp1'), local('cp1:' + uid + ':' + (DSP.id || 'dsp1'))); prog.dsp = { done:d && d.m ? Object.values(d.m).filter(m => ((m.quiz || {}).best || 0) >= (DSP.pass || 85)).length : 0, total:COURSES[3].modules }; }
     }, () => {}));
     if (open.acq) jobs.push(db.rpc('course_state', { p_content:false }).then(({ data, error }) => {
       if (!error && data) prog.acq = { done:acqDone(data), total:data.totalModules || (data.modules || []).length };
@@ -85,9 +89,10 @@
   const EMBLEM = {
     acq:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M6 142H196" stroke="#5E7A6B" stroke-width="2" stroke-dasharray="6 5"/><polygon points="46,72 100,26 154,72" fill="rgba(226,96,42,.18)" stroke="#E2602A" stroke-width="3" stroke-linejoin="round"/><rect x="60" y="72" width="80" height="70" fill="rgba(226,96,42,.10)" stroke="#E2602A" stroke-width="3"/><rect x="91" y="104" width="18" height="38" fill="#E2602A"/><rect x="68" y="84" width="16" height="14" fill="none" stroke="#E2602A" stroke-width="2.5"/><rect x="116" y="84" width="16" height="14" fill="none" stroke="#E2602A" stroke-width="2.5"/><path d="M174 142V96" stroke="#F3F5F1" stroke-width="3"/><rect x="158" y="80" width="36" height="20" rx="2" fill="#E2602A"/></svg>',
     psy:'<svg class="lh-cv-em" viewBox="0 0 240 160" aria-hidden="true" fill="none" stroke="#F4A340" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 146H230" stroke="#2A3D5C"/><path d="M38 68V146M38 112H80M78 112V146"/><circle cx="58" cy="56" r="11"/><path d="M56 68L60 108H88L90 146M58 80L76 92"/><rect x="72" y="86" width="14" height="10" fill="#F4A340"/><path d="M204 70V146M160 114H204M162 114V146"/><circle cx="182" cy="58" r="11"/><path d="M184 70L180 110H154L152 146M182 84L166 98"/><path d="M106 22h40a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-22l-8 8v-8h-10a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8z" fill="#0F1A2B"/></svg>',
-    mkt:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><rect x="36" y="62" width="22" height="38" fill="#111"/><polygon points="58,62 138,28 138,134 58,100" fill="#E4007C" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M78 104L86 134H100L94 108" fill="#FFD400" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M154 60Q168 81 154 102M168 46Q190 81 168 116" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/></svg>'
+    mkt:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><rect x="36" y="62" width="22" height="38" fill="#111"/><polygon points="58,62 138,28 138,134 58,100" fill="#E4007C" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M78 104L86 134H100L94 108" fill="#FFD400" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M154 60Q168 81 154 102M168 46Q190 81 168 116" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/></svg>',
+    dsp:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#7FBFAE" stroke-width="2" stroke-dasharray="6 5"/><polygon points="40,80 100,30 160,80" fill="rgba(15,138,114,.25)" stroke="#3FD3B2" stroke-width="3" stroke-linejoin="round"/><rect x="54" y="80" width="92" height="66" fill="rgba(15,138,114,.12)" stroke="#3FD3B2" stroke-width="3"/><rect x="88" y="104" width="24" height="42" fill="none" stroke="#3FD3B2" stroke-width="3"/><g transform="rotate(-12 150 66)"><rect x="118" y="52" width="64" height="28" rx="4" fill="#FFD400"/><text x="150" y="72" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="18" fill="#0B2A24">SOLD</text></g></svg>'
   };
-  const CODE = { acq:'ACQ', psy:'PSY · EN / ع', mkt:'MKT' };
+  const CODE = { acq:'ACQ', psy:'PSY · EN / ع', mkt:'MKT', dsp:'DSP' };
   function art(c, locked, mods){
     return `<span class="lh-art lh-cv lh-cv-${c.id}${locked ? ' is-locked' : ''}" aria-hidden="true">
       <span class="lh-cv-bar"></span>${c.id === 'mkt' ? '<span class="lh-cv-dots"></span>' : '<span class="lh-cv-disc"></span>'}${EMBLEM[c.id] || ''}
@@ -101,7 +106,7 @@
   // Round 29 (E2): "Request access" sends Amr the same bell alert as before (request_course_access, once a day per course;
   // it also shows on his command center under Waiting for you). The card then shows when this person last asked
   // (my_course_requests). Nothing here changes who can open what: Amr still switches courses on in Invite and access.
-  const LABEL = { course:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy' };
+  const LABEL = { course:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy', dsp:'Real Estate Dispositions' };
   const labelOf = key => LABEL[key] || key.replace(/_/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
   const asked = {};   // label -> last time this person asked
   const fmtWhen = at => { if (window.PortalUI && window.PortalUI.when) return window.PortalUI.when(at, { zone:false });
@@ -254,7 +259,7 @@
     // The shared top bar (portal-shell.js): Apps menu and the person's name. "Back to app" moves into the Apps menu.
     if (window.PortalShell) window.PortalShell.start({ db, header:document.querySelector('.cp-top'), page:'learn', brand:document.querySelector('.cp-brand'),
       hide:[document.querySelector('.lh-back')],
-      test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : []) } : null });
+      test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : []) } : null });
     draw();                                         // show the cards at once, then fill in progress
     loadReview();
     await Promise.all([loadProgress(), owner ? loadOwner() : null, loadResume(), loadAsked()]).catch(() => {});

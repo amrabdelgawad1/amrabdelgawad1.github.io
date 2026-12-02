@@ -1,0 +1,48 @@
+/* Dispositions course look (Dec 2026): deal-desk teal with a gold "sold" tag; colors, fonts and decoration only.
+   Also carries the styles for the diagrams, number cards, scripts and tables inside the lessons (from the Grok drafts). */
+:root{ --accent:#0B6E5A; --accent-hi:#0F8A72; --accent-soft:#E2F4EE; --on-accent:#FFFFFF; --dsp-mint:#CFEDE3; --dsp-gold:#FFD400; }
+.cp-logo{ background:var(--dsp-mint); color:#0B5D4E; border:2px solid #111; }
+.cp-thumb{ background:var(--dsp-mint); border:2px solid #111; }
+.cp-box.case{ background:var(--accent-soft); border-color:#A9DCCB; }
+.btn:hover{ filter:brightness(1.08); }
+
+/* Diagrams: the course page sets svg{fill:none;stroke:currentColor} for its icons; lesson diagrams draw their own colors */
+.cp-page .ds-fig svg, .cp-page .kpi-art svg{ fill:initial; stroke:none; stroke-width:1; stroke-linecap:butt; stroke-linejoin:miter; }
+.cp-page .viz-fig{ margin:18px 0 22px; padding:14px 14px 10px; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow-x:auto; break-inside:avoid; }
+.cp-page .viz-fig svg.viz{ width:100%; height:auto; display:block; }
+.cp-page .viz-fig.wide svg.viz{ min-width:640px; }
+.cp-page .viz-fig figcaption{ font-size:14px; color:var(--muted); margin-top:8px; line-height:1.45; }
+.cp-page .kpi-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; }
+.cp-page .kpi-card{ border-radius:14px; padding:12px 14px; background:color-mix(in srgb, var(--kc) 10%, var(--card)); border:1px solid color-mix(in srgb, var(--kc) 35%, transparent); }
+.cp-page .kpi-title{ font-size:12px; text-transform:uppercase; letter-spacing:.08em; font-weight:800; color:var(--kc); }
+.cp-page .kpi-big{ font-size:26px; font-weight:800; line-height:1.15; margin:2px 0; color:var(--ink); }
+.cp-page .kpi-sub{ font-size:13px; color:var(--muted); line-height:1.4; min-height:36px; }
+.cp-page .kpi-art{ margin-top:8px; display:flex; justify-content:center; }
+.cp-page .kpi-art svg.mini{ width:100%; max-width:220px; height:auto; }
+.cp-page .kpi-pair{ display:flex; gap:10px; justify-content:center; }
+.cp-page .kpi-pair svg{ max-width:96px !important; }
+.cp-page .clock-wrap{ display:flex; gap:18px; align-items:center; flex-wrap:wrap; justify-content:center; }
+.cp-page .clock-wrap svg.clock{ fill:initial; stroke:none; stroke-width:1; } .cp-page .clock-wrap svg.clock{ width:300px; max-width:100%; height:auto; }
+.cp-page .clock-legend{ list-style:none; padding:0 !important; margin:0; font-size:14px; }
+.cp-page .clock-legend li{ display:flex; align-items:center; gap:8px; margin:3px 0; }
+.cp-page .clock-legend .sw{ width:14px; height:14px; border-radius:4px; flex:none; }
+.cp-page .clock-legend .tm{ font-variant-numeric:tabular-nums; color:var(--muted); min-width:110px; font-size:13px; }
+
+/* Tables */
+.cp-page .ds-table{ overflow-x:auto; margin:12px 0 18px; border:1px solid var(--line); border-radius:12px; }
+.cp-page .ds-table table{ width:100%; border-collapse:collapse; font-size:14.5px; line-height:1.45; }
+.cp-page .ds-table th{ text-align:start; background:var(--accent-soft); color:var(--ink); font-weight:700; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:bottom; }
+.cp-page .ds-table td{ padding:9px 12px; border-top:1px solid var(--line); vertical-align:top; }
+.cp-page .ds-table tbody tr:nth-child(even) td{ background:color-mix(in srgb, var(--accent-soft) 35%, transparent); }
+.cp-page .factsheet{ margin:12px 0 20px; }
+
+/* Word-for-word scripts */
+.cp-page .ds-talk{ display:grid; gap:8px; margin:12px 0 16px; }
+.cp-page .ds-line{ display:grid; grid-template-columns:minmax(64px, max-content) 1fr; gap:10px; padding:9px 12px; border-radius:12px; background:var(--soft); border:1px solid var(--line); }
+.cp-page .ds-line > b{ font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding-top:2px; }
+.cp-page .ds-line.ds-you{ background:var(--accent-soft); border-color:#A9DCCB; }
+.cp-page .ds-line.ds-you > b{ color:var(--accent); }
+.cp-page .ds-line em{ display:inline-block; font-style:normal; font-size:12px; font-weight:700; color:var(--accent); background:var(--card); border:1px solid var(--line); border-radius:99px; padding:1px 8px; margin-inline-end:6px; }
+.cp-page .ds-msg{ border-inline-start:4px solid var(--accent); background:var(--soft); border-radius:10px; padding:12px 16px; margin:12px 0 16px; }
+.cp-page .ds-msg p:last-child{ margin-bottom:0; }
+@media (max-width:560px){ .cp-page .ds-line{ grid-template-columns:1fr; gap:2px; } }

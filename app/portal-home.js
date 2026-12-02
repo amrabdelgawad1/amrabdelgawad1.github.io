@@ -33,7 +33,8 @@
   const COURSES = [
     { key:'course', name:'Real Estate Acquisitions', short:'Acquisitions', href:'/course/', total:15 },
     { key:'mkt', name:'Marketing', short:'Marketing', href:'/app/course/', total:16, id:'mkt2' },
-    { key:'psy', name:'Psychology and Therapy', short:'Psychology', href:'/app/psychology/', total:30, id:'psy' }
+    { key:'psy', name:'Psychology and Therapy', short:'Psychology', href:'/app/psychology/', total:30, id:'psy' },
+    { key:'dsp', name:'Real Estate Dispositions', short:'Dispositions', href:'/app/dispo/', total:10, id:'dsp1' }
   ];
   let view = '', run = 0;
   const box = () => $('pViewBody');
@@ -266,7 +267,7 @@
       const r = await safe(db.from('learn_progress').select('data').eq('user_id', A().user.id).eq('course', c.id).maybeSingle());
       const d = r.data && r.data.data;
       let passed = 0;
-      if (c.key === 'mkt' && d && d.m) passed = Object.values(d.m).filter(m => m && m.quiz && (m.quiz.best || 0) >= 80).length;
+      if ((c.key === 'mkt' || c.key === 'dsp') && d && d.m) passed = Object.values(d.m).filter(m => m && m.quiz && (m.quiz.best || 0) >= (c.key === 'dsp' ? 85 : 80)).length;
       if (c.key === 'psy' && d && d.kv) { const ids = new Set(Object.keys(d.kv).map(k => (k.match(/^(?:exam|best):(m\d+)$|^done:(m\d+):exam$/) || []).slice(1).find(Boolean)).filter(Boolean));
         passed = [...ids].filter(id => d.kv['done:' + id + ':exam'] === '1' || Math.max(+d.kv['exam:' + id] || 0, +d.kv['best:' + id] || 0) >= 16).length; }
       return { course:c.short, href:c.href, kick:c.name + ' · Module ' + Math.min(passed + 1, c.total), title:passed ? plural(passed, 'module') + ' passed' : 'Start the course', pct:Math.round(passed / c.total * 100) };

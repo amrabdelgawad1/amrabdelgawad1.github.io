@@ -25,11 +25,12 @@
     { key:'deals', name:'Deal CRM and calculators' },
     { key:'mkt', name:'Marketing course' },
     { key:'psy', name:'Psychology and Therapy course' },
+    { key:'dsp', name:'Dispositions course' },
     { key:'voice', name:'Amr Voice Studio' }
   ];
-  const KEY_NAME = { course:'Acquisitions course', deals:'Deal CRM and calculators', learn:'Learning Hub', mkt:'Marketing course', psy:'Psychology course', voice:'Amr Voice Studio',
+  const KEY_NAME = { course:'Acquisitions course', deals:'Deal CRM and calculators', learn:'Learning Hub', mkt:'Marketing course', psy:'Psychology course', dsp:'Dispositions course', voice:'Amr Voice Studio',
     live:'Live now', requests:'Missed-shift requests', team:'Everyone’s hours', money:'Money' };
-  const CONTROLLED = ['course', 'deals', 'learn', 'mkt', 'psy', 'voice', 'money'];
+  const CONTROLLED = ['course', 'deals', 'learn', 'mkt', 'psy', 'dsp', 'voice', 'money'];
   // Round 23 (I30): access templates, one click sets the role and the boxes. Nothing saves until Save (or the invite is sent).
   // Student and Client have no role of their own in the database yet: Student is an Agent with courses only (they still see
   // My hours); Client waits for the client portal (plan Round 36).
@@ -37,7 +38,7 @@
     { id:'caller', name:'Calling rep', sub:'Shifts, Acquisitions course, no Deal tools', role:'agent', ticks:['course'], tap:false },
     { id:'acq', name:'Acquisitions rep', sub:'Shifts, course, Deal CRM with authenticator code, call counter', role:'agent', ticks:['course', 'deals'], tap:true, mfa:true, rem:true },
     { id:'manager', name:'Team manager', sub:'Runs shifts and requests, course and Deal tools', role:'manager', ticks:['course', 'deals'], tap:false },
-    { id:'student', name:'Course student', sub:'Courses only (Acquisitions, Marketing, Psychology)', role:'agent', ticks:['course', 'mkt', 'psy'], tap:false },
+    { id:'student', name:'Course student', sub:'Courses only (Acquisitions, Dispositions, Marketing, Psychology)', role:'agent', ticks:['course', 'dsp', 'mkt', 'psy'], tap:false },
     { id:'client', name:'Client', sub:'Comes with the client portal (Round 36)', off:true }
   ];
   const tplOf = id => TEMPLATES.find(t => t.id === id && !t.off);
@@ -157,7 +158,7 @@
   function planOf(p, d){
     const roleKeys = ROLE_KEYS[d.role];
     const want = new Set(d.ticks);
-    if (want.has('course') || want.has('mkt') || want.has('psy')) want.add('learn');
+    if (want.has('course') || want.has('mkt') || want.has('psy') || want.has('dsp')) want.add('learn');
     const notGiven = roleKeys.filter(k => ['course', 'deals', 'learn'].includes(k) && !want.has(k));
     const access = (p.access || []).filter(k => !CONTROLLED.includes(k)).concat([...want].filter(k => !roleKeys.includes(k)));
     return { role:d.role, access:[...new Set(access)].sort(), not_given:notGiven.sort(), keys:keysOf(d.role, access, notGiven) };
@@ -171,6 +172,7 @@
     if (k.has('course')) out.push('Acquisitions course');
     if (k.has('learn') && k.has('mkt')) out.push('Marketing course');
     if (k.has('learn') && k.has('psy')) out.push('Psychology course');
+    if (k.has('learn') && k.has('dsp')) out.push('Dispositions course');
     if (k.has('voice')) out.push('Amr Voice Studio');
     if (plan.role === 'manager') out.push('Learner progress');
     return out;

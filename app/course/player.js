@@ -5,6 +5,9 @@
 // Progress (parts got, assignments, quizzes) is shared by both languages; typed answers and drawings are kept per language.
 (function(){
   const C = window.COURSE, cfg = window.TRACKER_CONFIG || {}, UI = window.COURSE_UI;
+  // A course can change some words (COURSE.ui) and its thumbnail look (COURSE.look); Marketing uses neither
+  if (C.ui) Object.keys(C.ui).forEach(l => { UI[l] = Object.assign({}, UI[l] || {}, C.ui[l]); });
+  const BASE = C.path || '/app/course/';
   const OWNER_ONLY = !C.team; // COURSE.team in marketing/course.js switches it on for the team
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -14,6 +17,7 @@
   // lang: what the person chose. PL: the language of the page being drawn (English when a module isn't translated yet).
   let lang = 'en', PL = 'en';
   try { lang = localStorage.getItem('cp-lang') === 'ar' ? 'ar' : 'en'; } catch(e){}
+  if (C.noAr) lang = 'en';   // an English-only course (COURSE.noAr)
   const t = (k, ...a) => { const v = (UI[PL] || UI.en)[k]; const x = v == null ? UI.en[k] : v; return typeof x === 'function' ? x(...a) : x; };
   let AR = C.ar || { modules:{} };   // filled again once the locked content has loaded
   const hasAr = m => !!(AR.modules && AR.modules[m.id]);
@@ -106,6 +110,7 @@
   // Thumbnails in the Marketing course look (Nov 2026): a yellow poster, poster type, and the course emblem
   // (a megaphone) instead of a plain dark card. Only the drawing changes; titles and numbers are the same.
   const MKT_EMBLEM = '<circle cx="100" cy="80" r="96" fill="#fff" stroke="#111" stroke-width="5"/><rect x="36" y="62" width="22" height="38" fill="#111"/><polygon points="58,62 138,28 138,134 58,100" fill="#E4007C" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M78 104L86 134H100L94 108" fill="#FFD400" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M154 60Q168 81 154 102M168 46Q190 81 168 116" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>';
+  const LOOK = Object.assign({ bg:'#FFD400', kick:'#B0005F', num:'#E4007C', emblem:MKT_EMBLEM }, C.look || {});
   function thumb(o){
     const rtl = PL === 'ar', max = o.num ? 760 : 820, title = rtl ? o.title : o.title.toUpperCase(); let size = 88, lines = wrap(title, size, max);
     while ((lines.length > 3 || lines.some(l => (ctx.measureText(l).width > max))) && size > 50) { size -= 4; lines = wrap(title, size, max); }
@@ -113,11 +118,11 @@
     const X = rtl ? 1184 : 96, dir = rtl ? ' direction="rtl"' : ' direction="ltr"', disp = rtl ? 'IBM Plex Sans Arabic, sans-serif' : 'Anton, Impact, sans-serif', body = rtl ? 'IBM Plex Sans Arabic, sans-serif' : 'Inter, sans-serif';
     const ex = rtl ? 40 : 930;
     return `<svg viewBox="0 0 1280 720" role="img" aria-label="${esc(o.kick + ': ' + o.title)}" xmlns="http://www.w3.org/2000/svg">
-      <rect width="1280" height="720" fill="#FFD400"/>
-      <g transform="translate(${ex} 50) scale(1.55)">${MKT_EMBLEM}</g>
+      <rect width="1280" height="720" fill="${LOOK.bg}"/>
+      <g transform="translate(${ex} 50) scale(1.55)">${LOOK.emblem}</g>
       <rect x="${rtl ? 1120 : 96}" y="96" width="64" height="8" fill="#111" stroke="none"/>
-      <text x="${X}" y="150"${dir} fill="#B0005F" stroke="none" font-family="${body}" font-weight="700" font-size="26"${rtl ? '' : ' letter-spacing="4"'}>${esc(rtl ? o.kick : o.kick.toUpperCase())}</text>
-      ${o.num ? `<text x="${rtl ? 96 : 1184}" y="660" direction="ltr" text-anchor="${rtl ? 'start' : 'end'}" fill="#E4007C" stroke="none" font-family="Anton, Impact, sans-serif" font-size="210">${esc(o.num)}</text>` : ''}
+      <text x="${X}" y="150"${dir} fill="${LOOK.kick}" stroke="none" font-family="${body}" font-weight="700" font-size="26"${rtl ? '' : ' letter-spacing="4"'}>${esc(rtl ? o.kick : o.kick.toUpperCase())}</text>
+      ${o.num ? `<text x="${rtl ? 96 : 1184}" y="660" direction="ltr" text-anchor="${rtl ? 'start' : 'end'}" fill="${LOOK.num}" stroke="none" font-family="Anton, Impact, sans-serif" font-size="210">${esc(o.num)}</text>` : ''}
       <g fill="#111111" stroke="none" font-family="${disp}" font-weight="${rtl ? 700 : 400}" font-size="${size}">${lines.map((l, i) => `<text x="${X}" y="${Math.round(top + i * lh)}"${dir}>${esc(l)}</text>`).join('')}</g>
       ${o.foot ? `<text x="${X}" y="650"${dir} fill="#3A372F" stroke="none" font-family="${body}" font-weight="600" font-size="28">${esc(o.foot)}</text>` : ''}
     </svg>`;
@@ -171,7 +176,7 @@
     let h = `<div class="cp-wrap">
       <section class="cp-hero"><span class="cp-thumb">${thumb({ kick:t('courseKick'), title, foot:t('homeFoot', C.plan.length) })}</span>
         <h1 class="cp-h1">${esc(title)}</h1><p class="cp-sub">${esc(sub)}</p>
-        <div class="row">${next ? `<a class="btn" href="#/${next.id}">${modDone(next) ? t('cont', next.n) : t('start', next.n)}</a>` : ''}${window.LH_TOOLS ? `<a class="btn ghost" href="#/tools">${esc(LH_TOOLS.label(lang))}</a>` : ''}${window.LH_STUDY ? LH_STUDY.links('mkt', lang) + `<a class="btn ghost" href="#/glossary">${esc(LH_STUDY.label('gloss', lang))}</a>` : ''}<span class="cp-meta"><span><b>${C.plan.length}</b> ${t('modules')}</span><span><b>${ms.length}</b> ${t('ready')}</span><span>${t('passMark', C.pass)}</span></span></div></section>
+        <div class="row">${next ? `<a class="btn" href="#/${next.id}">${modDone(next) ? t('cont', next.n) : t('start', next.n)}</a>` : ''}${window.LH_TOOLS ? `<a class="btn ghost" href="#/tools">${esc(LH_TOOLS.label(lang))}</a>` : ''}${window.LH_STUDY ? LH_STUDY.links(C.access || 'mkt', lang) + `<a class="btn ghost" href="#/glossary">${esc(LH_STUDY.label('gloss', lang))}</a>` : ''}<span class="cp-meta"><span><b>${C.plan.length}</b> ${t('modules')}</span><span><b>${ms.length}</b> ${t('ready')}</span><span>${t('passMark', C.pass)}</span></span></div></section>
       <section class="cp-card cp-case" data-a="case"><span class="cp-kick">${t('caseKick')}</span><h2>${esc(cs.main.name)}</h2><p class="cp-sub">${esc(cs.main.about)}</p>
         <dl>${cs.main.facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
         <p class="cp-sub"><b>${t('b2bCase')}</b> ${esc(cs.b2b.about)}</p></section>`;
@@ -395,7 +400,7 @@
     if (m && /^\d+$/.test(k || '') && m.parts[+k - 1] && db && window.LessonQA && isOpen(m)) {
       const qa = document.createElement('div'); (main.querySelector('.cp-wrap') || main).appendChild(qa);
       window.LessonQA.mount(qa, { db, course:C.access || 'mkt', module:m.id, item:k, title:m.n + '.' + k + ' · ' + loc(m).parts[+k - 1].t, sub:t('module', m.n),
-        link:'/app/course/#/' + m.id + '/' + k, owner:owner && !asLearner, lang:PL });
+        link:BASE + '#/' + m.id + '/' + k, owner:owner && !asLearner, lang:PL });
     }
     if (window.LH_STUDY && m && /^\d+$/.test(k || '') && m.parts[+k - 1] && isOpen(m)) LH_STUDY.attach(main.querySelector('.cp-page') || main, m.id + '/' + k, C.access || 'mkt', PL, loc(m).t + ' · ' + loc(m).parts[+k - 1].t);
     window.scrollTo(0, same ? y : 0); Pen.mount(pageKey());
@@ -642,6 +647,29 @@
     return { mount, label };
   })();
 
+  // ---------- the locked content, kept on this device until it changes ----------
+  // Saves Supabase egress: a small file listing tells when content.json last changed; the device copy is used while it is the
+  // same (Cache Storage, the same cache the Learning Hub uses). The listing obeys the same access rule as the file itself.
+  async function content(){
+    const b = db.storage.from('course-content'), name = 'content.json', path = C.access + '/' + name;
+    try {
+      const l = await b.list(C.access, { search:name }), f = (l.data || []).find(x => x.name === name);
+      const stamp = f ? (f.updated_at || (f.metadata || {}).lastModified || '') : '';
+      if (stamp && window.caches) {
+        const cache = await caches.open('course-content-v1'), key = '/_course-cache/' + C.access + '/' + name + '/' + encodeURIComponent(stamp);
+        const hit = await cache.match(key);
+        if (hit) { const text = await hit.text(); return { data:{ text:async () => text } }; }
+        const x = await b.download(path);
+        if (x.error || !x.data) return x;
+        const text = await x.data.text();
+        try { (await cache.keys()).filter(r => r.url.includes('/_course-cache/' + C.access + '/' + name + '/')).forEach(r => cache.delete(r));
+          await cache.put(key, new Response(text, { headers:{ 'Content-Type':'application/json' } })); } catch(e){}
+        return { data:{ text:async () => text } };
+      }
+    } catch(e){}
+    return b.download(path).catch(e => ({ error:e }));
+  }
+
   // ---------- start: sign-in and access ----------
   async function start(){
     chrome();
@@ -662,7 +690,7 @@
         [own, ok, f] = await Promise.all([
           db.rpc('is_tracker_admin'),
           db.rpc('learn_can_open', { p_course:C.access }),       // Learning Hub plus this course's own switch (always true for Amr)
-          db.storage.from('course-content').download(C.access + '/content.json').catch(e => ({ error:e })),
+          content(),
           pull()
         ]);
       } catch(e) { return msg('loadFail'); }   // a dropped connection mid-request: say so instead of hanging on "Checking"
