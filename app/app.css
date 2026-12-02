@@ -412,6 +412,9 @@ html body #pView .p-card-head h2, html body #pView .p-cont-txt b{ font-family:va
 html body :is(#pView, #pPeople, #pLogs) :focus-visible{ outline:2px solid var(--p-accent); outline-offset:2px; }
 html body #pView a.p-row, html body #pView a.p-area, html body #pView a.p-cont{ color:var(--p-ink); }
 html body :is(#pView, #pPeople) .p-btn{ color:var(--p-on-accent); }
+/* ghost buttons are white: keep their text dark (Clock out on the rep home was white on white, Dec 2 rep check) */
+html body :is(#pView, #pPeople) .p-btn.is-ghost{ color:var(--p-ink); }
+html body :is(#pView, #pPeople) .p-btn.is-ghost:hover{ color:var(--p-accent); }
 html body #pPeople .p-btn.is-ghost{ color:var(--p-ink); }
 html body #pPeople .p-btn.is-danger{ color:var(--p-no); }
 html body header.app-bar h1#title.p-name{ font-family:var(--p-display) !important; font-weight:800; font-size:19px; letter-spacing:0; text-transform:none; color:var(--p-ink); }
