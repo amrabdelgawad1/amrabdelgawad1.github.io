@@ -5982,7 +5982,7 @@
     'Use a number from 1 to 50.':'استخدم رقماً من 1 إلى 50.', 'Use a number from 1 to 730.':'استخدم رقماً من 1 إلى 730.', 'The cost can’t be negative.':'لا يمكن أن تكون التكلفة سالبة.',
     'Saving a cost adds one expense to Cash (Skip tracing). Clearing it removes the expense.':'حفظ التكلفة يضيف مصروفاً واحداً إلى الكاش (تتبّع الأرقام). مسحها يحذف المصروف.',
     ' The Cash expense is added.':' أُضيف مصروف الكاش.', ' The Cash expense is updated.':' حُدّث مصروف الكاش.', ' The Cash expense is removed.':' حُذف مصروف الكاش.',
-    'No answer again':'لا رد مرة أخرى'
+    'No answer again':'لا رد مرة أخرى', 'Saved. The Cash expense is added.':'تم الحفظ. أُضيف مصروف الكاش.', 'Saved. The Cash expense is updated.':'تم الحفظ. حُدّث مصروف الكاش.', 'Saved. The Cash expense is removed.':'تم الحفظ. حُذف مصروف الكاش.', 'ROWS':'صفوف'
   });
   if (L.TPL) Object.assign(L.TPL, {
     'On {} lists':'على {} قوائم', '{} resting':'{} في الراحة', 'next back on {}':'التالي يعود في {}', '{} back within 7 days':'{} يعود خلال 7 أيام', '{} came back so far':'{} عادوا حتى الآن', '{} of {}':'{} من {}',
@@ -5996,6 +5996,6 @@
     'This lead rests until {}.':'هذا العميل يستريح حتى {}.', ' This lead rests until {}.':' هذا العميل يستريح حتى {}.',
     'In Cash: {} under Skip tracing, dated {}.':'في الكاش: {} تحت تتبّع الأرقام، بتاريخ {}.',
     'Picking “Do not call” also adds the number to the team’s do-not-call list. Leads on more than one of your lists come first. After {} no-answers a lead rests for {} days, then comes back.':'اختيار «عدم الاتصال» يضيف الرقم أيضاً إلى قائمة عدم الاتصال للفريق. العملاء على أكثر من قائمة لديك يأتون أولاً. بعد {} مرات عدم رد يستريح العميل {} يوماً ثم يعود.',
-    '{} on 2+ lists':'{} على قائمتين أو أكثر', '{} of them stacked with other lists':'{} منهم متراكم مع قوائم أخرى'
+    '{} leads on 2+ lists':'{} عميل على قائمتين أو أكثر', '{} on 2+ lists':'{} على قائمتين أو أكثر', '{} of them stacked with other lists':'{} منهم متراكم مع قوائم أخرى'
   });
 })();
