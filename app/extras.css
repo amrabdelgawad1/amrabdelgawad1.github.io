@@ -384,3 +384,26 @@ html[dir=rtl] #pView .px-slot{ padding:6px 8px 6px 22px; }
 #pView .vs-job{ flex-wrap:wrap; }
 #pView .vs-job .vs-more{ flex-basis:100%; }
 #pView .vs-job audio{ flex-basis:100%; margin-top:8px; }
+
+/* Round 59 (H1, H4, H5, H6, I26): custom home widgets, command palette, pins and recents, search filters and highlights */
+.r59-w{display:contents}
+.r59-now-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.r59-panel{margin:8px 0 14px;padding:14px;border:1px solid #e5e2da;border-radius:12px;background:#fff}
+.r59-panel fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.r59-panel label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.r59-panel input[type=checkbox]{width:22px;height:22px}
+.r59-pal{position:fixed;inset:0;z-index:9000;background:rgba(20,18,15,.45);display:flex;align-items:flex-start;justify-content:center;padding:10vh 12px 12px}
+.r59-pal[hidden]{display:none}
+.r59-pal-box{width:min(560px,100%);background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden}
+.r59-pal-box input{width:100%;min-height:52px;border:0;border-bottom:1px solid #e5e2da;padding:0 16px;font-size:17px;outline:none;box-sizing:border-box}
+.r59-pal-list{list-style:none;margin:0;padding:6px;max-height:55vh;overflow:auto}
+.r59-pal-item{display:flex;align-items:center;gap:8px}
+.r59-pal-item a,.r59-pal-item button.r59-go{flex:1;display:block;min-height:44px;line-height:44px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none;text-align:start;background:none;border:0;font:inherit;cursor:pointer}
+.r59-pal-item[aria-selected=true] a,.r59-pal-item[aria-selected=true] button.r59-go{background:#f3efe6}
+.r59-pal-pin{min-width:44px;min-height:44px;border:0;background:none;cursor:pointer;font-size:18px}
+.r59-pal-hint{padding:10px 16px;font-size:13px;color:#6b665c}
+.r59-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.r59-chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cfc9bb;background:#fff;cursor:pointer;font:inherit}
+.r59-chip[aria-pressed=true]{background:#1f1b16;color:#fff;border-color:#1f1b16}
+.tp-row mark{background:#ffe9a8;color:inherit;padding:0 1px;border-radius:3px}
+.r59-unpin{min-height:44px;min-width:44px;border:0;background:none;cursor:pointer;font-size:16px}

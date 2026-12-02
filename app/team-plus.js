@@ -188,26 +188,47 @@
     })));
     return out;
   }
-  function find(q){
+  // Round 59 (H6): kind filter; (I26): matched words are wrapped in <mark> in the results.
+  function find(q, kind){
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length || !index) return [];
     return index.map(x => {
+      if (kind && kind !== 'All' && x.kind !== kind) return null;
       const hay = (x.title + ' ' + (x.sub || '') + ' ' + (x.text || '')).toLowerCase(), ti = x.title.toLowerCase();
       if (!words.every(w => hay.includes(w))) return null;
       return [x, (ti.startsWith(words[0]) ? 3 : 0) + words.filter(w => ti.includes(w)).length + (x.kind === 'Page' ? 1 : 0)];
     }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 40).map(a => a[0]);
   }
+  // wrap each typed word found in a result in <mark>; text is escaped piece by piece, so nothing from the index is raw HTML
+  const hlText = (s, words) => {
+    const str = String(s || '');
+    if (!words.length) return esc(str);
+    const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+    return str.split(re).map((p, i) => (i % 2 ? '<mark>' + esc(p) + '</mark>' : esc(p))).join('');
+  };
+  const rowHl = (x, words) => '<a class="p-row tp-row" href="' + esc(x.href) + '"><span class="tp-row-t"><b>' + hlText(x.title, words) + '</b>' +
+    (x.sub ? '<small>' + hlText(x.sub, words) + '</small>' : '') + '</span><span class="p-pill is-plain">' + esc(x.kind) + '</span></a>';
   V.search = { title:'Search', sec:'everyone', async open(el, ok){
     const q0 = decodeURIComponent((location.hash.split('/')[1] || ''));
     el.innerHTML = '<div class="p-wrap px"><section class="p-hero"><div><span class="p-hero-bar"></span><span class="p-hero-kick">Search</span><h1>Find anything</h1><p>Pages, people, tasks, handbook pages, scripts, deals, contracts, files, updates and lessons.</p></div></section>' +
-      '<div class="px-body"><input class="wk-find tp-q" id="tpQ" type="search" placeholder="Type to search" aria-label="Search the portal" value="' + esc(q0) + '"><div id="tpRes" role="list"></div></div></div>';
+      '<div class="px-body"><input class="wk-find tp-q" id="tpQ" type="search" placeholder="Type to search" aria-label="Search the portal" value="' + esc(q0) + '"><div class="r59-chips" id="tpKinds" role="group" aria-label="Filter by type"></div><div id="tpRes" role="list"></div></div></div>';
     $('tpQ').focus();
     if (!index) { $('tpRes').innerHTML = PX.loading; index = await buildIndex(); if (!ok()) return; }
-    const draw = () => {
-      const q = $('tpQ').value.trim(), res = find(q);
-      $('tpRes').innerHTML = !q ? empty('Start typing. Try a name, “pay”, “callback” or a county.') : res.length ? '<div class="p-card tp-res">' + res.map(x => row(x.href, x.title, x.sub, '<span class="p-pill is-plain">' + esc(x.kind) + '</span>')).join('') + '</div>' : empty('Nothing found for “' + q + '”.');
+    let kindF = 'All';
+    const chips = () => {
+      const kinds = ['All'].concat([...new Set(index.map(x => x.kind))].sort());
+      $('tpKinds').innerHTML = kinds.map(k => '<button type="button" class="r59-chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === kindF) + '">' + esc(k) + '</button>').join('');
     };
+    const draw = () => {
+      const q = $('tpQ').value.trim(), words = q.toLowerCase().split(/\s+/).filter(Boolean), res = find(q, kindF);
+      $('tpRes').innerHTML = !q ? empty('Start typing. Try a name, “pay”, “callback” or a county.') : res.length ? '<div class="p-card tp-res">' + res.map(x => rowHl(x, words)).join('') + '</div>' : empty('Nothing found for “' + q + '”.');
+    };
+    chips();
     draw();
+    $('tpKinds').addEventListener('click', e => {
+      const b = e.target.closest('[data-kind]'); if (!b) return;
+      kindF = b.dataset.kind; chips(); draw();
+    });
     $('tpQ').addEventListener('input', () => { draw(); history.replaceState(null, '', '#search/' + encodeURIComponent($('tpQ').value.trim())); });
   }};
   // the box at the top of the menu
