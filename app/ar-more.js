@@ -5945,7 +5945,20 @@
     "Lists": "القوائم",
     "That was no-answer {} for": "كانت هذه المحاولة رقم {} بدون رد لـ",
     "{}, so the lead rests until {} and then comes back.": "{}، لذا يرتاح العميل حتى {} ثم يعود.",
-    "This lead rests until {}": "هذا العميل في راحة حتى {}"
+    "This lead rests until {}": "هذا العميل في راحة حتى {}",
+    "Video library": "مكتبة الفيديو",
+    "Every live lesson video in one place. Play one, jump to a chapter, or copy a link to share it for 7 days.": "كل فيديوهات الدروس المنشورة في مكان واحد. شغّل أي فيديو، أو انتقل إلى فصل، أو انسخ رابطًا لمشاركته لمدة 7 أيام.",
+    "Loading the videos…": "جارٍ تحميل الفيديوهات…",
+    "lesson videos": "فيديوهات دروس",
+    "in Cloudflare": "في Cloudflare",
+    "Videos": "الفيديوهات",
+    "All modules": "كل الوحدات",
+    "No video matches that search.": "لا يوجد فيديو يطابق هذا البحث.",
+    "No lesson videos are live yet.": "لا توجد فيديوهات دروس منشورة بعد.",
+    "Copy a share link (7 days)": "انسخ رابط مشاركة (7 أيام)",
+    "Length {}": "المدة {}",
+    "Couldn’t make a link.": "تعذّر إنشاء الرابط.",
+    "Link copied. It works for 7 days.": "تم نسخ الرابط. يعمل لمدة 7 أيام."
   });
   // Round 47: lead lists (stacking, resting leads, assignment, upload progress, skip trace cost to Cash)
   Object.assign(L.AR, {
