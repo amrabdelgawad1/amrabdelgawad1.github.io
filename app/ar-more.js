@@ -5919,4 +5919,41 @@
     "Pick a recording file first.": "اختر ملف تسجيل أولًا.",
     "Delete for good?": "حذف نهائي؟"
   });
+  // Round 47: lead lists (stacking, resting leads, assignment, upload progress, skip trace cost to Cash)
+  Object.assign(L.AR, {
+    'Rows read':'الصفوف المقروءة', 'Matched to saved lists and do-not-call':'مطابقة مع القوائم المحفوظة وعدم الاتصال', 'Matched to the list and do-not-call':'مطابقة مع القائمة وعدم الاتصال',
+    'Rows checked for duplicates':'صفوف فُحصت للتكرار', 'Getting the file…':'جارٍ تجهيز الملف…', 'Couldn’t open that file.':'تعذّر فتح هذا الملف.',
+    'Continue saving':'متابعة الحفظ', 'Stacked leads':'العملاء المتراكمون', 'Show stacked leads':'اعرض العملاء المتراكمين', 'On at least':'على الأقل في', 'On lists':'على قوائم', 'All lists':'كل القوائم',
+    'Looking…':'جارٍ البحث…', 'Couldn’t load the stacked leads.':'تعذّر تحميل العملاء المتراكمين.', 'No leads are on that many lists.':'لا يوجد عملاء على هذا العدد من القوائم.',
+    'A lead is stacked when its phone or its address is on more than one list in use. Reps see “On N lists” and get those leads first.':'يكون العميل متراكماً عندما يكون هاتفه أو عنوانه على أكثر من قائمة مستخدمة. يرى المندوبون «على N قوائم» ويحصلون على هؤلاء العملاء أولاً.',
+    'Leads already on another list':'عملاء موجودون على قائمة أخرى', 'Keep them and stack them (they rank higher)':'احتفظ بهم وكدّسهم (يرتفع ترتيبهم)', 'Leave them out':'اتركهم خارجاً', 'Keep them but hide them from reps':'احتفظ بهم لكن أخفهم عن المندوبين',
+    'Rules for every list':'قواعد لكل القوائم', 'Rule for this list':'قاعدة هذه القائمة', 'Give new leads to reps by':'وزّع العملاء الجدد على المندوبين حسب', 'Round-robin':'بالتناوب', 'By state':'حسب الولاية', 'Round-robin between the reps':'بالتناوب بين المندوبين', 'By state (state to rep)':'حسب الولاية (ولاية لكل مندوب)',
+    'Everyone on the list sees every lead':'كل من في القائمة يرى كل العملاء', 'Use the default: ':'استخدم الافتراضي: ', 'Share round-robin':'وزّع بالتناوب',
+    'Add state':'أضف ولاية', 'No states yet.':'لا توجد ولايات بعد.', 'Add leads with a state to pick who gets each state.':'أضف عملاء لهم ولاية لتختار من يحصل على كل ولاية.', 'Pick a state and a rep.':'اختر ولاية ومندوباً.',
+    'A state with no rep is shared round-robin between the reps on this list.':'الولاية بلا مندوب تُوزَّع بالتناوب بين مندوبي هذه القائمة.', 'Tick the reps above first.':'حدّد المندوبين أعلاه أولاً.',
+    'Give unassigned leads to reps':'وزّع العملاء غير المعيّنين على المندوبين', 'Couldn’t give the leads out. Try again.':'تعذّر توزيع العملاء. حاول مرة أخرى.', 'Move leads from':'انقل العملاء من', 'Move all of them':'انقلهم جميعاً', 'Pick two different people.':'اختر شخصين مختلفين.', 'Couldn’t move them.':'تعذّر نقلهم.', 'Nobody yet':'لا أحد بعد',
+    'Leads you move by hand stay with that rep when they come back from resting. Do-not-call and duplicate rows are never given out.':'العملاء الذين تنقلهم يدوياً يبقون مع ذلك المندوب عند عودتهم من الراحة. صفوف عدم الاتصال والمكررة لا تُوزَّع أبداً.',
+    'The rule runs as the rows are saved. You can change reps and the rule later under Manage.':'تُطبَّق القاعدة أثناء حفظ الصفوف. يمكنك تغيير المندوبين والقاعدة لاحقاً من «إدارة».',
+    'The rule runs when leads are added to a list with reps, and when resting leads come back. Do not call and Wrong number never come back.':'تُطبَّق القاعدة عند إضافة عملاء إلى قائمة بها مندوبون وعند عودة العملاء المستريحين. «عدم الاتصال» و«رقم خاطئ» لا يعودون أبداً.',
+    'Retire a lead after this many no-answers':'أوقف العميل بعد هذا العدد من عدم الرد', 'Retire after this many no-answers':'أوقف العميل بعد هذا العدد من عدم الرد', 'Bring it back after (days)':'أعده بعد (أيام)', 'Each list can use its own under Manage':'يمكن لكل قائمة استخدام قيمتها الخاصة من «إدارة»',
+    'Empty boxes use the defaults at the top of this page. A lead that rests leaves My lead lists and the Calling queue, then comes back by itself. Do not call and Wrong number never come back.':'الخانات الفارغة تستخدم الافتراضي أعلى الصفحة. العميل المستريح يغادر «قوائمي» وطابور الاتصال ثم يعود وحده. «عدم الاتصال» و«رقم خاطئ» لا يعودون أبداً.',
+    'Use a number from 1 to 50.':'استخدم رقماً من 1 إلى 50.', 'Use a number from 1 to 730.':'استخدم رقماً من 1 إلى 730.', 'The cost can’t be negative.':'لا يمكن أن تكون التكلفة سالبة.',
+    'Saving a cost adds one expense to Cash (Skip tracing). Clearing it removes the expense.':'حفظ التكلفة يضيف مصروفاً واحداً إلى الكاش (تتبّع الأرقام). مسحها يحذف المصروف.',
+    ' The Cash expense is added.':' أُضيف مصروف الكاش.', ' The Cash expense is updated.':' حُدّث مصروف الكاش.', ' The Cash expense is removed.':' حُذف مصروف الكاش.',
+    'No answer again':'لا رد مرة أخرى'
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    'On {} lists':'على {} قوائم', '{} resting':'{} في الراحة', 'next back on {}':'التالي يعود في {}', '{} back within 7 days':'{} يعود خلال 7 أيام', '{} came back so far':'{} عادوا حتى الآن', '{} of {}':'{} من {}',
+    '{} of {} no-answers':'{} من {} عدم رد', '{} no-answers so far':'{} مرات عدم رد حتى الآن', '{} leads given to reps.':'وُزّع {} عميل على المندوبين.', '{} leads moved to {}.':'نُقل {} عميل إلى {}.',
+    '{} leads in the file.':'{} عميل في الملف.', '{} leads saved.':'حُفظ {} عميل.', '{} leads saved, {} of them stacked with other lists.':'حُفظ {} عميل، منهم {} متراكم مع قوائم أخرى.',
+    'Giving leads to reps… {}':'جارٍ توزيع العملاء على المندوبين… {}', 'Moving… {}':'جارٍ النقل… {}',
+    'Saved {} of {} rows, then stopped: {}. Press Continue to save the rest.':'حُفظ {} من {} صفاً ثم توقف: {}. اضغط «متابعة» لحفظ الباقي.',
+    'Saved {} of {} rows, then stopped again. Press Continue to try once more.':'حُفظ {} من {} صفاً ثم توقف مجدداً. اضغط «متابعة» للمحاولة مرة أخرى.',
+    'Saved {} of {}, then stopped: {}. Upload the file again to finish.':'حُفظ {} من {} ثم توقف: {}. ارفع الملف مرة أخرى للإنهاء.',
+    'That was no-answer {} for {}, so the lead rests until {} and then comes back.':'كانت هذه مرة عدم الرد رقم {} لـ {}، فيستريح العميل حتى {} ثم يعود.',
+    'This lead rests until {}.':'هذا العميل يستريح حتى {}.', ' This lead rests until {}.':' هذا العميل يستريح حتى {}.',
+    'In Cash: {} under Skip tracing, dated {}.':'في الكاش: {} تحت تتبّع الأرقام، بتاريخ {}.',
+    'Picking “Do not call” also adds the number to the team’s do-not-call list. Leads on more than one of your lists come first. After {} no-answers a lead rests for {} days, then comes back.':'اختيار «عدم الاتصال» يضيف الرقم أيضاً إلى قائمة عدم الاتصال للفريق. العملاء على أكثر من قائمة لديك يأتون أولاً. بعد {} مرات عدم رد يستريح العميل {} يوماً ثم يعود.',
+    '{} on 2+ lists':'{} على قائمتين أو أكثر', '{} of them stacked with other lists':'{} منهم متراكم مع قوائم أخرى'
+  });
 })();
