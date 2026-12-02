@@ -2,7 +2,7 @@
    that lists every course. */
 .cp-top .cp-brand{ margin-inline-end:auto; }
 .lh-main{ padding:28px clamp(16px, 4vw, 48px) 80px; }
-.lh-wrap{ max-width:1180px; margin:0 auto; display:grid; gap:28px; }
+.lh-wrap{ max-width:1180px; margin:0 auto; display:grid; gap:28px; grid-template-columns:minmax(0,1fr); min-width:0; }
 
 /* the dark hero, same as a course's home thumbnail */
 .lh-hero{ position:relative; background:var(--ink); color:#fff; border-radius:var(--r); padding:clamp(28px, 5vw, 56px) clamp(22px, 5vw, 64px); display:grid; gap:10px; overflow:hidden; }
