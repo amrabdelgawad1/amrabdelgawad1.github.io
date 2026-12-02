@@ -783,7 +783,7 @@
     if (A().langs.length > 1) d.insertAdjacentHTML('afterbegin', '<div class="cb-pl"><div class="cp-langs" role="group" aria-label="Language">' +
       A().langs.map(l => '<button type="button" data-prevlang="' + l + '" aria-pressed="' + (l === S.lang) + '"' + (l === 'ar' ? ' lang="ar"' : ' lang="en"') + '>' + (l === 'ar' ? 'ع' : 'EN') + '</button>').join('') + '</div></div>');
     if (window.LessonFold) window.LessonFold.mark(d, ar);
-    p.css = p.css.concat(['/lesson-fold.css?v=1', '/course-ix.css?v=1']);
+    p.css = p.css.concat(['/lesson-fold.css?v=1', '/course-ix.css?v=2']);
     fr.srcdoc = '<!DOCTYPE html><html lang="' + (ar ? 'ar' : 'en') + '"' + (ar ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + location.origin + '/" target="_blank">' +
       '<link rel="stylesheet" href="' + FONTS + '">' + p.css.map(h => '<link rel="stylesheet" href="' + h + '">').join('') + '<style>.cb-pl{display:flex;justify-content:flex-end;padding:10px 14px 0}</style></head><body' + (p.bodyClass ? ' class="' + p.bodyClass + '"' : '') + '>' + d.innerHTML + '</body></html>';
     fr.onload = () => { try {

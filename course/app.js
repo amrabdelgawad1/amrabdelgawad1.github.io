@@ -792,7 +792,8 @@
       const fig = document.createElement('figure');
       fig.className = 'dg dg-' + d.kind;
       fig.innerHTML = drawDiagram(d) + (d.title ? '<figcaption>' + esc(d.title) + '</figcaption>' : '');
-      const at = d.after && [...text.children].find(el => el.textContent.trim().startsWith(d.after));
+      // a heading that became an interactive block's title (course-ix.js) still anchors its diagram
+      const at = d.after && [...text.children].find(el => el.textContent.trim().startsWith(d.after) || ((el.querySelector && el.querySelector(':scope > .ix-h > b')) || {}).textContent === d.after);
       if (at) at.after(fig); else text.prepend(fig);
     });
   }
