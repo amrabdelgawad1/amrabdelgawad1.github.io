@@ -120,7 +120,7 @@
       .sort((a, b) => ((st[a.term] || {}).b || 0) - ((st[b.term] || {}).b || 0));
     let queue = pick(), i = 0, shown = false;
     const nextDue = Math.min(...terms.map(x => st[x.term] ? st[x.term].d : now).filter(d => d > now));
-    const head = () => `<p class="lh-study-count">${queue.length} ${esc(T('due'))} · ${terms.length} ${esc(T('inDeck'))}</p>`;
+    const head = () => `<p class="lh-study-count">${Math.max(0, queue.length - i)} ${esc(T('due'))} · ${terms.length} ${esc(T('inDeck'))}</p>`;
     function draw() {
       if (!terms.length) { root.innerHTML = `<div class="lh-study"><h1>${esc(T('cardsH'))}</h1><p>${esc(T('empty'))}</p></div>`; return; }
       if (i >= queue.length) {
