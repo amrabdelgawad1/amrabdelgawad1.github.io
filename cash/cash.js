@@ -1427,7 +1427,7 @@
   async function remove(e){
     const i = entries.indexOf(e); if (i < 0) return;
     const { error } = await db.from('cash_entries').delete().eq('id', e.id);
-    if (error) return showNotice("Couldn't delete that. Try again.");
+    if (error) return showNotice(/^Deal ID /.test(e.note || '') ? "This line comes from a deal fee. Open the deal in the Deal CRM and mark the fee lost." : "Couldn't delete that. Try again.");
     entries.splice(i, 1);
     if (editing === e) closeForm();
     lastDeleted = { entry: e };
