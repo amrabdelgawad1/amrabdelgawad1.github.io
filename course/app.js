@@ -647,6 +647,7 @@
         '<div id="renewBox"></div>' +
         '<div id="practiceBox"></div>' +
         '<div id="qaBox"></div>' +
+        '<div id="extrasBox"></div>' +
         (files.length ? '<section class="stack" aria-labelledby="filesH"><h2 class="sub" id="filesH" data-s="fs16">Files</h2><p class="note">Original guide page. Where it differs from the lesson, the lesson is correct.</p><div class="files">' + files.join('') + '</div></section>' : '') +
       '</article></main>' +
       '<div class="bar-foot lesson-foot"><div class="col">' +
@@ -675,11 +676,106 @@
     if (mod.number === S.totalModules && /staying certified/i.test(it.title || '')) renewCard(it);
     lessonVideo(mod, it);
     lessonDiagrams(mod, it);
+    lessonExtras(mod, it);
     if (window.AmrMediaFill) window.AmrMediaFill(db, $('lessonText'));   // pictures added in the course builder (R2)
     stateSheets(mod, it);
     // Round 29: questions under the lesson (E1), and this lesson saved as the learner's place in the course (I16)
     if (window.LessonQA && user) LessonQA.mount($('qaBox'), { db, course:'acq', module:mod.id, item:it.id, title:'Lesson ' + it.id + ' · ' + heading(it), sub:'Module ' + mod.number, link:'/course/#/m/' + mod.id + '/l/' + it.id, owner:!!S.isAdmin, lang:'en' });
     if (S.isAdmin && window.CourseNarrate) CourseNarrate.lesson(db, mod, it, $('narrBox'));
+  }
+
+  // ---------- Round 54 (E11): the owner's voice reply on a drill, played with a 10-minute signed link ----------
+  async function loadFeedback(mod, it){
+    try {
+      const path = await rpc('course_feedback_audio', { p_module:mod.id, p_item:it.id });
+      if (!path || !$('fbBox')) return;
+      const r = await db.storage.from('course').createSignedUrl(path, 600);
+      if (r.error || !r.data || !$('fbBox')) return;
+      $('fbBox').innerHTML = '<section class="task" aria-labelledby="fbH"><span class="label">From Amr</span><h2 class="sub" id="fbH">Voice reply on your drill</h2>' +
+        '<p class="note">Listen first, then make the changes in your written answers.</p><audio controls preload="none" src="' + esc(r.data.signedUrl) + '"></audio></section>';
+    } catch(err){ /* no voice reply yet */ }
+  }
+
+  // ---------- Round 54 (E13 worksheets, E20 call examples) on each lesson ----------
+  // Worksheets sit in the course bucket (content/worksheets/...). Call examples are consented real calls from the hub,
+  // linked to this lesson by course_lesson_clips and played with a 10-minute signed link.
+  async function lessonExtras(mod, it){
+    const box = $('extrasBox'); if (!box) return;
+    const admin = !!S.isAdmin;
+    const fmt = s => { s = Math.floor(Number(s) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    const safe = n => String(n || 'file').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+    async function draw(){
+      const [wsRes, clips] = await Promise.all([
+        db.from('course_worksheets').select('id,title,file_path,file_name').eq('module_id', mod.id).eq('item_id', it.id).order('sort').order('created_at'),
+        rpc('course_lesson_clip_list', { p_module:mod.id, p_item:it.id }).catch(() => [])
+      ]);
+      const ws = (wsRes && wsRes.data) || [];
+      const list = clips || [];
+      const wsHtml = ws.map(w => '<li class="ws-row"><button class="link-btn" type="button" data-ws="' + esc(w.file_path) + '" data-name="' + esc(w.file_name || w.title) + '">' + esc(w.title) + '</button>' +
+        (admin ? ' <button class="link-btn" type="button" data-wsdel="' + esc(w.id) + '" data-path="' + esc(w.file_path) + '">Remove</button>' : '') + '</li>').join('');
+      const clipRows = await Promise.all(list.map(async c => {
+        let src = '';
+        try { const r = await db.storage.from('hub-uploads').createSignedUrl(c.path, 600); src = (r.data && r.data.signedUrl) || ''; } catch(err){}
+        return '<li class="clip"><p class="small">' + esc(c.title || 'Call example') + (c.duration ? ' · ' + fmt(c.duration) : '') + '</p>' +
+          (src ? '<audio controls preload="none" src="' + esc(src) + '"></audio>' : '<p class="note">This recording could not be loaded.</p>') +
+          (admin ? ' <button class="link-btn" type="button" data-clipdel="' + esc(c.id) + '">Remove from this lesson</button>' : '') + '</li>';
+      }));
+      let adminHtml = '';
+      if (admin) {
+        const pick = await db.from('hub_uploads').select('id,title,duration_s').eq('course', 'calls').eq('real_call', true).eq('consent', true).order('created_at', { ascending:false }).limit(200);
+        const opts = ((pick && pick.data) || []).map(u => '<option value="' + esc(u.id) + '">' + esc(u.title || 'Untitled call') + (u.duration_s ? ' (' + fmt(u.duration_s) + ')' : '') + '</option>').join('');
+        adminHtml = '<div class="stack admin-extras"><span class="label">Owner only</span>' +
+          '<label class="field-lbl" for="wsTitle">New worksheet title</label><input id="wsTitle" type="text" maxlength="200">' +
+          '<label class="field-lbl" for="wsFile">Worksheet file (PDF, Word, Excel or image, up to 10 MB)</label><input id="wsFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*">' +
+          '<div class="row"><button class="btn line" type="button" id="wsUp">Upload worksheet</button></div><p class="err" id="wsErr" role="alert"></p>' +
+          '<label class="field-lbl" for="clipPick">Add a consented call example</label>' +
+          '<div class="row"><select id="clipPick"><option value="">Choose a call</option>' + opts + '</select><button class="btn line" type="button" id="clipAdd">Add to lesson</button></div>' +
+          '<p class="err" id="clipErr" role="alert"></p></div>';
+      }
+      box.innerHTML = (ws.length || list.length || admin ?
+        (ws.length || admin ? '<section class="stack" aria-labelledby="wsH"><h2 class="sub" id="wsH">Worksheets</h2>' +
+          (wsHtml ? '<ul class="plain">' + wsHtml + '</ul>' : '<p class="note">No worksheets for this lesson yet.</p>') + adminHtml + '</section>' : '') +
+        (list.length || admin ? '<section class="stack" aria-labelledby="clH"><h2 class="sub" id="clH">Call examples</h2>' +
+          '<p class="note">Real calls with the owner\'s consent. Listen, then compare with the lesson.</p>' +
+          (clipRows.length ? '<ul class="plain">' + clipRows.join('') + '</ul>' : '<p class="note">No call examples for this lesson yet.</p>') + '</section>' : '') : '');
+      box.dataset.ready = '1';
+    }
+    box.addEventListener('click', async ev => {
+      const t = ev.target.closest('button'); if (!t) return;
+      try {
+        if (t.dataset.ws) {
+          const r = await db.storage.from('course').createSignedUrl(t.dataset.ws, 600);
+          if (r.error || !r.data) { toast('Could not open that worksheet'); return; }
+          window.open(r.data.signedUrl, '_blank', 'noopener');
+        } else if (t.dataset.wsdel && confirm('Remove this worksheet from the lesson?')) {
+          await db.from('course_worksheets').delete().eq('id', t.dataset.wsdel);
+          await db.storage.from('course').remove([t.dataset.path]).catch(() => {});
+          toast('Worksheet removed'); draw();
+        } else if (t.id === 'wsUp') {
+          const title = ($('wsTitle').value || '').trim(), f = $('wsFile').files[0];
+          if (!title) { $('wsErr').textContent = 'Give the worksheet a title.'; return; }
+          if (!f) { $('wsErr').textContent = 'Choose a file.'; return; }
+          if (f.size > 10 * 1024 * 1024) { $('wsErr').textContent = 'Keep worksheets under 10 MB.'; return; }
+          t.setAttribute('aria-busy', 'true');
+          const path = 'content/worksheets/' + mod.id + '/' + it.id + '/' + Date.now() + '-' + safe(f.name);
+          const up = await db.storage.from('course').upload(path, f, { contentType: f.type || 'application/octet-stream' });
+          if (up.error) { t.removeAttribute('aria-busy'); $('wsErr').textContent = 'Upload failed. ' + (up.error.message || ''); return; }
+          const ins = await db.from('course_worksheets').insert({ module_id:mod.id, item_id:it.id, title, file_path:path, file_name:f.name });
+          if (ins.error) { await db.storage.from('course').remove([path]).catch(() => {}); t.removeAttribute('aria-busy'); $('wsErr').textContent = 'Could not save the worksheet.'; return; }
+          toast('Worksheet added'); draw();
+        } else if (t.id === 'clipAdd') {
+          const id = $('clipPick').value;
+          if (!id) { $('clipErr').textContent = 'Choose a call first.'; return; }
+          const ins = await db.from('course_lesson_clips').insert({ module_id:mod.id, item_id:it.id, upload_id:id });
+          if (ins.error) { $('clipErr').textContent = 'Could not add that call.'; return; }
+          toast('Call example added'); draw();
+        } else if (t.dataset.clipdel) {
+          await db.from('course_lesson_clips').delete().eq('module_id', mod.id).eq('item_id', it.id).eq('upload_id', t.dataset.clipdel);
+          toast('Call example removed'); draw();
+        }
+      } catch(err){ toast(errText(err)); }
+    });
+    try { await draw(); } catch(err){ box.innerHTML = ''; }
   }
 
   // ---------- Lesson diagrams (Nov 2026) ----------
@@ -1304,7 +1400,7 @@
       '<div class="page has-bar">' +
         '<div class="stack" data-s="g8"><span class="label o">Assignment · ' + plural(tasks.length, 'task') + ' · Reviewed by Amr</span><h1 data-s="h22">' + esc(it.title) + '</h1>' +
         '<p class="lead" data-s="fs15">' + esc(it.instructions || '') + '</p></div>' +
-        statusBox +
+        statusBox + '<div id="fbBox"></div>' +
         '<ol class="stack" data-s="list12">' + tasks.map((t, i) =>
           '<li class="task"><span class="label">Task ' + (i + 1) + ' of ' + tasks.length + '</span><p id="t' + (i + 1) + '">' + MD.inline(t) + '</p>' +
           '<label class="field-lbl" for="a' + (i + 1) + '">Your answer</label>' +
@@ -1333,6 +1429,7 @@
           } catch(err){ b.removeAttribute('aria-busy'); toast(errText(err)); }
         }
       } });
+    loadFeedback(mod, it);
     if (ro) return;
     const collect = () => { const o = {}; appEl.querySelectorAll('textarea[data-n]').forEach(t => o[t.dataset.n] = t.value); return o; };
     let timer = null, dirty = false;

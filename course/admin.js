@@ -23,12 +23,40 @@
 
   async function waiting(){ return (await rpc('course_admin_waiting')).length; }
 
+  // ---------- drill queue keys (Round 54, I19): J and K move through the drills waiting, oldest first ----------
+  // On the queue page J and K move the focus between the drills; on a drill, J opens the next one and K the one before.
+  let queue = [];
+  const drillHref = w => '#/admin/u/' + w.userId + '/s/' + w.moduleId + '/' + w.itemId;
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = String(e.key || '').toLowerCase();
+    if (k !== 'j' && k !== 'k') return;
+    const t = e.target;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    if (!/^#\/admin(\/|$)/.test(location.hash)) return;
+    if (location.hash === '#/admin' || location.hash === '#/admin/') {
+      const links = [...document.querySelectorAll('ul.people a.person[href*="/s/"]')];
+      if (!links.length) return;
+      const i = links.indexOf(document.activeElement);
+      const to = k === 'j' ? Math.min(links.length - 1, i + 1) : Math.max(0, i - 1);
+      e.preventDefault(); links[to].focus(); return;
+    }
+    if (!queue.length) return;
+    const cur = queue.findIndex(w => drillHref(w) === location.hash);
+    const to = cur < 0 ? 0 : k === 'j' ? Math.min(queue.length - 1, cur + 1) : Math.max(0, cur - 1);
+    if (cur === to) return;
+    e.preventDefault(); location.hash = drillHref(queue[to]);
+  });
+  async function loadQueue(){ try { queue = (await rpc('course_admin_waiting')) || []; } catch(e){ /* keys just do nothing */ } }
+  const clock = s => { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
   async function homeView(){
     const at = location.hash;
     msgView('Loading learners…', { header:header(Object.assign(back('#/', 'Back to course home'), { ctx:'Admin', title:'Learners' })) });
     let people, wait, vids;
     try { [people, wait, vids] = await Promise.all([rpc('course_admin_learners'), rpc('course_admin_waiting'), rpc('course_admin_videos', { p_user:null }).catch(() => [])]); }
     catch(e){ return msgView(errText(e), { retry:true, at }); }
+    queue = wait || [];
     const vSum = {};
     (vids || []).forEach(v => { const o = vSum[v.userId] || (vSum[v.userId] = { started:0, done:0 }); o.started++; if (v.completedAt) o.done++; });
     const rows = people.map(p => {
@@ -47,7 +75,7 @@
       '<main id="main" class="col"><div class="page">' +
         '<h1 class="display">Admin</h1>' +
         '<section class="card stat" aria-labelledby="waitH"><span class="big">' + wait.length + '</span><span class="stack" data-s="g2"><b id="waitH">' + (wait.length === 1 ? 'Drill waiting for review' : 'Drills waiting for review') + '</b>' +
-          '<span class="small muted">' + (wait.length ? 'Oldest first, below.' : 'Nothing to review right now.') + '</span></span></section>' +
+          '<span class="small muted">' + (wait.length ? 'Oldest first, below. Keys: J and K move between drills, Enter opens one.' : 'Nothing to review right now.') + '</span></span></section>' +
         (wait.length ? '<section class="stack" aria-labelledby="wH"><h2 class="sub" id="wH">Waiting for you</h2><ul class="people">' + waitRows + '</ul></section>' : '') +
         '<section class="stack" aria-labelledby="lH"><h2 class="sub" id="lH">Learners (' + people.length + ')</h2>' +
           (people.length ? '<ul class="people">' + rows + '</ul>' : '<p class="note">No one has the course yet. Switch on Acquisitions course for someone in the Talents app, under Invite and access.</p>') + '</section>' +
@@ -174,7 +202,7 @@
     try { s = await rpc('course_admin_submission', { p_user:uid, p_module:mid, p_item:iid }); } catch(e){ return msgView(errText(e), { retry:true, at }); }
     const tasks = (s.tasks || []).map((t, i) => { const a = (s.answers || {})[String(i + 1)]; return '<li class="task"><span class="label">Task ' + (i + 1) + '</span><p>' + esc(t) + '</p>' +
       '<p class="ans' + (a && a.trim() ? '' : ' empty') + '">' + esc(a && a.trim() ? a : 'No answer') + '</p></li>'; }).join('');
-    const hist = (s.history || []).map(h => '<li>' + esc({ submitted:'Submitted', needs_changes:'Returned', approved:'Approved' }[h.event] || h.event) + ' · ' + dateTime(h.at) + (h.comment ? ': ' + esc(h.comment) : '') + '</li>').join('');
+    const hist = (s.history || []).map(h => '<li>' + esc({ submitted:'Submitted', needs_changes:'Returned', approved:'Approved' }[h.event] || h.event) + ' · ' + dateTime(h.at) + (h.comment ? ': ' + esc(h.comment) : '') + (h.audio ? ' (with a voice reply)' : '') + '</li>').join('');
     const canReview = s.status === 'submitted';
     mount(header(Object.assign(back('#/admin/u/' + uid, 'Back to the learner'), { ctx:'Admin · ' + s.name, title:'Written drill' })) +
       '<main id="main" class="col"><div class="page' + (canReview ? '' : '') + '">' +
@@ -185,8 +213,13 @@
         '<section class="key" aria-labelledby="keyH"><span class="label o" id="keyH">Reviewer answer key</span><ul>' + (s.answerKey || []).map(k => '<li>' + esc(k) + '</li>').join('') + '</ul></section>' +
         (hist ? '<section class="stack"><h2 class="sub">History</h2><ul class="note" data-s="hist">' + hist + '</ul></section>' : '') +
         (canReview ? '<section class="card stack" aria-labelledby="revH"><h2 class="sub" id="revH">Your review</h2><label class="field-lbl" for="cmt">Comment (needed to return it; optional to approve)</label>' +
-          '<textarea id="cmt" rows="4"></textarea><p class="err" id="revErr" role="alert"></p>' +
-          '<div class="row"><button class="btn line" type="button" data-act="ret">Return with comment</button><button class="btn orange" type="button" data-act="ok">Approve</button></div></section>'
+          '<textarea id="cmt" rows="4"></textarea>' +
+          '<div class="stack" aria-labelledby="vcH"><span class="label" id="vcH">Voice reply (optional, up to 2 minutes)</span>' +
+            '<div class="row"><button class="btn line" type="button" data-act="rec" id="recBtn">Record a voice reply</button><button class="link-btn" type="button" data-act="recdel" id="recDel" hidden>Remove the recording</button></div>' +
+            '<p class="small muted" id="recState" role="status"></p><audio id="recPrev" controls preload="metadata" hidden></audio></div>' +
+          '<p class="err" id="revErr" role="alert"></p>' +
+          '<div class="row"><button class="btn line" type="button" data-act="ret">Return with comment</button><button class="btn orange" type="button" data-act="ok">Approve</button></div>' +
+          '<p class="small muted">Keys: J opens the next drill waiting, K the one before.</p></section>'
           : '<p class="note">' + (s.status === 'approved' ? 'Approved. Nothing more to do.' : s.status === 'needs_changes' ? 'Returned. It comes back here when they submit again.' : 'They haven’t submitted this yet.') + '</p>') +
       '</div></main>', { title:'Written drill', at, acts:{
         open: async b => {
@@ -196,14 +229,81 @@
           if (error || !data) return toast('Couldn’t open the file.');
           window.open(data.signedUrl, '_blank', 'noopener');
         },
+        rec: b => toggleRec(b), recdel: () => clearRec(),
         ret: b => review(b, false), ok: b => review(b, true)
       } });
+    loadQueue();
+
+    // ---- voice reply (Round 54, E11): one recording per review, up to 2 minutes, kept here until it is sent or removed ----
+    // Stored under course/feedback/<learner>/<module>/<item>/ (owner writes, the learner reads only their own).
+    let voice = null, voiceUrl = '', tick = null;
+    const MAX_S = 120;
+    const setState = t => { const el = $('recState'); if (el) el.textContent = t; };
+    function clearRec(){
+      clearInterval(tick);
+      if (voice && voice.rec && voice.rec.state === 'recording') { voice.rec.onstop = null; voice.rec.stop(); }
+      if (voice && voice.stream) voice.stream.getTracks().forEach(t => t.stop());
+      voice = null;
+      if (voiceUrl) URL.revokeObjectURL(voiceUrl);
+      voiceUrl = '';
+      const p = $('recPrev'); if (p) { p.hidden = true; p.removeAttribute('src'); }
+      const d = $('recDel'); if (d) d.hidden = true;
+      const btn = $('recBtn'); if (btn) btn.textContent = 'Record a voice reply';
+      setState('');
+    }
+    async function toggleRec(b){
+      if (voice && voice.rec && voice.rec.state === 'recording') { voice.rec.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { setState('This browser cannot record audio here. Use Chrome or Safari, or write the reply in the comment.'); return; }
+      clearRec();
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
+      catch(e){ setState('The microphone is blocked. Allow it in the browser settings to record.'); return; }
+      const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => window.MediaRecorder.isTypeSupported(t)) || '';
+      const rec = type ? new MediaRecorder(stream, { mimeType:type }) : new MediaRecorder(stream);
+      const chunks = [], started = Date.now();
+      voice = { rec, stream, blob:null };
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        clearInterval(tick);
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+        if (voice) { voice.blob = blob; voice.rec = null; }
+        voiceUrl = URL.createObjectURL(blob);
+        const p = $('recPrev'); if (p) { p.src = voiceUrl; p.hidden = false; }
+        const d = $('recDel'); if (d) d.hidden = false;
+        b.textContent = 'Record again';
+        setState('Recorded ' + clock((Date.now() - started) / 1000) + '. Listen before you send.');
+      };
+      rec.start(1000);
+      b.textContent = 'Stop recording';
+      tick = setInterval(() => {
+        const el = (Date.now() - started) / 1000;
+        setState('Recording ' + clock(el) + ' of ' + clock(MAX_S));
+        if (el >= MAX_S && rec.state === 'recording') rec.stop();
+      }, 500);
+    }
     async function review(b, approve){
       const c = $('cmt').value.trim();
       if (!approve && !c) { $('revErr').textContent = 'Add a comment so they know what to fix.'; $('cmt').focus(); return; }
+      if (voice && voice.rec) { $('revErr').textContent = 'Stop the recording first.'; return; }
       b.setAttribute('aria-busy', 'true');
-      try { await rpc('course_review', { p_user:uid, p_module:mid, p_item:iid, p_approve:approve, p_comment:c || null }); }
-      catch(e){ b.removeAttribute('aria-busy'); $('revErr').textContent = errText(e); return; }
+      let audio = null, uploading = false;
+      try {
+        if (voice && voice.blob) {
+          const ext = /ogg/.test(voice.blob.type) ? 'ogg' : /mp4/.test(voice.blob.type) ? 'm4a' : 'webm';
+          audio = 'feedback/' + uid + '/' + mid + '/' + iid + '/' + Date.now() + '.' + ext;
+          uploading = true;
+          const up = await db.storage.from('course').upload(audio, voice.blob, { contentType: voice.blob.type || 'audio/webm' });
+          uploading = false;
+          if (up.error) throw up.error;
+          try { await rpc('course_review_voice', { p_user:uid, p_module:mid, p_item:iid, p_approve:approve, p_comment:c || null, p_audio:audio }); }
+          catch(err){ await db.storage.from('course').remove([audio]).catch(() => {}); throw err; }
+        } else {
+          await rpc('course_review', { p_user:uid, p_module:mid, p_item:iid, p_approve:approve, p_comment:c || null });
+        }
+      }
+      catch(e){ b.removeAttribute('aria-busy'); $('revErr').textContent = uploading ? 'Could not save the voice reply. Try again.' : errText(e); return; }
+      clearRec();
       toast(approve ? 'Approved' : 'Returned with your comment');
       submissionView(uid, mid, iid);
     }
