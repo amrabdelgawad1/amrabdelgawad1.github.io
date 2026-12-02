@@ -18,6 +18,8 @@
 // offboardings (+ exit_notes, access_before, cut_at, record_path); functions apply_for_job, voice_test_ticket, hire_finish,
 // onboarding_plan, handbook_sign, my_handbook_signoffs, handbook_signoff_status, handbook_set_required, offboard_final_pay,
 // offboard_record, offboard_cut, offboard_restore.
+// Round 52 (r52-hire.js) adds quiz, call booking, roleplay score and offer letter to the card and the open applicant
+// through window.R52 (cardBits, panel); moving a card to Roleplay opens the roleplay score.
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -247,6 +249,7 @@
         '<small>' + esc([a.country, a.english && a.english + ' English'].filter(Boolean).join(' · ')) + '</small>' +
         (p && S.job === 'all' ? '<small>' + esc(p.title) + '</small>' : '') +
         '<small>' + (a.voice_path ? '<span class="r34-voice">Voice test ' + esc(fmtSecs(a.voice_seconds)) + '</span> · ' : a.sample_link ? 'Voice link · ' : '') + 'Applied ' + esc(fmtDay(a.created_at, { month:'short', day:'numeric' })) + '</small>' +
+        (window.R52 ? window.R52.cardBits(a) : '') +
         '<span class="p20-move">' + (i > 0 ? '<button type="button" class="p20-arrow" data-r34mv="' + a.id + '" data-to="' + STAGES[i - 1][0] + '" aria-label="Move to ' + esc(STAGES[i - 1][1]) + '">‹</button>' : '<span></span>') +
         (i < STAGES.length - 1 ? '<button type="button" class="p20-arrow" data-r34mv="' + a.id + '" data-to="' + STAGES[i + 1][0] + '" aria-label="Move to ' + esc(STAGES[i + 1][1]) + '">›</button>' : '') + '</span></article>';
     }
@@ -277,6 +280,7 @@
             '<button type="button" class="p-btn is-ghost r34-no" data-r34del="' + a.id + '">Delete applicant</button></div>' +
           '<p class="p-hint">Nothing here messages the applicant. Copy and WhatsApp only open things for you.</p>' +
         '</div></div>' +
+        (window.R52 ? '<div id="r52Box" data-app="' + a.id + '"></div>' : '') +
         (S.hire === a.id ? '<h3 class="r20-h" id="r34HireH">' + (m ? 'Onboarding plan for ' + esc(a.name) : 'Hire ' + esc(a.name)) + '</h3><div id="r34HireBox"><p class="p-loading">Loading…</p></div>' : '') +
         '</section>';
     }
@@ -302,6 +306,8 @@
       wireBoard();
       if (sel && S.hire === sel.id) hireBox(sel);
       if (sel) fillScript(sel);
+      if (sel && window.R52) window.R52.panel(sel, $('r52Box'), { reload:async () => { await load(); }, focus:S.r52focus || null });
+      S.r52focus = null;
     }
     async function fillScript(a){
       const box = body.querySelector('[data-r34script]'); if (!box) return;
@@ -323,6 +329,8 @@
       const x = await safe(db().from('job_applications').update({ stage:to }).eq('id', id));
       if (x.error) { a.stage = prev; draw(); say('r34bMsg', errText(x, 'Couldn’t move it. Try again.')); return; }
       if (to === 'rejected') { S.open = id; draw(); const w = $('r34aWhy'); if (w) w.focus(); say('r34bMsg', 'Moved to Rejected. Nothing was sent to them.'); }
+      // Round 52 (R5): moving a card to Roleplay opens the 50-point roleplay score
+      if (to === 'roleplay' && window.R52) { S.open = id; S.hire = null; S.r52focus = 'roleplay'; history.replaceState(null, '', '#hiring/' + id); draw(); say('r34bMsg', 'Moved to Roleplay. Score the roleplay below when it is done.'); }
     }
     function wireBoard(){
       const b = $('r34Board'); if (!b) return;
@@ -364,6 +372,7 @@
         const a = A.find(x => x.id === +dl.dataset.r34del); if (!a) return;
         dl.disabled = true;
         if (a.voice_path) await db().storage.from('voice-tests').remove([a.voice_path]);
+        if (a.offer_path && !a.hired_user) await db().storage.from('people-docs').remove([a.offer_path]);   // Round 52: an unhired applicant's offer letter goes too
         const x = await safe(db().from('job_applications').delete().eq('id', a.id));
         if (x.error) { dl.disabled = false; say('r34aMsg', errText(x, 'Couldn’t delete it.')); return; }
         S.open = null; S.hire = null; history.replaceState(null, '', '#hiring'); await load(); say('r34bMsg', 'Applicant deleted.'); return;

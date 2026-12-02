@@ -1,0 +1,48 @@
+/* Round 52 (Dec 2 2026): hiring part 2. Quiz, roleplay score, interview slots, offer letter, certification gates, bench.
+   Builds on r34.css and p20.css. Shared look tokens from Round 23 (--p-*). No inline styles. */
+
+/* board card lines */
+#pView .p20-lead small.r52-bits{ display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+#pView .r52-b{ display:inline-block; padding:1px 7px; border:1px solid var(--p-line); border-radius:99px; font-size:11.5px; font-weight:600; color:var(--p-ink2); }
+#pView .r52-b.is-ok{ border-color:var(--p-ok, #2f7d4f); color:var(--p-ok, #2f7d4f); }
+#pView .r52-b.is-no{ border-color:var(--p-bad, #b4372a); color:var(--p-bad, #b4372a); }
+#pView .r52-b.is-due{ border-color:var(--p-accent); color:var(--p-accent); }
+
+/* applicant panel sections */
+#pView .r52-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px 22px; margin-top:14px; padding-top:12px; border-top:1px solid var(--p-line); }
+#pView .r52-sec{ min-width:0; }
+#pView .r52-wide{ margin-top:14px; padding-top:12px; border-top:1px solid var(--p-line); }
+#pView .r52-sec p{ margin:4px 0 8px; }
+#pView .r52-rp{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px 14px; align-items:end; }
+#pView .r52-rp .px-wide, #pView .r52-form .px-wide, #pView #r52OfForm .px-wide{ grid-column:1 / -1; }
+#pView #r52OfForm{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px 14px; align-items:end; }
+#pView .r52-qd summary{ cursor:pointer; min-height:40px; display:flex; align-items:center; font-weight:600; color:var(--p-ink2); }
+#pView .r52-qd ol{ margin:6px 0 0; padding-left:20px; }
+#pView .r52-qd li{ margin:0 0 8px; }
+#pView .r52-qd li.is-no b{ color:var(--p-bad, #b4372a); }
+
+/* settings and slots forms */
+#pView .r52-form{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px 14px; align-items:end; }
+#pView .r52-q{ margin:0 0 12px; padding:12px 14px; border:1px solid var(--p-line); border-radius:var(--p-r-sm, 12px); display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px 14px; align-items:end; }
+#pView .r52-q legend{ padding:0 6px; font-weight:700; color:var(--p-ink); }
+#pView .r52-q .px-wide{ grid-column:1 / -1; }
+#pView .r52-opt{ display:flex; align-items:center; gap:8px; }
+#pView .r52-opt input[type=radio]{ width:20px; height:20px; flex:none; accent-color:var(--p-accent); }
+#pView .r52-opt input[type=text], #pView .r52-in{ flex:1; width:100%; min-height:40px; padding:8px 10px; border:1px solid var(--p-line2, var(--p-line)); border-radius:var(--p-r-sm, 10px); background:var(--p-card); color:var(--p-ink); font:400 14px/1.4 var(--p-body); box-sizing:border-box; }
+#pView .r52-in + br + .r52-in{ margin-top:6px; }
+#pView code{ font-size:13px; padding:1px 5px; border-radius:6px; background:var(--p-soft, rgba(20,33,61,.05)); }
+
+/* certification gates card in Invite and access */
+.r52-gate{ margin-bottom:16px; }
+.r52-gate .px-form{ display:grid; gap:12px; }
+.r52-gate fieldset{ margin:0; padding:12px 14px; border:1px solid var(--p-line); border-radius:var(--p-r-sm, 12px); min-width:0; }
+.r52-gate legend{ padding:0 6px; font-weight:700; color:var(--p-ink); }
+.r52-gate .r34-mods{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:2px 14px; }
+.r52-gate .p20-chk{ display:flex; align-items:center; gap:8px; min-height:36px; }
+.r52-gate .p20-chk input{ width:18px; height:18px; accent-color:var(--p-accent); }
+.r52-gate .wk-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+
+/* the rep's locked page */
+.r52-lock .r34-mod{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; text-decoration:none; color:var(--p-ink); }
+.r52-lock .r34-mod small{ display:block; color:var(--p-muted); font-size:13px; }
+.r52-lock .wk-row{ margin-top:12px; }
