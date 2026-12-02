@@ -314,3 +314,13 @@ html[lang="ar"] body{ font-family:var(--body); }
   .cp-top.p-shelled .p-help, .cp-top.p-shelled .p-bell, .cp-top.p-shelled .p-me, .cp-top.p-shelled .cp-menu{ width:34px; height:34px; }
   .cp-top.p-shelled .p-me .p-av{ width:28px; height:28px; }
 }
+
+/* Round 53/54: tap targets at least 44px on phones (course pages at 375 px).
+   Header icon buttons keep their visual size; a 44px overlay widens the tap area without changing layout. */
+@media (max-width:700px){
+  .cp-item{ min-height:44px; padding-block:12px; }
+  .cp-menu,.p-back,.cp-findbtn,.p-help,.p-bell,.p-qadd,.p-apps-btn,.p-me{ position:relative; }
+  .cp-menu::after,.p-back::after,.cp-findbtn::after,.p-help::after,.p-bell::after,.p-qadd::after,.p-apps-btn::after,.p-me::after{ content:""; position:absolute; left:50%; top:50%; width:44px; height:44px; transform:translate(-50%,-50%); }
+  .cp-sideview{ min-height:44px; align-items:center; position:relative; }
+  .cp-sideview input[type=checkbox]{ width:20px; height:20px; margin:0; }
+}
