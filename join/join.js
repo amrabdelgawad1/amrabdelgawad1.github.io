@@ -4,6 +4,8 @@
 // (voice-tests) with a one-time ticket from voice_test_ticket() (spam-guarded); only Amr can listen to it. The form calls
 // apply_for_job(), which checks the fields, stops spam and saves one row. Amr sees it on the Applicant board (/app/#hiring).
 // apply_to_team() still works for pages cached before this change.
+// Round 52 (Dec 2 2026): apply_for_job() returns 'ok:<status token>'. The thank-you box links to the quiz and the
+// applicant's own page (status.js, /join/#s=<token>).
 (function(){
   'use strict';
   const $ = id => document.getElementById(id);
@@ -139,6 +141,12 @@
     if (window.countEvent) window.countEvent('apply-team', 'Applied to join the team');
     $('jForm').hidden = true; $('jDone').hidden = false;
     if (data === 'already') $('jDone').querySelector('p').textContent = 'You already applied recently, thank you. I read every application myself and reply within a few days.';
+    // Round 52: the reply carries their status token: the quiz and, later, booking a call live on /join/#s=<token>
+    const tk = String(data || '').match(/^ok:([0-9a-f-]{36})$/i);
+    if (tk) {
+      const link = location.origin + '/join/#s=' + tk[1];
+      $('jNext').hidden = false; $('jNextGo').href = '#s=' + tk[1]; $('jNextLink').textContent = link; $('jNextLink').href = link;
+    }
     $('jDone').focus();
   });
 })();
