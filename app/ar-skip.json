@@ -389,6 +389,10 @@
   "p-card r40-prof",
   "card lh-path",
   "\\r]/.test(s) ? '",
-  "+ s.replace(/\"/g"
+  "+ s.replace(/\"/g",
+  "PBKDF2",
+  "AES-GCM",
+  "[data-r64rtask], [data-r64rstep]",
+  "form input"
  ]
 }
