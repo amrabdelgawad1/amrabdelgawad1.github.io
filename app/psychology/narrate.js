@@ -12,6 +12,8 @@
   // Section HTML -> narration script. Headings become "# " lines (spoken, and chapters in the video);
   // lists become sentences; tables are read row by row; tools, inputs, images and scripts are left out.
   function script(html) {
+    // interactive blocks (/course-ix.js) become plain paragraphs: a card's front then back, each dotted point's explanation
+    if (window.CourseIX) html = window.CourseIX.speak(html, { html:true });
     var doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
     var root = doc.body.firstChild, out = [];
     root.querySelectorAll('script,style,img,svg,input,textarea,button,select,canvas,iframe,video,audio,figure').forEach(function (n) { n.remove(); });

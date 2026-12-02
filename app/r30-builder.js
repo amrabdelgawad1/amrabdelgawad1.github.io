@@ -26,6 +26,7 @@
   const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const AR_RE = /[؀-ۿ]/;
+  const IXE = h => window.CourseIX ? window.CourseIX.expand(h) : h;   // interactive blocks in HTML lessons (/course-ix.js)
   const when = at => !at ? '' : window.PortalUI ? window.PortalUI.when(at, { zone:false }) :
     new Date(at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
   const bucket = () => db().storage.from('course-content');
@@ -215,7 +216,7 @@
       async rollback(mid, hist){ const r = await safe(db().rpc('course_builder_rollback_acq', { p_hist:hist })); if (r.error) throw r.error; },
       preview(w, key, lang, extra){
         const it = this.find(w, key) || {}, MD = window.CourseMarkdown;
-        const body = MD ? MD.render(it.bodyMarkdown || '') : '<pre>' + esc(it.bodyMarkdown || '') + '</pre>';
+        const body = MD ? (window.CourseIX ? CourseIX.render(it.bodyMarkdown || '', MD.render) : MD.render(it.bodyMarkdown || '')) : '<pre>' + esc(it.bodyMarkdown || '') + '</pre>';
         const dg = (w._diagrams || {})[key] || [];
         return { css:['/portal.css?v=14', '/course/course.css?v=12', '/course/read.css?v=3', '/course/theme.css?v=3'], bodyClass:'white', lang:'en',
           html:'<div class="app" id="app"><main id="main" class="col"><article class="lesson page"><span class="label o">Lesson ' + esc(key) + '</span><h1>' + esc((it.title || '').replace(new RegExp('^' + key.replace(/\./g, '\\.') + '\\s+'), '')) + '</h1>' +
@@ -298,9 +299,9 @@
         const f = fileCache.mkt && fileCache.mkt.data, src = list => (list || []).map(s => f && f.sources && f.sources[s] ? '<span class="chip src">' + esc(f.sources[s].t) + '</span>' : '').join('');
         return { css:['/portal.css?v=14', '/app/course/course.css?v=12', '/app/course/theme.css?v=1'], lang,
           html:'<div class="cp" id="cp"><div class="cp-body"><main class="cp-main" id="cpMain"><div class="cp-wrap"><span class="cp-kick">' + esc((lang === 'ar' ? 'الجزء ' : 'Part ') + w.en.n + '.' + key) + '</span><h1 class="cp-h1">' + esc(p.t || '') + '</h1>' +
-            '<article class="cp-card cp-lesson"><div class="cp-page">' + (p.s || []).map(s => '<section class="cp-sec"><h3>' + esc(s.h || '') + ' ' + src(s.src) + '</h3>' + (s.b || '') + '</section>').join('') +
-            '<section class="cp-box case"><span class="cp-kick">' + (lang === 'ar' ? 'مثال' : 'Example') + '</span>' + (p.ex || '') + '</section>' +
-            (p.b2b ? '<section class="cp-box"><span class="cp-kick">B2B</span>' + p.b2b + '</section>' : '') +
+            '<article class="cp-card cp-lesson"><div class="cp-page">' + (p.s || []).map(s => '<section class="cp-sec"><h3>' + esc(s.h || '') + ' ' + src(s.src) + '</h3>' + IXE(s.b || '') + '</section>').join('') +
+            '<section class="cp-box case"><span class="cp-kick">' + (lang === 'ar' ? 'مثال' : 'Example') + '</span>' + IXE(p.ex || '') + '</section>' +
+            (p.b2b ? '<section class="cp-box"><span class="cp-kick">B2B</span>' + IXE(p.b2b) + '</section>' : '') +
             ((p.terms || []).length ? '<section class="cp-sec"><h3>' + (lang === 'ar' ? 'المصطلحات' : 'Terms') + '</h3><dl class="cp-terms">' + p.terms.map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('') + '</dl></section>' : '') +
             '</div></article></div></main></div></div>' };
       },
@@ -404,7 +405,7 @@
           html:'<div class="cp" id="cp"><div class="cp-body"><main class="cp-main" id="cpMain"><div class="cp-wrap cp-lesson"><span class="cp-kick">' + esc(it.label || '') + '</span><h1 class="cp-h1">' + esc(L(it.title, lang) || L(it.title, 'en')) + '</h1>' +
             // like the course (Round 32, E21): no Arabic yet shows the English with the course's own small note
             (!html && lang === 'ar' ? '<div class="note-ar">' + esc(((window.I18N || {}).ar || {}).arPending || 'الترجمة العربية لهذه الصفحة قيد الإعداد. يظهر النص بالإنجليزية مؤقتًا.') + '</div>' : '') +
-            '<div class="content' + (!html && lang === 'ar' ? ' fallback-en" lang="en' : '') + '">' + (html || L(it.html, 'en') || '') + '</div></div></main></div></div>' };
+            '<div class="content' + (!html && lang === 'ar' ? ' fallback-en" lang="en' : '') + '">' + IXE(html || L(it.html, 'en') || '') + '</div></div></main></div></div>' };
       },
       videoKey:(mid, key) => 'psy/videos/' + mid + '/' + key + '.mp4',   // still in the course-content bucket (video.js)
       imageKey:(mid, key, name) => picKey('psy', mid, key, name)
@@ -782,13 +783,14 @@
     if (A().langs.length > 1) d.insertAdjacentHTML('afterbegin', '<div class="cb-pl"><div class="cp-langs" role="group" aria-label="Language">' +
       A().langs.map(l => '<button type="button" data-prevlang="' + l + '" aria-pressed="' + (l === S.lang) + '"' + (l === 'ar' ? ' lang="ar"' : ' lang="en"') + '>' + (l === 'ar' ? 'ع' : 'EN') + '</button>').join('') + '</div></div>');
     if (window.LessonFold) window.LessonFold.mark(d, ar);
-    p.css = p.css.concat(['/lesson-fold.css?v=1']);
+    p.css = p.css.concat(['/lesson-fold.css?v=1', '/course-ix.css?v=1']);
     fr.srcdoc = '<!DOCTYPE html><html lang="' + (ar ? 'ar' : 'en') + '"' + (ar ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + location.origin + '/" target="_blank">' +
       '<link rel="stylesheet" href="' + FONTS + '">' + p.css.map(h => '<link rel="stylesheet" href="' + h + '">').join('') + '<style>.cb-pl{display:flex;justify-content:flex-end;padding:10px 14px 0}</style></head><body' + (p.bodyClass ? ' class="' + p.bodyClass + '"' : '') + '>' + d.innerHTML + '</body></html>';
     fr.onload = () => { try {
       const doc = fr.contentDocument, h = doc.documentElement.scrollHeight; fr.style.height = Math.min(Math.max(h, 400), 4000) + 'px';
       // the preview runs no scripts of its own, so the builder wires the switch and the boxes from here (nothing is saved)
       if (window.LessonFold) window.LessonFold.apply(doc.body, { lang:ar ? 'ar' : 'en' });
+      if (window.CourseIX) window.CourseIX.mount(doc.body);   // flip cards, steppers and the rest work in the preview too
       doc.querySelectorAll('[data-prevlang]').forEach(b => b.addEventListener('click', async () => { if (b.dataset.prevlang === S.lang) return; S.lang = b.dataset.prevlang; draw(); }));
     } catch(e){} };
   }

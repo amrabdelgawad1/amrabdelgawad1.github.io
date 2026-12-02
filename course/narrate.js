@@ -10,6 +10,9 @@
   // Lesson Markdown -> narration script. "# " paragraphs are headings (spoken, and chapters in the video).
   // Tables are read row by row; images and bare links are left out; lists become sentences; formatting marks are dropped.
   function script(md){
+    // Interactive blocks (/course-ix.js) are read as plain sentences: a flip card's front then its back, each dotted
+    // point's explanation, each scenario choice with why, the dialogue line by line. Purely visual parts (bars, spark lines) are skipped.
+    if (window.CourseIX) md = window.CourseIX.speak(md);
     const clean = t => t.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/https?:\/\/\S+|www\.\S+/g, '').replace(/\\([\\`*_{}[\]()#+\-.!|])/g, '$1').replace(/[*_`]+/g, '')
       .replace(/[⁦-⁩]/g, '').replace(/\s*(?:→|->)\s*/g, ', then ')
