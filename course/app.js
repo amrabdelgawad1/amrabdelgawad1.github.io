@@ -726,10 +726,10 @@
         const opts = ((pick && pick.data) || []).map(u => '<option value="' + esc(u.id) + '">' + esc(u.title || 'Untitled call') + (u.duration_s ? ' (' + fmt(u.duration_s) + ')' : '') + '</option>').join('');
         adminHtml = '<div class="stack admin-extras"><span class="label">Owner only</span>' +
           '<label class="field-lbl" for="wsTitle">New worksheet title</label><input id="wsTitle" type="text" maxlength="200">' +
-          '<label class="field-lbl" for="wsFile">Worksheet file (PDF, Word, Excel or image, up to 10 MB)</label><input id="wsFile" type="file" style="min-height:44px" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*">' +
+          '<label class="field-lbl" for="wsFile">Worksheet file (PDF, Word, Excel or image, up to 10 MB)</label><input id="wsFile" type="file" style="min-height:44px!important" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*">' +
           '<div class="row"><button class="btn line" type="button" id="wsUp">Upload worksheet</button></div><p class="err" id="wsErr" role="alert"></p>' +
           '<label class="field-lbl" for="clipPick">Add a consented call example</label>' +
-          '<div class="row"><select id="clipPick" style="min-height:44px"><option value="">Choose a call</option>' + opts + '</select><button class="btn line" type="button" id="clipAdd">Add to lesson</button></div>' +
+          '<div class="row"><select id="clipPick" style="min-height:44px!important"><option value="">Choose a call</option>' + opts + '</select><button class="btn line" type="button" id="clipAdd">Add to lesson</button></div>' +
           '<p class="err" id="clipErr" role="alert"></p></div>';
       }
       box.innerHTML = (ws.length || list.length || admin ?
