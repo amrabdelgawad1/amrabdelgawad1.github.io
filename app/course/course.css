@@ -323,4 +323,10 @@ html[lang="ar"] body{ font-family:var(--body); }
   .cp-menu::after,.p-back::after,.cp-findbtn::after,.p-help::after,.p-bell::after,.p-qadd::after,.p-apps-btn::after,.p-me::after{ content:""; position:absolute; left:50%; top:50%; width:44px; height:44px; transform:translate(-50%,-50%); }
   .cp-sideview{ min-height:44px; align-items:center; position:relative; }
   .cp-sideview input[type=checkbox]{ width:20px; height:20px; margin:0; }
+  .cp-filter button{ min-height:44px; }
+  .cp-langs{ overflow:visible; }
+  .cp-langs button{ position:relative; min-height:44px; }
+  .lf-btn.lf-btn{ min-height:44px; margin-block:-10px; }
+  .cp-crumb a{ position:relative; }
+  .cp-crumb a::after{ content:""; position:absolute; inset:-12px -4px; }
 }
