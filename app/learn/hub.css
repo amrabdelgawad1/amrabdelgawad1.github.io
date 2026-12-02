@@ -123,6 +123,17 @@ a.lh-course:hover .lh-go{ filter:brightness(1.08); }
 .lh-cv-mkt .lh-cv-stat b{ font:400 clamp(24px, 9cqw, 34px)/.9 'Anton', Impact, sans-serif; color:#B0005F; }
 .lh-cv-mkt .lh-cv-stat i{ color:#111; }
 
+.lh-cv-dsp{ background:#0B2A24; }
+.lh-cv-dsp .lh-cv-bar{ background:#FFD400; }
+.lh-cv-dsp .lh-cv-disc{ right:-8%; top:50%; width:52%; aspect-ratio:1; transform:translateY(-50%); background:#103A32; }
+.lh-cv-dsp .lh-cv-em{ right:2%; bottom:5%; width:54%; height:80%; }
+.lh-cv-dsp .lh-cv-tag b{ background:#3FD3B2; color:#0B2A24; }
+.lh-cv-dsp .lh-cv-tag i{ color:#9CC7BC; }
+.lh-cv-dsp .lh-cv-title{ max-width:46%; font:400 clamp(24px, 9.5cqw, 38px)/.95 'Anton', Impact, sans-serif; color:#F1F7F5; text-transform:uppercase; }
+.lh-cv-dsp .lh-cv-stat{ left:7%; bottom:8%; }
+.lh-cv-dsp .lh-cv-stat b{ font:400 clamp(24px, 9cqw, 34px)/.9 'Anton', Impact, sans-serif; color:#FFD400; }
+.lh-cv-dsp .lh-cv-stat i{ color:#B8D6CE; }
+
 /* locked: same cover, dimmed, with the lock */
 .lh-cv.is-locked{ background-color:#2A2D34; }
 .lh-cv.is-locked > :not(.lh-art-lock){ filter:grayscale(1) brightness(.75); }
