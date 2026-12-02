@@ -393,6 +393,16 @@
   "PBKDF2",
   "AES-GCM",
   "[data-r64rtask], [data-r64rstep]",
-  "form input"
+  "form input",
+  "OFFER LETTER",
+  "PAY",
+  "START",
+  "You work as an independent contractor, remotely, on the shifts we agree in the portal. Training comes first: the course modules on your onboarding plan, then roleplay, then live calls.",
+  "To accept, sign below and send this letter back to me.",
+  "Offer letter - {}.docx",
+  "Offer letter - {} - {}.docx",
+  "Offer letter template.docx",
+  "Offer letter.docx",
+  "p-card r52-gate"
  ]
 }
