@@ -66,6 +66,7 @@
 
   // ---------- course structure and progress ----------
   const built = () => C.plan.filter(p => C.modules[p.id]).map(p => C.modules[p.id]);
+  if (window.LH_STUDY) LH_STUDY.terms(C.access || 'mkt', () => built().flatMap(m => loc(m).parts.flatMap(p => (p.terms || []).map(([a, b]) => ({ term: a, def: b, where: loc(m).t })))));
   const qCount = m => m.parts.reduce((a, p) => a + p.q.length, 0) + m.quiz.length;
   const keys = m => ['overview'].concat(m.parts.map((p, i) => String(i + 1)), m.recap ? ['recap'] : [], ['assignment', 'quiz']);
   const items = m => { const L = loc(m); return [{ k:'overview', t:t('overviewItem') }].concat(L.parts.map((p, i) => ({ k:String(i + 1), t:p.t, n:m.n + '.' + (i + 1) })), m.recap ? [{ k:'recap', t:t('recapItem') }] : [], [{ k:'assignment', t:t('asgItem') }, { k:'quiz', t:t('quizItem') }]); };
@@ -170,7 +171,7 @@
     let h = `<div class="cp-wrap">
       <section class="cp-hero"><span class="cp-thumb">${thumb({ kick:t('courseKick'), title, foot:t('homeFoot', C.plan.length) })}</span>
         <h1 class="cp-h1">${esc(title)}</h1><p class="cp-sub">${esc(sub)}</p>
-        <div class="row">${next ? `<a class="btn" href="#/${next.id}">${modDone(next) ? t('cont', next.n) : t('start', next.n)}</a>` : ''}${window.LH_TOOLS ? `<a class="btn ghost" href="#/tools">${esc(LH_TOOLS.label(lang))}</a>` : ''}<span class="cp-meta"><span><b>${C.plan.length}</b> ${t('modules')}</span><span><b>${ms.length}</b> ${t('ready')}</span><span>${t('passMark', C.pass)}</span></span></div></section>
+        <div class="row">${next ? `<a class="btn" href="#/${next.id}">${modDone(next) ? t('cont', next.n) : t('start', next.n)}</a>` : ''}${window.LH_TOOLS ? `<a class="btn ghost" href="#/tools">${esc(LH_TOOLS.label(lang))}</a>` : ''}${window.LH_STUDY ? LH_STUDY.links('mkt', lang) + `<a class="btn ghost" href="#/glossary">${esc(LH_STUDY.label('gloss', lang))}</a>` : ''}<span class="cp-meta"><span><b>${C.plan.length}</b> ${t('modules')}</span><span><b>${ms.length}</b> ${t('ready')}</span><span>${t('passMark', C.pass)}</span></span></div></section>
       <section class="cp-card cp-case" data-a="case"><span class="cp-kick">${t('caseKick')}</span><h2>${esc(cs.main.name)}</h2><p class="cp-sub">${esc(cs.main.about)}</p>
         <dl>${cs.main.facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
         <p class="cp-sub"><b>${t('b2bCase')}</b> ${esc(cs.b2b.about)}</p></section>`;
@@ -361,6 +362,12 @@
       Pen.mount(pageKey()); document.title = LH_TOOLS.label(lang) + ' · ' + t('docTitle');
       return;
     }
+    if ((mid === 'cards' || mid === 'notes' || mid === 'glossary') && window.LH_STUDY) {
+      PL = lang; Q = null; lastHash = location.hash;
+      const main = $('cpMain'); side([mid]); bar(); menu(false); window.scrollTo(0, 0);
+      LH_STUDY.page(main, mid, C.access || 'mkt', lang); Pen.mount(pageKey());
+      document.title = t('docTitle'); return;
+    }
     const m = C.modules[mid];
     PL = pageLang(m);
     let html;
@@ -390,6 +397,7 @@
       window.LessonQA.mount(qa, { db, course:C.access || 'mkt', module:m.id, item:k, title:m.n + '.' + k + ' · ' + loc(m).parts[+k - 1].t, sub:t('module', m.n),
         link:'/app/course/#/' + m.id + '/' + k, owner:owner && !asLearner, lang:PL });
     }
+    if (window.LH_STUDY && m && /^\d+$/.test(k || '') && m.parts[+k - 1] && isOpen(m)) LH_STUDY.attach(main.querySelector('.cp-page') || main, m.id + '/' + k, C.access || 'mkt', PL, loc(m).t + ' · ' + loc(m).parts[+k - 1].t);
     window.scrollTo(0, same ? y : 0); Pen.mount(pageKey());
     document.title = (m ? t('module', m.n) + ' · ' : '') + t('docTitle');
     if (jump) { const j = jump; jump = null; requestAnimationFrame(() => land(j)); }

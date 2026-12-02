@@ -146,11 +146,32 @@
     </a>`; }).join('') + `
     <div class="lh-track lh-soon"><span class="label">Coming later</span><h2>New track</h2><p class="note">Lead management, cold-call scripts, GoHighLevel… a new track gets added here when its material is ready.</p></div>`;
 
+  // E4 learning paths: the order to take the tracks in. A step with no track yet shows "Material coming" and the path waits there.
+  const PATHS = [{ id:'sales', name:'Cold caller, lead manager, acquisitions', blurb:'Start on the phone, then run the lead list, then take deals from first call to signed contract.',
+    steps:[{ name:'Cold caller', track:null, blurb:'Calls, scripts and objections' }, { name:'Lead manager', track:null, blurb:'Running the lead list and follow-ups' }, { name:'Acquisitions', track:'acq', blurb:'From first call to signed contract' }] }];
+  function pathHtml(){
+    return PATHS.map(p => {
+      let next = true;
+      const steps = p.steps.map((s, i) => {
+        const t = s.track ? TRACKS.find(x => x.id === s.track) : null, n = t ? t.modules.length : 0, d = t && n ? doneCount(t) : 0;
+        const fin = !!n && d === n;
+        const state = !t || !n ? 'Material coming' : fin ? 'Done' : d ? 'In progress' : 'Not started';
+        const link = t && canOpen(t) && n ? `#learn/${t.id}` : '';
+        const cur = !fin && next; if (!fin) next = false;
+        return `<li class="lh-step${fin ? ' is-done' : ''}${cur ? ' is-next' : ''}"><span class="lh-step-n">${i + 1}</span>
+          <span class="lh-step-body"><b>${s.name}</b><small>${s.blurb}</small>${n ? bar(d, n) : ''}</span>
+          <span class="lh-step-state">${link ? `<a href="${link}">${state}</a>` : state}</span></li>`;
+      }).join('');
+      return `<section class="card lh-path"><span class="label">Learning path</span><h2>${p.name}</h2><p class="note">${p.blurb}</p><ol class="lh-steps">${steps}</ol></section>`;
+    }).join('');
+  }
+
   function home(){
     return `
     <section class="lh-head"><span class="label">Learning Hub</span><h2 class="lh-h1">Pick a track</h2>
       <p class="note">Each track has its modules and the tools that go with it. Your notes, drawings and progress are yours only.</p></section>
     <div class="lh-tracks">${tracksHtml()}</div>
+    ${pathHtml()}
     <section class="card"><h2>What every module has</h2>
       <p class="note">Read the lesson, use the playbook, keep notes, practise on the scratch pad, then pass the exam (${PASS}% or more) to complete the module. Use the pen to draw or highlight on any page.</p>
       <div class="lh-parts">${PARTS.map((p, i) => `<span class="lh-part"><b>${i + 1}</b>${p}</span>`).join('')}</div></section>`;

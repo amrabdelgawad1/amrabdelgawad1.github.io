@@ -162,6 +162,7 @@
       flush() { Object.keys(timers).forEach(id => { clearTimeout(timers[id]); const [c, tool] = id.split(':'); push(c, tool); }); }
     };
   })();
+  window.LH_NOTES = Notes;   // the save path for study tools (course/study.js): highlights, flashcard boxes
   window.addEventListener('pagehide', () => Notes.flush());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Notes.flush(); });
 
