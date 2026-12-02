@@ -200,8 +200,13 @@
     }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 40).map(a => a[0]);
   }
   // wrap each typed word found in a result in <mark>; text is escaped piece by piece, so nothing from the index is raw HTML
+  // In Arabic the whole title is translated first and then marked; the result is data-no-ar so the translator does not
+  // translate the marked word on its own (it showed "المال purchase agreement" for "Cash purchase agreement")
   const hlText = (s, words) => {
-    const str = String(s || '');
+    const L = window.AppLang, raw = String(s || ''), str = L && L.lang === 'ar' && L.t ? L.t(raw) : raw;
+    return '<span data-no-ar>' + hlMark(str, words) + '</span>';
+  };
+  const hlMark = (str, words) => {
     if (!words.length) return esc(str);
     const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
     return str.split(re).map((p, i) => (i % 2 ? '<mark>' + esc(p) + '</mark>' : esc(p))).join('');
