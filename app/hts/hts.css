@@ -1,0 +1,37 @@
+/* High-Ticket Sales course shell. The lesson itself is a full interactive page shown in a frame below the top bar. */
+body.ht{margin:0;background:#f5f6fb;color:#1c2033;font-family:Inter,system-ui,sans-serif}
+.ht .cp-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:56px;box-sizing:border-box;padding:0 16px;background:#fff;border-bottom:1px solid #e2e5f0}
+.ht .cp-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:800;font-family:'Bricolage Grotesque',Inter,sans-serif}
+.ht .cp-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3b2fb5,#0e9f9e);color:#fff;font-size:15px}
+.ht-where{flex:1;min-width:0;color:#5b6280;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht .cp-back{margin-left:auto;font-weight:600;font-size:.88rem;color:#5b4bdb;text-decoration:none;white-space:nowrap}
+.ht-main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+.ht-main.is-lesson{max-width:none;padding:0}
+.ht-frame{display:block;width:100%;height:calc(100dvh - 56px);border:0;background:#f5f6fb}
+body.ht.in-lesson{overflow:hidden}
+.ht-hero{border-radius:20px;padding:28px 24px;color:#fff;background:linear-gradient(125deg,#3b2fb5 0%,#6d4ce0 45%,#0e9f9e 100%);margin-bottom:22px}
+.ht-hero h1{margin:.2em 0 .3em;font-family:'Bricolage Grotesque',Inter,sans-serif;font-size:2rem;line-height:1.15}
+.ht-hero p{margin:0 0 .8em;max-width:640px;opacity:.95}
+.ht-kick{font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.ht-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ht-chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:600}
+.ht-list{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.ht-mod{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e2e5f0;border-radius:14px;padding:14px 16px}
+.ht-mod .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#f0f2f9;color:#5b4bdb}
+.ht-mod.ready .n{background:linear-gradient(135deg,#5b4bdb,#0ea5a4);color:#fff}
+.ht-mod .t{flex:1;min-width:0}
+.ht-mod .t b{display:block}
+.ht-mod .t small{color:#5b6280}
+.ht-mod.soon{opacity:.62}
+.ht-btn{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5b4bdb,#7c5cf0);padding:9px 16px;border-radius:999px;white-space:nowrap}
+.ht-h2{font-family:'Bricolage Grotesque',Inter,sans-serif;font-size:1.25rem;margin:0 0 12px}
+.ht-note{color:#5b6280;font-size:.85rem;margin-top:16px}
+.ht-card{background:#fff;border:1px solid #e2e5f0;border-radius:14px;padding:20px;text-align:center}
+.ht-card .ht-btn{margin-top:6px}
+.ht .cp-top .cp-brand span:last-child{display:inline}
+.ht .cp-top .cp-back{display:inline-block;border:1px solid #e2e5f0;border-radius:8px;padding:6px 11px}
+@media (max-width:560px){.ht-hero h1{font-size:1.55rem}.ht-where{display:none}.ht-mod{padding:12px}}
+.ht-tools{margin-top:28px;background:#fff;border:1px dashed #b9b2f0;border-radius:14px;padding:18px}
+.ht-up{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ht-up select,.ht-up input{font:inherit;font-size:.9rem;padding:8px 10px;border:1px solid #e2e5f0;border-radius:10px;background:#fff;max-width:100%}
+.ht-btn[disabled]{opacity:.6}
