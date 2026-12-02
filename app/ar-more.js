@@ -5451,3 +5451,32 @@
     "Enter the price and the loan term for both deals.":"أدخل السعر ومدة القرض للصفقتين."
   });
 })();
+
+// Round 59 (Dec 2 2026): labels for custom home widgets, the command palette, pins and recents, and search filters.
+(function(){
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {
+    'Customize home':'تخصيص الرئيسية',
+    'Choose what shows on your home':'اختر ما يظهر في الرئيسية',
+    'Me today always shows. Only you see these settings.':'يظهر "يومي" دائمًا. تراه أنت فقط هذه الإعدادات.',
+    'Narration':'التعليق الصوتي',
+    'Cash this month':'النقد هذا الشهر',
+    'Pinned pages':'الصفحات المثبتة',
+    'Recent pages':'الصفحات الأخيرة',
+    'Nothing pinned. Press Ctrl+K, find a page and tap the star.':'لا توجد صفحات مثبتة. اضغط Ctrl+K وابحث عن صفحة ثم اضغط النجمة.',
+    'Pages you open will show here.':'ستظهر هنا الصفحات التي تفتحها.',
+    'Go to a page...':'انتقل إلى صفحة...',
+    'Arrow keys move, Enter opens, the star pins a page to your home. Esc closes.':'مفاتيح الأسهم للتنقل، وEnter للفتح، والنجمة لتثبيت الصفحة في الرئيسية، وEsc للإغلاق.',
+    'No page matches. Try a shorter word.':'لا توجد صفحة مطابقة. جرّب كلمة أقصر.',
+    'Filter by type':'تصفية حسب النوع',
+    'Unpin':'إلغاء التثبيت',
+    'Pin':'تثبيت',
+    'Could not save your home settings. Try again.':'تعذر حفظ إعدادات الرئيسية. حاول مرة أخرى.',
+    'Up to 20 pinned pages. Unpin one first.':'حتى 20 صفحة مثبتة. ألغِ تثبيت واحدة أولًا.'
+  };
+  const keys = Object.keys(add).filter(k => !(k in L.AR));
+  const out = {};
+  keys.forEach(k => out[k] = add[k]);
+  Object.assign(L.AR, out);
+})();
