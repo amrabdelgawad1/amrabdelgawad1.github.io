@@ -381,6 +381,11 @@
   "{}Sign out",
   "{}Thank you for your time. Here is what I would do{}",
   "{}Thank you!",
-  "{}Upload photo"
+  "{}Upload photo",
+  "p-card r40-kpi",
+  "p-card r40-prof",
+  "card lh-path",
+  "\\r]/.test(s) ? '",
+  "+ s.replace(/\"/g"
  ]
 }
