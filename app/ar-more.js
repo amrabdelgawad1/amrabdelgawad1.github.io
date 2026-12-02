@@ -5599,6 +5599,9 @@
     "Settled": "مسدّد",
     "{} entries downloaded for {}": "تم تنزيل {} إدخالاً لـ {}",
     "No entries in {}": "لا توجد إدخالات في {}",
-    "Download again": "تنزيل مرة أخرى"
+    "Download again": "تنزيل مرة أخرى",
+    "From the signed contract to a funded closing.": "من العقد الموقّع حتى إتمام الصفقة وصرف المبلغ.",
+    "Dispositions Playbook": "دليل التصرّف في الصفقات",
+    "Checkpoint passed · {}%": "اجتاز الاختبار النهائي · {}%"
   });
 })();
