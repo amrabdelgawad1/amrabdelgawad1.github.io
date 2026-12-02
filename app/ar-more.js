@@ -5322,3 +5322,29 @@
     'Drywall':'الجبس', 'Foundation':'الأساسات', 'Windows and doors':'النوافذ والأبواب', 'Appliances':'الأجهزة', 'Landscaping':'تنسيق الحدائق'
   });
 })();
+
+// Round 50 (Dec 1 2026): shift planning on the Schedule page (r50-shifts.js).
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+    'Week':'أسبوع', 'Month':'شهر', 'Week before':'الأسبوع السابق', 'Week after':'الأسبوع التالي', 'Month before':'الشهر السابق', 'Month after':'الشهر التالي',
+    'Attendance score':'درجة الحضور', 'completed shifts':'ورديات مكتملة', 'Planned':'مخطّط', 'On time':'في الوقت', 'Late minutes':'دقائق التأخير',
+    'Missed':'فاتت', 'Early clock-out':'انصراف مبكر', 'Score':'الدرجة',
+    'Time off balance':'رصيد الإجازات', 'Allowance':'المستحق', 'Taken':'المأخوذ', 'Pending':'قيد المراجعة', 'Left':'المتبقي',
+    'Availability':'التوفر', 'hours each rep can work, Cairo time':'الساعات التي يمكن للفريق العمل فيها، بتوقيت القاهرة',
+    'Nobody has sent their hours yet. Reps add them on their Schedule page.':'لم يرسل أحد ساعاته بعد. يضيفها الفريق من صفحة الجدول.',
+    'Handover notes':'ملاحظات التسليم', 'Handover':'التسليم', 'what the last rep left for the next':'ما تركه آخر موظف للموظف التالي',
+    'No handover notes yet.':'لا توجد ملاحظات تسليم بعد.', 'Save the note':'احفظ الملاحظة', 'Write the note first.':'اكتب الملاحظة أولًا.',
+    'What the next rep needs to know':'ما الذي يحتاج الموظف التالي أن يعرفه', 'Leave a note for the next rep':'اترك ملاحظة للموظف التالي',
+    'My hours':'ساعاتي', 'when you can work, Cairo time':'متى يمكنك العمل، بتوقيت القاهرة', 'Add these hours':'أضف هذه الساعات',
+    'My time off balance':'رصيد إجازاتي', 'days this year':'أيام هذه السنة', 'No hours sent yet.':'لم ترسل ساعات بعد.',
+    'Amr has not set your allowance for':'لم يحدد عمرو مستحق إجازاتك لعام', 'Drag a shift onto another day to move it.':'اسحب الوردية إلى يوم آخر لنقلها.',
+    'Score = share of completed planned shifts with no late start (more than 5 minutes), no missed shift and no early clock-out (more than 10 minutes before the planned end). Time off is left out.':
+      'الدرجة = نسبة الورديات المخطّطة المكتملة التي لا يوجد فيها تأخر (أكثر من 5 دقائق)، ولا غياب، ولا انصراف مبكر (أكثر من 10 دقائق قبل النهاية المخطّطة). تُستبعد الإجازات.',
+    'No completed planned shifts in these dates.':'لا توجد ورديات مخطّطة مكتملة في هذه التواريخ.', 'Last':'آخر', 'No reps yet.':'لا يوجد موظفون بعد.',
+    'Couldn’t save the allowance.':'تعذّر حفظ المستحق.', 'Couldn’t move it. Try again.':'تعذّر نقلها. حاول مرة أخرى.', 'Couldn’t save those hours.':'تعذّر حفظ هذه الساعات.',
+    'Couldn’t save the note.':'تعذّر حفظ الملاحظة.', 'The end is before the start.':'النهاية قبل البداية.', 'Pick the start and the end.':'اختر البداية والنهاية.'
+  });
+})();
