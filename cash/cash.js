@@ -21,7 +21,7 @@
   const hashView = () => location.hash.slice(1).split('/')[0];
   const hashPerson = () => decodeURIComponent(location.hash.slice(1).split('/')[1] || '');
   let view = VIEWS.includes(hashView()) ? hashView() : 'overview';
-  let month = thisMonth(), lastDeleted = null, toastTimer = null, team = null;
+  let month = thisMonth(), lastDeleted = null, toastTimer = null, team = null, lastExportYear = null;
   let editing = null, fKind = 'income', fMode = 'fixed';
   let flowData = null, flowTimer = null, trendTimer = null;
 
@@ -481,7 +481,8 @@
     a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' }));
     a.download = 'cash-' + year + '.csv';
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast(rows.length ? rows.length + ' entries downloaded for ' + year : 'No entries in ' + year, false);
+    lastExportYear = rows.length ? year : null;
+    toast(rows.length ? rows.length + ' entries downloaded for ' + year : 'No entries in ' + year, !!rows.length, 'Download again');
   }
   if ($('exportYearSel')) {
     const y = +iso(new Date()).slice(0, 4);
@@ -1416,11 +1417,12 @@
   });
 
   // ---------- delete with undo ----------
-  function toast(msg, withUndo){
+  function toast(msg, withUndo, label){
     $('toastMsg').textContent = msg;
     $('undo').hidden = !withUndo;
+    $('undo').textContent = label || 'Undo';
     $('toast').classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').classList.remove('show'); lastDeleted = null; }, 5000);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').classList.remove('show'); lastDeleted = null; lastExportYear = null; }, 5000);
   }
   async function remove(e){
     const i = entries.indexOf(e); if (i < 0) return;
@@ -1442,6 +1444,7 @@
     render();
   }
   $('undo').addEventListener('click', async () => {
+    if (lastExportYear) { const y = lastExportYear; lastExportYear = null; $('toast').classList.remove('show'); exportYear(y); return; }
     const d = lastDeleted; if (!d) return;
     lastDeleted = null; $('toast').classList.remove('show');
     if (d.entry) {
