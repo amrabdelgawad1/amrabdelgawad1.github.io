@@ -161,6 +161,10 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus{ outline:none; }
   .cp-results{ top:58px; left:10px; right:10px; }
   .cp-name{ display:none; }
   .cp-back{ padding:8px 9px; font-size:13px; }
+}
+@media (max-width:420px){
+  .cp-top{ gap:4px; padding:0 8px; }
+  .cp-brand{ display:none; }
   .cp-find input{ font-size:16px; }
 }
 @media (prefers-reduced-motion:reduce){ .cp-side, .cp-bar i, .cp-modbtn > svg{ transition:none; } }
