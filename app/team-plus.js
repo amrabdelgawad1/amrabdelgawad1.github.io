@@ -203,7 +203,8 @@
   // In Arabic the whole title is translated first and then marked; the result is data-no-ar so the translator does not
   // translate the marked word on its own (it showed "المال purchase agreement" for "Cash purchase agreement")
   const hlText = (s, words) => {
-    const L = window.AppLang, raw = String(s || ''), str = L && L.lang === 'ar' && L.t ? L.t(raw) : raw;
+    const L = window.AppLang, raw = String(s || ''), ar = L && L.lang === 'ar' && L.t ? L.t(raw) : raw;
+    const str = /[A-Za-z]/.test(ar) && ar !== raw ? raw : ar;   // a half-translated title reads worse than the English one
     return '<span data-no-ar>' + hlMark(str, words) + '</span>';
   };
   const hlMark = (str, words) => {
