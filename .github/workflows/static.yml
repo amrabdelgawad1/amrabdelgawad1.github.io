@@ -29,8 +29,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      # Always publish the newest main, not the commit that started this run: when GitHub starts push runs late
+      # (Dec 2 2026 they came about 17 minutes late), an old run would otherwise put an older site back live.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       # Stop the deploy if quiz answers or private files were committed
       - name: Guard private files
         run: bash .github/guard-private-files.sh
