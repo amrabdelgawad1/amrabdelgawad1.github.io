@@ -146,8 +146,9 @@
     function nyHint(d, s, e){
       if (!d || !s || !e) return '';
       s = String(s).slice(0, 5); e = String(e).slice(0, 5);
-      const over = toMin(e) <= toMin(s);
-      return 'New York: ' + nyOf(d, s) + ' to ' + nyOf(over ? addDays(d, 1) : d, e) + (over ? '. Runs past midnight in Cairo.' : '') + ' Length ' + mins(((toMin(e) - toMin(s)) + 1440) % 1440 || 1440) + '.';
+      const over = toMin(e) <= toMin(s), a = nyOf(d, s), b = nyOf(over ? addDays(d, 1) : d, e), len = mins(((toMin(e) - toMin(s)) + 1440) % 1440 || 1440);
+      const ny = 'New York: ' + a + ' to ' + b + '.', size = 'Length ' + len + '.';
+      return [ny, over ? 'Runs past midnight in Cairo.' : '', size].filter(Boolean).join(' ');
     }
     const newForm = (d, s, e) => ({ day:d, starts:hm(s), ends:hm(e % 1440), kind:'work', title:'' });
     const openForm = fm => { S.form = fm; draw(); const fe = $('r64DForm'); if (fe) { fe.scrollIntoView({ block:'nearest' }); fe.elements.namedItem('title').focus(); } };
@@ -326,7 +327,7 @@
         say('r64JcMsg', 'Re-locking ' + plural(E.length, 'entry', 'entries') + '…');
         const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 250000, key = await derive(p1, salt, iter), c = await seal(key, CHECK);
         // New ciphertext for every entry first, then swap the key row; an entry that fails stays on the old key, so stop before the key changes
-        for (const x of E) { const s2 = await seal(key, { title:x.title, body:x.body }); const r = await safe(db().from('me_journal').update(s2).eq('id', x.id)); if (r.error) { btn.disabled = false; return say('r64JcMsg', 'Stopped partway: ' + errText(r, 'save failed') + '. Some entries now use the new passphrase. Try again with the new one as current.'); } }
+        for (const x of E) { const s2 = await seal(key, { title:x.title, body:x.body }); const r = await safe(db().from('me_journal').update(s2).eq('id', x.id)); if (r.error) { btn.disabled = false; return say('r64JcMsg', 'Stopped partway. Some entries now use the new passphrase. Try again with the new one as current.'); } }
         const k = await safe(db().from('me_journal_key').update({ salt:b64(salt), iter, check_iv:c.iv, check_ct:c.ct }).eq('id', 1));
         if (k.error) { btn.disabled = false; return say('r64JcMsg', errText(k, 'Couldn’t save the new key.')); }
         J.key = key; S.changing = false; load();
