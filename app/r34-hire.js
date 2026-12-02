@@ -45,7 +45,7 @@
   let modulesCache = null;
   async function modules(){
     if (modulesCache) return modulesCache;
-    const r = await safe(db().from('course_modules').select('id,number,title:content->>title').order('number'));
+    const r = await safe(db().rpc('hire_module_list'));   // Round 52: course_modules has no read policy, so the list comes from this owner-only function
     modulesCache = r.data || [];
     return modulesCache;
   }
