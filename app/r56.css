@@ -1,0 +1,15 @@
+/* Round 56: transcripts (#transcripts) */
+#pView .r56-list{ list-style:none; margin:12px 0 0; padding:0; display:grid; gap:8px; }
+#pView .r56-row{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:start; gap:6px 10px; padding:10px 12px; border:1px solid var(--p-line); border-radius:12px; background:var(--p-card); }
+#pView .r56-row.on{ border-color:var(--p-accent); }
+#pView .r56-open{ display:grid; gap:2px; text-align:start; min-height:44px; min-width:0; background:none; border:0; padding:0; color:var(--p-ink); cursor:pointer; }
+#pView .r56-open b{ overflow-wrap:anywhere; }
+#pView .r56-open small{ color:var(--p-muted); }
+#pView .r56-hit, #pView .r56-detail{ grid-column:1 / -1; margin:0; }
+#pView .r56-hit{ color:var(--p-muted); font-size:14px; overflow-wrap:anywhere; }
+#pView .r56-detail audio{ width:100%; margin:6px 0 10px; }
+#pView .r56-segs{ list-style:none; margin:0 0 10px; padding:0; display:grid; gap:4px; max-height:420px; overflow:auto; }
+#pView .r56-segs li{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:10px; align-items:baseline; overflow-wrap:anywhere; }
+#pView .r56-ts{ min-width:56px; min-height:32px; padding:2px 6px; border:1px solid var(--p-line); border-radius:8px; background:var(--p-bg, transparent); color:var(--p-ink); font-variant-numeric:tabular-nums; cursor:pointer; }
+#pView .r56-ts:hover{ border-color:var(--p-accent); color:var(--p-accent); }
+#pView .r56-list mark, #pView .r56-segs mark{ background:#f9eeda; color:inherit; border-radius:3px; padding:0 1px; }
