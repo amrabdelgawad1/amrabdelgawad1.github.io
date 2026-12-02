@@ -5886,6 +5886,7 @@
     "these modules": "هذه الوحدات",
     "{} in the Acquisitions course. Finish every lesson, quiz and assignment in {}": "{} في كورس الاستحواذ. أنهِ كل درس واختبار ومهمة في {}",
     "Your free times for a call with an applicant. Each one shows in Cairo and New York time. Applicants pick one from their status link; the booking lands on the Applicant board and rings your bell.": "أوقاتك المتاحة لمكالمة مع متقدم. يظهر كل وقت بتوقيت القاهرة ونيويورك. يختار المتقدمون وقتاً من رابط الحالة؛ ويظهر الحجز على لوحة المتقدمين ويرن جرس التنبيهات.",
-    "Their own page: the quiz and, from {} on, booking a call. Nothing is sent from here.": "صفحتهم الخاصة: الاختبار، ومن مرحلة {} فصاعداً، حجز مكالمة. لا يُرسل شيء من هنا."
+    "Their own page: the quiz and, from {} on, booking a call. Nothing is sent from here.": "صفحتهم الخاصة: الاختبار، ومن مرحلة {} فصاعداً، حجز مكالمة. لا يُرسل شيء من هنا.",
+    "This line comes from a deal fee. Open the deal in the Deal CRM and mark the fee lost.": "هذا السطر من عمولة صفقة. افتح الصفقة في Deal CRM وعلّم العمولة كضائعة."
   });
 })();
