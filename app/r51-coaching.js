@@ -230,12 +230,8 @@
         const [r, s] = await Promise.all([safe(db().rpc('portal_leaderboard', { p_from:from, p_to:today })), score ? safe(db().rpc('portal_leaderboard_scores', { p_from:from, p_to:today })) : Promise.resolve({ data:[] })]);
         if (!box.isConnected) return;
         if (r.error || s.error) { out.innerHTML = failed(r.error || s.error); return; }
-        let rows = (r.data || []).map(x => Object.assign({}, x));
-        if (score) {
-          const sc = s.data || [];
-          rows.forEach(x => { const m = sc.find(y => y.name === x.name && !!y.me === !!x.me); x.avg_score = m && m.avg_score != null ? +m.avg_score : null; x.scored = m ? m.scored : 0; });
-          rows = rows.filter(x => x.avg_score != null);
-        }
+        // Score view ranks the score function's own rows (two people can share the same short name, so no joining by name)
+        let rows = score ? (s.data || []).filter(x => x.avg_score != null).map(x => Object.assign({}, x, { avg_score:+x.avg_score })) : (r.data || []).map(x => Object.assign({}, x));
         rows.sort((a, b) => num(b[pick.m]) - num(a[pick.m]) || String(a.name).localeCompare(String(b.name)));
         const label = LB.find(x => x[0] === pick.m)[1], medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
         out.innerHTML = (rows.length ? table(['#', 'Name', label], rows.map((x, i) => '<tr' + (x.me ? ' class="np-me"' : '') + '><td>' + medal(i) + '</td><td>' + esc(x.name) + (x.me ? ' ' + pill('You', 'ok') : '') + '</td><td><b>' + (score ? x.avg_score + ' / 50' : num(x[pick.m])) + '</b></td></tr>')) : empty(score ? 'No scored calls in this period yet.' : 'No numbers yet.')) +
