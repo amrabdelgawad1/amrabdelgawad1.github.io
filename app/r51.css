@@ -1,0 +1,15 @@
+/* Round 51 (coaching and reviews): monthly review (T12), coaching queue (T14), team map (T19), leaderboard picker (I15). */
+.r51-pick { margin-bottom: 12px; }
+.r51-rep h4 { margin: 14px 0 6px; }
+.r51-trend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.r51-trend-grid > div { display: flex; flex-direction: column; gap: 2px; }
+.r51-trend-grid small { color: var(--muted, #6b7280); }
+.r51-spark { width: 100%; max-width: 140px; height: 32px; color: var(--accent, #2563eb); }
+.r51-spark-na { color: var(--muted, #6b7280); }
+.r51-q { border-top: 1px solid var(--line, #e5e7eb); padding: 12px 0; }
+.r51-q:first-of-type { border-top: 0; }
+.r51-q-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.r51-audio audio { width: 100%; margin-top: 8px; }
+.r51-coachform { margin-top: 10px; }
+.r51-mrform { margin-top: 14px; }
+#lbPick .px-form { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }

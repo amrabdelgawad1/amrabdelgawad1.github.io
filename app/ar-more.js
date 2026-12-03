@@ -5998,4 +5998,22 @@
     'Picking “Do not call” also adds the number to the team’s do-not-call list. Leads on more than one of your lists come first. After {} no-answers a lead rests for {} days, then comes back.':'اختيار «عدم الاتصال» يضيف الرقم أيضاً إلى قائمة عدم الاتصال للفريق. العملاء على أكثر من قائمة لديك يأتون أولاً. بعد {} مرات عدم رد يستريح العميل {} يوماً ثم يعود.',
     '{} leads on 2+ lists':'{} عميل على قائمتين أو أكثر', '{} on 2+ lists':'{} على قائمتين أو أكثر', '{} of them stacked with other lists':'{} منهم متراكم مع قوائم أخرى'
   });
+  // Round 51 (coaching and reviews)
+  Object.assign(L.AR, {
+    'Monthly review':'المراجعة الشهرية', 'My monthly review':'مراجعتي الشهرية', 'Coaching queue':'قائمة التدريب', 'Team map':'خريطة الفريق',
+    'One card per rep for the month. Add a comment, then choose whether the rep sees it.':'بطاقة لكل مندوب عن الشهر. أضف تعليقاً ثم اختر هل يراه المندوب.',
+    'What your manager shared with you about each month.':'ما شاركه مديرك معك عن كل شهر.', 'Nothing has been shared with you yet.':'لم تتم مشاركة أي شيء معك بعد.',
+    'Month':'الشهر', 'Your comment':'تعليقك', 'Let the rep see this':'اسمح للمندوب برؤية هذا', 'Save review':'حفظ المراجعة', 'Comment from your manager':'تعليق من مديرك',
+    'hours worked':'ساعات العمل', 'attendance score':'درجة الحضور', 'coaching items done':'عناصر التدريب المنجزة', 'scored calls':'مكالمات مقيَّمة',
+    'Numbers':'الأرقام', 'Month against the goal':'الشهر مقابل الهدف', 'Last 6 months':'آخر 6 أشهر', 'Hours':'الساعات', 'Average call score':'متوسط تقييم المكالمات',
+    'The month goal is each weekly target spread over the days in the month.':'هدف الشهر هو كل هدف أسبوعي موزَّعاً على أيام الشهر.',
+    'Scored calls under your mark, oldest first.':'المكالمات المقيَّمة تحت الحد الذي حددته، الأقدم أولاً.', 'The mark':'الحد', 'out of 50':'من 50', 'Calls scored under':'المكالمات المقيَّمة بأقل من',
+    'Save mark':'حفظ الحد', 'To coach':'للتدريب', 'Listen':'استمع', 'Coached':'تم التدريب', 'Skip':'تخطَّ', 'Coaching note':'ملاحظة التدريب', 'Save as coached':'حفظ كتدريب منجز',
+    'Add it to this week’s one-to-one note':'أضفها إلى ملاحظة الاجتماع الفردي لهذا الأسبوع', 'Open in the Deal CRM':'افتح في نظام الصفقات',
+    'Who works for which client, with hours this week and shift times.':'من يعمل لأي عميل، مع ساعات هذا الأسبوع وأوقات الورديات.', 'Cards':'بطاقات', 'Table':'جدول',
+    'Clients and reps':'العملاء والمندوبون', 'Not placed with a client':'غير مرتبطين بعميل', 'Everyone is placed.':'الجميع مرتبط بعميل.', 'No reps placed yet.':'لا يوجد مندوبون بعد.',
+    'No shifts planned this week':'لا ورديات مخططة هذا الأسبوع', 'This page only reads.':'هذه الصفحة للقراءة فقط.', 'Pick the numbers':'اختر الأرقام', 'Rank by':'رتّب حسب', 'Period':'الفترة',
+    'Dials':'المكالمات', 'Conversations':'المحادثات', 'Offers':'العروض', 'Appointments':'المواعيد', 'This week':'هذا الأسبوع', 'This month':'هذا الشهر',
+    'Call scores are private. You only see your own.':'تقييمات المكالمات خاصة. ترى تقييمك فقط.', 'No scored calls in this period yet.':'لا توجد مكالمات مقيَّمة في هذه الفترة بعد.'
+  });
 })();
