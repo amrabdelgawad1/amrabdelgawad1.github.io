@@ -539,3 +539,8 @@ html.vfill-lock, html.vfill-lock body{ overflow:hidden; }
 .ss-pick select{ font:inherit; padding:6px 8px; border-radius:8px; border:1px solid var(--line, #ddd); }
 @media (max-width:560px){ .ss-row{ grid-template-columns:1fr; gap:2px; } }
 @media print{ .ss-pick{ display:none; } }
+
+/* Round 70: video script panel (admin) */
+.r70 .r70-ta{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;font:14px/1.5 ui-monospace,Consolas,monospace;border:1px solid #c9c9c9;border-radius:8px;background:#fff;color:#111;resize:vertical}
+.r70 .r70-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.r70 code{font-size:12px}

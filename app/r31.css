@@ -82,3 +82,7 @@
 /* the portal paints every #pView button's text white (html body :is(#pView,#pPeople) .p-btn); the dialog sits outside .px */
 html body #pView .r31-dlg .p-btn.is-ghost{background:var(--p-card);color:var(--p-ink);border:1px solid var(--p-line2)}
 html body #pView .r31-dlg .p-btn.is-ghost:hover{border-color:var(--p-accent);color:var(--p-accent)}
+
+/* Round 70: video script panel (admin) */
+.r70 .r70-ta{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;font:14px/1.5 ui-monospace,Consolas,monospace;border:1px solid #c9c9c9;border-radius:8px;background:#fff;color:#111;resize:vertical}
+.r70 .r70-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
