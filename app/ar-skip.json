@@ -3,6 +3,7 @@
  "skip": [
   "DSP",
   "HTS",
+  "OWN",
   "SOLD",
   "%PDF-1.4",
   "+ String(v).replace(/\"/g",
