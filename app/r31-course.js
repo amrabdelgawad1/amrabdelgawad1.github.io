@@ -261,10 +261,12 @@
   const lessonItem = (ctx, w) => ctx.course === 'acq' ? flat((w || {}).items).find(x => x.id === ctx.lesson) : ((w || {}).items || []).find(x => x.id === ctx.lesson);
   const L = (o, k) => o && typeof o === 'object' ? (o[k] || '') : (k === 'en' ? (o || '') : '');
   // the script the worker reads: the live (published) lesson, the same way the course's own Narrate buttons make it
-  function narrationJob(ctx){
+  async function narrationJob(ctx){
     const it = lessonItem(ctx, ctx.live); if (!it) return null;
     if (ctx.course === 'acq') {
       if (!window.CourseNarrate || !it.bodyMarkdown) return null;
+      // Round 70: the approved video script when there is one, else the lesson text
+      if (window.CourseNarrate.job) return window.CourseNarrate.job(db(), { id:ctx.module }, it);
       return { title:'Lesson ' + it.id + ' ' + (it.shortTitle || it.title || ''), text:window.CourseNarrate.script(it.bodyMarkdown), language:'en', mood:'teaching',
         target:{ mode:'lesson', course:'re', module:ctx.module, lesson:it.id } };
     }
@@ -298,14 +300,14 @@
   }
   // Queue the lesson's narration. changedOnly: keep the earlier narration's takes and voice only the changed lines.
   async function queueNarration(ctx, changedOnly){
-    const job = narrationJob(ctx);
+    const job = await narrationJob(ctx);
     if (!job) return { error:ctx.course === 'psy' ? 'This section has no Arabic text to narrate yet.' : 'This lesson has no published text to narrate yet.' };
     const jobs = await jobsFor(ctx.course, ctx.module, ctx.lesson);
     const open = jobs.find(j => j.status === 'queued' || j.status === 'running');
     if (open) return { job:open, reused:true };
     const prev = jobs.find(j => j.status === 'done');
     const rv = (ctx.revoice || []).find(r => r.item_id === ctx.lesson);
-    if (changedOnly && prev) {
+    if (changedOnly && prev && !job.target.script) {   // a script narration is always voiced whole
       job.target.revoice = { from_job:prev.id, lines:(rv && rv.lines || []).slice(0, 60).map(s => String(s).slice(0, 400)) };
       if (prev.host === 'pc' || prev.host === 'modal') job.target.host = prev.host;
       job.title += ' · changed lines';
