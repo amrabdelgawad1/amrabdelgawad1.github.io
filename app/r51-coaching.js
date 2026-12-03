@@ -46,7 +46,7 @@
       tile(c.avg_score == null ? '–' : c.avg_score + ' / 50', c.scored ? plural(num(c.scored), 'scored call') : 'scored calls') + tile(String(num(c.coached)), 'coaching items done') + '</div>';
     const kpi = table(['Numbers', 'Month against the goal'], KPIS.map(k => '<tr><td>' + k[1] + '</td><td>' + goalCell(num(c[k[0]]), num(g[k[0]])) + '</td></tr>')) + '<p class="p-hint">The month goal is each weekly target spread over the days in the month.</p>';
     const trend = '<div class="r51-trend"><h4>Last 6 months</h4><div class="r51-trend-grid">' + [['Hours', 'hours'], ['Dials', 'dials'], ['Appointments', 'appointments'], ['Average call score', 'avg_score']].map(t =>
-      '<div><span class="p-hint">' + t[0] + '</span>' + spark(tr6.map(m => m[t[1]]), t[0]) + '<small>' + esc(tr6.length ? monthShort(tr6[0].month) + ' to ' + monthShort(tr6[tr6.length - 1].month) : '') + '</small></div>').join('') + '</div></div>';
+      '<div><span class="p-hint">' + t[0] + '</span>' + spark(tr6.map(m => m[t[1]]), t[0]) + '<small>' + esc(tr6.length ? String(tr6[0].month).slice(0, 7) + ' to ' + String(tr6[tr6.length - 1].month).slice(0, 7) : '') + '</small></div>').join('') + '</div></div>';
     return tiles + kpi + trend;
   }
 
