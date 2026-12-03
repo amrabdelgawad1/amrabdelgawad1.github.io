@@ -6016,4 +6016,16 @@
     'Dials':'المكالمات', 'Conversations':'المحادثات', 'Offers':'العروض', 'Appointments':'المواعيد', 'This week':'هذا الأسبوع', 'This month':'هذا الشهر',
     'Call scores are private. You only see your own.':'تقييمات المكالمات خاصة. ترى تقييمك فقط.', 'No scored calls in this period yet.':'لا توجد مكالمات مقيَّمة في هذه الفترة بعد.'
   });
+  if (L.TPL) Object.assign(L.TPL, {
+    '({} of 5)':'({} من 5)', '{} rep':'{} مندوب', '{} reps':'{} مندوبين', '{} scored call':'{} مكالمة مقيَّمة', '{} scored calls':'{} مكالمات مقيَّمة',
+    'Shared with {}':'تمت المشاركة مع {}', 'Shared {}':'تمت المشاركة {}', 'Give {} a task with it':'أعطِ {} مهمة بها', '· {} this week':'· {} هذا الأسبوع',
+    'Nothing to coach. Every scored call is at or above {}.':'لا شيء للتدريب. كل مكالمة مقيَّمة عند {} أو أعلى.'
+  });
+  Object.assign(L.AR, {
+    'Weakest step:':'أضعف خطوة:', 'Not scored by step':'غير مقيَّمة بالخطوات', 'Saved and shared. They got a bell.':'تم الحفظ والمشاركة. وصلهم إشعار.',
+    'Saved. They can see it.':'تم الحفظ. يمكنهم رؤيتها.', 'Saved. Only you can see it.':'تم الحفظ. أنت فقط ترى هذا.',
+    'Couldn’t add it to the one-to-one. Nothing was saved.':'تعذّرت إضافتها إلى الاجتماع الفردي. لم يُحفظ شيء.',
+    'Couldn’t create the task. Nothing was saved.':'تعذّر إنشاء المهمة. لم يُحفظ شيء.', 'Couldn’t open the recording.':'تعذّر فتح التسجيل.',
+    'Placement comes from each person’s “Works for” in People. Times are Cairo time. This page only reads.':'يأتي الربط من «يعمل لدى» لكل شخص في الأشخاص. الأوقات بتوقيت القاهرة. هذه الصفحة للقراءة فقط.'
+  });
 })();
