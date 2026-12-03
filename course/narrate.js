@@ -51,18 +51,20 @@
   // the same rules as r70lib.parse() on the PC side.
   const CUE = /\[(show diagram \d+|card [^\]]+|flip [^\]]+|point [^\]]+|new word [^\]]+|call)\]/g;
   function parseScript(src){
-    const lines = String(src || '').replace(/\r\n/g, '\n').split('\n'), out = [], cues = [];
+    // offsets count characters (code points), the same as Python; a cue's column is measured on the cleaned line
+    const len = t => [...t].length, squash = t => t.replace(/\s{2,}/g, ' ');
+    const lines = String(src || '').replace(/﻿/g, '').replace(/\r\n/g, '\n').split('\n'), out = [], cues = [];
     lines.forEach(line => {
-      let last = 0, col = 0, parts = []; CUE.lastIndex = 0; let m;
-      while ((m = CUE.exec(line))) { parts.push(line.slice(last, m.index)); col = parts.join('').length; cues.push({ cue:m[1], _l:out.length, _c:col }); last = m.index + m[0].length; }
+      let last = 0, parts = []; CUE.lastIndex = 0; let m;
+      while ((m = CUE.exec(line))) { parts.push(line.slice(last, m.index)); cues.push({ cue:m[1], _l:out.length, _c:len(squash(parts.join('')).replace(/^\s+/, '')) }); last = m.index + m[0].length; }
       parts.push(line.slice(last));
-      out.push(parts.join('').replace(/\s{2,}/g, ' ').trim());
+      out.push(squash(parts.join('')).trim());
     });
     const keep = [], map = {};
     out.forEach((l, i) => { if (l || (keep.length && keep[keep.length - 1] !== '')) { map[i] = keep.length; keep.push(l); } else map[i] = keep.length; });
     while (keep.length && keep[keep.length - 1] === '') keep.pop();
-    const starts = []; let n = 0; keep.forEach(l => { starts.push(n); n += l.length + 1; });
-    cues.forEach(c => { const li = map[c._l], col = c._c; c.at = (li < starts.length ? starts[li] : n) + (col ? Math.min(col, li < keep.length ? keep[li].length : 0) : 0); delete c._l; delete c._c; });
+    const starts = []; let n = 0; keep.forEach(l => { starts.push(n); n += len(l) + 1; });
+    cues.forEach(c => { const li = map[c._l], col = c._c; c.at = (li < starts.length ? starts[li] : n) + (col ? Math.min(col, li < keep.length ? len(keep[li]) : 0) : 0); delete c._l; delete c._c; });
     return { text:keep.join('\n').replace(/\n{3,}/g, '\n\n').trim(), cues };
   }
   // problems a script has before it can be approved
@@ -91,7 +93,8 @@
   async function job(db, mod, it){
     const base = { title:'Lesson ' + it.id + ' ' + (it.shortTitle || it.title || ''), language:'en', mood:'teaching', target:{ mode:'lesson', course:'re', module:mod.id, lesson:it.id } };
     let ok = null; try { ok = ((await scripts(db, mod.id, it.id)).rows || []).find(r => r.status === 'approved'); } catch(e){}
-    if (ok) { const p = parseScript(ok.script); base.text = p.text; base.target.script = { version:ok.version, hash:ok.source_hash, cues:p.cues }; base.title += ' · script v' + ok.version; }
+    if (ok) { const p = parseScript(ok.script); base.text = p.text; base.target.script = { version:ok.version, hash:ok.source_hash, cues:p.cues }; base.title += ' · script v' + ok.version;
+      try { if (ok.source_hash && ok.source_hash !== await hashOf(it.bodyMarkdown)) base.title += ' (lesson changed since)'; } catch(e){} }
     else base.text = script(it.bodyMarkdown);
     return base;
   }
@@ -189,9 +192,10 @@
         const same = top && top.script === ta.value;
         const btns = box.querySelectorAll('button'); btns.forEach(b => b.disabled = true);
         let r;
-        if (same && top.status !== status) r = await db.from('course_video_scripts').update({ status, source_hash:h, updated_at:new Date().toISOString() }).eq('module_id', mod.id).eq('item_id', it.id).eq('version', top.version);
-        else if (same) { draw(true, 'Nothing changed.'); return; }
+        if (same && (top.status === status || status === 'draft')) { btns.forEach(b => b.disabled = false); $('.r70-chk').textContent = 'Nothing changed.'; return; }
+        if (same) r = await db.from('course_video_scripts').update({ status, source_hash:h, updated_at:new Date().toISOString() }).eq('module_id', mod.id).eq('item_id', it.id).eq('version', top.version);
         else r = await db.from('course_video_scripts').insert({ module_id:mod.id, item_id:it.id, version:(top ? top.version : 0) + 1, script:ta.value, status, source_hash:h });
+        if (r.error && r.error.code === '23505') { draw(true, 'Someone saved a newer version a moment ago. Here it is; make your change again.'); return; }
         if (r.error) { btns.forEach(b => b.disabled = false); $('.r70-chk').textContent = notAllowed(r.error) ? 'Not allowed here. Sign in with your authenticator code, then try again.' : 'Couldn’t save. ' + (r.error.message || ''); return; }
         draw(true, status === 'approved' ? 'Approved. Narration uses this script from now on.' : 'Saved as a draft.');
       };
@@ -201,7 +205,7 @@
       if (v) v.onclick = async () => {
         v.disabled = true;
         const nb = box.previousElementSibling, go = nb && nb.querySelector('#narrGo');
-        if (go) { go.click(); $('.r70-chk').textContent = 'Sent to Voice Studio with approved v' + ok.version + '.'; }
+        if (go && !go.disabled) { go.click(); $('.r70-chk').textContent = 'Sending approved v' + ok.version + ', see the status above.'; }
         else { v.disabled = false; $('.r70-chk').textContent = 'Use "Narrate again in my voice" above.'; }
       };
     };
