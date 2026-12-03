@@ -921,6 +921,7 @@
     'Close big purchases honestly: coaching programs, software and done-for-you services, from the first question to a clear decision.':'اقفل صفقات الشراء الكبيرة بأمانة: برامج الكوتشينج والسوفتوير والخدمات اللي بتتعمل بالكامل للعميل، من أول سؤال لحد قرار واضح.',
     'Coaching, SaaS and services':'كوتشينج و SaaS وخدمات',
     'Own Deals course':'كورس صفقاتك الخاصة',
+    'Own Deals':'صفقاتك الخاصة',
     'Wholesaling Your Own Deals':'الـ Wholesaling لصفقاتك الخاصة',
     'Run your own wholesaling company from Egypt: set up legally, build the lead machine and the team, close deals and manage the money.':'شغّل شركة الـ wholesaling بتاعتك من مصر: أسّسها قانونياً، وابنِ ماكينة الـ leads والفريق، واقفل الصفقات، وأدِر الفلوس.',
     'Run your own wholesaling company from Egypt, from setup to a funded closing.':'شغّل شركة الـ wholesaling بتاعتك من مصر، من التأسيس لحد إقفال الصفقة.',
