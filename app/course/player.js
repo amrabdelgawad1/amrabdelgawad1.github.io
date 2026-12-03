@@ -661,7 +661,7 @@
         const cache = await caches.open('course-content-v1'), key = '/_course-cache/' + C.access + '/' + name + '/' + encodeURIComponent(stamp);
         const hit = await cache.match(key);
         if (hit) { const text = await hit.text(); return { data:{ text:async () => text } }; }
-        const x = await b.download(path);
+        const x = await b.download(path + '?v=' + encodeURIComponent(stamp)); // skips a stale CDN copy right after an upload
         if (x.error || !x.data) return x;
         const text = await x.data.text();
         try { (await cache.keys()).filter(r => r.url.includes('/_course-cache/' + C.access + '/' + name + '/')).forEach(r => cache.delete(r));
