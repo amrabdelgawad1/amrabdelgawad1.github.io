@@ -186,16 +186,22 @@
   }
   const para = t => esc(t).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
   function panelHtml(kind){
-    const tabs = '<div class="px-tools r28-tabs" role="tablist">' + [['script', 'Script'], ['answers', 'Objection answers']].map(([k, l]) => '<button type="button" role="tab" class="p-btn' + (P.tab === k ? '' : ' is-ghost') + '" aria-selected="' + (P.tab === k) + '" data-r28tab="' + k + '">' + l + '</button>').join('') + '</div>';
+    const tabs = '<div class="px-tools r28-tabs" role="tablist">' + [['script', 'Script'], ['voicemail', 'Voicemail'], ['answers', 'Objection answers']].map(([k, l]) => '<button type="button" role="tab" class="p-btn' + (P.tab === k ? '' : ' is-ghost') + '" aria-selected="' + (P.tab === k) + '" data-r28tab="' + k + '">' + l + '</button>').join('') + '</div>';
     if (!P.lib) return tabs + PX.loading;
     if (P.tab === 'script') {
-      const sc = P.lib.filter(x => x.kind === 'script');
+      const sc = P.lib.filter(x => x.kind === 'script' && x.section !== 'Voicemail');
       if (!sc.length) return tabs + empty('No script yet. Amr adds it in Scripts and objections.');
       // the opening that fits the list: land lists get the land opening first, house lists the FSBO opening
       const first = kind === 'house' ? /fsbo|house/i : /land/i;
       const sorted = sc.slice().sort((a, b) => (a.section === 'Opening' && b.section === 'Opening') ? (first.test(b.title) - first.test(a.title)) : 0);
       return tabs + '<div class="r28-script">' + sorted.map((x, i) => '<details class="r28-step"' + (i < 2 ? ' open' : '') + '><summary><small>' + esc(x.section) + '</small> ' + esc(x.title) + '</summary><p>' + para(x.body) + '</p></details>').join('') +
         '<p class="p-hint">From <a href="#library">Scripts and objections</a>. Say it your way; don’t read it word for word.</p></div>';
+    }
+    if (P.tab === 'voicemail') {
+      const vm = P.lib.filter(x => x.kind === 'script' && x.section === 'Voicemail' && (!x.applies || x.applies === 'both' || !kind || x.applies === kind));
+      if (!vm.length) return tabs + empty('No voicemail script yet. Amr adds them in Scripts and objections, in the Voicemail section.');
+      return tabs + '<div class="r28-script">' + vm.map((x, i) => '<details class="r28-step"' + (i < 1 ? ' open' : '') + '><summary>' + esc(x.title.replace(/^Voicemail: /, '')) + '</summary><p>' + para(x.body) + '</p>' + (x.why ? '<small>' + esc(x.why) + '</small>' : '') + '</details>').join('') +
+        '<p class="p-hint">Keep it under 30 seconds. After you leave one, tap “Left voicemail” so the lead comes back for another try. Never leave a message for a number marked Do not call.</p></div>';
     }
     const q = P.q.toLowerCase().trim(), hit = x => !q || (x.q + ' ' + x.a).toLowerCase().includes(q);
     const les = P.reb.filter(hit), lib = (P.libObj || []).filter(x => !q || (x.title + ' ' + x.body).toLowerCase().includes(q));

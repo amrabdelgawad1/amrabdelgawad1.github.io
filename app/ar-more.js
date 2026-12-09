@@ -6494,4 +6494,23 @@
     'A line telling them how to stop emails is always added at the end, and it can’t be taken out. About {}':'يُضاف دائماً في النهاية سطر يخبرهم كيف يوقفون البريد ولا يمكن حذفه. حوالي {}',
     '{} words.':'{} كلمة.'
   });
+  Object.assign(L.AR, {
+    // Round 69: kudos wall and voicemail scripts
+    'Give kudos':'امنح شكراً',
+    'Keep it under 30 seconds. After you leave one, tap “Left voicemail” so the lead comes back for another try. Never leave a message for a number marked Do not call.':'اجعلها أقل من 30 ثانية. بعد ترك رسالة اضغط «ترك بريداً صوتياً» ليعود العميل لمحاولة أخرى. لا تترك رسالة أبداً لرقم مُعلَّم «لا تتصل».',
+    'Kudos wall':'جدار الشكر',
+    'Most thanked this month':'الأكثر شكراً هذا الشهر',
+    'No kudos yet. Be the first to thank someone.':'لا شكر بعد. كن أول من يشكر زميلاً.',
+    'No voicemail script yet. Amr adds them in Scripts and objections, in the Voicemail section.':'لا يوجد نص بريد صوتي بعد. يضيفه عمرو في «النصوص والاعتراضات» في قسم البريد الصوتي.',
+    'Nobody yet this month.':'لا أحد بعد هذا الشهر.',
+    'Pick a teammate':'اختر زميلاً',
+    'Pick who to thank.':'اختر من تشكره.',
+    'Say what they did, in a few words.':'قل ما فعلوه في كلمات قليلة.',
+    'Thank a teammate for something specific. The whole team sees it, and they get a bell.':'اشكر زميلاً على شيء محدد. يراه الفريق كله ويصله تنبيه.',
+    'There is nobody else on the team to thank yet.':'لا يوجد أحد آخر في الفريق لتشكره بعد.',
+    'Up to 10 a day':'حتى 10 في اليوم',
+    'Voicemail':'بريد صوتي',
+    'Wall':'الجدار',
+    'What they did':'ماذا فعل'
+  });
 })();
