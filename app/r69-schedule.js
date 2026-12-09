@@ -58,8 +58,16 @@
     const bars = body.querySelectorAll('.cb-pub'); if (!bars.length) return;
     const st = await loadWaiting(ctx.course, ctx.module);
     if (API.S.mid !== ctx.module) return;
-    bars.forEach(bar => { const old = bar.parentElement.querySelector('.r69-box'); if (old) old.remove(); bar.insertAdjacentHTML('afterend', boxHtml(st, API.isDraft(ctx.module))); });
-    if (!body.dataset.r69) { body.dataset.r69 = '1'; body.addEventListener('click', onClick); body.addEventListener('input', e => { if (e.target.dataset.r69 === 'at') echo(e.target.closest('.r69-box')); }); }
+    bars.forEach(bar => {
+      const old = bar.parentElement.querySelector('.r69-box'); if (old) old.remove();
+      bar.insertAdjacentHTML('afterend', boxHtml(st, API.isDraft(ctx.module)));
+      const box = bar.nextElementSibling;
+      if (box && box.classList.contains('r69-box')) {
+        // listeners sit on the box itself, so the builder's own click handler on the page body cannot get in the way
+        box.addEventListener('click', e => { e.stopPropagation(); onClick(e).catch(err => toast('Schedule: ' + ((err && err.message) || 'try again.'))); });
+        box.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.r69 === 'at') echo(box); });
+      }
+    });
   }
   async function onClick(e){
     const t = e.target.closest('[data-r69]'); if (!t || t.tagName === 'INPUT') return;

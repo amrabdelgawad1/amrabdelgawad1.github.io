@@ -6397,6 +6397,6 @@
   if (L.TPL) Object.assign(L.TPL, {
     'Goes live {}':'يُنشر {}', 'Saved {}. Edits you make after that are not included; press Schedule again to include them.':'حُفظ {}. التعديلات بعد ذلك غير مشمولة؛ اضغط «جدول مرة أخرى» لتضمينها.',
     '{} (your time)':'{} (بتوقيتك)', 'Scheduled for {}. It goes live within 10 minutes of that time and your bell rings.':'مجدول في {}. يُنشر خلال 10 دقائق من هذا الوقت ويرن جرسك.',
-    'Not scheduled: {}':'لم تتم الجدولة: {}', 'Not cancelled: {}':'لم يُلغَ: {}'
+    'Not scheduled: {}':'لم تتم الجدولة: {}', 'Not cancelled: {}':'لم يُلغَ: {}', 'Schedule: {}':'الجدولة: {}'
   });
 })();
