@@ -6,7 +6,7 @@
 // Database: transcripts (row security: your own; Amr sees all), transcript_retry(); reads voice_worker and voice_jobs.
 // Dec 9 2026 (part 3): videos too, files of any size up to 2 GB (M.putBig sends 50 MB parts), downloads (text, subtitles,
 // the file), who did it (PC or cloud) and a cloud option on Modal for when the PC is offline (transcript_settings,
-// transcript_cloud_spent(); Amr sets it). Call summaries stay off until Amr approves a paid service and a monthly cap.
+// transcript_cloud_spent(); Amr sets it). Call summaries are off until Amr ticks the switch in the settings (Modal, same monthly cap).
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -83,10 +83,11 @@
           f('When the cloud helps', '<select id="r56CM">' + Object.keys(MODE).map(k => opt(k, MODE[k], k === s.cloud_mode)).join('') + '</select>', 'px-wide') +
           f('Wait for the PC (minutes)', '<input type="number" id="r56CW" min="0" max="1440" step="1" value="' + esc(s.cloud_wait_min) + '">') +
           f('Monthly cloud cap ($)', '<input type="number" id="r56CC" min="0" max="30" step="0.5" value="' + esc(s.cloud_month_cap_usd) + '">') +
+          f('Summaries', '<label class="r56-chk"><input type="checkbox" id="r56SM"' + (s.summaries_on ? ' checked' : '') + '> Write a short summary after each transcript</label>', 'px-wide') +
           '<div class="px-tools px-wide"><button type="submit" class="p-btn is-ghost">Save</button><span class="p-hint" id="r56SetMsg" role="status"></span></div>' +
         '</form>' +
         '<p class="p-hint">The cloud runs on Modal (account amrabdelgawad1). It costs about 1 to 3 cents per hour of audio and stops at this cap; the whole Modal account also stops at the $30 limit set in Modal. Encrypted Deal CRM calls never go to the cloud.</p>' +
-        '<p class="p-hint">Call summaries: off. Turning them on needs a paid AI service and a monthly cap you approve.</p></details>';
+        '<p class="p-hint">Summaries are written in the cloud by a small AI model on Modal (about 1 to 5 cents a file, counted inside the monthly cap above). They stay off until you tick the box. The PC never writes them.</p></details>';
     }
 
     function addCard(){
@@ -235,9 +236,9 @@
         const w = Math.round(+$('r56CW').value), c = +$('r56CC').value;
         if (!(w >= 0 && w <= 1440)) return say('r56SetMsg', 'Wait must be 0 to 1440 minutes.');
         if (!(c >= 0 && c <= 30)) return say('r56SetMsg', 'The cap must be $0 to $30 (the Modal limit).');
-        const x = await safe(db().from('transcript_settings').update({ cloud_mode:$('r56CM').value, cloud_wait_min:w, cloud_month_cap_usd:c, updated_at:new Date().toISOString() }).eq('id', 1));
+        const x = await safe(db().from('transcript_settings').update({ cloud_mode:$('r56CM').value, cloud_wait_min:w, cloud_month_cap_usd:c, summaries_on:$('r56SM').checked, updated_at:new Date().toISOString() }).eq('id', 1));
         if (x.error) return say('r56SetMsg', errText(x, 'Couldn’t save.'));
-        S.set = { ...S.set, cloud_mode:$('r56CM').value, cloud_wait_min:w, cloud_month_cap_usd:c };
+        S.set = { ...S.set, cloud_mode:$('r56CM').value, cloud_wait_min:w, cloud_month_cap_usd:c, summaries_on:$('r56SM').checked };
         return say('r56SetMsg', 'Saved.');
       }
       const fm = e.target.closest('[data-r56rn]'); if (!fm) return;
