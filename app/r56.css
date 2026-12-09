@@ -29,3 +29,5 @@
 #pView .r56-vcover i{ position:absolute; inset:auto 8px 8px auto; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-style:normal; font-size:13px; }
 #pView .r56-video{ width:100%; max-height:70vh; border-radius:10px; background:#000; margin:4px 0 10px; }
 #pView .r56-share{ width:min(100%, 420px); font-size:13px; }
+#pView .r56-chk{ display:flex; gap:8px; align-items:center; font-weight:500; }
+#pView .r56-chk input{ width:auto; margin:0; }
