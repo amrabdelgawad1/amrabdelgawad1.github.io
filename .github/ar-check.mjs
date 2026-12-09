@@ -61,7 +61,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 export function arGaps(){
   const L = loadDict(ROOT + 'app');
   const skip = new Set(JSON.parse(fs.readFileSync(ROOT + 'app/ar-skip.json', 'utf8')).skip);
-  const files = fs.readdirSync(ROOT + 'app').filter(f => f.endsWith('.js') && !/^(i18n|ar-more|r23-ar|sw)\.js$/.test(f)).map(f => 'app/' + f)
+  const files = fs.readdirSync(ROOT + 'app').filter(f => f.endsWith('.js') && !/^(i18n|ar-more|r23-ar|sw|pdf-lib\.min)\.js$/.test(f)).map(f => 'app/' + f)
     .concat(['app/learn/hub.js', 'portal-shell.js', 'portal-ui.js', 'client/client.js', 'cash/cash.js', 'cash/team.js']).filter(f => fs.existsSync(ROOT + f));
   const gaps = [];
   for (const f of files) {
