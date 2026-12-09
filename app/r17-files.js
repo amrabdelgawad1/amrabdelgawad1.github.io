@@ -22,8 +22,8 @@
     : /sheet|csv|excel|\.xlsx?$/i.test(m || n) ? 'Sheet' : /word|\.docx?$/i.test(m || n) ? 'Word' : /html/i.test(m || n) ? 'Web page' : /gzip|json/i.test(m || n) ? 'Data' : 'File';
   const base = n => n.split('/').pop();
   // PDFs show in the browser's own viewer inside a frame. The app's Content-Security-Policy (app/index.html) must list the
-  // storage host in frame-src first; until then PDFs show Download only. Flip this to true together with that change.
-  const PDF_FRAME = false;
+  // storage host in frame-src (done in round 63). Set this to false to show Download only for PDFs.
+  const PDF_FRAME = true;
   const previewKind = (n, m) => { const k = kindOf(n, m); return (k === 'Image' && !/heic|heif/i.test(m || n)) || (k === 'PDF' && PDF_FRAME) || k === 'Audio' || k === 'Video' ? k : ''; };
   const shownName = x => x.bucket === 'files' ? base(x.name).replace(/^[a-z0-9]{6,10}-/, '') : base(x.name);
   const safeName = n => n.normalize('NFKD').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '-').slice(-120) || 'file';
