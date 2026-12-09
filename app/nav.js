@@ -61,7 +61,7 @@
   // Round 33 (P16): the 4 most used pages for each role, then More (the whole menu). Each role's list is in order of
   // use; a page this person can't open is skipped and the next one moves up, so the bar always fits what they have.
   const ROLE_TABS = {
-    owner:   [['#admin', 'Home', 'home', ['#admin', '#portal']], ['#team', 'Team', 'team', ['#team', '#teamview', '#live', '#requests', '#schedule', '#mytime', '#payroll', '#commissions', '#billing']], ['/app/deals/', 'Deals', 'deals', []], ['#overview', 'Cash', 'cash', ['#overview', '#income', '#expense', '#invoices', '#receipts', '#subscriptions', '#forecast']], ['#messages', 'Messages', 'chat', ['#messages']]],
+    owner:   [['#admin', 'Home', 'home', ['#admin', '#portal']], ['#team', 'Team', 'team', ['#team', '#teamview', '#live', '#requests', '#schedule', '#mytime', '#payroll', '#commissions', '#billing', '#payrev']], ['/app/deals/', 'Deals', 'deals', []], ['#overview', 'Cash', 'cash', ['#overview', '#income', '#expense', '#invoices', '#receipts', '#subscriptions', '#forecast']], ['#messages', 'Messages', 'chat', ['#messages']]],
     manager: [['#home', 'Home', 'home', ['#home']], ['#teamview', 'Team', 'team', ['#teamview', '#live', '#team', '#requests']], ['#track', 'My hours', 'clock', ['#track']], ['#messages', 'Messages', 'chat', ['#messages']], ['/app/learn/', 'Learning', 'book', []]],
     rep:     [['#home', 'Home', 'home', ['#home']], ['#track', 'My hours', 'clock', ['#track']], ['#mylists', 'My lists', 'list', ['#mylists', '#queue', '#callbacks', '#callhours']], ['/app/deals/', 'Deals', 'deals', []], ['/app/learn/', 'Learning', 'book', []], ['#messages', 'Messages', 'chat', ['#messages']]]
   };
@@ -106,9 +106,9 @@
   const drawer = document.getElementById('drawer');
   if (!drawer) return;
   const GROUPS = [
-    { lead:'#team', label:'Team and shifts', tabs:[['#team','Team hours'], ['#mytime','My time'], ['#requests','Requests'], ['#schedule','Schedule and time off'], ['#payroll','Payroll'], ['#commissions','Commissions'], ['#billing','Hours vs billing']] },
+    { lead:'#team', label:'Team and shifts', tabs:[['#team','Team hours'], ['#mytime','My time'], ['#requests','Requests'], ['#schedule','Schedule and time off'], ['#payroll','Payroll'], ['#commissions','Commissions'], ['#billing','Hours vs billing'], ['#payrev','Payroll vs revenue']] },
     { lead:'#weekly', label:'Numbers', tabs:[['#weekly','Weekly summary'], ['#leaderboard','Leaderboard'], ['#funnel','Calls to deals'], ['#scripttest','Script testing'], ['#lists','Lead lists']] },
-    { lead:'#clients', label:'Clients', owner:true, tabs:[['#clients','Clients'], ['#pipeline','Pipeline'], ['#outreach','Outreach log'], ['#proposals','Proposals'], ['#clientreport','Weekly reports'], ['#profit','Profit per client'], ['#clientaccess','Portal access']] },
+    { lead:'#clients', label:'Clients', owner:true, tabs:[['#clients','Clients'], ['#pipeline','Pipeline'], ['#outreach','Outreach log'], ['#proposals','Proposals'], ['#clientreport','Weekly reports'], ['#profit','Profit per client'], ['#clienttargets','Targets'], ['#clientfeedback','Feedback'], ['#clientaccess','Portal access']] },
     { lead:'#people', label:'People and access', tabs:[['#people','People and access'], ['#person','Person files'], ['#hiring','Applicant board'], ['#applications','Applicants'], ['#jobs','Job posts'], ['#interviews','Interview slots'], ['#hiresetup','Quiz and offer letter'], ['#bench','Bench'], ['#signups','Sign-up requests'], ['#onboarding','Onboarding'], ['#offboarding','Offboarding'], ['#referrals','Refer a friend']] },
     { lead:'#tasks', label:'Work', owner:true, tabs:[['#tasks','Tasks'], ['#automations','Automations'], ['#messages','Messages'], ['#inbox','Site messages'], ['#handbook','Handbook']] },
     { lead:'#review', label:'Reviews and scoring', tabs:[['#review','To score'], ['#questions','Lesson questions'], ['#scoring','Call scoring'], ['#progress','Learner progress'], ['#cotw','Call of the week'], ['#builder','Course builder'], ['#voice','Voice Studio']] },

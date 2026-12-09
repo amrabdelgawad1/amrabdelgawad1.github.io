@@ -64,3 +64,9 @@ tr:last-child td{ border-bottom:0; }
   td:first-child{ font-weight:700; color:var(--ink); }
 }
 [dir="rtl"] td{ text-align:start; }
+
+/* Round 57: weekly targets */
+.hit{ color:var(--ok); font-weight:700; }
+.miss{ color:#B4372A; font-weight:700; }
+@media (prefers-color-scheme: dark){ .miss{ color:#E57A6C; } }
+.of{ display:block; font-size:12px; color:var(--light); font-weight:400; }

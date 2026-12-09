@@ -47,6 +47,7 @@
   // Plain wording for anything a client reads: no em or en dashes
   const plain = s => String(s || '').replace(/\s*[—–]\s*/g, ', ').replace(/ ,/g, ',');
   const STATUS = { active:['Active', 'ok'], paused:['Paused', ''], past:['Past client', 'plain'] };
+  const RENEW = (window.R57 && window.R57.RENEW) || { open:['Not started', ''], renewing:['Talking about renewing', 'warn'], renewed:['Renewed', 'ok'], ending:['Ending', 'plain'] };
   const STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['talking', 'Talking'], ['proposal', 'Proposal sent'], ['won', 'Won'], ['lost', 'Lost']];
   const STAGE = Object.fromEntries(STAGES);
   const CH = { call:'Call', email:'Email', linkedin:'LinkedIn', upwork:'Upwork', text:'Text', meeting:'Meeting', other:'Other' };
@@ -163,6 +164,10 @@
       f('Found through', '<select id="p20cSource">' + opt('', '–') + SOURCES.map(s => opt(s, s, c.source === s)).join('') + '</select>') +
       f('Start date', '<input type="date" id="p20cStart" value="' + esc(c.start_date || '') + '">') +
       f('End date (past clients)', '<input type="date" id="p20cEnd" value="' + esc(c.end_date || '') + '">') +
+      // Round 57 (O12): contract renewals
+      f('Contract ends', '<input type="date" id="p20cCEnd" value="' + esc(c.contract_ends_on || '') + '">') +
+      f('Remind me (days before it ends)', '<input type="number" id="p20cRDays" min="0" max="180" step="1" value="' + esc(c.renew_days == null ? 30 : c.renew_days) + '">') +
+      f('Renewal', '<select id="p20cRState">' + Object.keys(RENEW).map(k => opt(k, RENEW[k][0], (c.renew_state || 'open') === k)).join('') + '</select>') +
       f('Notes', '<textarea id="p20cNotes" rows="3" maxlength="4000">' + esc(c.notes || '') + '</textarea>', 'px-wide') +
       '<div class="px-tools px-wide"><button type="submit" class="p-btn">Save client</button><button type="button" class="p-btn is-ghost" data-p20cx>Cancel</button><span class="p-hint" id="p20cMsg" role="status"></span></div></form>';
   }
@@ -175,7 +180,8 @@
     else { const x = await safe(db().from('companies').insert({ name, bill_rate:rate }).select('id').single()); if (x.error) { say('p20cMsg', errText(x, 'Couldn’t save it. Is that name already on the list?')); return null; } co = x.data.id; }
     const det = { company_id:co, status:val('p20cStatus') || 'active', contact_name:val('p20cContact') || null, contact_role:val('p20cRole') || null, email:val('p20cEmail') || null,
       phone:val('p20cPhone') || null, website:val('p20cWeb') || null, source:val('p20cSource') || null, start_date:val('p20cStart') || null, end_date:val('p20cEnd') || null,
-      hours_week:numOrNull('p20cHours'), notes:val('p20cNotes') || null, updated_at:new Date().toISOString() };
+      hours_week:numOrNull('p20cHours'), notes:val('p20cNotes') || null, updated_at:new Date().toISOString(),
+      contract_ends_on:val('p20cCEnd') || null, renew_days:Math.min(180, numOrNull('p20cRDays') == null ? 30 : Math.round(numOrNull('p20cRDays'))), renew_state:val('p20cRState') || 'open' };
     const y = await safe(db().from('client_details').upsert(det, { onConflict:'company_id' }));
     if (y.error) { say('p20cMsg', errText(y, 'Saved the name, but not the details. Try again.')); return null; }
     return co;
@@ -200,12 +206,13 @@
     function draw(){
       const t = nyDay(), act = L.filter(c => c.status === 'active'), due = L.filter(c => c.status !== 'past' && c.follow_up_on && c.follow_up_on <= t);
       const rows = L.filter(c => S.st === 'all' || (S.st === 'open' ? c.status !== 'past' : c.status === S.st));
+      const rn = window.R57 ? window.R57.renewals(L) : { count:0, html:'' };
       body.innerHTML =
         tiles([tile(act.length, 'active clients', act.map(c => c.name).join(', ')), tile(L.filter(c => c.status === 'paused').length, 'paused'), tile(L.filter(c => c.status === 'past').length, 'past clients'),
-          tile(due.length, 'follow-ups due', due.map(c => c.name).join(', '), due.length > 0)]) +
+          tile(due.length, 'follow-ups due', due.map(c => c.name).join(', '), due.length > 0), tile(rn.count, 'renewals to talk about', '', rn.count > 0)]) +
         '<div class="px-tools"><select id="p20cSt" aria-label="Show">' + [['open', 'Active and paused'], ['active', 'Active'], ['paused', 'Paused'], ['past', 'Past clients'], ['all', 'All']].map(([k, v]) => opt(k, v, S.st === k)).join('') + '</select>' +
           '<button type="button" class="p-btn" id="p20cAdd">+ Add a client</button><a class="p-btn is-ghost" href="#pipeline">Pipeline</a><a class="p-btn is-ghost" href="#outreach">Outreach log</a></div>' +
-        (S.adding ? card('New client', '', clientForm(null)) : '') +
+        (S.adding ? card('New client', '', clientForm(null)) : '') + rn.html +
         card('Your clients', plural(rows.length, 'client'), rows.length ? table(['Client', 'Status', 'Contact', 'Rate', 'Started', 'Team', 'Next follow-up', ''], rows.map(c => tr([
           '<a href="#clients/' + c.id + '"><b>' + esc(c.name) + '</b></a>', pill(STATUS[c.status][0], STATUS[c.status][1]),
           esc(c.contact_name || '–') + (c.email ? '<small class="r19-sub">' + esc(c.email) + '</small>' : ''),
@@ -259,12 +266,22 @@
               ['Email', c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '–'], ['Phone', c.phone ? '<a href="tel:' + esc(c.phone) + '">' + esc(c.phone) + '</a>' : '–'],
               ['Website', site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(c.website) + '</a>' : '–'], ['Rate', c.bill_rate != null ? usd(c.bill_rate) + ' an hour' : '–'],
               ['Hours a week', c.hours_week != null ? esc(c.hours_week) : '–'], ['Found through', esc(c.source || '–')], ['Started', esc(c.start_date ? day(c.start_date) : '–')],
-              ['Ended', esc(c.end_date ? day(c.end_date) : '–')], ['Team on it', esc(data.team.join(', ') || 'Nobody yet (set it in Invite and access › Works for)')]].map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>').join('') + '</dl>' +
+              ['Ended', esc(c.end_date ? day(c.end_date) : '–')],
+              ['Contract ends', esc(c.contract_ends_on ? day(c.contract_ends_on) + ' (reminder ' + (c.renew_days == null ? 30 : c.renew_days) + ' days before)' : '–')],
+              ['Renewal', pill(RENEW[c.renew_state || 'open'][0], RENEW[c.renew_state || 'open'][1])], ['Team on it', esc(data.team.join(', ') || 'Nobody yet (set it in Invite and access › Works for)')]].map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>').join('') + '</dl>' +
             (c.notes ? '<p class="px-pre p20-notes">' + esc(c.notes) + '</p>' : ''))) +
+        '<div id="p20Extra"></div>' +
         card('Profit by month', 'client paid − team pay − client costs', (p.months || []).length ? table(['Month', 'Hours', 'Should bill', 'Client paid', 'Team pay', 'Costs', 'Profit'], p.months.slice().reverse().map(m => tr([esc(mon(m.month)), esc(m.hours), usd(m.billed), usd(m.paid), usd(m.team), usd(m.expenses), '<b' + (m.profit < 0 ? ' class="px-neg"' : '') + '>' + usd(m.profit) + '</b>']))) : empty('No hours, payments or costs yet.')) +
         card('Outreach', plural(data.touches.length, 'touch', 'touches'), data.touches.length ? table(['When', 'How', 'Outcome', 'Note', 'Next follow-up'], data.touches.slice(0, 30).map(x => tr([esc(when(x.at)), esc(CH[x.channel]), esc(x.outcome || '–'), esc(x.note || ''), esc(x.follow_up_on ? short(x.follow_up_on) : '–')]))) : empty('Nothing logged yet.')) +
         card('Proposals', '', data.props.length ? table(['#', 'Title', 'Monthly', 'Status', ''], data.props.map(x => tr(['P-' + x.number, esc(x.title), usd(monthly(x.rate, x.hours_week)), pill(PST[x.status][0], PST[x.status][1]), '<a class="p-btn is-ghost" href="#proposals/' + x.id + '">Open</a>']))) : empty('No proposals yet.')) +
         card('Invoices', '', data.invs.length ? table(['#', 'Dates', 'Amount', 'Paid', 'Status', ''], data.invs.map(i => tr(['<b>' + i.number + '</b>', esc(short(i.period_start) + ' to ' + day(i.period_end)), usd(i.amount), usd(i.amount_paid), pill(IST[i.status][0], IST[i.status][1]), '<a class="p-btn is-ghost" href="#invoices/' + i.id + '">Open</a>']))) : empty('No invoices yet.'));
+      extras();
+    }
+    // later rounds add cards here (Round 57 targets, Round 69 rep matching); each one is loaded on its own
+    async function extras(){
+      const box = $('p20Extra'); if (!box || S.edit) return;
+      const parts = await Promise.all([window.R57 && window.R57.clientCards, window.R69 && window.R69.clientCards].filter(Boolean).map(fn => fn(c).catch(() => '')));
+      if (ok() && box.isConnected) box.innerHTML = parts.join('');
     }
     await load();
     body.addEventListener('click', e => {
