@@ -12,7 +12,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  const KIND = { signed_in:'Signed in', deal_saved:'Saved deals', request_decided:'Decided a shift request', drill_sent:'Sent a recording or drill', access_changed:'Changed access' };
+  const KIND = { signed_in:'Signed in', deal_saved:'Saved deals', request_decided:'Decided a shift request', drill_sent:'Sent a recording or drill', access_changed:'Changed access', storage_delete:'Deleted a stored file' };
   // access_log changes are stored as { field: { from, to } } or { added: {...} }: say them in words
   function words(detail){
     const m = String(detail || '').match(/^(.*?: )?(\{.*\})$/);
