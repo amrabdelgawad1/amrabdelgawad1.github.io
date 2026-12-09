@@ -6791,3 +6791,12 @@
     "Transcribing on the PC": "جارٍ التفريغ على الجهاز",
 });
 })();
+
+// Round 62 follow-up: R2 counted per lesson folder.
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {"R2 is counted from the lesson video, picture and narration folders the Worker lists. Voice Studio audio can’t be listed, so the real figure is a little higher.": "يُحسب R2 من مجلدات فيديوهات الدروس وصورها وتعليقها الصوتي التي يعرضها الـ Worker. لا يمكن عرض صوتيات Voice Studio، لذا الرقم الحقيقي أعلى قليلًا."});
+  if (L.TPL) Object.assign(L.TPL, {"The Worker answered {} for every lesson folder.": "استجاب الـ Worker بالرمز {} لكل مجلدات الدروس."});
+})();
