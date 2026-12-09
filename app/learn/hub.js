@@ -34,8 +34,10 @@
   let db = null, uid = null, owner = false, asLearner = false;
   const open = {}, prog = {}, people = {};
   // Round 66: add-ons (badges and streak, group deadlines, time left, ratings) plug in here; see app/learn/r66-hub.js
-  const HUB = window.LearnHub = Object.assign(window.LearnHub || {}, { COURSES, prog, open, get db(){ return db; }, get uid(){ return uid; }, get owner(){ return owner && !asLearner; },
-    canOpen:c => canOpen(c), redraw:() => draw() });
+  const HUB = window.LearnHub = window.LearnHub || {};
+  Object.assign(HUB, { COURSES, prog, open, canOpen:c => canOpen(c), redraw:() => draw() });
+  // db, uid and owner are read live (Object.assign would copy their values once, while still null)
+  Object.defineProperties(HUB, { db:{ get:() => db, configurable:true, enumerable:true }, uid:{ get:() => uid, configurable:true, enumerable:true }, owner:{ get:() => owner && !asLearner, configurable:true, enumerable:true } });
   const hook = (name, ...a) => { try { return typeof HUB[name] === 'function' ? (HUB[name](...a) || '') : ''; } catch(e) { console.warn('hub ' + name, e); return ''; } };
 
   // ---------- progress, read the same way each course saves it ----------
