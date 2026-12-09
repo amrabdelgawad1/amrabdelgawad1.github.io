@@ -184,7 +184,7 @@
     if (window.R35Site) (await window.R35Site.search(db()).catch(() => [])).forEach(x => out.push(x));   // round 35: site messages, sign-up requests
     const mods = cst.data && Array.isArray(cst.data.modules) ? cst.data.modules : [];
     mods.forEach(m => (m.items || []).forEach(it => (it.type === 'group' ? (it.items || []) : [it]).forEach(c => {
-      if (c && c.type === 'lesson' && c.title) out.push({ kind:'Lesson', title:c.title, sub:'Acquisitions · Module ' + m.number + (m.open === false ? ' · locked' : ''), href:'/course/#/m/' + m.id + '/l/' + c.id });
+      if (c && c.type === 'lesson' && c.title) out.push({ kind:'Lesson', title:c.title, sub:'Acquisitions · Module ' + m.number + (m.open === false ? ' · locked' : ''), text:c.bodyMarkdown || '', href:'/course/#/m/' + m.id + '/l/' + c.id });
     })));
     return out;
   }
@@ -212,22 +212,31 @@
     const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
     return str.split(re).map((p, i) => (i % 2 ? '<mark>' + esc(p) + '</mark>' : esc(p))).join('');
   };
-  const rowHl = (x, words) => '<a class="p-row tp-row" href="' + esc(x.href) + '"><span class="tp-row-t"><b>' + hlText(x.title, words) + '</b>' +
-    (x.sub ? '<small>' + hlText(x.sub, words) + '</small>' : '') + '</span><span class="p-pill is-plain">' + esc(x.kind) + '</span></a>';
+  // Round 67 (H7): a lesson found by words in its text shows a short snippet around the first word
+  const snipOf = (x, words) => {
+    if (x.kind !== 'Lesson' || !x.text || !words.length) return '';
+    const head = (x.title + ' ' + (x.sub || '')).toLowerCase(); if (words.every(w => head.includes(w))) return '';
+    const flat = x.text.replace(/[#*_`>|\[\]]+/g, ' ').replace(/\s+/g, ' '), at = flat.toLowerCase().indexOf(words[0]); if (at < 0) return '';
+    const a = Math.max(0, at - 60); return (a ? '…' : '') + flat.slice(a, a + 150).trim() + '…';
+  };
+  const rowHl = (x, words) => '<a class="p-row tp-row" href="' + (x.file ? '#search' : esc(x.href)) + '"' + (x.file ? ' data-ftopen="' + esc(x.bucket + '|' + x.path) + '"' : '') + '><span class="tp-row-t"><b>' + hlText(x.title, words) + '</b>' +
+    (x.file ? (x.sub ? '<small data-no-ar>' + hlMark(x.sub, words) + '</small>' : '') : (snipOf(x, words) ? '<small data-no-ar>' + hlMark(snipOf(x, words), words) + '</small>' : (x.sub ? '<small>' + hlText(x.sub, words) + '</small>' : ''))) + '</span><span class="p-pill is-plain">' + esc(x.kind) + '</span></a>';
   V.search = { title:'Search', sec:'everyone', async open(el, ok){
     const q0 = decodeURIComponent((location.hash.split('/')[1] || ''));
-    el.innerHTML = '<div class="p-wrap px"><section class="p-hero"><div><span class="p-hero-bar"></span><span class="p-hero-kick">Search</span><h1>Find anything</h1><p>Pages, people, tasks, handbook pages, scripts, deals, contracts, files, updates and lessons.</p></div></section>' +
-      '<div class="px-body"><input class="wk-find tp-q" id="tpQ" type="search" placeholder="Type to search" aria-label="Search the portal" value="' + esc(q0) + '"><div class="r59-chips" id="tpKinds" role="group" aria-label="Filter by type"></div><div id="tpRes" role="list"></div></div></div>';
+    el.innerHTML = '<div class="p-wrap px"><section class="p-hero"><div><span class="p-hero-bar"></span><span class="p-hero-kick">Search</span><h1>Find anything</h1><p>Pages, people, tasks, handbook pages, scripts, deals, contracts, files (and the words inside them), updates and lessons.</p></div></section>' +
+      '<div class="px-body"><input class="wk-find tp-q" id="tpQ" type="search" placeholder="Type to search" aria-label="Search the portal" value="' + esc(q0) + '"><div class="r59-chips" id="tpKinds" role="group" aria-label="Filter by type"></div><div id="tpRes" role="list"></div><div id="r67Panel"></div></div></div>';
     $('tpQ').focus();
     if (!index) { $('tpRes').innerHTML = PX.loading; index = await buildIndex(); if (!ok()) return; }
-    let kindF = 'All';
+    let kindF = 'All', ft = { q:'', rows:[], busy:false }, ftTimer = null;
+    if (window.R67 && isOwner()) window.R67.panel($('r67Panel'));
     const chips = () => {
-      const kinds = ['All'].concat([...new Set(index.map(x => x.kind))].sort());
+      const kinds = ['All'].concat([...new Set(index.map(x => x.kind).concat(window.R67 ? ['File text'] : []))].sort());
       $('tpKinds').innerHTML = kinds.map(k => '<button type="button" class="r59-chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === kindF) + '">' + esc(k) + '</button>').join('');
     };
     const draw = () => {
-      const q = $('tpQ').value.trim(), words = q.toLowerCase().split(/\s+/).filter(Boolean), res = find(q, kindF);
-      $('tpRes').innerHTML = !q ? empty('Start typing. Try a name, “pay”, “callback” or a county.') : res.length ? '<div class="p-card tp-res">' + res.map(x => rowHl(x, words)).join('') + '</div>' : empty('Nothing found for “' + q + '”.');
+      const q = $('tpQ').value.trim(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const res = find(q, kindF).concat(ft.q === q && (kindF === 'All' || kindF === 'File text') ? ft.rows : []);
+      $('tpRes').innerHTML = !q ? empty('Start typing. Try a name, “pay”, “callback” or a county.') : res.length ? '<div class="p-card tp-res">' + res.map(x => rowHl(x, words)).join('') + '</div>' : ft.busy && ft.q === q ? empty('Searching inside files…') : empty('Nothing found for “' + q + '”.');
     };
     chips();
     draw();
@@ -235,7 +244,18 @@
       const b = e.target.closest('[data-kind]'); if (!b) return;
       kindF = b.dataset.kind; chips(); draw();
     });
-    $('tpQ').addEventListener('input', () => { draw(); history.replaceState(null, '', '#search/' + encodeURIComponent($('tpQ').value.trim())); });
+    // Round 67 (H7): words inside PDFs and Word files; the database only returns files this person can open
+    const askFiles = () => {
+      clearTimeout(ftTimer); const q = $('tpQ').value.trim(); if (!window.R67 || q.length < 2) { ft = { q:'', rows:[], busy:false }; return; }
+      if (ft.q === q) return; ft = { q, rows:[], busy:true };
+      ftTimer = setTimeout(async () => { const rows = await window.R67.search(q); if (!ok() || $('tpQ').value.trim() !== q) return; ft = { q, rows, busy:false }; draw(); }, 350);
+    };
+    $('tpRes').addEventListener('click', async e => {
+      const a = e.target.closest('[data-ftopen]'); if (!a) return; e.preventDefault();
+      const [b, ...rest] = a.dataset.ftopen.split('|'); if (!(await window.R67.openFile(b, rest.join('|')))) a.querySelector('b').textContent += ' (couldn’t open)';
+    });
+    $('tpQ').addEventListener('input', () => { askFiles(); draw(); history.replaceState(null, '', '#search/' + encodeURIComponent($('tpQ').value.trim())); });
+    askFiles(); if (ft.busy) draw();
   }};
   // the box at the top of the menu
   (function menuBox(){
@@ -395,6 +415,7 @@
           '<button type="button" class="p-btn is-ghost" data-pdopen="' + d.id + '">Open</button><button type="button" class="p-btn is-ghost" data-pddel="' + d.id + '">Delete</button></div>').join('') : empty('Agreements, ID copies and offer letters live here. Only you can see them.')) +
         '<p class="tp-note">Files are private to you. Contracts are kept for your records; this is not legal advice.</p>') + '</div></div>';
     if (window.R40) window.R40.profile($('r40Profile'), id, p.name, db());
+    if (window.R68) window.R68.person(body.querySelector('.tp-links'), id, p.name);   // round 68 (P15)
     const reload = () => V.person.open(el, ok);
     $('ooForm').addEventListener('submit', async e => {
       e.preventDefault(); say('ooMsg', 'Saving…');
