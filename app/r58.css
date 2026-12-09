@@ -1,0 +1,7 @@
+/* Plan Round 58: 90-day forecast line and tool usage card */
+#pView .r58-90, #pView .r58-tools{ margin-bottom:16px; }
+#pView .r58-line{ stroke:var(--p-accent); stroke-width:2.5; stroke-linejoin:round; }
+#pView .r58-dot{ fill:var(--p-accent); }
+#pView .r58-dot.is-neg{ fill:var(--p-no); }
+#pView .r58-more{ margin:10px 0; }
+#pView .r58-more summary{ cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center; }
