@@ -6603,3 +6603,87 @@
     "Couldn’t delete": "تعذّر الحذف"
 });
 })();
+
+// Round 62 (Sonnet part): Status line, storage meter and cleanup list, draft banner.
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+  "Answered in": "استجاب خلال",
+  "Biggest files": "أكبر الملفات",
+  "Biggest tables in the database": "أكبر الجداول في قاعدة البيانات",
+  "Bucket": "المجلد",
+  "Cleanup list": "قائمة التنظيف",
+  "Client notes": "ملاحظات العميل",
+  "Contract scope": "نطاق العقد",
+  "Couldn’t read storage numbers. Press Check again.": "تعذّرت قراءة أرقام التخزين. اضغط تحقق مرة أخرى.",
+  "Couldn’t read the error log.": "تعذّرت قراءة سجل الأخطاء.",
+  "Couldn’t read the result from GitHub.": "تعذّرت قراءة النتيجة من GitHub.",
+  "Crons": "المهام المجدولة",
+  "Delete ticked files": "احذف الملفات المحددة",
+  "Deleted a stored file": "حذف ملفًا مخزنًا",
+  "Errors in the last 24 hours": "الأخطاء في آخر 24 ساعة",
+  "Errors, 24 hours": "الأخطاء، 24 ساعة",
+  "Files no table points to": "ملفات لا يشير إليها أي جدول",
+  "Job post": "إعلان وظيفة",
+  "Kept": "محفوظ",
+  "Monthly review comment": "تعليق المراجعة الشهرية",
+  "No errors in the last 24 hours.": "لا أخطاء في آخر 24 ساعة.",
+  "No finished run found on the main branch.": "لا يوجد تشغيل منتهٍ على الفرع الرئيسي.",
+  "Not signed in.": "لم يتم تسجيل الدخول.",
+  "Nothing here is deleted on its own. A file marked Kept is in use or belongs to a part of the portal that handles its own files. Deleted means gone: files are not in the nightly backup.": "لا يُحذف شيء هنا من تلقاء نفسه. الملف المعلَّم بـ «محفوظ» قيد الاستخدام أو يتبع جزءًا من البوابة يدير ملفاته بنفسه. الحذف نهائي: الملفات ليست في النسخة الليلية.",
+  "Nothing ticked.": "لم يتم تحديد شيء.",
+  "Nothing was deleted.": "لم يُحذف شيء.",
+  "One-to-one notes": "ملاحظات الاجتماع الفردي",
+  "Plan note": "ملاحظة الخطة",
+  "Platform checks": "فحوصات المنصة",
+  "R2 is counted from the files the Worker lists under course/content/ and voice/.": "يُحسب R2 من الملفات التي يعرضها الـ Worker تحت course/content/ و voice/.",
+  "R2 media (Cloudflare)": "وسائط R2 (Cloudflare)",
+  "R2 media Worker": "Worker وسائط R2",
+  "Reading storage…": "جارٍ قراءة التخزين…",
+  "Restore your draft": "استعد مسودتك",
+  "Smoke tests": "اختبارات الدخان",
+  "Storage use": "استخدام التخزين",
+  "Supabase database": "قاعدة بيانات Supabase",
+  "Supabase files": "ملفات Supabase",
+  "Systems": "الأنظمة",
+  "Systems at a glance": "الأنظمة في لمحة",
+  "Test files": "ملفات الاختبار",
+  "Text template": "قالب نصي",
+  "The Worker didn’t answer.": "لم يستجب الـ Worker.",
+  "The Worker’s list is in a shape this page can’t read.": "قائمة الـ Worker بصيغة لا تستطيع هذه الصفحة قراءتها.",
+  "The Worker’s list may be cut off at 1,000 files, so R2 could be higher than shown.": "قد تُقطع قائمة الـ Worker عند 1,000 ملف، فقد يكون R2 أعلى مما يظهر.",
+  "The last run on main failed": "فشل آخر تشغيل على الفرع الرئيسي",
+  "The last run on main passed": "نجح آخر تشغيل على الفرع الرئيسي",
+  "The media helper isn’t loaded.": "أداة الوسائط غير محمّلة.",
+  "This can’t be undone.": "لا يمكن التراجع عن هذا.",
+  "Used": "المستخدم",
+  "Used in": "مستخدم في",
+  "Used space per bucket": "المساحة المستخدمة لكل مجلد",
+  "You have an unsaved draft of this from": "لديك مسودة غير محفوظة من وقت",
+  "checked in the places that keep a record of each file": "يُفحص في الأماكن التي تسجّل كل ملف",
+  "couldn’t check it": "تعذّر فحصه",
+  "names with test, tmp, temp, probe or smoke": "أسماء تحتوي test أو tmp أو temp أو probe أو smoke",
+  "of the free 1 GB": "من 1 جيجابايت المجانية",
+  "of the free 10 GB": "من 10 جيجابايت المجانية",
+  "of the free 500 MB": "من 500 ميجابايت المجانية",
+  "seen by people using the app. Details are in Today’s errors below and in Logs.": "رآها من يستخدمون التطبيق. التفاصيل في أخطاء اليوم أدناه وفي السجلات.",
+  "storage did not delete it": "لم يحذفه التخزين",
+  "the Worker did not report usage": "لم يُبلغ الـ Worker عن الاستخدام",
+  "ticked in Storage cleanup": "محدد في تنظيف التخزين",
+  "top 20": "أعلى 20"
+});
+  if (L.TPL) Object.assign(L.TPL, {
+  "It lists {}": "يعرض {}",
+  "Not shown: {}": "غير معروض: {}",
+  "Skipped: {}": "تم التخطي: {}",
+  "The Worker answered {}.": "استجاب الـ Worker بالرمز {}.",
+  "The last run on main ended as {}": "انتهى آخر تشغيل على الفرع الرئيسي بحالة {}",
+  "{} No Cloudflare keys are stored here, so the Cloudflare dashboard has the real number.": "{} لا تُحفظ مفاتيح Cloudflare هنا، لذا الرقم الحقيقي في لوحة Cloudflare.",
+  "{} deleted ({} freed). Each one is in Logs under Activity.": "تم حذف {} (تحرر {}). كل واحد مسجّل في السجلات تحت النشاط.",
+  "{} ms": "{} مللي ثانية",
+  "{} used": "{} مستخدم",
+  "{}: deleted, but the log line failed": "{}: تم الحذف لكن تعذّر تسجيله"
+});
+})();

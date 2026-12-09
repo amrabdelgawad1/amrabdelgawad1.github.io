@@ -431,6 +431,9 @@
     "p-btn is-ghost r66-csv",
     "INPUT",
     "pNotesG{}",
-    "header.p-top, .p-top"
+    "header.p-top, .p-top",
+    "Bearer {}",
+    "form, article, .p-card, details",
+    "p-card r20-warn r62-confirm"
   ]
 }
