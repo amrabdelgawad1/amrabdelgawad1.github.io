@@ -6544,3 +6544,52 @@
     L.RULES.push([/^Downloaded: (\d+) rows of data and (\d+) files? \((.+)\)\.(?: (\d+) files? (?:is|are) listed but not included; the README says why\.)?$/, (m, a, b, c, d) => 'تم التنزيل: ' + a + ' صف من البيانات و' + b + ' ملف (' + c + ').' + (d ? ' ' + d + ' ملف مذكور لكنه غير مشمول؛ يوضح ملف README السبب.' : '')]);
   }
 })();
+
+// Round 69 (V5): short clips maker
+(function () {
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+    "Clips": "المقاطع القصيرة",
+    "Cut a 30 to 60 second clip from a lesson video for social media. It is made right here in your browser and saved to your private media storage. The lesson video itself is never changed.": "اقتطع مقطعاً من 30 إلى 60 ثانية من فيديو درس لوسائل التواصل. يُصنع هنا في متصفحك ويُحفظ في مساحة وسائطك الخاصة. فيديو الدرس نفسه لا يتغير أبداً.",
+    "Make a clip": "اصنع مقطعاً",
+    "Lesson video": "فيديو الدرس",
+    "Pick a lesson…": "اختر درساً…",
+    "Pick a lesson to start.": "اختر درساً للبدء.",
+    "No lesson videos are live yet": "لا توجد فيديوهات دروس منشورة بعد",
+    "Start = here": "البداية = هنا",
+    "End = here": "النهاية = هنا",
+    "Play the clip": "شغّل المقطع",
+    "Start (seconds)": "البداية (بالثواني)",
+    "End (seconds)": "النهاية (بالثواني)",
+    "Shape": "الشكل",
+    "Captions": "الترجمة المكتوبة",
+    "No captions": "بدون ترجمة مكتوبة",
+    "No captions in this lesson file": "لا توجد ترجمة مكتوبة في ملف هذا الدرس",
+    "English captions": "ترجمة إنجليزية",
+    "Arabic captions": "ترجمة عربية",
+    "Title on the card": "العنوان على البطاقة",
+    "Render the clip": "اصنع المقطع",
+    "Working…": "جارٍ العمل…",
+    "Save to my clips": "احفظ في مقاطعي",
+    "Throw it away": "تخلص منه",
+    "Your clips": "مقاطعك",
+    "No clips yet. Make one above and it will show up here.": "لا مقاطع بعد. اصنع واحداً أعلاه وسيظهر هنا.",
+    "Download": "تنزيل",
+    "Delete for good?": "حذف نهائياً؟",
+    "Thrown away.": "تم التخلص منه.",
+    "Saved. It is in your clips below.": "تم الحفظ. المقطع في قائمة مقاطعك أدناه.",
+    "Pick a lesson first.": "اختر درساً أولاً.",
+    "The end has to come after the start.": "يجب أن تأتي النهاية بعد البداية.",
+    "Loading the lessons…": "جارٍ تحميل الدروس…",
+    "Loading the video engine (first time only, about 32 MB)…": "جارٍ تحميل محرك الفيديو (أول مرة فقط، نحو 32 ميغابايت)…",
+    "Downloading the lesson video…": "جارٍ تنزيل فيديو الدرس…",
+    "Drawing the title card…": "جارٍ رسم بطاقة العنوان…",
+    "Rendering…": "جارٍ التصيير…",
+    "Saving to your media storage…": "جارٍ الحفظ في مساحة وسائطك…",
+    "Getting it…": "جارٍ جلبه…",
+    "Couldn’t download": "تعذّر التنزيل",
+    "Couldn’t delete": "تعذّر الحذف"
+});
+})();

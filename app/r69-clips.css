@@ -1,0 +1,18 @@
+/* Plan Round 69 (V5): short clips maker */
+#pView .r69c-stage{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; margin-top:8px; }
+#pView .r69c-frame{ position:relative; width:100%; max-width:420px; margin:0 auto; background:var(--r69c-bg,#13211A); border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+#pView .r69c-9x16{ aspect-ratio:9/16; } #pView .r69c-1x1{ aspect-ratio:1/1; } #pView .r69c-16x9{ aspect-ratio:16/9; max-width:100%; }
+#pView .r69c-frame video{ width:100%; max-height:100%; background:#000; }
+#pView .r69c-cap{ position:absolute; left:6%; right:6%; bottom:18%; text-align:center; pointer-events:none; }
+#pView .r69c-cap span{ display:inline-block; background:rgba(0,0,0,.72); color:#fff; font-weight:800; padding:4px 10px; border-radius:8px; font-size:15px; line-height:1.3; }
+#pView .r69c-len{ margin:4px 0 8px; font-size:13px; color:var(--p-muted); }
+#pView .r69c-len.is-warn{ color:#b45309; font-weight:700; }
+#pView .r69c-chk{ display:flex; gap:8px; align-items:center; margin:8px 0; font-size:14px; }
+#pView .r69c-prog{ width:100%; height:8px; margin-top:8px; }
+#pView .r69c-result{ margin-top:14px; }
+#pView .r69c-rv{ display:block; max-width:100%; max-height:70vh; border-radius:10px; background:#000; margin:6px 0 10px; }
+#pView .r69c-rv-9x16{ width:min(100%,320px); } #pView .r69c-rv-1x1{ width:min(100%,420px); }
+#pView .r69c-list{ list-style:none; margin:0; padding:0; }
+#pView .r69c-row{ display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--p-line,rgba(128,128,128,.25)); }
+#pView .r69c-row small{ display:block; color:var(--p-muted); font-size:12.5px; }
+@media (max-width:760px){ #pView .r69c-stage{ grid-template-columns:1fr; } }
