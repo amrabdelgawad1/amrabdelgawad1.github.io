@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Round 44 (D22): read-only deal page for a JV partner at /partner/#t=TOKEN. It reads deal_partner_get(), a small
+     plain copy the deal's owner chose to share (never the encrypted deal, never the seller's name, phone or email).
+     SQL: talents-database site-repo/supabase/migrations/20261209000000_r44_partner_links_custom_fields.sql. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://vepqjjophogryvbkfgcu.supabase.co">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Deal update</title>
+<script src="/error-report.js?v=1"></script>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../deal/deal.css?v=1">
+<link rel="stylesheet" href="partner.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>Deal update</span><span class="pill">For your partner</span></div>
+  <div id="pLoad" class="card"><p class="muted">Loading…</p></div>
+  <div id="pGone" class="card" hidden><h1>This page is no longer available</h1><p class="muted">The link was turned off or has expired. Ask the person who sent it for a new one.</p></div>
+  <article id="pDeal" hidden>
+    <div class="card">
+      <p class="pill" id="pStage"></p>
+      <h1 id="pTitle"></h1>
+      <p class="muted" id="pPlace"></p>
+    </div>
+    <div class="card" id="pNums"><h2>Numbers</h2><div class="pgrid" id="pNumG"></div></div>
+    <div class="card" id="pDates"><h2>Dates</h2><div class="pgrid" id="pDateG"></div></div>
+    <div class="card"><h2>Closing steps</h2><ul class="psteps" id="pSteps"></ul><p class="muted small" id="pTitleCo"></p></div>
+    <div class="card" id="pNoteC" hidden><h2>Note</h2><p class="pre" id="pNote"></p></div>
+    <p class="muted small" id="pAt"></p>
+  </article>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="/tracker/config.js?v=4"></script>
+<script src="partner.js?v=1"></script>
+</body>
+</html>
