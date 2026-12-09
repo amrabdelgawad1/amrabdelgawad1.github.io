@@ -1,0 +1,58 @@
+/* Round 66: learning extras on the Learning Hub (streak and badges, group deadlines, time left, ratings) */
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.r66-wins{ display:grid; gap:20px; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); }
+.r66-streak, .r66-badges, .r66-ratings{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:22px 24px; display:grid; gap:10px; align-content:start; min-width:0; }
+.r66-streak{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.r66-streak .lh-h2{ color:#fff; margin:0; }
+.r66-streak .lh-sub{ color:#B9BDC6; margin:0; }
+.r66-streak .cp-kick{ color:var(--accent-hi); }
+.r66-num{ color:var(--accent-hi); font-size:1.4em; }
+.r66-days{ list-style:none; margin:4px 0 0; padding:0; display:grid; grid-template-columns:repeat(14, 1fr); gap:5px; max-width:420px; }
+.r66-days li{ aspect-ratio:1; border-radius:5px; background:rgba(255,255,255,.1); }
+.r66-days li.is-on{ background:var(--accent-hi); }
+.r66-days li.is-today{ outline:2px solid #fff; outline-offset:1px; }
+.r66-miles{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+.r66-mile{ display:grid; place-items:center; width:52px; height:52px; border-radius:50%; border:2px dashed rgba(255,255,255,.25); color:#8A8F99; line-height:1; }
+.r66-mile b{ font-size:16px; }
+.r66-mile small{ font-size:10px; text-transform:uppercase; letter-spacing:.08em; }
+.r66-mile.is-on{ border:2px solid var(--accent-hi); color:#fff; background:rgba(255,255,255,.06); }
+.r66-badges .lh-h2{ margin:0; }
+.r66-blist{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+.r66-badge{ display:grid; grid-template-columns:36px 1fr; grid-template-rows:auto auto; column-gap:10px; align-items:center; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--soft); min-width:0; }
+.r66-bi{ grid-row:1 / span 2; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:#13211A; color:#E2602A; }
+.r66-bi svg{ width:20px; height:20px; fill:currentColor; }
+.r66-badge b{ font-size:14px; }
+.r66-badge small{ font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.r66-b-psy .r66-bi{ background:#0F1A2B; color:#F4A340; }
+.r66-b-mkt .r66-bi{ background:#FFD400; color:#B0005F; }
+.r66-b-dsp .r66-bi{ background:#0B2A24; color:#3FD3B2; }
+.r66-b-hts .r66-bi{ background:#1C1640; color:#2DD4BF; }
+.r66-b-own .r66-bi{ background:#2A1B08; color:#FFD400; }
+.r66-cardx{ display:grid; gap:6px; }
+.r66-left{ font-size:14px; font-weight:600; color:var(--ink2); }
+.r66-left small{ font-weight:400; color:var(--muted); }
+.r66-left.is-done{ color:#1F7A3A; }
+.r66-due{ font-size:13px; font-weight:600; padding:6px 10px; border-radius:8px; background:var(--soft); border:1px solid var(--line); color:var(--ink2); }
+.r66-due.is-soon{ background:#FFF4DC; border-color:#F2C46B; color:#7A4B00; }
+.r66-due.is-late{ background:#FDE7E4; border-color:#F1A79C; color:#8A1F12; }
+.r66-due.is-ok{ background:#E6F4EA; border-color:#9ED3AE; color:#1F5F31; }
+.r66-ratings .lh-h2{ margin:0; }
+.r66-rlist{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.r66-rate{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 16px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.r66-rt{ display:grid; gap:2px; min-width:0; }
+.r66-rt small{ color:var(--muted); font-size:13px; }
+.r66-stars{ display:flex; gap:2px; }
+.r66-stars button{ width:40px; height:40px; border:0; background:none; padding:6px; cursor:pointer; color:var(--line2, #c9c6bf); border-radius:8px; }
+.r66-stars button svg{ width:100%; height:100%; fill:currentColor; }
+.r66-stars button.is-on{ color:#F2A20C; }
+.r66-stars button:focus-visible{ outline:2px solid var(--accent); }
+.r66-cm{ grid-column:1 / -1; }
+.r66-cm textarea{ width:100%; font:inherit; font-size:14px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; resize:vertical; background:var(--card); color:var(--ink); box-sizing:border-box; }
+.r66-ra{ grid-column:1 / -1; display:flex; gap:12px; align-items:center; }
+.r66-msg{ font-size:13px; color:var(--muted); }
+.r66-done summary{ cursor:pointer; font-weight:600; padding:6px 0; min-height:32px; }
+@media (max-width:760px){
+  .r66-wins{ grid-template-columns:minmax(0,1fr); }
+  .r66-rate{ grid-template-columns:minmax(0,1fr); }
+  .r66-streak, .r66-badges, .r66-ratings{ padding:18px 16px; }
+}

@@ -1,0 +1,34 @@
+/* Round 66 (E18): reading comfort on every course page. Classes on <html> set by /reading-comfort.js. */
+html.rc-s0 body > :not(.rc-ui){ zoom:.9; }
+html.rc-s2 body > :not(.rc-ui){ zoom:1.12; }
+html.rc-s3 body > :not(.rc-ui){ zoom:1.25; }
+html.rc-s4 body > :not(.rc-ui){ zoom:1.4; }
+html.rc-l1 body :is(p, li, dd, td, blockquote, figcaption, .cp-prose, .md){ line-height:1.9 !important; }
+html.rc-l2 body :is(p, li, dd, td, blockquote, figcaption, .cp-prose, .md){ line-height:2.2 !important; }
+html.rc-l1 body :is(p, li){ margin-bottom:.6em; }
+html.rc-l2 body :is(p, li){ margin-bottom:.8em; letter-spacing:.01em; }
+html.rc-f body :is(p, li, dd, dt, td, th, blockquote, figcaption, h1, h2, h3, h4, h5, label, small, span, a, button, input, textarea, summary):not(:lang(ar)):not(.rc-ui *):not(code):not(kbd){
+  font-family:'Atkinson Hyperlegible', Verdana, system-ui, sans-serif !important; }
+
+.rc-btn{ position:fixed; inset-inline-end:16px; bottom:16px; z-index:9998; width:48px; height:48px; border-radius:50%; border:1px solid rgba(0,0,0,.15);
+  background:#14161B; color:#fff; font:700 17px/1 system-ui, sans-serif; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+.rc-btn:focus-visible{ outline:3px solid #F2733A; outline-offset:2px; }
+.rc-panel{ position:fixed; inset-inline-end:16px; bottom:74px; z-index:9999; width:min(320px, calc(100vw - 32px)); background:#fff; color:#14161B;
+  border:1px solid #E4E1DA; border-radius:14px; box-shadow:0 14px 40px rgba(0,0,0,.2); padding:14px 16px; display:grid; gap:12px; font:15px/1.4 system-ui, sans-serif; }
+.rc-panel[hidden]{ display:none; }
+.rc-head{ display:flex; justify-content:space-between; align-items:center; }
+.rc-x{ width:36px; height:36px; border:0; background:none; font-size:22px; cursor:pointer; border-radius:8px; color:inherit; }
+.rc-row{ display:grid; gap:6px; }
+.rc-row > span{ font-weight:600; font-size:14px; display:grid; }
+.rc-row small{ font-weight:400; color:#6A6F76; font-size:12px; }
+.rc-size{ display:flex; align-items:center; gap:10px; }
+.rc-size button, .rc-seg button, .rc-foot button{ min-height:40px; padding:0 12px; border:1px solid #D9D5CC; background:#F6F5F2; border-radius:8px; cursor:pointer; font:inherit; color:inherit; }
+.rc-size button:disabled{ opacity:.4; cursor:default; }
+.rc-size output{ min-width:52px; text-align:center; font-weight:700; }
+.rc-seg{ display:flex; gap:6px; flex-wrap:wrap; }
+.rc-seg button[aria-pressed="true"]{ background:#14161B; color:#fff; border-color:#14161B; }
+.rc-chk{ grid-template-columns:1fr auto; align-items:center; cursor:pointer; }
+.rc-chk input{ width:22px; height:22px; }
+.rc-foot{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.rc-foot small{ color:#6A6F76; font-size:12px; text-align:end; }
+@media print{ .rc-ui{ display:none !important; } }

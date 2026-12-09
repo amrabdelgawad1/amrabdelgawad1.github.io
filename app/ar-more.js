@@ -6358,4 +6358,34 @@
     "{} hours a week":"{} ساعة أسبوعيًا",
     "{} hours on {} clients in the last 6 months":"{} ساعة مع عملاء {} في آخر 6 أشهر"
   });
+  // Round 66: learning extras (badges and streaks, cohorts and deadlines, reading comfort, ratings, time left, CSV export)
+  Object.assign(L.AR, {
+    'Add a member':'أضف عضواً', 'Add another module':'أضف وحدة أخرى', 'Add group':'أضف مجموعة', 'Added to the group.':'أُضيف إلى المجموعة.', 'All due modules passed':'اجتاز كل الوحدات المستحقة',
+    'Average':'المتوسط', 'Best streak':'أطول سلسلة', 'Cohorts':'المجموعات', 'Cohorts and deadlines':'المجموعات والمواعيد النهائية', 'Days studied, last 30':'أيام الدراسة، آخر 30 يوماً',
+    'Delete this group':'احذف هذه المجموعة', 'Due dates':'مواعيد التسليم', 'Due dates saved.':'تم حفظ مواعيد التسليم.', 'Due on':'موعد التسليم',
+    'Each row needs a module number (0 to 99) and a date.':'كل صف يحتاج رقم وحدة (من 0 إلى 99) وتاريخاً.', 'Fill one module a week':'املأ وحدة كل أسبوع', 'Give the group a name.':'أعطِ المجموعة اسماً.',
+    'Group added. Now add members and due dates.':'أُضيفت المجموعة. أضف الآن الأعضاء ومواعيد التسليم.', 'Group deleted.':'حُذفت المجموعة.', 'Groups':'المجموعات', 'Last studied':'آخر دراسة', 'Leave a row empty to remove it. Dates are Cairo days.':'اترك الصف فارغاً لحذفه. التواريخ بتوقيت القاهرة.',
+    'Member':'العضو', 'Module ratings':'تقييمات الوحدات', 'Modules passed':'الوحدات المجتازة', 'New group':'مجموعة جديدة', 'No due dates yet':'لا مواعيد تسليم بعد', 'No groups yet.':'لا مجموعات بعد.', 'No members yet.':'لا أعضاء بعد.',
+    'No ratings yet. Learners rate modules from the Learning Hub after they pass them.':'لا تقييمات بعد. يقيّم المتعلمون الوحدات من مركز التعلم بعد اجتيازها.', 'No study days yet.':'لا أيام دراسة بعد.', 'Nothing to download yet.':'لا شيء للتنزيل بعد.',
+    'Pick a group, or add one, to set its members and due dates.':'اختر مجموعة، أو أضف واحدة، لتحديد أعضائها ومواعيد التسليم.',
+    'Put learners in a group for one course and give each module a due date. Members see their next due module on their Learning Hub card. Nothing is emailed.':'ضع المتعلمين في مجموعة لكورس واحد وحدد لكل وحدة موعد تسليم. يرى الأعضاء وحدتهم المستحقة التالية على بطاقة مركز التعلم. لا تُرسل أي رسائل بريد.',
+    'Rating comments':'تعليقات التقييم', 'Ratings':'التقييمات', 'Removed from the group.':'أُزيل من المجموعة.', 'Save due dates':'احفظ مواعيد التسليم', 'Stars':'النجوم', 'Started and finished':'بدأ وأنهى',
+    'Starts on (optional)':'يبدأ في (اختياري)', 'Streak now':'السلسلة الآن', 'Study streaks':'سلاسل الدراسة', 'Sure? Delete the group':'متأكد؟ احذف المجموعة', 'Download CSV':'تنزيل CSV',
+    'days in a row with any lesson, quiz or video (Cairo days)':'أيام متتالية بأي درس أو اختبار أو فيديو (بتوقيت القاهرة)', 'one per module, shown on each member’s Learning Hub card':'واحد لكل وحدة، يظهر على بطاقة مركز التعلم لكل عضو',
+    'what learners give each module they finished':'ما يعطيه المتعلمون لكل وحدة أنهوها', 'Remove':'إزالة', 'Add':'أضف', 'Name':'الاسم', 'Course':'الكورس',
+    'Your streak':'سلسلتك', 'Badges':'الشارات', 'No badges yet':'لا شارات بعد', 'Pass a module’s quiz or checkpoint to earn its badge.':'اجتز اختبار الوحدة أو نقطة التقييم لتحصل على شارتها.',
+    'You studied today. Come back tomorrow to keep it going.':'درست اليوم. عد غداً لتستمر السلسلة.', 'Study today to keep your streak.':'ادرس اليوم لتحافظ على سلسلتك.',
+    'Open any lesson, quiz or video today to start a streak.':'افتح أي درس أو اختبار أو فيديو اليوم لتبدأ سلسلة.', 'Module passed':'وحدة مجتازة', 'Course finished':'أنهيت الكورس', '(estimate)':'(تقدير)',
+    'Your feedback':'رأيك', 'Rate the modules you finished':'قيّم الوحدات التي أنهيتها', 'Amr reads every rating and comment to make the lessons better.':'يقرأ عمرو كل تقييم وتعليق لتحسين الدروس.',
+    'You rated every module you finished. Thank you.':'قيّمت كل وحدة أنهيتها. شكراً لك.', 'What helped, what was unclear (optional)':'ما الذي ساعدك، وما الذي لم يكن واضحاً (اختياري)',
+    'Save':'حفظ', 'Update':'تحديث', 'Pick 1 to 5 stars first.':'اختر من 1 إلى 5 نجوم أولاً.', 'Couldn’t save. Try again.':'تعذّر الحفظ. حاول مرة أخرى.', 'Comment (optional)':'تعليق (اختياري)'
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    'Behind: Module {} was due':'متأخر: كانت الوحدة {} مستحقة في', 'Module {} due':'الوحدة {} مستحقة في', 'On track: Module {} due':'في الموعد: الوحدة {} مستحقة في', 'Behind: Module {} was due {}':'متأخر: كانت الوحدة {} مستحقة في {}', 'Module {} due {}':'الوحدة {} مستحقة في {}', 'On track: Module {} due {}':'في الموعد: الوحدة {} مستحقة في {}',
+    'Everyone who can open {} is in this group. Open more people’s access in Invite and access.':'كل من يستطيع فتح {} موجود في هذه المجموعة. افتح الوصول لأشخاص آخرين من الدعوة والوصول.',
+    'Filled one module a week from {}. Check, then save.':'تم ملء وحدة كل أسبوع من {}. راجع ثم احفظ.', 'Not added: {}':'لم يُضف: {}', 'Not removed: {}':'لم يُزل: {}', 'starts {}':'يبدأ {}',
+    '{} days in a row':'{} أيام متتالية', '{} day in a row':'يوم {} متتالٍ', '{} modules passed':'اجتزت {} وحدات', '{} module passed':'اجتزت وحدة {}', 'Best: {}.':'الأفضل: {}.',
+    'About {} left':'متبقٍ حوالي {}', 'Your group {}: Module {} due {}':'مجموعتك {}: الوحدة {} مستحقة في {}', '{}: every due module passed':'{}: اجتزت كل الوحدات المستحقة',
+    'Showing your 12 latest of {}.':'تظهر آخر 12 من {}.', '{} more after these.':'{} أخرى بعد هذه.', '{} you rated':'{} قيّمتها', 'Module {}':'الوحدة {}'
+  });
 })();
