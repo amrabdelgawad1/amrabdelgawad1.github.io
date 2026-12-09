@@ -7,6 +7,8 @@
   // Count only on the real site: previews, saved copies and other hosts (their paths showed up as pages) are skipped
   var off = !/^(www\.)?amrabdelgawad\.site$/.test(location.hostname);
   try { if (localStorage.getItem("nocount") === "1") off = true; } catch (e) {}
+  // Do Not Track and Global Privacy Control: count nothing (round 63)
+  if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.msDoNotTrack === "1" || navigator.globalPrivacyControl === true) off = true;
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   // A random id for this device that changes every day, so one person counts once a day
