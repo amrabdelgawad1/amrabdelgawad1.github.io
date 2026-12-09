@@ -646,7 +646,7 @@
       }
       // CB4: a Compare button beside every version (the list loads a moment after the page)
       const vbox = body.querySelector('#cbVersions');
-      if (vbox && !vbox.dataset.r55) { vbox.dataset.r55 = '1'; const add = () => vbox.querySelectorAll('[data-roll]').forEach(b => { if (b.previousElementSibling && b.previousElementSibling.dataset.r55cmp) return;
+      if (vbox && !vbox.dataset.r55on) { vbox.dataset.r55on = '1'; const add = () => vbox.querySelectorAll('[data-roll]').forEach(b => { if (b.previousElementSibling && b.previousElementSibling.dataset.r55cmp) return;
         const c = document.createElement('button'); c.type = 'button'; c.className = 'p-btn is-ghost'; c.dataset.r55cmp = b.dataset.roll; c.textContent = 'Compare'; b.before(c); });
         new MutationObserver(add).observe(vbox, { childList:true, subtree:true }); add(); }
     } else {
@@ -654,9 +654,9 @@
       if (bar && !bar.querySelector('[data-r55="cmplesson"]')) bar.insertAdjacentHTML('beforeend', '<span class="r55-edbtns">' + (ctx.live ? '<button type="button" class="p-btn is-ghost" data-r55="cmplesson">Compare with live</button>' : '') +
         '<button type="button" class="p-btn is-ghost" data-r55="thumb">Make a thumbnail</button></span>');
       addPickButtons(body);
-      const bl = body.querySelector('#cbBlocks'); if (bl && !bl.dataset.r55) { bl.dataset.r55 = '1'; new MutationObserver(() => addPickButtons(body)).observe(bl, { childList:true }); }
+      const bl = body.querySelector('#cbBlocks'); if (bl && !bl.dataset.r55on) { bl.dataset.r55on = '1'; new MutationObserver(() => addPickButtons(body)).observe(bl, { childList:true }); }
     }
-    if (!body.dataset.r55) { body.dataset.r55 = '1'; body.addEventListener('click', onBuilderClick, true); }
+    if (!body.dataset.r55on) { body.dataset.r55on = '1'; body.addEventListener('click', onBuilderClick, true); }
   }
   function addPickButtons(body){
     body.querySelectorAll('.cb-img').forEach(box => {
