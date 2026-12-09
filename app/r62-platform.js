@@ -13,6 +13,9 @@
 //   R2 Worker green if it answers a list call in under 3 seconds; amber if slower or it refuses the sign-in; red if no answer.
 //   Storage   worst of Supabase files (1 GB), database (500 MB) and R2 (10 GB, when known): amber from 70%, red from 90%.
 //   Errors    last 24 hours: none is green, 1 to 5 amber, 6 or more red (the same cut-offs as Errors today).
+//   Security  red for something that should never exist (a table with row security off, an owner-rights function with no fixed
+//             search path, an owner-rights view); amber for anything newly open to signed-out visitors since the last run, no
+//             run yet, or a last run older than 9 days (the weekly cron stopped); green otherwise. Card and Run now: r62-security.js.
 //   Smoke tests  latest finished run of .github/workflows/smoke.yml on main in GitHub: passed green, failed red, cancelled or
 //             not readable amber.
 // Database: portal_storage_overview(), portal_storage_check(), portal_storage_log_delete() (owner only).
@@ -77,16 +80,17 @@
     const body = el.querySelector('.px-body'); if (!body) return;
     const line = document.createElement('nav'); line.id = 'r62Line'; line.className = 'r62-line'; line.setAttribute('aria-label', 'Systems at a glance');
     line.innerHTML = '<b>Systems</b><span class="p-loading">Checking…</span>'; body.insertBefore(line, body.firstChild);
-    const storeBox = document.createElement('div'), chkBox = document.createElement('div');
-    storeBox.id = 'r62Store'; chkBox.id = 'r62Chk';
+    const storeBox = document.createElement('div'), chkBox = document.createElement('div'), secBox = document.createElement('div');
+    storeBox.id = 'r62Store'; chkBox.id = 'r62Chk'; secBox.id = 'r62Sec';
     const anchor = body.querySelector('#r20Status') || body.querySelector('#r17More');
-    if (anchor) { anchor.after(storeBox); storeBox.after(chkBox); } else { body.appendChild(storeBox); body.appendChild(chkBox); }
+    if (anchor) { anchor.after(storeBox); storeBox.after(chkBox); chkBox.after(secBox); } else { body.appendChild(storeBox); body.appendChild(chkBox); body.appendChild(secBox); }
     storeBox.innerHTML = card('Storage', '', '<p class="p-loading">Reading storage…</p>', 'r62Storage');
     chkBox.innerHTML = card('Platform checks', '', '<p class="p-loading">Checking…</p>', 'r62Checks');
+    secBox.innerHTML = card('Security check', '', '<p class="p-loading">Reading…</p>', 'r62Security');
 
     const S = { data:null, r2:null };
     const day = new Date(Date.now() - 864e5).toISOString();
-    const [ov, r2, sm, err] = await Promise.all([safe(db().rpc('portal_storage_overview')), r2Usage(), smoke(), safe(db().from('app_errors').select('id', { count:'exact', head:true }).gte('at', day))]);
+    const [ov, r2, sm, err, sec] = await Promise.all([safe(db().rpc('portal_storage_overview')), r2Usage(), smoke(), safe(db().from('app_errors').select('id', { count:'exact', head:true }).gte('at', day)), safe(db().rpc('portal_security_latest'))]);
     if (!ok()) return;
     S.data = ov.error ? null : ov.data; S.r2 = r2;
 
@@ -99,6 +103,10 @@
     ].filter(Boolean) : [];
     const storeLevel = S.data ? worst(meters.map(m => pctLevel(m[1] / m[2] * 100))) : 'warn';
     drawStore(storeBox, S, meters, storeLevel, ok, body, el);
+
+    // ---- security card (P13, drawn by r62-security.js)
+    const R = window.R62Sec, secLevel = R ? R.level(sec) : 'warn';
+    if (R) R.draw(secBox, sec, ok, body, el); else secBox.innerHTML = '';
 
     // ---- platform checks card (R2 Worker, smoke tests, errors in the last 24 hours)
     const r2Level = r2.ms == null ? 'bad' : r2.err ? (r2.status === 401 || r2.status === 403 ? 'warn' : 'bad') : r2.ms > 3000 ? 'warn' : 'ok';
@@ -136,9 +144,10 @@
       ['R2 media Worker', r2Level, () => body.querySelector('#r62Checks')],
       ['Storage use', storeLevel, () => body.querySelector('#r62Storage')],
       ['Errors, 24 hours', errLevel, () => { const h = h2('Today’s errors'); return h ? h.closest('.p-card') : body.querySelector('#r62Checks'); }],
-      ['Smoke tests', smLevel, () => body.querySelector('#r62Checks')]
+      ['Smoke tests', smLevel, () => body.querySelector('#r62Checks')],
+      ['Security', secLevel, () => body.querySelector('#r62Security')]
     ];
-    line.innerHTML = '<b>Systems</b>' + dots.map(([n, l], i) => '<button type="button" class="r62-pt is-' + l + '" data-r62go="' + i + '" aria-label="' + esc(n + ': ' + LV[l][0].toLowerCase() + '. Jump to its card') + '"><i aria-hidden="true"></i>' + esc(n) + '<small>' + esc(LV[l][0]) + '</small></button>').join('');
+    line.innerHTML = '<b>Systems</b>' + dots.map(([n, l], i) => '<button type="button" class="r62-pt is-' + l + '" data-r62go="' + i + '"' + (n === 'Security' ? ' data-r62sec="1"' : '') + ' aria-label="' + esc(n + ': ' + LV[l][0].toLowerCase() + '. Jump to its card') + '"><i aria-hidden="true"></i>' + esc(n) + '<small>' + esc(LV[l][0]) + '</small></button>').join('');
     line.addEventListener('click', e => {
       const b = e.target.closest('[data-r62go]'); if (!b) return;
       const t = dots[+b.dataset.r62go][2](); if (!t) return;
