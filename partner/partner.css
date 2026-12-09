@@ -1,0 +1,11 @@
+/* Round 44 (D22): partner page. Uses /deal/deal.css for the base look. */
+.pgrid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+.pgrid div{ border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+.pgrid span{ display:block; font-size:12px; color:var(--light); }
+.pgrid b{ font-size:18px; color:var(--ink); font-variant-numeric:tabular-nums; }
+.psteps{ list-style:none; margin:0; padding:0; }
+.psteps li{ padding:7px 0; border-bottom:1px solid var(--border); display:flex; gap:10px; align-items:center; }
+.psteps li:last-child{ border-bottom:0; }
+.psteps i{ width:18px; height:18px; border-radius:50%; border:2px solid var(--border); flex:none; }
+.psteps li.done i{ background:var(--ok); border-color:var(--ok); }
+.psteps li.done{ color:var(--light); }
