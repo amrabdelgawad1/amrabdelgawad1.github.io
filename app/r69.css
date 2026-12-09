@@ -1,0 +1,4 @@
+/* Plan Round 69 (O9): rep matching */
+#pView .r69-why{ margin:0; padding-left:18px; font-size:13px; color:var(--p-muted); }
+#pView .r69-why li{ margin:2px 0; }
+html[dir="rtl"] #pView .r69-why{ padding-left:0; padding-right:18px; }

@@ -161,6 +161,7 @@
       f('Email', '<input type="email" id="p20cEmail" maxlength="160" value="' + esc(c.email || '') + '">') +
       f('Phone', '<input type="tel" id="p20cPhone" maxlength="40" value="' + esc(c.phone || '') + '">') +
       f('Website', '<input type="text" id="p20cWeb" maxlength="200" value="' + esc(c.website || '') + '">') +
+      f('Niche (what they do)', '<input type="text" id="p20cNiche" maxlength="80" value="' + esc(c.niche || '') + '" placeholder="e.g. Land, Solar, Healthcare">') +
       f('Found through', '<select id="p20cSource">' + opt('', '–') + SOURCES.map(s => opt(s, s, c.source === s)).join('') + '</select>') +
       f('Start date', '<input type="date" id="p20cStart" value="' + esc(c.start_date || '') + '">') +
       f('End date (past clients)', '<input type="date" id="p20cEnd" value="' + esc(c.end_date || '') + '">') +
@@ -181,7 +182,7 @@
     const det = { company_id:co, status:val('p20cStatus') || 'active', contact_name:val('p20cContact') || null, contact_role:val('p20cRole') || null, email:val('p20cEmail') || null,
       phone:val('p20cPhone') || null, website:val('p20cWeb') || null, source:val('p20cSource') || null, start_date:val('p20cStart') || null, end_date:val('p20cEnd') || null,
       hours_week:numOrNull('p20cHours'), notes:val('p20cNotes') || null, updated_at:new Date().toISOString(),
-      contract_ends_on:val('p20cCEnd') || null, renew_days:Math.min(180, numOrNull('p20cRDays') == null ? 30 : Math.round(numOrNull('p20cRDays'))), renew_state:val('p20cRState') || 'open' };
+      contract_ends_on:val('p20cCEnd') || null, renew_days:Math.min(180, numOrNull('p20cRDays') == null ? 30 : Math.round(numOrNull('p20cRDays'))), renew_state:val('p20cRState') || 'open', niche:val('p20cNiche') || null };
     const y = await safe(db().from('client_details').upsert(det, { onConflict:'company_id' }));
     if (y.error) { say('p20cMsg', errText(y, 'Saved the name, but not the details. Try again.')); return null; }
     return co;
@@ -265,7 +266,7 @@
             '<dl class="p20-dl">' + [['Status', pill(STATUS[c.status][0], STATUS[c.status][1])], ['Contact', esc([c.contact_name, c.contact_role].filter(Boolean).join(', ') || '–')],
               ['Email', c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '–'], ['Phone', c.phone ? '<a href="tel:' + esc(c.phone) + '">' + esc(c.phone) + '</a>' : '–'],
               ['Website', site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(c.website) + '</a>' : '–'], ['Rate', c.bill_rate != null ? usd(c.bill_rate) + ' an hour' : '–'],
-              ['Hours a week', c.hours_week != null ? esc(c.hours_week) : '–'], ['Found through', esc(c.source || '–')], ['Started', esc(c.start_date ? day(c.start_date) : '–')],
+              ['Hours a week', c.hours_week != null ? esc(c.hours_week) : '–'], ['Found through', esc(c.source || '–')], ['Niche', esc(c.niche || '–')], ['Started', esc(c.start_date ? day(c.start_date) : '–')],
               ['Ended', esc(c.end_date ? day(c.end_date) : '–')],
               ['Contract ends', esc(c.contract_ends_on ? day(c.contract_ends_on) + ' (reminder ' + (c.renew_days == null ? 30 : c.renew_days) + ' days before)' : '–')],
               ['Renewal', pill(RENEW[c.renew_state || 'open'][0], RENEW[c.renew_state || 'open'][1])], ['Team on it', esc(data.team.join(', ') || 'Nobody yet (set it in Invite and access › Works for)')]].map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>').join('') + '</dl>' +
