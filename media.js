@@ -4,6 +4,7 @@
 //   await M.url('course/content/m1/videos/1-1.mp4')    -> link for <video>/<audio>/<img>, or null if the file isn't there
 //   await M.put(key, blob, type, { upsert:false })     -> { error }
 //   await M.list('course/content/m1/narration/')        -> [{ name, size, uploaded }]
+//   await M.putBig(key, file, type, pct => ...)      -> { error }  any size: over 90 MB goes up in 50 MB parts (Cloudflare refuses one request over 100 MB)
 //   await M.copy(from, to), await M.remove(key)
 (function(){
   const BASE = 'https://amr-media.amrabdelgawad423.workers.dev/';
@@ -35,6 +36,31 @@
           const r = await fetch(BASE + enc(key), { method:'PUT', headers:h, body });
           return r.ok ? { error:null } : { error:{ message:await r.text() || ('Upload failed (' + r.status + ')') } };
         } catch(e){ return { error:{ message:String(e.message || e) } }; }
+      },
+      async putBig(key, body, type, onPct){
+        const ONE = 90 * 1024 * 1024, PART = 50 * 1024 * 1024;
+        type = type || (body && body.type) || 'application/octet-stream';
+        if (!body || body.size <= ONE) { const r = await this.put(key, body, type, { upsert:false }); if (!r.error && onPct) onPct(100); return r; }
+        const json = async r => { if (!r.ok) throw new Error((await r.text()) || ('Upload failed (' + r.status + ')')); return r.status === 204 ? null : r.json(); };
+        let id = '';
+        try {
+          id = (await json(await fetch(BASE + '?mpu=create&key=' + encodeURIComponent(key) + '&type=' + encodeURIComponent(type), { method:'POST', headers:await auth() }))).id;
+          const parts = [], n = Math.ceil(body.size / PART);
+          for (let i = 0; i < n; i++) {
+            let p = null, tries = 0;
+            while (!p) {
+              try { p = await json(await fetch(BASE + enc(key) + '?mpu=part&id=' + encodeURIComponent(id) + '&n=' + (i + 1), { method:'PUT', headers:await auth(), body:body.slice(i * PART, Math.min(body.size, (i + 1) * PART)) })); }
+              catch (e) { if (++tries >= 3) throw e; await new Promise(r => setTimeout(r, 2000 * tries)); }
+            }
+            parts.push(p);
+            if (onPct) onPct(Math.round((i + 1) / n * 100));
+          }
+          await json(await fetch(BASE + '?mpu=done&key=' + encodeURIComponent(key) + '&id=' + encodeURIComponent(id), { method:'POST', headers:{ ...(await auth()), 'Content-Type':'application/json' }, body:JSON.stringify(parts) }));
+          return { error:null };
+        } catch(e){
+          if (id) { try { await fetch(BASE + '?mpu=abort&key=' + encodeURIComponent(key) + '&id=' + encodeURIComponent(id), { method:'DELETE', headers:await auth() }); } catch(_){} }
+          return { error:{ message:String(e.message || e) } };
+        }
       },
       async list(prefix){
         try { const r = await fetch(BASE + '?list=' + encodeURIComponent(prefix), { headers:await auth() }); return r.ok ? await r.json() : []; } catch(e){ return []; }

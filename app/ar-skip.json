@@ -441,6 +441,7 @@
     "NFC",
     "r69c-frame r69c-{}",
     "{} sec · {} · {} · {}",
-    "{} {} (module {})"
+    "{} {} (module {})",
+    "[data-r56set] :focus"
   ]
 }

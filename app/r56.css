@@ -13,6 +13,11 @@
 #pView .r56-ts{ min-width:56px; min-height:32px; padding:2px 6px; border:1px solid var(--p-line); border-radius:8px; background:var(--p-bg, transparent); color:var(--p-ink); font-variant-numeric:tabular-nums; cursor:pointer; }
 #pView .r56-ts:hover{ border-color:var(--p-accent); color:var(--p-accent); }
 #pView .r56-list mark, #pView .r56-segs mark{ background:#f9eeda; color:inherit; border-radius:3px; padding:0 1px; }
+#pView .r56-set{ margin-top:12px; }
+#pView .r56-set summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; }
+#pView .r56-sum{ margin:0 0 10px; padding:10px 12px; border:1px solid var(--p-line); border-radius:10px; }
+#pView .r56-sum p{ margin:4px 0 0; overflow-wrap:anywhere; }
+#pView .r56-detail .px-tools{ flex-wrap:wrap; }
 /* Round 56 part 2: video library (#videos) */
 #pView .r56-vgrid{ list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; }
 #pView .r56-vopen{ display:grid; gap:4px; width:100%; text-align:start; background:var(--p-card); border:1px solid var(--p-line); border-radius:12px; padding:8px; color:var(--p-ink); cursor:pointer; }
