@@ -239,7 +239,12 @@
     x.fillStyle = L.title; let y = 170 + size * .82; const lh = size * (ar ? 1.25 : .98);
     lines.forEach(l => { x.fillText(l, X(left), y); y += lh; });
     // subtitle, one plain sentence
-    if (o.sub) { x.font = ar ? '600 30px "IBM Plex Sans Arabic", sans-serif' : '500 30px Inter, sans-serif'; x.fillStyle = L.sub; const sl = wrap(x, o.sub, textW + 60, 2) || [o.sub]; y += 6; sl.slice(0, 2).forEach(l => { x.fillText(l, X(left), y); y += 40; }); }
+    if (o.sub) {
+      x.fillStyle = L.sub; y += 6; let ss = 30, sl = null;
+      for (; ss >= 20; ss -= 2) { x.font = (ar ? '600 30px "IBM Plex Sans Arabic", sans-serif' : '500 30px Inter, sans-serif').replace('30px', ss + 'px'); sl = wrap(x, o.sub, textW + 60, 2); if (sl) break; }
+      if (!sl) { const all = wrap(x, o.sub, textW + 60, 99) || [o.sub]; sl = all.slice(0, 2); let last = sl[sl.length - 1]; while (last.length > 3 && x.measureText(last + '…').width > textW + 60) last = last.slice(0, -1); sl[sl.length - 1] = last.replace(/\s+$/, '') + '…'; }
+      sl.forEach(l => { x.fillText(l, X(left), y); y += ss + 10; });
+    }
     if (o.foot && o.type === 'module') { x.font = '600 20px "JetBrains Mono", ui-monospace, monospace'; x.direction = 'ltr'; x.fillStyle = L.label; x.textAlign = ar ? 'right' : 'left'; x.fillText(String(o.foot).toUpperCase(), X(left), Math.min(y + 14, H - 170)); }
     // the big number and its label (Western digits)
     if (o.num) {
