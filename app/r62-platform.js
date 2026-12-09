@@ -19,6 +19,8 @@
 //   Smoke tests  latest finished run of .github/workflows/smoke.yml on main in GitHub: passed green, failed red, cancelled or
 //             not readable amber.
 // Database: portal_storage_overview(), portal_storage_check(), portal_storage_log_delete() (owner only).
+// Delete rules live in private.storage_use(): backups keep the newest 7 nightly files; a course-media picture can go only
+// when private.course_media_used (from course/media/credits.json) doesn't list it. Storage policies check the same rule.
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -176,7 +178,7 @@
       '<details class="r62-det"><summary>Biggest tables in the database</summary><div class="p-tablewrap"><table class="p-table px-table"><thead><tr><th>Table</th><th>Size</th></tr></thead><tbody>' + tb + '</tbody></table></div></details>' +
       '<h2 class="r62-h2">Cleanup list</h2><p class="p-hint">Nothing here is deleted on its own. A file marked Kept is in use or belongs to a part of the portal that handles its own files. Deleted means gone: files are not in the nightly backup.</p>' +
       '<div class="px-tools r62-batch"><button type="button" class="p-btn" id="r62Batch" disabled>Delete ticked files</button><span class="p-hint" id="r62Sel" role="status">Nothing ticked.</span></div><div id="r62Confirm" role="alertdialog" aria-live="polite" hidden></div>' +
-      sect('Biggest files', 'top 20', d.biggest, 'big') + sect('Files no table points to', 'checked in the places that keep a record of each file', d.orphans, 'orphan') + sect('Test files', 'names with test, tmp, temp, probe or smoke', d.tests, 'test') +
+      sect('Biggest files', 'top 20', d.biggest, 'big') + sect('Files no table points to', 'checked in the places that keep a record of each file, plus nightly backups older than the newest 7', d.orphans, 'orphan') + sect('Test files', 'names with test, tmp, temp, probe or smoke', d.tests, 'test') +
       '<p class="p-hint" id="r62Msg" role="status"></p>', 'r62Storage');
     const sel = () => [...box.querySelectorAll('[data-r62tick]:checked')];
     const upd = () => { const s = sel(), tot = s.reduce((a, c) => a + (+c.dataset.size || 0), 0); box.querySelector('#r62Batch').disabled = !s.length; box.querySelector('#r62Sel').textContent = s.length ? plural(s.length, 'file') + ' ticked (' + size(tot) + ').' : 'Nothing ticked.'; };

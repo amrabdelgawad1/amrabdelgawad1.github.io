@@ -412,6 +412,10 @@
       if (!current && people.length && matchMedia('(min-width: 900px)').matches) { current = shown()[0] ? shown()[0].user_id : ''; drawList(); drawDetail(); }
       applyPre();
     },
-    prefill(req){ pre = req; applyPre(); }
+    prefill(req){ pre = req; applyPre(); },
+    // Round 62 (Opus part): the Who can see what grid saves a change, then asks this page to show it.
+    // dirty(id) is true while that person has unsaved ticks here, so the grid won't change them underneath.
+    dirty(id){ return !!(draft && draft.id === id && draft.dirty); },
+    async reload(){ if (!draft || !draft.dirty) draft = null; await refresh(); }
   };
 })();
