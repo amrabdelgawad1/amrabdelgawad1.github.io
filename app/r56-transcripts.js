@@ -48,7 +48,7 @@
       if (S.q) qy = qy.textSearch('search', S.q, { type:'websearch', config:'simple' });
       const [x, w, nj, nt, st, sp] = await Promise.all([
         safe(qy),
-        safe(db().from('voice_worker').select('last_seen,busy_job').eq('id', 'main').maybeSingle()),
+        safe(db().from('voice_worker').select('last_seen,transcripts_seen,busy_job').eq('id', 'main').maybeSingle()),
         safe(db().from('voice_jobs').select('id', { count:'exact', head:true }).in('status', ['queued', 'working'])),
         safe(db().from('transcripts').select('id', { count:'exact', head:true }).in('status', ['queued', 'working'])),
         safe(db().from('transcript_settings').select('cloud_mode,cloud_wait_min,cloud_month_cap_usd,summaries_on').eq('id', 1).maybeSingle()),
@@ -57,11 +57,11 @@
       if (!ok()) return;
       if (x.error) { body.innerHTML = failed(x.error); return; }
       S.list = x.data || [];
-      S.queue = { seen:w.data && w.data.last_seen, jobs:nj.count || 0, tr:nt.count || 0 };
+      S.queue = { seen:newest(w.data && w.data.last_seen, w.data && w.data.transcripts_seen), jobs:nj.count || 0, tr:nt.count || 0 };
       S.set = st.data || null; S.spent = +sp.data || 0;
       draw();
       clearTimeout(S.timer);
-      if (S.list.some(t => t.status === 'queued' || t.status === 'working')) S.timer = setTimeout(() => { if (ok() && !S.rec && !body.querySelector('[data-r56set] :focus') && !(S.busy)) load(); }, 10000);
+      if (S.list.some(t => t.status === 'queued' || t.status === 'working')) S.timer = setTimeout(() => { if (ok() && !S.rec && !body.querySelector('[data-r56set] :focus') && !(S.busy) && !typing()) load(); }, 10000);
     }
 
     function queueCard(){
@@ -151,6 +151,11 @@
       if (!S.urls.has(t.r2_key)) S.urls.set(t.r2_key, await M.url(t.r2_key, false));
       const au = $('r56A'); if (au && S.urls.get(t.r2_key)) au.src = S.urls.get(t.r2_key);
     }
+
+    // The newer of the two PC heartbeats (narration worker, transcripts-only worker).
+    function newest(a, b){ return !a ? (b || null) : !b ? a : (new Date(a) > new Date(b) ? a : b); }
+    // Don't redraw the page under someone who is filling in the form (the refresh would clear the title and the chosen file).
+    function typing(){ const f = $('r56F'), t = $('r56T'); return !!((f && f.files && f.files.length) || (t && t.value.trim())); }
 
     async function save(blob, title, kind, lang, ext, type){
       if (!blob || blob.size < 500) return say('r56Msg', 'That recording is empty.');
