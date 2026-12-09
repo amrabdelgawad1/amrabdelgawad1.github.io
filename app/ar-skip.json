@@ -408,6 +408,20 @@
   "llm{} leads given to reps.",
   "mvFrom{}",
   "mvTo{}",
-  "llm{} leads moved to {}."
+  "llm{} leads moved to {}.",
+  "r31-dlg r55-dlg",
+  "900 F \"Big Shoulders Display\", Impact, sans-serif",
+  "700 F Newsreader, Georgia, serif",
+  "400 F Anton, Impact, sans-serif",
+  "PSY",
+  "900 {}px Cairo, \"IBM Plex Sans Arabic\", sans-serif",
+  "w:pStyle",
+  "w:numPr",
+  "BLOCKQUOTE",
+  "box warn",
+  "box tip",
+  "box key",
+  "p-btn is-ghost",
+  "[Picture: {}"
  ]
 }

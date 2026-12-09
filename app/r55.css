@@ -1,0 +1,51 @@
+/* Round 55: course builder part 3 (compare versions, thumbnail maker, media library, import from a doc) */
+.r55-dlg{width:min(1180px,calc(100vw - 24px))}
+.r55-dlg .r31-qhead{position:sticky;top:0;z-index:2;background:var(--p-card,#fff)}
+.r55-dbody{padding:14px 18px 18px;overflow:auto}
+.r55-cmpbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--p-line,#e4e1da)}
+.r55-chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.r55-cmp{display:grid;grid-template-columns:260px 1fr;min-height:0;overflow:auto;flex:1}
+.r55-cmp.is-one{grid-template-columns:1fr}
+.r55-cmplist{list-style:none;margin:0;padding:8px;border-inline-end:1px solid var(--p-line,#e4e1da);overflow:auto;max-height:70vh}
+.r55-cmplist button{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:start;padding:8px 10px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.r55-cmplist button:hover{background:var(--p-soft,#f4f2ee)}
+.r55-cmplist button[aria-current]{background:var(--p-soft,#f4f2ee);font-weight:600}
+.r55-cmpbody{padding:12px 16px;overflow:auto;max-height:70vh}
+.r55-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:sticky;top:-12px;background:var(--p-card,#fff);padding:6px 0;font-size:13px;z-index:1}
+.r55-rows{display:flex;flex-direction:column;gap:6px}
+.r55-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px;line-height:1.55}
+.r55-row>div{padding:8px 10px;border-radius:8px;background:var(--p-soft,#f6f5f2);overflow-wrap:anywhere;white-space:pre-wrap}
+.r55-row.is-same>div{background:transparent;color:var(--p-mute,#6a6f76)}
+.r55-row del{background:#fbe0dd;color:#8a1f12;text-decoration:line-through;border-radius:3px}
+.r55-row ins{background:#dcf2dc;color:#145c1e;text-decoration:none;border-radius:3px}
+.r55-gap{display:block;min-height:1.2em}
+.r55-note{font-size:13px;color:var(--p-mute,#6a6f76);margin:6px 0}
+.r55-warn{color:#9a4b00;font-size:13px;min-height:1em}
+.r55-edbtns{display:inline-flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+.r55-th{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:18px;padding:14px 18px 18px;overflow:auto}
+.r55-thform .sc-f{margin-bottom:8px}
+.r55-thprev{display:flex;flex-direction:column;gap:8px;min-width:0}
+.r55-cv{width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--p-line,#e4e1da);background:#222}
+.r55-mltools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.r55-mlq{min-width:200px;flex:1;min-height:40px}
+.r55-ml{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.r55-mi{border:1px solid var(--p-line,#e4e1da);border-radius:12px;overflow:hidden;background:var(--p-card,#fff);display:flex;flex-direction:column}
+.r55-mi img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--p-soft,#f0eee9);display:block}
+.r55-mm{padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.r55-mm b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r55-mm small{font-size:12px;color:var(--p-mute,#6a6f76)}
+.r55-ma{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.r55-imp{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.r55-imp li{border:1px solid var(--p-line,#e4e1da);border-radius:10px;padding:10px 12px}
+.r55-imp label{display:flex;gap:8px;align-items:center;min-height:32px}
+.r55-imp small{display:block;color:var(--p-mute,#6a6f76);font-size:12px}
+.r55-imp p{margin:4px 0 0;font-size:13px;color:var(--p-mute,#6a6f76)}
+@media (max-width:760px){
+  .r55-cmp{grid-template-columns:1fr}
+  .r55-cmplist{border-inline-end:0;border-bottom:1px solid var(--p-line,#e4e1da);max-height:30vh}
+  .r55-row,.r55-cols{grid-template-columns:1fr}
+  .r55-row>div:empty,.r55-row>div:has(>.r55-gap:only-child){display:none}
+  .r55-cols b:nth-child(2){display:none}
+  .r55-th{grid-template-columns:1fr}
+  .r55-cmpbody{max-height:none}
+}

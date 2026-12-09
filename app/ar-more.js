@@ -6177,4 +6177,49 @@
     "{} {} to":"{} {} إلى",
     "Week of {}":"أسبوع {}"
   });
+  // Round 55: course builder part 3 (compare versions, thumbnail maker, media library, import from a doc)
+  Object.assign(L.AR, {
+    'Media library':'مكتبة الوسائط', 'Tools':'الأدوات', 'Import, thumbnails and pictures':'الاستيراد والصور المصغرة والصور', 'Import from a doc':'استيراد من مستند',
+    'Make a thumbnail':'اصنع صورة مصغرة', 'Compare':'قارن', 'Compare with live':'قارن بالنسخة المنشورة', 'Close':'إغلاق', 'Opening…':'جارٍ الفتح…',
+    'Only changed lessons':'الدروس المتغيرة فقط', 'Roll back to this version':'ارجع إلى هذه النسخة', 'Put this lesson back to live':'أعد هذا الدرس إلى النسخة المنشورة',
+    'Sure? Learners get this version':'متأكد؟ سيرى المتعلمون هذه النسخة', 'Rolling back…':'جارٍ الرجوع…', 'Same':'مطابق', 'Changed':'تغيّر', 'Added':'أُضيف', 'Removed':'حُذف',
+    'Live now':'المنشور الآن', 'Your draft':'مسودتك', 'Your draft (not live)':'مسودتك (غير منشورة)', 'Pick a lesson.':'اختر درساً.', 'The quiz questions changed too.':'أسئلة الاختبار تغيّرت أيضاً.',
+    'No changes. Both sides are the same.':'لا تغييرات. الجانبان متطابقان.', 'No text on either side.':'لا يوجد نص في أي جانب.', 'No Arabic text on either side.':'لا يوجد نص عربي في أي جانب.',
+    'This lesson is back to the live version in your draft. Other lessons keep your changes.':'عاد هذا الدرس إلى النسخة المنشورة في مسودتك. الدروس الأخرى تحتفظ بتعديلاتك.',
+    'This lesson is new, so there is no live version to go back to.':'هذا الدرس جديد، فلا توجد نسخة منشورة للرجوع إليها.',
+    'Thumbnail maker':'صانع الصور المصغرة', 'Kind':'النوع', 'Course look':'شكل الكورس', 'Module cover':'غلاف الوحدة', 'Lesson':'درس', 'Video cover':'غلاف الفيديو', 'Assignment':'تكليف', 'Checkpoint':'نقطة تقييم',
+    'Tag (top box)':'الوسم (المربع العلوي)', 'Code beside it (stays Latin)':'الرمز بجانبه (يبقى بالحروف اللاتينية)', 'Title':'العنوان', 'One plain sentence under it':'جملة واحدة بسيطة تحته',
+    'Big number (from the lesson, never made up)':'الرقم الكبير (من الدرس، لا يُختلق أبداً)', 'Small label under the number':'وصف صغير تحت الرقم', 'Footer line (module cover)':'سطر التذييل (غلاف الوحدة)',
+    'Arabic version':'النسخة العربية', 'Arabic tag':'الوسم بالعربية', 'Arabic title':'العنوان بالعربية', 'Arabic sentence':'الجملة بالعربية', 'Arabic label under the number':'الوصف تحت الرقم بالعربية',
+    'Mirrored right to left. Write a short natural Arabic title, not a word for word translation. Digits stay 0 to 9.':'معكوسة من اليمين إلى اليسار. اكتب عنواناً عربياً قصيراً وطبيعياً، لا ترجمة حرفية. الأرقام تبقى من 0 إلى 9.',
+    'English':'الإنجليزية', 'Arabic':'العربية', 'Download PNG':'تنزيل PNG', 'Save to media library':'احفظ في مكتبة الوسائط', 'Saving…':'جارٍ الحفظ…',
+    'Sensitive topic: use a structural number only (steps, parts, a pass mark), never a rate or a death figure, and no client name.':'موضوع حساس: استخدم رقماً هيكلياً فقط (خطوات، أجزاء، درجة نجاح)، ولا تستخدم نسبة أو رقم وفيات، ولا اسم عميل.',
+    'Use Western digits (0 to 9) in the Arabic version.':'استخدم الأرقام الغربية (0 إلى 9) في النسخة العربية.', 'Thumbnails are saved per module. Open a module first.':'تُحفظ الصور المصغرة لكل وحدة. افتح وحدة أولاً.',
+    'Every picture and thumbnail used in the courses, in one place. Files that no lesson uses can be deleted.':'كل الصور والصور المصغرة المستخدمة في الكورسات في مكان واحد. يمكن حذف الملفات التي لا يستخدمها أي درس.',
+    'All':'الكل', 'Acquisitions':'الاستحواذ', 'Marketing':'التسويق', 'Psychology':'علم النفس', 'Thumbnails':'الصور المصغرة', 'Not used':'غير مستخدمة', 'Search by name or module':'ابحث بالاسم أو الوحدة',
+    'Upload a picture':'ارفع صورة', 'Into module':'إلى الوحدة', 'Use this picture':'استخدم هذه الصورة', 'Copy name':'انسخ الاسم', 'Delete':'حذف', 'Sure? Delete for good':'متأكد؟ احذف نهائياً',
+    'Not used in any lesson':'غير مستخدمة في أي درس', 'Picture':'صورة', 'Thumbnail':'صورة مصغرة', 'Copied.':'تم النسخ.', 'Deleted.':'تم الحذف.', 'Uploaded.':'تم الرفع.',
+    'No pictures here yet. Pictures added in the course builder and saved thumbnails show up here.':'لا توجد صور هنا بعد. تظهر هنا الصور المضافة في محرّر الكورسات والصور المصغرة المحفوظة.',
+    'Pick from the library':'اختر من المكتبة', 'Pick a picture for this block':'اختر صورة لهذه الكتلة', 'Picture set from the library.':'تم وضع الصورة من المكتبة.',
+    'Paste the text (Markdown headings like # and ## work)':'الصق النص (العناوين مثل # و ## تعمل)', 'Read the text':'اقرأ النص', 'or':'أو',
+    'Upload a .docx, .md, .txt or .html file':'ارفع ملف .docx أو .md أو .txt أو .html', 'Start over':'ابدأ من جديد', 'Add to the draft':'أضف إلى المسودة',
+    'Nothing goes live until you publish the module.':'لا يُنشر شيء حتى تنشر الوحدة.', 'No text found.':'لم يُعثر على نص.', 'Paste some text first.':'الصق نصاً أولاً.', 'Tick at least one.':'اختر واحداً على الأقل.',
+    'Word headings (Heading 1, Heading 2) split the lessons. Lists stay lists. Lines that start with “Example:”, “Tip:”, “Why it matters:” or “Watch out:” become boxes. Em dashes become commas. Pictures in the file are not brought in; add them from the media library after.':'عناوين وورد (Heading 1 وHeading 2) تقسّم الدروس. القوائم تبقى قوائم. الأسطر التي تبدأ بـ «Example:» أو «Tip:» أو «Why it matters:» أو «Watch out:» تصبح مربعات. الشرطات الطويلة تصبح فواصل. الصور داخل الملف لا تُنقل؛ أضفها من مكتبة الوسائط بعد ذلك.',
+    'Pasted text':'نص ملصق', 'Couldn’t read that file.':'تعذّرت قراءة الملف.', 'This doesn’t look like a Word file.':'لا يبدو هذا ملف وورد.', 'No text found in this Word file.':'لا يوجد نص في ملف وورد هذا.'
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    '{} lessons changed of {}':'تغيّر {} من {} درس', '{} lesson changed of {}':'تغيّر {} من {} درس', 'Version from {}':'نسخة {}', 'Compare versions · {}':'مقارنة النسخ · {}', 'Compare with live · {}':'مقارنة بالمنشور · {}',
+    '{} look · 1280 x 720':'شكل {} · 1280 × 720', 'Saved as {} in the media library (it replaces one with the same name).':'حُفظت باسم {} في مكتبة الوسائط (تستبدل أي ملف بالاسم نفسه).',
+    'Used in {}':'مستخدمة في {}', 'Each heading becomes a {} in this module’s draft':'كل عنوان يصبح {} في مسودة هذه الوحدة', 'New {} at each':'{} جديد عند كل',
+    '{} added to the draft. Check them, then publish.':'أُضيف {} إلى المسودة. راجعها ثم انشر.', '{} changed to commas.':'تحوّل {} إلى فواصل.', 'Not deleted: {}':'لم يُحذف: {}', 'Not uploaded: {}':'لم يُرفع: {}', 'Not saved: {}':'لم يُحفظ: {}'
+  });
+  Object.assign(L.AR, {
+    'Imported lesson':'درس مستورد', 'Into part':'إلى الجزء', 'em dash':'شرطة طويلة', 'em dashes':'شرطات طويلة', 'That file is over 20 MB.':'هذا الملف أكبر من 20 ميجابايت.', 'Nothing was added.':'لم يُضف شيء.',
+    'Earlier version':'نسخة سابقة', 'Couldn’t make the picture. Try again.':'تعذّر صنع الصورة. حاول مرة أخرى.', 'This browser can’t open Word files. Paste the text instead.':'هذا المتصفح لا يفتح ملفات وورد. الصق النص بدلاً من ذلك.'
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    'Title: {}':'العنوان: {}', '{} changed of {}':'تغيّر {} من {}', 'Skill focus · {}':'المهارة · {}', 'Part {}.':'الجزء {}.', 'Part {}':'الجزء {}', 'Heading {}':'عنوان {}',
+    'File names follow the course rule: {}':'أسماء الملفات تتبع قاعدة الكورس: {}', '{} module {}':'{} الوحدة {}', '{} Arabic':'{} بالعربية', '{} of {}. Lesson videos are in the':'{} من {}. فيديوهات الدروس في',
+    '{} · about {} min':'{} · حوالي {} دقيقة', 'Couldn’t open that version: {}':'تعذّر فتح هذه النسخة: {}'
+  });
 })();
