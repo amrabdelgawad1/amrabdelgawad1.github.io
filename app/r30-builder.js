@@ -851,6 +851,9 @@
   const ctx = () => ({ course:S.course, module:S.mid, lesson:S.key, lang:S.lang, work:S.w, live:S.live, revoice:S.revoice, def:A(),
     isDraft:isDraft(S.mid), save:touch, flush, redraw:draw, refresh:() => { S.mods = []; S.mid = null; route(); } });
   function redrawSide(){ const y = scrollY; draw(); scrollTo(0, y); }
+  // Round 55 and 69 add-ons (app/r55-builder.js) reuse the builder's own pieces through this small API
+  Object.assign(window.CourseBuilder, { api:{ ctx, C, S, A, touch, flush, draw, redrawBlocks, redrawSide, go, version, readFile, writeFile, keepVersion, picKey,
+    mdBlocks, mdJoin, htmlBlocks, htmlJoin, mdLines, htmlLines, markRevoiceRows, rollbackTo, isDraft, L, clone, same, KIND, PENDING } });
 
   function onInput(e){
     const t = e.target; if (!S.key) return;
@@ -979,6 +982,21 @@
     if (rows.length) { const x = await safe(db().from('course_builder_shelf').insert(rows)); if (x.error) throw x.error; }
   }
   // lessons with narration whose narrated text changed: mark "needs re-voice" with the lines that changed
+  // the rows markRevoice would save, without saving them (Round 69 scheduled publishing saves them when it publishes)
+  async function markRevoiceRows(mid, before, after){
+    if (!before) return [];
+    const c = A(), have = await c.narrated(mid); if (have && !have.size) return [];
+    const keys = []; const walk = l => (l || []).forEach(x => { keys.push(x.key); if (x.kids) walk(x.kids); }); walk(c.outline(after));
+    const rows = [];
+    keys.forEach(key => c.langs.forEach(lang => {
+      if (S.course === 'psy' && lang !== 'ar') return;
+      if (have && !have.has(key)) return;
+      const old = c.narr(before, key, lang), now = c.narr(after, key, lang); if (!old.length || same(old, now)) return;
+      const was = new Set(old), lines = now.filter(s => !was.has(s));
+      rows.push({ course:S.course, module_id:mid, item_id:key, lang, lines:lines.length ? lines : ['(lines removed)'] });
+    }));
+    return rows;
+  }
   async function markRevoice(mid, before, after){
     if (!before) return 0;
     const c = A(), have = await c.narrated(mid); if (have && !have.size) return 0;
@@ -1001,6 +1019,14 @@
     if (r.error) return say('Couldn’t throw it away. Try again.');
     delete S.drafts[S.mid]; const mid = S.mid; S.mid = null; toast('Draft thrown away. The live version is unchanged.');
     if (!S.mods.find(m => m.id === mid)) return go('#builder/' + S.course, true);
+    route();
+  }
+  // roll back without the two-press button (Round 55 compare dialog asks first)
+  async function rollbackTo(hist){
+    await flush();
+    await A().rollback(S.mid, hist);
+    const mid = S.mid; S.mods = []; S.mid = null;
+    toast('Rolled back. The version that was live is kept too.' + (isDraft(mid) ? ' Your draft is still there.' : ''));
     route();
   }
   async function rollback(btn, hist){
