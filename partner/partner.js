@@ -28,8 +28,9 @@
     (s.steps || []).forEach(st => { const li = document.createElement('li'); if (st.done) li.className = 'done'; const i = document.createElement('i'); const t = document.createElement('span'); t.textContent = st.t + (st.done ? ' (done)' : ''); li.append(i, t); $('pSteps').append(li); });
     $('pTitleCo').textContent = [s.title ? 'Title: ' + s.title : '', s.buyerSet ? 'Buyer assigned' : 'No buyer assigned yet'].filter(Boolean).join(' · ');
     if (s.note) { $('pNote').textContent = s.note; $('pNoteC').hidden = false; }
-    $('pAt').textContent = 'Last updated ' + when(r.data.updated || s.at) + '. This page is read-only.';
+    $('pAt').textContent = 'Last updated ' + when(s.at || r.data.updated) + '. This page is read-only.';
     $('pLoad').hidden = true; $('pDeal').hidden = false;
   }
   start();
+  window.addEventListener('hashchange', () => location.reload());
 })();
