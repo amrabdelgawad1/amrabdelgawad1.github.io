@@ -1,0 +1,20 @@
+/* Round 61: channels and threads, breadcrumbs, helpful empty states */
+.p-crumbs{ max-width:1240px; margin:0 auto; padding:10px clamp(16px, 3vw, 40px) 0; font:13px/1.3 var(--p-body); color:var(--p-muted); overflow-x:auto; white-space:nowrap; box-sizing:border-box; }
+.p-crumbs ol{ list-style:none; margin:0; padding:0; display:flex; align-items:center; gap:0; }
+.p-crumbs li{ display:flex; align-items:center; }
+.p-crumbs li + li::before{ content:"›"; margin:0 8px; opacity:.6; }
+.p-crumbs a{ display:inline-flex; align-items:center; min-height:var(--p-tap); color:var(--p-ink2); text-decoration:underline; text-underline-offset:3px; }
+.p-crumbs li[aria-current] span{ color:var(--p-ink); font-weight:700; }
+.p-crumbs span{ display:inline-flex; align-items:center; min-height:var(--p-tap); }
+.r61-help{ margin:6px 0 0; color:var(--p-ink2); font-size:14px; }
+.r61-go{ margin-top:10px; }
+#pView .wk-chat-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+#pView .wk-chat-head > span:first-child{ display:grid; gap:2px; }
+#pView .wk-head-acts{ display:flex; gap:6px; flex-wrap:wrap; }
+#pView .wk-reply{ display:block; margin-top:4px; padding:4px 0; min-height:32px; border:0; background:none; color:inherit; opacity:.85; font:700 12.5px/1 var(--p-body); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+#pView .wk-thr{ border-top:1px solid var(--p-line); background:var(--p-soft); padding:12px 18px; display:grid; gap:10px; max-height:45vh; overflow:auto; }
+#pView .wk-thr-head{ display:flex; justify-content:space-between; align-items:center; }
+#pView .wk-thr-list{ display:grid; gap:8px; padding-inline-start:16px; border-inline-start:3px solid var(--p-line); }
+#pView .wk-chform{ border-top:1px solid var(--p-line); padding:14px 18px; }
+#pView .wk-chpick{ display:flex; flex-wrap:wrap; gap:8px 16px; border:1px solid var(--p-line); border-radius:10px; padding:10px 12px; margin:8px 0; }
+#pView .wk-chpick label{ display:flex; align-items:center; gap:6px; min-height:var(--p-tap); }

@@ -99,14 +99,20 @@
     clearInterval(msgTimer);
     const owner = isOwner();
     el.innerHTML = '<div class="p-wrap px"><section class="p-hero"><div><span class="p-hero-bar"></span><span class="p-hero-kick">Work</span><h1>Messages</h1><p>' +
-      (owner ? 'Talk to each person here instead of WhatsApp. One thread per person, plus the whole team.' : 'Talk to Amr here, or to the whole team.') + '</p></div></section>' +
+      (owner ? 'Talk to each person here instead of WhatsApp. One conversation per person, the whole team, and channels for a topic. Reply under any message to keep a thread together.' : 'Talk to Amr here, to the whole team, or in your channels. Reply under a message to keep a thread together.') + '</p></div></section>' +
       '<section class="p-card wk-msg"><div class="wk-threads" id="msThreads" role="list"></div><div class="wk-chat"><div class="wk-chat-head" id="msHead"></div>' +
-      '<div class="wk-log" id="msLog" aria-live="polite"></div><form class="wk-send" id="msForm" novalidate><label class="wk-sr" for="msBody">Message</label>' +
+      '<div class="wk-log" id="msLog" aria-live="polite"></div><div class="wk-thr" id="msThr" hidden></div><div class="wk-chform" id="msChForm" hidden></div><form class="wk-send" id="msForm" novalidate><label class="wk-sr" for="msBody">Message</label>' +
       '<textarea id="msBody" rows="2" maxlength="4000" placeholder="Write a message"></textarea><button class="p-btn" type="submit">Send</button></form><p class="p-empty" id="msMsg" role="status"></p></div></section></div>';
     const ppl = owner ? await people() : [];
+    const chR = await safe(db().from('portal_channels').select('id,name,description,archived').order('name'));
+    const chans = (chR.data || []).filter(c => !c.archived);
+    const chMem = {};
+    if (owner) { const mr = await safe(db().from('portal_channel_members').select('channel_id,user_id')); (mr.data || []).forEach(x => (chMem[x.channel_id] = chMem[x.channel_id] || []).push(x.user_id)); }
     if (!ok()) return;
-    const threads = owner ? [{ key:'team', id:null, name:'Whole team' }].concat(ppl.map(p => ({ key:p.user_id, id:p.user_id, name:p.name })))
-      : [{ key:uid(), id:uid(), name:'Amr' }, { key:'team', id:null, name:'Whole team' }];
+    const chThreads = chans.map(c => ({ key:'c' + c.id, id:null, channel:c.id, name:'#' + c.name, desc:c.description }));
+    const threads = (owner ? [{ key:'team', id:null, name:'Whole team' }].concat(ppl.map(p => ({ key:p.user_id, id:p.user_id, name:p.name })))
+      : [{ key:uid(), id:uid(), name:'Amr' }, { key:'team', id:null, name:'Whole team' }]).concat(chThreads);
+    let openThr = null;
     let cur = (location.hash.split('/')[1] && threads.find(t => t.key === decodeURIComponent(location.hash.split('/')[1]))) || threads[0];
     let msgs = [], reads = {};
     async function load(){
@@ -116,35 +122,98 @@
       msgs = (r.data || []).reverse(); reads = {}; (rd.data || []).forEach(x => reads[x.thread_key] = x.read_at);
       return true;
     }
-    const keyOf = m => m.thread || 'team';
+    const keyOf = m => m.channel_id ? 'c' + m.channel_id : (m.thread || 'team');
     function drawThreads(){
       $('msThreads').innerHTML = threads.map(t => {
         const list = msgs.filter(m => keyOf(m) === t.key), last = list[list.length - 1];
         const unread = list.filter(m => m.sender !== uid() && (!reads[t.key] || m.created_at > reads[t.key])).length;
-        return '<button type="button" role="listitem" class="wk-thread' + (t.key === cur.key ? ' on' : '') + '" data-th="' + esc(t.key) + '"><span class="wk-av">' + (t.key === 'team' ? 'ALL' : esc(initials(t.name))) + '</span>' +
+        return '<button type="button" role="listitem" class="wk-thread' + (t.key === cur.key ? ' on' : '') + '" data-th="' + esc(t.key) + '"><span class="wk-av">' + (t.key === 'team' ? 'ALL' : t.channel ? '#' : esc(initials(t.name))) + '</span>' +
           '<span class="wk-th-txt"><b>' + esc(t.name) + '</b><small>' + (last ? esc((last.sender === uid() ? 'You: ' : '') + last.body.slice(0, 60)) : 'No messages yet') + '</small></span>' +
           (unread && t.key !== cur.key ? '<span class="wk-unread">' + unread + '</span>' : '') + '</button>';
       }).join('');
     }
+    const bubble = (m, mark) => '<div class="wk-bubble' + (m.sender === uid() ? ' is-me' : '') + '">' + ((cur.key === 'team' || cur.channel) && m.sender !== uid() ? '<b>' + esc(m.sender_name || 'Team') + '</b>' : '') +
+      '<p>' + esc(m.body) + '</p><time>' + esc(when(m.created_at)) + '</time>' + (mark || '') + '</div>';
     function drawLog(){
-      $('msHead').innerHTML = '<b>' + esc(cur.name) + '</b><small>' + (cur.key === 'team' ? 'Everyone on the team sees this thread' : owner ? 'Only you and ' + esc(cur.name) : 'Only you and Amr') + '</small>';
-      const list = msgs.filter(m => keyOf(m) === cur.key);
+      $('msHead').innerHTML = '<span><b>' + esc(cur.name) + '</b><small>' + (cur.channel ? esc(cur.desc || 'Only the members of this channel see it') : cur.key === 'team' ? 'Everyone on the team sees this thread' : owner ? 'Only you and ' + esc(cur.name) : 'Only you and Amr') + '</small></span>' +
+        (owner ? '<span class="wk-head-acts">' + (cur.channel ? '<button type="button" class="p-btn is-ghost" data-chmanage="' + cur.channel + '">Members</button>' : '') + '<button type="button" class="p-btn is-ghost" data-channew>New channel</button></span>' : '');
+      const all = msgs.filter(m => keyOf(m) === cur.key), list = all.filter(m => !m.parent_id), reps = {};
+      all.forEach(m => { if (m.parent_id) (reps[m.parent_id] = reps[m.parent_id] || []).push(m); });
       const log = $('msLog');
-      log.innerHTML = list.length ? list.map(m => '<div class="wk-bubble' + (m.sender === uid() ? ' is-me' : '') + '">' + (cur.key === 'team' && m.sender !== uid() ? '<b>' + esc(m.sender_name || 'Team') + '</b>' : '') +
-        '<p>' + esc(m.body) + '</p><time>' + esc(when(m.created_at)) + '</time></div>').join('') : empty('No messages yet. Say hello.');
+      log.innerHTML = list.length ? list.map(m => bubble(m, '<button type="button" class="wk-reply" data-reply="' + m.id + '">' + (reps[m.id] ? plural(reps[m.id].length, 'reply', 'replies') : 'Reply') + '</button>')).join('')
+        : empty(cur.channel ? 'No messages in this channel yet. Start the conversation.' : 'No messages yet. Say hello.');
       log.scrollTop = log.scrollHeight;
-      if (list.length) safe(db().from('portal_message_reads').upsert({ user_id:uid(), thread_key:cur.key, read_at:new Date().toISOString() }));
+      drawThr(reps);
+      if (all.length) safe(db().from('portal_message_reads').upsert({ user_id:uid(), thread_key:cur.key, read_at:new Date().toISOString() }));
       reads[cur.key] = new Date().toISOString();
+    }
+    function drawThr(reps){
+      const box = $('msThr'), par = openThr && msgs.find(m => m.id === openThr && keyOf(m) === cur.key);
+      if (!par) { openThr = null; box.hidden = true; box.innerHTML = ''; return; }
+      reps = reps || {}; msgs.forEach(m => { if (m.parent_id) (reps[m.parent_id] = reps[m.parent_id] || []).push(m); });
+      const had = $('msReply') && $('msReply').value;
+      box.hidden = false;
+      box.innerHTML = '<div class="wk-thr-head"><b>Thread</b><button type="button" class="p-btn is-ghost" data-thrclose>Close</button></div>' + bubble(par) +
+        '<div class="wk-thr-list">' + ((reps[par.id] || []).filter((m, i, a) => a.findIndex(x => x.id === m.id) === i).map(m => bubble(m)).join('') || '<p class="p-hint">No replies yet.</p>') + '</div>' +
+        '<form class="wk-send" id="msReplyForm" novalidate><label class="wk-sr" for="msReply">Reply</label><textarea id="msReply" rows="2" maxlength="4000" placeholder="Write a reply"></textarea><button class="p-btn" type="submit">Reply</button></form>';
+      if (had) $('msReply').value = had;
     }
     if (!await load()) return;
     drawThreads(); drawLog();
     $('msThreads').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (!b) return; cur = threads.find(t => t.key === b.dataset.th) || cur; history.replaceState(null, '', '#messages/' + encodeURIComponent(cur.key)); drawThreads(); drawLog(); $('msBody').focus(); });
+    $('msLog').addEventListener('click', e => { const b = e.target.closest('[data-reply]'); if (!b) return; openThr = +b.dataset.reply; drawThr(); const t = $('msReply'); if (t) { t.focus(); $('msThr').scrollIntoView({ block:'nearest' }); } });
+    $('msThr').addEventListener('click', e => { if (e.target.closest('[data-thrclose]')) { openThr = null; drawThr(); } });
+    $('msThr').addEventListener('keydown', e => { if (e.target.id === 'msReply' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('msReplyForm').requestSubmit(); } });
+    $('msThr').addEventListener('submit', async e => {
+      e.preventDefault();
+      const txt = $('msReply').value.trim(); if (!txt || !openThr) return;
+      say('msMsg', '');
+      const x = await safe(db().from('portal_messages').insert({ thread:cur.id, channel_id:cur.channel || null, parent_id:openThr, body:txt }));
+      if (x.error) return say('msMsg', errText(x, 'Couldn’t send the reply. Try again.'));
+      $('msReply').value = '';
+      if (await load()) { drawThreads(); drawLog(); }
+    });
+    // Amr: make a channel, change who is in it, or archive it
+    const chForm = (c) => {
+      const have = new Set(c ? chMem[c.id] || [] : []);
+      return '<form class="px-form" id="msChF" novalidate><b>' + (c ? 'Members of #' + esc(c.name) : 'New channel') + '</b>' +
+        (c ? '' : '<label class="sc-f">Name<input id="msChN" maxlength="40" placeholder="callers"></label><label class="sc-f">What it is for (optional)<input id="msChD" maxlength="200"></label>') +
+        '<fieldset class="wk-chpick"><legend>Who is in it</legend>' + ppl.map(p => '<label><input type="checkbox" name="m" value="' + esc(p.user_id) + '"' + (have.has(p.user_id) ? ' checked' : '') + '> ' + esc(p.name) + '</label>').join('') + '</fieldset>' +
+        '<div class="px-tools"><button class="p-btn" type="submit">' + (c ? 'Save members' : 'Create channel') + '</button>' + (c ? '<button type="button" class="p-btn is-ghost" data-charch="' + c.id + '">Archive channel</button>' : '') +
+        '<button type="button" class="p-btn is-ghost" data-chx>Cancel</button><span class="p-hint" id="msChMsg" role="status"></span></div></form>';
+    };
+    $('msHead').addEventListener('click', e => {
+      const n = e.target.closest('[data-channew]'), m = e.target.closest('[data-chmanage]'); if (!n && !m) return;
+      const box = $('msChForm'); box.hidden = false; box.innerHTML = chForm(m ? chans.find(c => c.id === +m.dataset.chmanage) : null); box.scrollIntoView({ block:'nearest' });
+    });
+    $('msChForm').addEventListener('click', async e => {
+      if (e.target.closest('[data-chx]')) { $('msChForm').hidden = true; return; }
+      const a = e.target.closest('[data-charch]'); if (!a) return;
+      if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.textContent = 'Sure?'; return; }
+      const x = await safe(db().rpc('channel_archive', { p_channel:+a.dataset.charch, p_archived:true }));
+      if (x.error) return say('msChMsg', errText(x, 'Couldn’t archive it.'));
+      history.replaceState(null, '', '#messages'); V.messages.open(el, ok);
+    });
+    $('msChForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const ids = [...$('msChForm').querySelectorAll('input[name=m]:checked')].map(i => i.value);
+      const edit = cur.channel && $('msChN') == null;
+      if (edit) {
+        const x = await safe(db().rpc('channel_set_members', { p_channel:cur.channel, p_members:ids }));
+        if (x.error) return say('msChMsg', errText(x, 'Couldn’t save.'));
+        history.replaceState(null, '', '#messages/' + cur.key); V.messages.open(el, ok); return;
+      }
+      const name = $('msChN').value.trim().replace(/^#/, ''); if (name.length < 2) return say('msChMsg', 'Give the channel a name.');
+      const x = await safe(db().rpc('channel_create', { p_name:name, p_desc:$('msChD').value.trim(), p_members:ids }));
+      if (x.error) return say('msChMsg', /duplicate|unique/i.test(x.error.message || '') ? 'A channel with that name exists.' : errText(x, 'Couldn’t create it.'));
+      history.replaceState(null, '', '#messages/c' + x.data); V.messages.open(el, ok);
+    });
     $('msBody').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('msForm').requestSubmit(); } });
     $('msForm').addEventListener('submit', async e => {
       e.preventDefault();
       const txt = $('msBody').value.trim(); if (!txt) return;
       say('msMsg', '');
-      const x = await safe(db().from('portal_messages').insert({ thread:cur.id, body:txt }));
+      const x = await safe(db().from('portal_messages').insert({ thread:cur.id, channel_id:cur.channel || null, body:txt }));
       if (x.error) return say('msMsg', errText(x, 'Couldn’t send it. Try again.'));
       $('msBody').value = '';
       if (await load()) { drawThreads(); drawLog(); }
