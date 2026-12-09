@@ -225,6 +225,12 @@
   // ======================================================================
   // Handbook
   // ======================================================================
+  // Round 63 (I25): contents and linked headings. A page's title is a heading; a line that starts with "## " inside a page is a
+  // section heading. Each gets its own link: #handbook/<page id>/<slug>.
+  const hbSlug = t => t.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'section';
+  const hbParts = body => { const seen = {}; return (body || '').split('\n').filter(l => l.trim()).map(l => { const m = l.match(/^\s*##\s+(.+?)\s*$/);
+    if (!m) return { li:l }; let sl = hbSlug(m[1]); seen[sl] = (seen[sl] || 0) + 1; if (seen[sl] > 1) sl += '-' + seen[sl]; return { h:m[1], slug:sl }; }); };
+  const hbUrl = (id, slug) => location.origin + location.pathname + '#handbook/' + id + (slug ? '/' + slug : '');
   V.handbook = { title:'Handbook', sec:'everyone', async open(el, ok){
     const owner = isOwner();
     const body = page(el, 'Work', 'Handbook', owner ? 'How we work, written once and read by everyone. Edit a page and the team sees it straight away; you see who has read each page.' : 'How we work. Read each page and tick it when you understand it.');
@@ -232,30 +238,55 @@
     if (!ok()) return;
     if (p.error) { body.innerHTML = failed(p.error); return; }
     const pages = p.data || [], reads = rd.data || [];
-    let curId = +(location.hash.split('/')[1] || 0) || (pages[0] && pages[0].id), editing = false;
+    let curId = +(location.hash.split('/')[1] || 0) || (pages[0] && pages[0].id), editing = false, goSec = (() => { try { return decodeURIComponent(location.hash.split('/')[2] || ''); } catch (e) { return ''; } })();
+    const wide = window.matchMedia ? window.matchMedia('(min-width:1100px)') : { matches:true };
+    const copyBtn = (id, slug, what) => '<button type="button" class="wk-copy" data-copy="' + id + (slug ? '/' + slug : '') + '" aria-label="Copy link to ' + esc(what) + '">Copy link</button>';
+    function toc(){
+      return '<details class="p-card wk-hb-toc" id="hbToc"' + (wide.matches ? ' open' : '') + '><summary>Contents</summary><ol class="wk-toc">' + pages.map(x => {
+        const hs = hbParts(x.body).filter(y => y.h);
+        return '<li><a href="#handbook/' + x.id + '" data-hb="' + x.id + '"' + (x.id === curId ? ' aria-current="true"' : '') + '>' + esc(x.title) + '</a>' +
+          (hs.length ? '<ol>' + hs.map(y => '<li><a href="#handbook/' + x.id + '/' + y.slug + '" data-hb="' + x.id + '" data-sec="' + esc(y.slug) + '">' + esc(y.h) + '</a></li>').join('') + '</ol>' : '') + '</li>';
+      }).join('') + '</ol></details>';
+    }
+    function bodyHtml(pg){
+      let out = '', open = false;
+      hbParts(pg.body).forEach(x => {
+        if (x.h) { if (open) { out += '</ul>'; open = false; } out += '<div class="wk-hb-h"><h3 id="hb-' + pg.id + '-' + esc(x.slug) + '">' + esc(x.h) + '</h3>' + copyBtn(pg.id, x.slug, x.h) + '</div>'; }
+        else { if (!open) { out += '<ul class="wk-hb-body">'; open = true; } out += '<li>' + esc(x.li) + '</li>'; }
+      });
+      return out + (open ? '</ul>' : '');
+    }
     function draw(){
       const pg = pages.find(x => x.id === curId);
       const mine = new Set(reads.filter(r => r.user_id === uid()).map(r => r.page_id));
       body.innerHTML = '<div class="wk-hb"><nav class="p-card wk-hb-nav" aria-label="Handbook pages"><input class="wk-find" id="hbFind" type="search" placeholder="Search the handbook" aria-label="Search the handbook">' +
         '<div id="hbList">' + pages.map(x => '<a href="#handbook/' + x.id + '" class="wk-hb-link' + (x.id === curId ? ' on' : '') + '" data-hb="' + x.id + '">' + esc(x.title) + (!owner && !mine.has(x.id) ? '<span class="wk-dot" aria-label="Not read yet"></span>' : '') + '</a>').join('') + '</div>' +
-        (owner ? '<button type="button" class="p-btn is-ghost" id="hbNew">+ New page</button>' : '') + '</nav>' +
+        (owner ? '<button type="button" class="p-btn is-ghost" id="hbNew">+ New page</button>' : '') + '</nav>' + (pages.length ? toc() : '') +
         '<article class="p-card wk-hb-page">' + (!pg ? empty(owner ? 'No pages yet. Add the first one.' : 'Amr hasn’t written any pages yet.') : editing ? editForm(pg) :
-          '<div class="wk-hb-head"><h2>' + esc(pg.title) + '</h2><small>Updated ' + esc(fmtDay(pg.updated_at, { month:'short', day:'numeric', year:'numeric' })) + '</small></div>' +
-          '<ul class="wk-hb-body">' + pg.body.split('\n').filter(l => l.trim()).map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>' +
+          '<div class="wk-hb-head"><div class="wk-hb-h"><h2 id="hb-' + pg.id + '">' + esc(pg.title) + '</h2>' + copyBtn(pg.id, '', pg.title) + '</div><small>Updated ' + esc(fmtDay(pg.updated_at, { month:'short', day:'numeric', year:'numeric' })) + '</small></div>' +
+          bodyHtml(pg) +
           (owner ? '<div class="wk-hb-foot"><span>' + readLine(pg) + '</span><button type="button" class="p-btn is-ghost" id="hbEdit">Edit page</button></div>'
             : mine.has(pg.id) ? '<p class="wk-hb-ok">' + pill('You read this', 'ok') + '</p>' : '<button type="button" class="p-btn" id="hbRead">I read and understood this page</button>')) + '</article></div>';
     }
     const readLine = pg => { const who = reads.filter(r => r.page_id === pg.id).map(r => r.user_id); const by = ppl.filter(x => who.includes(x.user_id)).map(x => x.name);
       return plural(by.length, 'person', 'people') + ' of ' + ppl.length + ' read it' + (by.length && by.length < ppl.length ? ' · not yet: ' + esc(ppl.filter(x => !who.includes(x.user_id)).map(x => x.name).join(', ')) : ''); };
     const editForm = pg => '<form class="px-form" id="hbForm" novalidate>' + f('Title', '<input type="text" id="hbTitle" maxlength="120" value="' + esc(pg.title) + '">', 'px-wide') +
-      f('Page (one point per line)', '<textarea id="hbBody" rows="12" maxlength="20000">' + esc(pg.body) + '</textarea>', 'px-wide') +
+      f('Page (one point per line; start a line with ## for a heading)', '<textarea id="hbBody" rows="12" maxlength="20000">' + esc(pg.body) + '</textarea>', 'px-wide') +
       f('Order', '<input type="number" id="hbSort" value="' + (pg.sort || 0) + '">') +
       '<label class="px-check"><input type="checkbox" id="hbAgain"> Ask everyone to read it again</label>' +
       '<div class="wk-row"><button class="p-btn" type="submit">Save page</button><button class="p-btn is-ghost" type="button" id="hbCancel">Cancel</button>' + (pg.id ? '<button class="p-btn is-ghost" type="button" id="hbDel">Delete page</button>' : '') + '</div><p class="p-empty" id="hbMsg" role="status"></p></form>';
-    draw();
+    function scrollToSec(){
+      if (!goSec) return; const t = body.querySelector('#hb-' + curId + '-' + (window.CSS && CSS.escape ? CSS.escape(goSec) : goSec)); goSec = '';
+      if (t) t.scrollIntoView({ block:'start' });
+    }
+    draw(); scrollToSec();
     body.addEventListener('click', async e => {
+      const cp = e.target.closest('[data-copy]');
+      if (cp) { const [id, sl] = cp.dataset.copy.split('/'), url = hbUrl(id, sl);
+        try { await navigator.clipboard.writeText(url); cp.textContent = 'Link copied'; } catch (x) { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); cp.textContent = 'Link copied'; } catch (y) { cp.textContent = url; } t.remove(); }
+        setTimeout(() => { if (cp.isConnected) cp.textContent = 'Copy link'; }, 1800); return; }
       const a = e.target.closest('[data-hb]');
-      if (a) { e.preventDefault(); curId = +a.dataset.hb; editing = false; history.replaceState(null, '', '#handbook/' + curId); draw(); return; }
+      if (a) { e.preventDefault(); curId = +a.dataset.hb; editing = false; goSec = a.dataset.sec || ''; history.replaceState(null, '', '#handbook/' + curId + (goSec ? '/' + goSec : '')); draw(); scrollToSec(); return; }
       if (e.target.id === 'hbEdit') { editing = true; draw(); return; }
       if (e.target.id === 'hbCancel') { editing = false; if (!curId) curId = pages[0] && pages[0].id; draw(); return; }
       if (e.target.id === 'hbNew') { const x = await safe(db().from('handbook_pages').insert({ title:'New page', body:'', sort:pages.length + 1 }).select().single()); if (!x.error) { pages.push(x.data); curId = x.data.id; editing = true; draw(); } return; }
@@ -276,7 +307,7 @@
     body.addEventListener('input', e => {
       if (e.target.id !== 'hbFind') return;
       const q = e.target.value.trim().toLowerCase();
-      body.querySelectorAll('[data-hb]').forEach(a => { const pg = pages.find(x => x.id === +a.dataset.hb); a.hidden = !!q && !(pg.title + ' ' + pg.body).toLowerCase().includes(q); });
+      body.querySelectorAll('.wk-hb-link[data-hb]').forEach(a => { const pg = pages.find(x => x.id === +a.dataset.hb); a.hidden = !!q && !(pg.title + ' ' + pg.body).toLowerCase().includes(q); });
     });
   }};
 

@@ -6509,6 +6509,16 @@
     'Thank a teammate for something specific. The whole team sees it, and they get a bell.':'اشكر زميلاً على شيء محدد. يراه الفريق كله ويصله تنبيه.',
     'There is nobody else on the team to thank yet.':'لا يوجد أحد آخر في الفريق لتشكره بعد.',
     'Up to 10 a day':'حتى 10 في اليوم',
+    // Round 63: previews, Handbook contents, Visitor stats
+    'Download':'تنزيل', 'Contents':'المحتويات', 'Copy link':'نسخ الرابط', 'Link copied':'تم نسخ الرابط', 'Couldn’t download':'تعذّر التنزيل', 'Couldn’t preview':'تعذّرت المعاينة',
+    'This file couldn’t be shown here. Use Download.':'تعذّر عرض هذا الملف هنا. استخدم التنزيل.',
+    'Page (one point per line; start a line with ## for a heading)':'الصفحة (نقطة في كل سطر؛ ابدأ السطر بـ ## لعنوان)',
+    'Visitor stats':'إحصاءات الزوار', 'Who visits the public pages, where they come from and who signs up. No cookies, no IP saved, no outside scripts.':'من يزور الصفحات العامة ومن أين يأتي ومن يسجّل. بلا ملفات تعريف ارتباط ولا حفظ لعنوان IP ولا سكربتات خارجية.',
+    'Period':'الفترة', 'page views':'مشاهدات الصفحات', 'visitors':'زوار', 'sign-ups':'تسجيلات', 'Visits per day':'الزيارات في اليوم', 'Top pages':'أكثر الصفحات زيارة', 'Top sources':'أكثر المصادر',
+    'Campaigns':'الحملات', 'Devices':'الأجهزة', 'Sign-ups':'التسجيلات', 'Sign-ups per source':'التسجيلات حسب المصدر', 'Home page':'الصفحة الرئيسية', 'Direct or unknown':'مباشر أو غير معروف',
+    'Phone':'هاتف', 'Tablet':'جهاز لوحي', 'Computer':'كمبيوتر', 'Source':'المصدر', 'Medium':'الوسيط', 'Campaign':'الحملة', 'Page views':'مشاهدات الصفحات', 'Form':'النموذج',
+    'Saved in the table':'المحفوظ في الجدول', 'With a known source':'بمصدر معروف', 'Course sign-up requests':'طلبات التسجيل في الدورات', 'Job applications':'طلبات التوظيف',
+    'Buyers list':'قائمة المشترين', 'Seller leads':'عملاء البائعين', 'Nothing yet.':'لا شيء بعد.', 'No sign-ups with a known source yet.':'لا توجد تسجيلات بمصدر معروف بعد.',
     'Voicemail':'بريد صوتي',
     'Wall':'الجدار',
     'What they did':'ماذا فعل'

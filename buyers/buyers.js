@@ -41,6 +41,7 @@
     });
     $('bGo').disabled = false; $('bGo').textContent = 'Join the buyers list';
     if (error) return say(error.code === '22023' ? error.message : 'Something went wrong sending this. Please try again in a minute.');
+    if (window.pvSignup) window.pvSignup('buyers');
     $('bForm').hidden = true; $('bDone').hidden = false; $('bDone').focus();
   });
 

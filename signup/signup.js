@@ -27,6 +27,7 @@
         body:JSON.stringify({ p_name:v('sName'), p_email:v('sEmail'), p_courses:courses, p_why:v('sWhy'), p_website:$('sWebsite').value, p_started_at:startedAt })
       });
       if (!r.ok) { const j = await r.json().catch(() => ({})); return say(j.code === '22023' && j.message ? j.message + '.' : 'Something went wrong sending this. Please try again in a minute.'); }
+      if (window.pvSignup) window.pvSignup('signup');
       $('sForm').hidden = true; $('sDone').hidden = false; $('sDone').focus();
     } catch(x) { say('Couldn’t reach the server. Check your connection and try again.'); }
     finally { $('sGo').disabled = false; $('sGo').textContent = 'Send my request'; }

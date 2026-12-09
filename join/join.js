@@ -139,6 +139,7 @@
     $('jGo').disabled = false; $('jGo').textContent = 'Send my application';
     if (error) return say(error.code === 'P0001' ? error.message : 'Something went wrong sending this. Please try again in a minute.');
     if (window.countEvent) window.countEvent('apply-team', 'Applied to join the team');
+    if (window.pvSignup) window.pvSignup('apply');
     $('jForm').hidden = true; $('jDone').hidden = false;
     if (data === 'already') $('jDone').querySelector('p').textContent = 'You already applied recently, thank you. I read every application myself and reply within a few days.';
     // Round 52: the reply carries their status token: the quiz and, later, booking a call live on /join/#s=<token>
