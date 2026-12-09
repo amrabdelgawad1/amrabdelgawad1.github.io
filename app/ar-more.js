@@ -6808,3 +6808,21 @@
   if (!L || !L.AR) return;
   Object.assign(L.AR, {"It lists": "يعرض"});
 })();
+
+// Round 62 (security check and access grid): add only strings that have no Arabic yet.
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {"Security check": "فحص الأمان", "Couldn’t read the security check.": "تعذّرت قراءة فحص الأمان.", "No check has run yet. It runs every Monday at 3:00 (database time).": "لم يُجرَ أي فحص بعد. يعمل كل اثنين الساعة 3:00 (بتوقيت قاعدة البيانات).", "Run it now": "شغّله الآن", "Checking…": "جارٍ الفحص…", "Reading…": "جارٍ القراءة…", "Nothing new is open to people who are not signed in, and nothing that should never exist was found.": "لا يوجد شيء جديد مفتوح لمن لم يسجّلوا الدخول، ولم يُعثر على شيء لا يجب أن يوجد.", "What is open to people who are not signed in": "ما هو مفتوح لمن لم يسجّلوا الدخول", "Earlier runs": "الفحوصات السابقة", "This is the database part of what Supabase’s advisor looks at. Sign-in settings, like leaked-password protection, can’t be read from here, so check those in the Supabase dashboard.": "هذا هو جزء قاعدة البيانات مما يفحصه مستشار Supabase. لا يمكن قراءة إعدادات تسجيل الدخول، مثل الحماية من كلمات المرور المسربة، من هنا، لذا راجعها في لوحة Supabase.", "Who can see what": "من يرى ماذا", "Read only. This is what the database allows each person right now; use the person’s page above to change it. You (the owner) can open everything. Pages only you can open, like Cash, payroll and Logs, are not in this grid.": "للعرض فقط. هذا ما تسمح به قاعدة البيانات لكل شخص الآن؛ استخدم صفحة الشخص أعلاه للتغيير. أنت (المالك) تفتح كل شيء. الصفحات التي تفتحها وحدك، مثل الكاش والرواتب والسجلات، ليست في هذا الجدول.", "Person": "الشخص", "Role": "الدور", "Agent": "موظف", "Manager": "مدير", "Held back": "محجوب", "Turned off": "معطّل", "needs a sign-in code": "يحتاج رمز دخول", "Security": "الأمان", "Reading the access grid…": "جارٍ قراءة جدول الصلاحيات…", "Couldn’t read the access grid.": "تعذّرت قراءة جدول الصلاحيات.", "Acquisitions course": "كورس الاستحواذ", "Deal CRM and calculators": "إدارة الصفقات والحاسبات", "Learning Hub": "مركز التعلّم", "Marketing course": "كورس التسويق", "Psychology course": "كورس علم النفس", "Dispositions course": "كورس البيع للمشترين", "Own Deals course": "كورس صفقاتي الخاصة", "High-Ticket Sales course": "كورس المبيعات عالية القيمة", "Amr Voice Studio": "استوديو صوت عمرو", "Live now": "مباشر الآن", "Missed-shift requests": "طلبات الورديات الفائتة", "Everyone’s hours": "ساعات الجميع", "Money": "المال"};
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
+
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const ar = {"by hand)": "يدويًا)", "That is more than a week ago, so the weekly run may have stopped.": "مضى أكثر من أسبوع، فقد يكون الفحص الأسبوعي توقف.", "public forms and pages, like the contact form and job applications)": "النماذج والصفحات العامة، مثل نموذج التواصل وطلبات التوظيف)", "public file bucket": "سلة ملفات عامة", "anyone can read": "يقرؤها أي شخص"}, tpl = {"Couldn’t read the security check. {}": "تعذّرت قراءة فحص الأمان. {}", "{}It runs every Monday at 3:00 (database time).": "{}يعمل كل اثنين الساعة 3:00 (بتوقيت قاعدة البيانات).", "Couldn’t run the check. {}": "تعذّر تشغيل الفحص. {}", "Couldn’t read the access grid. {}": "تعذّرت قراءة جدول الصلاحيات. {}"};
+  Object.keys(ar).forEach(k => { if (!(k in L.AR)) L.AR[k] = ar[k]; });
+  if (L.TPL) Object.keys(tpl).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = tpl[k]; });
+})();

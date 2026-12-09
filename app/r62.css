@@ -27,3 +27,15 @@
 .as-banner{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 6px; padding:8px 12px; border:1px solid var(--p-accent, #b7791f); border-radius:10px; font:14px/1.4 var(--p-body, inherit); background:rgba(183,121,31,.08); }
 .as-banner span{ flex:1 1 200px; }
 .as-banner button{ min-height:var(--p-tap, 44px); padding:0 14px; border-radius:999px; border:1px solid currentColor; background:transparent; color:inherit; font:600 14px/1 var(--p-body, inherit); cursor:pointer; }
+/* Security check and Who can see what (r62-security.js) */
+#pView .r62-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+#pView .r62-table{ border-collapse:collapse; min-width:100%; font:14px/1.35 var(--p-body, inherit); }
+#pView .r62-table th, #pView .r62-table td{ padding:8px 10px; border-bottom:1px solid rgba(128,128,128,.25); text-align:center; vertical-align:middle; }
+#pView .r62-table thead th{ font-weight:600; vertical-align:bottom; min-width:96px; }
+#pView .r62-table th:first-child, #pView .r62-table tbody th{ text-align:start; position:sticky; inset-inline-start:0; background:var(--p-card, #fff); min-width:120px; }
+#pView .r62-table small{ font-weight:400; opacity:.75; }
+#pView .r62-yes{ color:#1a7f37; font-weight:600; }
+#pView .r62-no{ opacity:.55; }
+#pView .r62-held{ color:#9a6700; font-weight:600; }
+#pView .r62-off{ opacity:.6; }
+#pView #r62Security ul{ margin:4px 0 8px; padding-inline-start:20px; }
