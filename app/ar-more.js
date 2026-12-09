@@ -6514,3 +6514,33 @@
     'What they did':'ماذا فعل'
   });
 })();
+
+// Round 67 (H7) and Round 68 (P15): search inside files, Download my data
+(function () {
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+    "Search inside files": "البحث داخل الملفات",
+    "Index existing files": "فهرسة الملفات الحالية",
+    "File text": "نص الملفات",
+    "Checking…": "جارٍ الفحص…",
+    "Searching inside files…": "جارٍ البحث داخل الملفات…",
+    "Couldn’t check the files. Refresh to try again.": "تعذّر فحص الملفات. حدّث الصفحة وحاول مرة أخرى.",
+    "Pages, people, tasks, handbook pages, scripts, deals, contracts, files (and the words inside them), updates and lessons.": "الصفحات والأشخاص والمهام وصفحات الدليل والنصوص والصفقات والعقود والملفات (والكلمات داخلها) والتحديثات والدروس.",
+    "Download my data": "تنزيل بياناتي",
+    "Download their data": "تنزيل بياناتهم",
+    "One zip with everything the portal holds about you: your profile, shifts, numbers, pay lines, payslips, reviews, tasks, the messages you sent, the documents you accepted, your course progress and your files. Each download is logged.": "ملف مضغوط واحد فيه كل ما تحتفظ به البوابة عنك: ملفك الشخصي ومناوباتك وأرقامك وبنود الأجر وكشوف الراتب والتقييمات والمهام والرسائل التي أرسلتها والمستندات التي وافقت عليها وتقدمك في الدورات وملفاتك. يُسجَّل كل تنزيل.",
+    "Not included: other people's private data, notes the owner keeps for themselves, Deal CRM content (it is encrypted and kept in the CRM) and anything secret such as passwords and keys.": "غير مشمول: البيانات الخاصة بالآخرين، والملاحظات التي يحتفظ بها المالك لنفسه، ومحتوى Deal CRM (مشفّر ويبقى داخل النظام)، وأي شيء سري مثل كلمات المرور والمفاتيح.",
+    "Recent downloads": "آخر التنزيلات",
+    "Collecting the data…": "جارٍ جمع البيانات…",
+    "Building the zip…": "جارٍ إنشاء الملف المضغوط…",
+    "Couldn’t collect the data.": "تعذّر جمع البيانات."
+  });
+  if (L.RULES) {
+    L.RULES.push([/^(\d+) PDF or Word files? in Files, Contract files and Person files · (\d+) searchable · (\d+) skipped · (\d+) could not be read · (\d+) to do\.$/, (m, a, b, c, d, e) => a + ' ملف PDF أو Word في الملفات وملفات العقود وملفات الأشخاص · ' + b + ' قابل للبحث · ' + c + ' تم تخطيه · ' + d + ' تعذّرت قراءته · ' + e + ' متبقٍ.']);
+    L.RULES.push([/^Reading (\d+) of (\d+): (.+)$/, (m, a, b, c) => 'جارٍ قراءة ' + a + ' من ' + b + ': ' + c]);
+    L.RULES.push([/^Adding file (\d+) of (\d+)…$/, (m, a, b) => 'جارٍ إضافة الملف ' + a + ' من ' + b + '…']);
+    L.RULES.push([/^Downloaded: (\d+) rows of data and (\d+) files? \((.+)\)\.(?: (\d+) files? (?:is|are) listed but not included; the README says why\.)?$/, (m, a, b, c, d) => 'تم التنزيل: ' + a + ' صف من البيانات و' + b + ' ملف (' + c + ').' + (d ? ' ' + d + ' ملف مذكور لكنه غير مشمول؛ يوضح ملف README السبب.' : '')]);
+  }
+})();
