@@ -6828,3 +6828,22 @@
   Object.keys(ar).forEach(k => { if (!(k in L.AR)) L.AR[k] = ar[k]; });
   if (L.TPL) Object.keys(tpl).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = tpl[k]; });
 })();
+
+// Round 62 (Opus part): grid editing and storage delete rules.
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const ar = {"This is what the database allows each person right now. Press a course or Voice Studio cell to turn it on or off; you confirm before it saves. Deal tools and the manager areas change on the person’s page, because they come with a sign-in code, an end date or the role. You (the owner) can open everything. Pages only you can open, like Cash, payroll and Logs, are not in this grid.": "هذا ما تسمح به قاعدة البيانات لكل شخص الآن. اضغط خانة أي كورس أو استوديو الصوت لتشغيلها أو إيقافها؛ تؤكد قبل الحفظ. أدوات الصفقات وأقسام المدير تتغير من صفحة الشخص، لأنها مرتبطة برمز دخول أو تاريخ انتهاء أو الدور. أنت (المالك) تفتح كل شيء. الصفحات التي تفتحها وحدك، مثل الكاش والرواتب والسجلات، ليست في هذا الجدول.", "They lose it the next time a page loads.": "يفقدها عند تحميل الصفحة التالية.", "They get it the next time a page loads.": "يحصل عليها عند تحميل الصفحة التالية.", "The Learning Hub follows the courses: it stays on while any course is on.": "مركز التعلّم يتبع الكورسات: يبقى مفعّلًا ما دام أي كورس مفعّلًا.", "The change is logged with the others on the person page.": "يُسجَّل التغيير مع باقي التغييرات في صفحة الشخص.", "Turn it off": "أوقفه", "Turn it on": "شغّله", "Cancel": "إلغاء", "Close": "إغلاق", "has unsaved changes on the person page above. Save or undo those first.": "لديه تغييرات غير محفوظة في صفحة الشخص أعلاه. احفظها أو تراجع عنها أولًا.", "The person page isn’t loaded. Refresh and try again.": "صفحة الشخص لم تُحمَّل. حدّث الصفحة وحاول مرة أخرى.", "checked in the places that keep a record of each file, plus nightly backups older than the newest 7": "تم الفحص في الأماكن التي تحفظ سجلًا لكل ملف، إضافة إلى النسخ الليلية الأقدم من آخر 7", "One of the newest 7 nightly backups. Always kept.": "واحدة من أحدث 7 نسخ ليلية. تُحفظ دائمًا.", "Older than the newest 7 nights. The backup job removes it after 30 nights anyway.": "أقدم من آخر 7 ليالٍ. مهمة النسخ تحذفها بعد 30 ليلة على أي حال.", "Shown on a public lesson page. Remove it from the lesson first.": "تظهر في صفحة درس عامة. احذفها من الدرس أولًا.", "No lesson lists this picture in its credits.": "لا يذكر أي درس هذه الصورة في مصادره."}, tpl = {"Couldn’t read their access. {}": "تعذّرت قراءة صلاحياته. {}", "Couldn’t save that. {}": "تعذّر الحفظ. {}"};
+  Object.keys(ar).forEach(k => { if (!(k in L.AR)) L.AR[k] = ar[k]; });
+  if (L.TPL) Object.keys(tpl).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = tpl[k]; });
+})();
+
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const ar = {"Try again.": "حاول مرة أخرى.", "Turned on": "تم تشغيل", "Turned off": "تم إيقاف"}, tpl = {"{} has unsaved changes on the person page above. Save or undo those first.": "{} لديه تغييرات غير محفوظة في صفحة الشخص أعلاه. احفظها أو تراجع عنها أولًا.", "{} The change is logged with the others on the person page.": "{} يُسجَّل التغيير مع باقي التغييرات في صفحة الشخص.", "{} for {}.": "{} لـ {}.", "{}: {}. Press to turn": "{}: {}. اضغط للتبديل"};
+  Object.keys(ar).forEach(k => { if (!(k in L.AR)) L.AR[k] = ar[k]; });
+  if (L.TPL) Object.keys(tpl).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = tpl[k]; });
+})();

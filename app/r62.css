@@ -39,3 +39,6 @@
 #pView .r62-held{ color:#9a6700; font-weight:600; }
 #pView .r62-off{ opacity:.6; }
 #pView #r62Security ul{ margin:4px 0 8px; padding-inline-start:20px; }
+#pView .r62-cell{ min-height:var(--p-tap, 44px); min-width:64px; padding:0 10px; border-radius:8px; border:1px solid rgba(128,128,128,.4); background:transparent; color:inherit; font:inherit; font-weight:600; cursor:pointer; }
+#pView .r62-cell:hover, #pView .r62-cell:focus-visible{ border-color:currentColor; }
+#pView .r62-matrix .r62-confirm{ margin:8px 0; }

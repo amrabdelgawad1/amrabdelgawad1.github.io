@@ -4,8 +4,9 @@
 //        owner-rights views are red; anything newly open to people who are not signed in (a function, a table or a file
 //        bucket) since the last run is amber. The first run is the baseline. "Run it now" does the same check by hand.
 //        This is the database part of what Supabase's advisor looks at; sign-in settings can't be read from the database.
-//   P4   Read-only grid on #people (Invite and access): every person against every area they can open, from the same
-//        database functions that decide access. It changes nothing; Invite and access still does the editing.
+//   P4   Grid on #people (Invite and access): every person against every area they can open, from the same database
+//        functions that decide access. Course and Voice Studio cells turn on or off after a confirm, through the same
+//        members update and access log as the person page. Deal tools and manager areas stay on the person page.
 // Database: portal_security_latest(), portal_security_run(), portal_permissions_matrix() (owner only).
 // r62-platform.js calls R62Sec.level() for the Security dot and R62Sec.draw() for the card.
 (function(){
@@ -75,16 +76,70 @@
   const NAME = { course:'Acquisitions course', deals:'Deal CRM and calculators', learn:'Learning Hub', mkt:'Marketing course', psy:'Psychology course', dsp:'Dispositions course', own:'Own Deals course', hts:'High-Ticket Sales course', voice:'Amr Voice Studio', live:'Live now', requests:'Missed-shift requests', team:'Everyone’s hours', money:'Money' };
   const ROLE = { agent:'Agent', manager:'Manager' };
 
+  // The grid edits only the course and Voice Studio boxes, the same ones the person page ticks. Deal tools (sign-in code,
+  // end date) and the manager areas (Live now, requests, everyone's hours) come with the role, so they stay on the person page.
+  const ROLE_KEYS = { agent:['course', 'deals', 'learn'], manager:['course', 'deals', 'learn', 'live', 'requests', 'team'] };   // as portal_role_keys()
+  const TICKS = ['course', 'deals', 'mkt', 'psy', 'dsp', 'own', 'hts', 'voice'];
+  const keysOf = (role, access, notGiven) => { const out = new Set((ROLE_KEYS[role] || []).filter(k => !(notGiven || []).includes(k))); (access || []).forEach(k => out.add(k)); out.delete('money'); return out; };
+  const firstName = n => String(n || '').trim().split(/\s+/)[0] || 'them';
+
   function drawMatrix(box, res){
     if (res.error || !res.data) { box.innerHTML = '<h2>Who can see what</h2><p class="p-empty">Couldn’t read the access grid. ' + esc(errText ? errText(res.error) : '') + '</p>'; return; }
     const keys = res.data.keys || [], people = res.data.people || [];
-    const cell = (p, k) => (p.keys || []).includes(k.key) ? '<td class="r62-yes">Yes</td>' : (p.held_back || []).includes(k.key) ? '<td class="r62-held">Held back</td>' : '<td class="r62-no">No</td>';
+    box._r62 = res.data;
+    const word = (p, k) => (p.keys || []).includes(k.key) ? ['Yes', 'r62-yes'] : (p.held_back || []).includes(k.key) ? ['Held back', 'r62-held'] : ['No', 'r62-no'];
+    const cell = (p, k) => { const [w, c] = word(p, k), on = (p.keys || []).includes(k.key);
+      if (!k.editable || !p.active || !p.user_id) return '<td class="' + c + '">' + w + '</td>';
+      return '<td class="' + c + '"><button type="button" class="r62-cell" data-r62u="' + esc(p.user_id) + '" data-r62k="' + esc(k.key) + '" aria-pressed="' + on + '" aria-label="' + esc((NAME[k.key] || k.key) + ' for ' + (p.name || '') + ': ' + w + '. Press to turn ' + (on ? 'off' : 'on')) + '">' + w + '</button></td>'; };
     box.innerHTML = '<h2>Who can see what</h2>' +
-      '<p class="p-muted">Read only. This is what the database allows each person right now; use the person’s page above to change it. You (the owner) can open everything. Pages only you can open, like Cash, payroll and Logs, are not in this grid.</p>' +
+      '<p class="p-muted">This is what the database allows each person right now. Press a course or Voice Studio cell to turn it on or off; you confirm before it saves. Deal tools and the manager areas change on the person’s page, because they come with a sign-in code, an end date or the role. You (the owner) can open everything. Pages only you can open, like Cash, payroll and Logs, are not in this grid.</p>' +
+      '<div id="r62Ask" class="r62-confirm" role="alertdialog" aria-live="polite" hidden></div>' +
       '<div class="r62-scroll"><table class="r62-table"><thead><tr><th scope="col">Person</th><th scope="col">Role</th>' +
       keys.map(k => '<th scope="col">' + esc(NAME[k.key] || k.key) + (k.needs_code ? '<br><small>needs a sign-in code</small>' : '') + '</th>').join('') + '</tr></thead><tbody>' +
       people.map(p => '<tr' + (p.active ? '' : ' class="r62-off"') + '><th scope="row">' + esc(p.name || '') + (p.active ? '' : '<br><small>Turned off</small>') + '</th><td>' + esc(ROLE[p.role] || p.role || '') + '</td>' + (p.active ? keys.map(k => cell(p, k)).join('') : keys.map(() => '<td class="r62-no">No</td>').join('')) + '</tr>').join('') +
       '</tbody></table></div>';
+    if (!box._r62wired) { box._r62wired = true; box.addEventListener('click', e => onGrid(box, e)); }
+  }
+
+  async function onGrid(box, e){
+    const ask = box.querySelector('#r62Ask');
+    const c = e.target.closest('[data-r62u]');
+    if (c) {
+      const p = (box._r62.people || []).find(x => x.user_id === c.dataset.r62u), k = c.dataset.r62k, on = c.getAttribute('aria-pressed') === 'true';
+      if (!p) return;
+      const PPx = window.PortalPeople;
+      if (PPx && PPx.dirty && PPx.dirty(p.user_id)) { ask.hidden = false; ask.innerHTML = '<p>' + esc(firstName(p.name)) + ' has unsaved changes on the person page above. Save or undo those first.</p><button type="button" class="p-btn is-ghost" data-r62no>Close</button>'; return; }
+      const name = NAME[k] || k;
+      ask.dataset.u = p.user_id; ask.dataset.k = k; ask.dataset.on = on ? '' : '1';
+      ask.hidden = false;
+      ask.innerHTML = '<p><b>' + esc((on ? 'Turn off ' : 'Turn on ') + name + ' for ' + (p.name || '') + '?') + '</b><br><small>' +
+        (on ? 'They lose it the next time a page loads.' : 'They get it the next time a page loads.') + (k !== 'voice' ? ' The Learning Hub follows the courses: it stays on while any course is on.' : '') + ' The change is logged with the others on the person page.</small></p>' +
+        '<button type="button" class="p-btn" data-r62yes>' + (on ? 'Turn it off' : 'Turn it on') + '</button> <button type="button" class="p-btn is-ghost" data-r62no>Cancel</button>';
+      const y = ask.querySelector('[data-r62yes]'); if (y) y.focus();
+      return;
+    }
+    if (e.target.closest('[data-r62no]')) { ask.hidden = true; ask.innerHTML = ''; return; }
+    const yes = e.target.closest('[data-r62yes]'); if (!yes) return;
+    const uid = ask.dataset.u, k = ask.dataset.k, turnOn = ask.dataset.on === '1';
+    yes.disabled = true; yes.setAttribute('aria-busy', 'true');
+    const fail = m => { yes.disabled = false; yes.removeAttribute('aria-busy'); const s = ask.querySelector('small'); if (s) s.textContent = m; };
+    // Read the row fresh, so the change lands on what is saved now, not on what the grid showed
+    const got = await safe(db().from('members').select('*').eq('user_id', uid).single());
+    if (got.error || !got.data) return fail('Couldn’t read their access. ' + (errText ? errText(got.error) : ''));
+    const m = got.data, PA = window.PeopleAccess;
+    if (!PA || !PA.planOf) return fail('The person page isn’t loaded. Refresh and try again.');
+    const have = keysOf(m.role, m.access, m.not_given);
+    const d = { role:m.role === 'manager' ? 'manager' : 'agent', ticks:new Set(TICKS.filter(x => have.has(x))) };
+    if (turnOn) d.ticks.add(k); else d.ticks.delete(k);
+    const plan = PA.planOf(m, d);
+    const up = await safe(db().from('members').update({ role:plan.role, access:plan.access, not_given:plan.not_given }).eq('user_id', uid));
+    if (up.error) return fail('Couldn’t save that. ' + (errText ? errText(up.error) : 'Try again.'));
+    ask.hidden = true; ask.innerHTML = '';
+    try { T().toast((turnOn ? 'Turned on ' : 'Turned off ') + (NAME[k] || k) + ' for ' + firstName(m.name) + '.'); } catch (x) {}
+    const again = await safe(db().rpc('portal_permissions_matrix'));
+    drawMatrix(box, again);
+    const PPx = window.PortalPeople; if (PPx && PPx.reload) { box.dataset.at = String(Date.now()); try { await PPx.reload(); } catch (x) {} }
+    const b = box.querySelector('[data-r62u="' + CSS.escape(uid) + '"][data-r62k="' + CSS.escape(k) + '"]'); if (b) b.focus();
   }
 
   const PP = window.PortalPeople;
