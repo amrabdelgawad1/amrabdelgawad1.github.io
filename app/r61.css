@@ -18,3 +18,8 @@
 #pView .wk-chform{ border-top:1px solid var(--p-line); padding:14px 18px; }
 #pView .wk-chpick{ display:flex; flex-wrap:wrap; gap:8px 16px; border:1px solid var(--p-line); border-radius:10px; padding:10px 12px; margin:8px 0; }
 #pView .wk-chpick label{ display:flex; align-items:center; gap:6px; min-height:var(--p-tap); }
+/* Round 69: kudos wall */
+.r69k-post{ padding:12px 0; border-bottom:1px solid var(--p-line); display:grid; gap:4px; }
+.r69k-post p{ margin:0; }
+.r69k-msg{ overflow-wrap:anywhere; white-space:pre-wrap; }
+.r69k-post small{ color:var(--p-muted); }
