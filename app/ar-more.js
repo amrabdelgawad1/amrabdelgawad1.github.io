@@ -6388,4 +6388,15 @@
     'About {} left':'متبقٍ حوالي {}', 'Your group {}: Module {} due {}':'مجموعتك {}: الوحدة {} مستحقة في {}', '{}: every due module passed':'{}: اجتزت كل الوحدات المستحقة',
     'Showing your 12 latest of {}.':'تظهر آخر 12 من {}.', '{} more after these.':'{} أخرى بعد هذه.', '{} you rated':'{} قيّمتها', 'Module {}':'الوحدة {}'
   });
+  // Round 69 CB9: scheduled publishing
+  Object.assign(L.AR, {
+    'Publish on a date':'انشر في موعد محدد', 'Change the date':'غيّر الموعد', 'Cancel the schedule':'ألغِ الجدولة', 'Sure? Cancel it':'متأكد؟ ألغِها', 'Schedule':'جدولة', 'Schedule again':'جدول مرة أخرى',
+    'Not now':'ليس الآن', 'Publish on':'انشر في', 'Scheduled':'مجدول', 'Publishing now':'يُنشر الآن', 'Scheduled publish failed':'فشل النشر المجدول', 'Published on schedule':'نُشر في موعده',
+    'Pick a date and time.':'اختر تاريخاً ووقتاً.', 'Pick a time at least 5 minutes from now.':'اختر وقتاً بعد 5 دقائق على الأقل من الآن.', 'Schedule cancelled. Your draft stays as it is.':'أُلغيت الجدولة. تبقى مسودتك كما هي.'
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    'Goes live {}':'يُنشر {}', 'Saved {}. Edits you make after that are not included; press Schedule again to include them.':'حُفظ {}. التعديلات بعد ذلك غير مشمولة؛ اضغط «جدول مرة أخرى» لتضمينها.',
+    '{} (your time)':'{} (بتوقيتك)', 'Scheduled for {}. It goes live within 10 minutes of that time and your bell rings.':'مجدول في {}. يُنشر خلال 10 دقائق من هذا الوقت ويرن جرسك.',
+    'Not scheduled: {}':'لم تتم الجدولة: {}', 'Not cancelled: {}':'لم يُلغَ: {}'
+  });
 })();
