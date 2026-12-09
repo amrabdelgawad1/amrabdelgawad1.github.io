@@ -82,7 +82,7 @@
     if (e0 && (e0[1] || e0[3]) && e0[2]) { const w = exact(e0[2]); if (w != null) return e0[1] + w + e0[3]; }
     for (const [re, val, lit] of tpls()) {
       const m = t.match(re); if (!m) continue;
-      if (lit <= 4 && m.slice(1).some(x => !/\d/.test(x) && exact(x.trim()) == null)) continue;   // "{} to {}" only for numbers or known words, never "Back to sign in"
+      if (lit <= 4 && m.slice(1).some(x => !/^[\d\s.,%:/\-–]+$/.test(x.trim()) && exact(x.trim()) == null)) continue;   // "{} to {}" only for numbers or known words, never "Back to sign in"
       if (m.slice(1).some(x => x.length > 60 || x.trim().split(/\s+/).length > 6)) continue;   // the changing part is a name, number or date, never a sentence
       const slots = m.slice(1).map(x => { const y = exact(x.trim()); return y != null ? x.replace(x.trim(), y) : x; });
       let i = 0; return val.replace(/\{(\d)?\}/g, (all, d) => d ? (slots[d - 1] || '') : (slots[i++] || ''));
