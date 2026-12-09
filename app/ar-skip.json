@@ -428,6 +428,7 @@
   "Resend",
   "hub load",
   "hub {}",
-  "p-btn is-ghost r66-csv"
+  "p-btn is-ghost r66-csv",
+  "INPUT"
  ]
 }

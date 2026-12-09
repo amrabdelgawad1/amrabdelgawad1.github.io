@@ -49,3 +49,10 @@
   .r55-th{grid-template-columns:1fr}
   .r55-cmpbody{max-height:none}
 }
+/* Round 69 CB9: scheduled publishing box under Publish module */
+.r69-box{ display:grid; gap:8px; margin-top:10px; }
+.r69-box p{ margin:0; font-size:14px; }
+.r69-box small{ color:var(--p-mute,#6a6f76); }
+.r69-form{ display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+.r69-form[hidden]{ display:none; }
+.r69-when{ font-size:13px; color:var(--p-mute,#6a6f76); min-height:40px; display:inline-flex; align-items:center; }
