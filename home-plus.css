@@ -226,3 +226,7 @@ html[data-theme="dark"] .pv-book-side li:before{background:#E3AA35;color:#14213D
   .pv-bar b{display:block;color:#fff;font-size:13.5px}
   .pv-bar .btn{padding:10px 14px;font-size:14px;white-space:nowrap}
 }
+
+/* Section rhythm: Services and FAQ on the sand background so cream sections don't run together */
+.services, .faq{ background:var(--bg2); }
+.faq .pv-ask{ background:var(--bg3,#fff); border:1px solid var(--border); }
