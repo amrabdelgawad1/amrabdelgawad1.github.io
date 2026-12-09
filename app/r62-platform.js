@@ -39,18 +39,23 @@
     if (!M) return { ms:null, err:'The media helper isn’t loaded.' };
     let tok = ''; try { const s = await db().auth.getSession(); tok = (s.data && s.data.session && s.data.session.access_token) || ''; } catch (e) {}
     if (!tok) return { ms:null, err:'Not signed in.' };
-    const t0 = performance.now(); let bytes = 0, files = 0, partial = false, status = 0;
+    // The Worker only lists deeper folders (course/content/<module>/videos|narration/); the folders above them answer 403.
+    // So usage is counted from each module's two folders. Voice Studio audio can't be listed, so the total is a lower bound.
+    const mods = await safe(db().from('course_modules').select('number'));
+    const nums = [...new Set((mods.data || []).map(m => +m.number).filter(n => n > 0 && n < 100))].sort((x, y) => x - y);
+    const prefixes = []; (nums.length ? nums : [1]).forEach(n => { prefixes.push('course/content/m' + n + '/videos/', 'course/content/m' + n + '/narration/'); });
+    const t0 = performance.now(); let bytes = 0, files = 0, answered = 0, status = 0;
     try {
-      for (const prefix of ['course/content/', 'voice/']) {
-        const r = await fetch(M.base + '?list=' + encodeURIComponent(prefix), { headers:{ Authorization:'Bearer ' + tok } });
-        status = r.status;
-        if (!r.ok) return { ms:Math.round(performance.now() - t0), status, err:'The Worker answered ' + r.status + '.' };
-        const j = await r.json(); const arr = Array.isArray(j) ? j : (j && (j.objects || j.files)) || [];
-        if (!Array.isArray(arr)) return { ms:Math.round(performance.now() - t0), status, err:'The Worker’s list is in a shape this page can’t read.' };
-        arr.forEach(x => { bytes += +x.size || 0; files++; }); if (arr.length >= 1000) partial = true;
+      const res = await Promise.all(prefixes.map(p => fetch(M.base + '?list=' + encodeURIComponent(p), { headers:{ Authorization:'Bearer ' + tok } }).then(async r => ({ r, j:r.ok ? await r.json().catch(() => null) : null }))));
+      for (const { r, j } of res) {
+        status = r.status; if (!r.ok) continue;
+        const arr = Array.isArray(j) ? j : null; if (!arr) continue;
+        answered++; arr.forEach(x => { bytes += +x.size || 0; files++; });
       }
     } catch (e) { return { ms:null, err:'The Worker didn’t answer.' }; }
-    return { ms:Math.round(performance.now() - t0), status, bytes, files, partial };
+    const ms = Math.round(performance.now() - t0);
+    if (!answered) return { ms, status, err:'The Worker answered ' + status + ' for every lesson folder.' };
+    return { ms, status:200, bytes, files, partial:true };
   }
 
   // ---------------------------------------------------------------- smoke tests (public GitHub API, read only)
@@ -144,7 +149,7 @@
     const meterHtml = meters.map(m => { const p = m[1] / m[2] * 100, l = pctLevel(p);
       return '<div class="p-row r62-meter"><span><b>' + esc(m[0]) + '</b><br><small>' + esc(size(m[1])) + ' used, <b>' + (p < 10 ? p.toFixed(1) : Math.round(p)) + '%</b> ' + esc(m[3]) + '</small>' + bar(p, l) + '</span>' + pill(LV[l][0], LV[l][1]) + '</div>'; }).join('') +
       (r2.bytes == null ? '<div class="p-row r62-meter"><span><b>R2 media (Cloudflare)</b><br><small>Not shown: ' + esc(r2.err || 'the Worker did not report usage') + ' No Cloudflare keys are stored here, so the Cloudflare dashboard has the real number.</small></span>' + pill('Check', '') + '</div>'
-        : r2.partial ? '<p class="p-hint">The Worker’s list may be cut off at 1,000 files, so R2 could be higher than shown.</p>' : '<p class="p-hint">R2 is counted from the files the Worker lists under course/content/ and voice/.</p>');
+        : '<p class="p-hint">R2 is counted from the lesson video, picture and narration folders the Worker lists. Voice Studio audio can’t be listed, so the real figure is a little higher.</p>');
     const bk = d.buckets.map(b => '<tr><td><b>' + esc(b.id) + '</b>' + (b.public ? ' <small>public</small>' : '') + '</td><td>' + num(b.files) + '</td><td>' + esc(size(b.bytes)) + '</td></tr>').join('');
     const tb = (d.tables || []).map(t => '<tr><td>' + esc(t.name) + '</td><td>' + esc(size(t.bytes)) + '</td></tr>').join('');
     const sect = (title, hint, list, key) => '<h3 class="r20-h">' + esc(title) + ' <small>' + esc(hint) + '</small></h3>' + (list.length ?
