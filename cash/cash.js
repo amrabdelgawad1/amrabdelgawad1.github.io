@@ -150,6 +150,12 @@
   const egpOf = e => e.currency === 'EGP' ? e.amount : e.amount * (e.fxRate || rateOn(e.date));
   const egp = n => (Math.round(n * 100) < 0 ? '−' : '') + 'EGP ' + Math.abs(Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
   const inCur = (n, cur) => cur === 'EGP' ? egp(n) : usd(n);
+  // Round 58 (I23): the overview charts in EGP or USD (the total cards above them stay as they are)
+  let chartCur = 'EGP';
+  try { chartCur = localStorage.getItem('cashChartCur') === 'USD' ? 'USD' : 'EGP'; } catch(e) {}
+  const cv = e => chartCur === 'USD' ? usdOf(e) : egpOf(e);
+  const cm = n => chartCur === 'USD' ? usd(n) : egp(n);
+  const tc = t => chartCur === 'USD' ? { own:t.ownAmt, team:t.team, income:t.income, expense:t.expense, net:t.net, savings:t.savings } : t.E;
   // Money in Cash shows in pounds first (dollars × the fixed rate); only the team's pay stays in dollars
   const cash = n => egp(n * fx.rate);
   // A dollar entry shows in pounds at the rate saved with it (older ones have none: today's rate)
@@ -543,16 +549,16 @@
 
     // Where it came from: your own work, the team profit you added, then each income source.
     // The charts and lists below count in pounds (amt), each payment at its own rate.
-    const inRows = byCompany(t.own).map(g => ({ label:g.name, tag:'You', me:true, sub:hm(g.secs) + (g.due ? ' · ' + egp(g.dueEgp) + ' not paid yet' : ' · paid'), amt:g.egp, go:'mytime' }));
+    const inRows = byCompany(t.own).map(g => ({ label:g.name, tag:'You', me:true, sub:hm(g.secs) + (g.due ? ' · ' + cm(chartCur === 'USD' ? g.due : g.dueEgp) + ' not paid yet' : ' · paid'), amt:chartCur === 'USD' ? g.amt : g.egp, go:'mytime' }));
     const sources = (list, tag) => {
       const src = new Map();
       list.forEach(e => {
         const k = key(e.party || e.title);
         if (!src.has(k)) src.set(k, { label:e.party || e.title, titles:new Set(), amt:0, open:0 });
-        const g = src.get(k); g.amt += egpOf(e); g.titles.add(e.title); if (!e.settled) g.open += egpOf(e); if (e.auto) g.auto = true;
+        const g = src.get(k); g.amt += cv(e); g.titles.add(e.title); if (!e.settled) g.open += cv(e); if (e.auto) g.auto = true;
       });
       [...src.values()].sort((a, b) => b.amt - a.amt).forEach(g => inRows.push({
-        label:g.label, tag, sub:[...g.titles].slice(0, 3).join(', ') + (g.open ? ' · ' + egp(g.open) + (g.auto ? ' expected' : ' not received') : ''), amt:g.amt, go: g.auto ? 'team' : 'income'
+        label:g.label, tag, sub:[...g.titles].slice(0, 3).join(', ') + (g.open ? ' · ' + cm(g.open) + (g.auto ? ' expected' : ' not received') : ''), amt:g.amt, go: g.auto ? 'team' : 'income'
       }));
     };
     sources(t.ownInc, 'You'); sources(t.teamInc, 'Team'); sources(t.inc.filter(e => !isDeal(e))); sources(t.inc.filter(isDeal), 'Deal');
@@ -564,14 +570,14 @@
     t.exp.forEach(e => {
       const k = key(e.category);
       if (!cat.has(k)) cat.set(k, { label:e.category, titles:new Set(), amt:0 });
-      const g = cat.get(k); g.amt += egpOf(e); g.titles.add(e.title);
+      const g = cat.get(k); g.amt += cv(e); g.titles.add(e.title);
     });
     const outRows = [...cat.values()].sort((a, b) => b.amt - a.amt).map(g => ({ label:g.label, sub:[...g.titles].slice(0, 3).join(', '), amt:g.amt, go:'expense' }));
     shade(outRows, REDS);
     drawDonut($('wentDonut'), outRows, 'spent');
     drawBars($('wentTo'), outRows, 'out', 'No expenses for this period.');
-    flowData = [inRows, outRows, t.E.savings];
-    drawFlow($('moneyFlow'), inRows, outRows, t.E.savings);
+    flowData = [inRows, outRows, tc(t).savings];
+    drawFlow($('moneyFlow'), inRows, outRows, tc(t).savings);
     $('kSave').hidden = !t.savings;
 
     renderMonths();
@@ -602,7 +608,7 @@
     if (!list.length) return;
     const months = [];
     for (let m = list[list.length - 1]; m <= list[0]; m = stepMonth(m, 1)) months.push(m);
-    const shown = months.slice(-12).map(m => { const t = totals(d => d.slice(0, 7) === m).E; return { m, came:t.own + t.team + t.income, spent:t.expense, net:t.net, saved:t.savings }; });
+    const shown = months.slice(-12).map(m => { const t = tc(totals(d => d.slice(0, 7) === m)); return { m, came:t.own + t.team + t.income, spent:t.expense, net:t.net, saved:t.savings }; });
     const W = el.clientWidth || 640, H = 190, top = 14, bottom = 26, left = 54, ph = H - top - bottom;
     const hi = Math.max(1, ...shown.map(s => Math.max(s.came, s.spent))), lo = Math.min(0, ...shown.map(s => s.net));
     const y = v => top + (hi - v) / (hi - lo) * ph;
@@ -621,7 +627,7 @@
     const LINE = cssv('--c-line', '#C99014'), SAVE = cssv('--c-save', '#C99014');
     const show = s => {
       cap.innerHTML = '';
-      const add = (color, text, amt) => { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = color; const b = document.createElement('b'); b.textContent = egp(amt); sp.append(i, text + ' ', b); cap.appendChild(sp); };
+      const add = (color, text, amt) => { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = color; const b = document.createElement('b'); b.textContent = cm(amt); sp.append(i, text + ' ', b); cap.appendChild(sp); };
       const head = document.createElement('span'); head.textContent = monthLabel(s.m); head.style.fontWeight = '600'; cap.appendChild(head);
       add(GREEN, 'Came in', s.came); add(RED, 'Spent', s.spent); add(LINE, 'Net profit', s.net);
       if (s.saved) add(SAVE, 'Saved', s.saved);
@@ -690,7 +696,7 @@
     });
     const big = mk('text', { x:c, y:c - 1, 'text-anchor':'middle', class:'d-total' }), small = mk('text', { x:c, y:c + 16, 'text-anchor':'middle', class:'d-sub' });
     const pick = (p, top, sub) => { unpick(); svg.classList.add('picking'); p.classList.add('hot'); big.textContent = top; small.textContent = sub; };
-    const unpick = () => { svg.classList.remove('picking'); svg.querySelectorAll('.hot').forEach(x => x.classList.remove('hot')); big.textContent = egp(total).replace(/\.\d\d$/, ''); small.textContent = word; };
+    const unpick = () => { svg.classList.remove('picking'); svg.querySelectorAll('.hot').forEach(x => x.classList.remove('hot')); big.textContent = cm(total).replace(/\.\d\d$/, ''); small.textContent = word; };
     unpick();
     el.unpick = unpick;
     el.appendChild(svg);
@@ -757,7 +763,7 @@
       const out = [fit(probe, a)]; if (words.length) out.push(fit(probe, words.join(' ')));
       probe.remove(); return out;
     };
-    const subOf = n => (n.tag ? WHO[n.tag] + ' · ' : '') + egp(n.amt);
+    const subOf = n => (n.tag ? WHO[n.tag] + ' · ' : '') + cm(n.amt);
     [left, right].forEach(list => list.forEach(n => { n.lines = narrow ? [] : lines(n.label); n.rows = narrow ? 0 : n.lines.length + 1; }));
 
     // Each node is as tall as its amount, but never too thin to see or point at,
@@ -783,7 +789,7 @@
         line('t-name', n.label + (n.tag ? ' · ' + WHO[n.tag] : ''));
         // No income in the period means no "% of what came in" to show
         if (share.big || share.of) { const big = line('t-pct', share.big); const of = document.createElement('span'); of.textContent = (share.big ? ' ' : '') + share.of; big.appendChild(of); }
-        line('t-amt', egp(n.amt) + (share.extra ? ' · ' + share.extra : ''));
+        line('t-amt', cm(n.amt) + (share.extra ? ' · ' + share.extra : ''));
         tip.style.opacity = 1;
       };
       const move = e => { const r = el.getBoundingClientRect(); tip.style.left = Math.min(Math.max(e.clientX - r.left, 110), W - 110) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; };
@@ -824,7 +830,7 @@
         const it = document.createElement('div'); it.className = 'fi';
         const dot = document.createElement('i'); dot.style.background = colorOf(n);
         const txt = document.createElement('span'); txt.textContent = n.label + (n.tag ? ' · ' + WHO[n.tag] : '');
-        const amt = document.createElement('small'); amt.textContent = egp(n.amt) + (totalIn > 0 && n.kind !== 'short' ? ' · ' + share(n.amt, totalIn) : '');
+        const amt = document.createElement('small'); amt.textContent = cm(n.amt) + (totalIn > 0 && n.kind !== 'short' ? ' · ' + share(n.amt, totalIn) : '');
         txt.appendChild(amt); it.append(dot, txt); col.appendChild(it);
         n.hover(it);
       });
@@ -836,7 +842,7 @@
   // Totals carry their dollar value in data-usd; Cash shows them in pounds with the dollars on the line under
   // Money in a total card: cents are set smaller in their own span. e = the pounds at each payment's own rate
   const setUsd = (id, n, e) => {
-    const el = $(id), t = e != null ? egp(e) : cash(n), m = t.match(/^(.*[0-9])([.][0-9][0-9])$/);
+    const el = $(id), t = e != null ? cm(e) : cash(n), m = t.match(/^(.*[0-9])([.][0-9][0-9])$/);
     el.textContent = m ? m[1] : t; el.dataset.usd = n; el.dataset.first = 'egp';
     if (m) { const c = document.createElement('span'); c.className = 'c'; c.textContent = m[2]; el.appendChild(c); }
   };
@@ -863,7 +869,7 @@
       d.querySelector('.l').textContent = g.label;
       if (g.tag) { const t = document.createElement('span'); t.className = 'tag' + (g.me ? ' me' : ''); t.textContent = g.tag; d.querySelector('.l').after(t); }
       d.querySelector('small').textContent = g.sub;
-      d.querySelector('.cnum').textContent = egp(g.amt);
+      d.querySelector('.cnum').textContent = cm(g.amt);
       // Rows under a donut carry its slice colour and share
       if (g.color) d.querySelector('.bbar i').style.background = g.color;
       if (g.share != null) { const p = document.createElement('span'); p.className = 'cpct'; p.textContent = (g.share < 1 ? g.share.toFixed(1) : Math.round(g.share)) + '%'; d.querySelector('.cnum').appendChild(p); }
@@ -883,8 +889,8 @@
       const b = document.createElement('button'); b.className = 'mrow' + (m === month ? ' on' : '');
       b.innerHTML = '<span></span><span class="in"></span><span class="in"></span><span class="in"></span><span class="out"></span><span class="net"></span>';
       const c = b.children;
-      c[0].textContent = monthLabel(m); c[1].textContent = egp(t.E.own); c[2].textContent = egp(t.E.team); c[3].textContent = egp(t.E.income);
-      c[4].textContent = t.expense ? '−' + egp(t.E.expense) : egp(0); c[5].textContent = egp(t.E.net);
+      c[0].textContent = monthLabel(m); const T2 = tc(t); c[1].textContent = cm(T2.own); c[2].textContent = cm(T2.team); c[3].textContent = cm(T2.income);
+      c[4].textContent = t.expense ? '−' + cm(T2.expense) : cm(0); c[5].textContent = cm(T2.net);
       c[5].classList.toggle('neg', t.net < 0);
       b.addEventListener('click', () => { month = m; render(); window.scrollTo({ top:0, behavior:'smooth' }); });
       box.appendChild(b);
@@ -1585,79 +1591,116 @@
   let st = null;
   function openStatement(){
     if (month === 'all') return;
-    if (oneMonth()) { const m = month; st = { key:m, label:monthLabel(m), word:'month', title:'Monthly statement', inP:d => d.slice(0, 7) === m }; }
+    if (oneMonth()) { const m = month; st = { key:m, label:monthLabel(m), word:'month', title:'Monthly statement', oneMonth:true, inP:d => d.slice(0, 7) === m }; }
     else { const f = range.from, to = range.to; st = { key:f + '_to_' + to, label:periodName(), word:'period', title:'Statement', inP:d => d >= f && d <= to }; }
     $('slipNote').value = '';
     drawStatement();
     $('slipOverlay').hidden = false; document.body.style.overflow = 'hidden';
     fitStatement();
   }
+  // Round 58 (F9): the statement is also the monthly report. It can be made in English or Arabic (right to left), and a
+  // one-month statement adds "Top changes from last month". The Arabic words come from app/ar-more.js (AppLang.AR / TPL).
+  let stLang = (window.AppLang && window.AppLang.lang) === 'ar' ? 'ar' : 'en';
+  const SL = s => stLang === 'ar' && window.AppLang && window.AppLang.AR[s] || s;
+  const SF = (k, ...a) => { let s = stLang === 'ar' && window.AppLang && window.AppLang.TPL && window.AppLang.TPL[k] || k; a.forEach(v => { s = s.replace('{}', v); }); return s; };
+  const stLoc = () => stLang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US';
+  const stMonth = m => new Date(m + '-01T00:00').toLocaleDateString(stLoc(), { month:'long', year:'numeric' });
+  const stDay = d => new Date(d + 'T00:00').toLocaleDateString(stLoc(), { month:'short', day:'numeric' });
+  const stLong = d => stLang === 'ar' ? d.toLocaleDateString(stLoc(), { day:'numeric', month:'long', year:'numeric' }) : longDate(d);
+  const stJoin = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(stLang === 'ar' ? '، ' : ', ') + (stLang === 'ar' ? ' و' : ' and ') + a[a.length - 1];
+  const stHm = s => stLang === 'ar' ? Math.floor(s / 3600) + 'س ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + 'د' : hm(s);
+  // what came in and went out, by line, for "top changes"
+  function stLines(inP){
+    const t = totals(inP), m = new Map(), add = (k, label, v) => { const g = m.get(k) || { label, v:0 }; g.v += v; m.set(k, g); };
+    if (t.E.own) add('own', SL('Your own work'), t.E.own);
+    if (t.E.team) add('team', SL('From your team'), t.E.team);
+    t.inc.forEach(e => add('in:' + key(e.party || e.title), e.party || e.title, egpOf(e)));
+    t.exp.forEach(e => add('out:' + key(e.category), SL(e.category), -egpOf(e)));
+    if (t.E.savings) add('save', SL('Put into savings'), -t.E.savings);
+    return m;
+  }
+  function topChanges(m){
+    const now = stLines(d => d.slice(0, 7) === m), was = stLines(d => d.slice(0, 7) === stepMonth(m, -1));
+    const keys = new Set([...now.keys(), ...was.keys()]);
+    return [...keys].map(k => { const a = was.get(k), b = now.get(k); return { label:(b || a).label, was:a ? a.v : 0, now:b ? b.v : 0, out:k.startsWith('out:') || k === 'save' }; })
+      .map(x => Object.assign(x, { d:x.now - x.was })).filter(x => Math.abs(x.d) >= 1).sort((p, q) => Math.abs(q.d) - Math.abs(p.d)).slice(0, 6);
+  }
   function drawStatement(){
-    const label = st.label, w = st.word;
+    const label = st.oneMonth ? stMonth(st.key) : st.label, w = st.word;
     const t = totals(st.inP);
     const mine = byCompany(t.own), byDate = l => [...l].sort((a, b) => a.date < b.date ? -1 : 1);
     const teamInc = byDate(t.teamInc), ownInc = byDate(t.ownInc), inc = byDate(t.inc), exp = byDate(t.exp);
+    const B = v => '<b>' + v + '</b>';
 
     // "This month you made $X for your work at ..., $Y from Youssef, ... so your total profit is ..."
-    const bits = mine.map(g => '<b>' + egp(g.egp) + '</b> for your work at ' + escHtml(g.name));
-    ownInc.forEach(e => bits.push('<b>' + egp(egpOf(e)) + '</b> for ' + escHtml(e.title)));
-    if (teamInc.length) bits.push('<b>' + egp(t.E.team) + '</b> from your team');
+    const bits = mine.map(g => SF('{} for your work at {}', B(egp(g.egp)), escHtml(g.name)));
+    ownInc.forEach(e => bits.push(SF('{} for {}', B(egp(egpOf(e))), escHtml(e.title))));
+    if (teamInc.length) bits.push(SF('{} from your team', B(egp(t.E.team))));
     const src = new Map();
     inc.forEach(e => { const k = key(e.party || e.title); if (!src.has(k)) src.set(k, { e, amt:0 }); src.get(k).amt += egpOf(e); });
-    [...src.values()].sort((a, b) => b.amt - a.amt).forEach(({ e, amt }) => bits.push('<b>' + egp(amt) + '</b> ' + (e.party ? 'from ' + escHtml(e.party) : 'for ' + escHtml(e.title))));
-    let summary = bits.length ? 'This ' + w + ' you made ' + listJoin(bits) + '. ' : 'Nothing came in this ' + w + '. ';
-    summary += exp.length ? 'Your expenses were <b>' + egp(t.E.expense) + '</b>, so your total profit for ' + label + ' is <b>' + egp(t.E.net) + '</b>.'
-      : 'You had no expenses, so your total profit for ' + label + ' is <b>' + egp(t.E.net) + '</b>.';
-    if (t.toReceive > 0) summary += ' <b>' + egp(t.E.toReceive) + '</b> of this hasn’t reached you yet.';
-    if (t.savings > 0) summary += ' You put <b>' + egp(t.E.savings) + '</b> into savings.';
+    [...src.values()].sort((a, b) => b.amt - a.amt).forEach(({ e, amt }) => bits.push(SF(e.party ? '{} from {}' : '{} for {}', B(egp(amt)), escHtml(e.party || e.title))));
+    const isM = w === 'month';
+    let summary = bits.length ? SF(isM ? 'This month you made {}.' : 'This period you made {}.', stJoin(bits)) + ' ' : SL(isM ? 'Nothing came in this month.' : 'Nothing came in this period.') + ' ';
+    summary += exp.length ? SF('Your expenses were {}, so your total profit for {} is {}.', B(egp(t.E.expense)), label, B(egp(t.E.net)))
+      : SF('You had no expenses, so your total profit for {} is {}.', label, B(egp(t.E.net)));
+    if (t.toReceive > 0) summary += ' ' + SF('{} of this hasn’t reached you yet.', B(egp(t.E.toReceive)));
+    if (t.savings > 0) summary += ' ' + SF('You put {} into savings.', B(egp(t.E.savings)));
 
     const section = (title, total, head, rows, empty) =>
       '<h3>' + title + '<span>' + total + '</span></h3>' +
       '<table><thead><tr>' + head + '</tr></thead><tbody>' + (rows || '<tr><td class="none" colspan="5">' + empty + '</td></tr>') + '</tbody></table>';
-    const status = (done, yes, no) => done ? '<span class="ok">' + yes + '</span>' : '<span class="due">' + no + '</span>';
+    const status = (done, yes, no) => done ? '<span class="ok">' + SL(yes) + '</span>' : '<span class="due">' + SL(no) + '</span>';
+    const th = (s, r) => '<th' + (r ? ' class="r"' : '') + '>' + SL(s) + '</th>';
+    const money2 = e => e.currency === 'EGP' ? egp(e.amount) + ' · ' + usd(usdOf(e)) : egp(e.amount * (e.fxRate || fx.rate)) + ' · ' + usd(e.amount);
 
     const mineRows = mine.map(g => {
       const rates = [...g.rates];
-      return '<tr><td><b>' + escHtml(g.name) + '</b></td><td class="r mono">' + hm(g.secs) + '</td><td class="r mono">' + (rates.length === 1 ? usd(rates[0]) : usd(Math.min(...rates)) + '–' + usd(Math.max(...rates))) + '</td>' +
-        '<td>' + (g.due <= 0 ? '<span class="ok">Paid</span>' : g.due < g.amt ? '<span class="due">' + egp(g.dueEgp) + ' not paid</span>' : '<span class="due">Not paid</span>') + '</td><td class="r mono">' + egp(g.egp) + '</td></tr>';
+      return '<tr><td><b>' + escHtml(g.name) + '</b></td><td class="r mono">' + stHm(g.secs) + '</td><td class="r mono">' + (rates.length === 1 ? usd(rates[0]) : usd(Math.min(...rates)) + '–' + usd(Math.max(...rates))) + '</td>' +
+        '<td>' + (g.due <= 0 ? '<span class="ok">' + SL('Paid') + '</span>' : g.due < g.amt ? '<span class="due">' + SF('{} not paid', egp(g.dueEgp)) + '</span>' : '<span class="due">' + SL('Not paid') + '</span>') + '</td><td class="r mono">' + egp(g.egp) + '</td></tr>';
     }).join('') + ownInc.map(e => '<tr><td><b>' + escHtml(e.title) + '</b>' + (e.party ? '<small>' + escHtml(e.party) + '</small>' : '') + '</td><td class="r mono"></td><td class="r mono"></td>' +
-      '<td>' + status(e.settled, 'Received', 'Not received') + '</td><td class="r mono">' + money(e) + '</td></tr>').join('');
-    const teamRows = teamInc.map(e => '<tr><td>' + shortDay(e.date) + '</td><td><b>' + escHtml(e.title) + '</b>' + (e.party || e.auto ? '<small>' + escHtml([e.party, e.auto ? 'from hours' : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '</td>' +
-      '<td>' + status(e.settled, 'Received', e.auto ? 'Expected' : 'Not received') + '</td><td class="r mono">' + money(e) + '</td></tr>').join('');
-    const incRows = inc.map(e => '<tr><td>' + shortDay(e.date) + '</td><td><b>' + escHtml(e.title) + '</b>' + (e.party || e.part ? '<small>' + escHtml([e.party, partNote(e)].filter(Boolean).join(' · ')) + '</small>' : '') + '</td>' +
+      '<td>' + status(e.settled, 'Received', 'Not received') + '</td><td class="r mono">' + money2(e) + '</td></tr>').join('');
+    const teamRows = teamInc.map(e => '<tr><td>' + stDay(e.date) + '</td><td><b>' + escHtml(e.title) + '</b>' + (e.party || e.auto ? '<small>' + escHtml([e.party, e.auto ? SL('from hours') : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '</td>' +
+      '<td>' + status(e.settled, 'Received', e.auto ? 'Expected' : 'Not received') + '</td><td class="r mono">' + money2(e) + '</td></tr>').join('');
+    const incRows = inc.map(e => '<tr><td>' + stDay(e.date) + '</td><td><b>' + escHtml(e.title) + '</b>' + (e.party || e.part ? '<small>' + escHtml([e.party, partNote(e)].filter(Boolean).join(' · ')) + '</small>' : '') + '</td>' +
       '<td class="r mono">' + detailText(e) + '</td>' +
-      '<td>' + status(e.settled, 'Received', 'Not received') + '</td><td class="r mono">' + money(e) + '</td></tr>').join('');
-    const expRows = exp.map(e => '<tr><td>' + shortDay(e.date) + '</td><td><b>' + escHtml(e.title) + '</b>' + (e.party ? '<small>' + escHtml(e.party) + '</small>' : '') + '</td>' +
-      '<td>' + escHtml(e.category) + '</td><td>' + status(e.settled, 'Paid', 'Unpaid') + '</td><td class="r mono neg-amt">−' + money(e) + '</td></tr>').join('');
+      '<td>' + status(e.settled, 'Received', 'Not received') + '</td><td class="r mono">' + money2(e) + '</td></tr>').join('');
+    const expRows = exp.map(e => '<tr><td>' + stDay(e.date) + '</td><td><b>' + escHtml(e.title) + '</b>' + (e.party ? '<small>' + escHtml(e.party) + '</small>' : '') + '</td>' +
+      '<td>' + escHtml(SL(e.category)) + '</td><td>' + status(e.settled, 'Paid', 'Unpaid') + '</td><td class="r mono neg-amt">−' + money2(e) + '</td></tr>').join('');
+    const ch = st.oneMonth ? topChanges(st.key) : [];
+    const chRows = ch.map(x => '<tr><td><b>' + escHtml(x.label) + '</b></td><td class="r mono">' + egp(Math.abs(x.was)) + '</td><td class="r mono">' + egp(Math.abs(x.now)) + '</td>' +
+      '<td class="r mono ' + ((x.out ? -x.d : x.d) >= 0 ? (x.out ? 'neg-amt' : '') : (x.out ? '' : 'neg-amt')) + '">' + (Math.abs(x.now) >= Math.abs(x.was) ? '+' : '−') + egp(Math.abs(Math.abs(x.now) - Math.abs(x.was))) + '</td></tr>').join('');
 
     const note = $('slipNote').value.trim();
     const number = 'ST-' + st.key;
+    $('slipStage').setAttribute('dir', stLang === 'ar' ? 'rtl' : 'ltr'); $('slipStage').setAttribute('lang', stLang);
+    $('slip').classList.toggle('is-ar', stLang === 'ar');
     $('slip').innerHTML =
       '<div class="band"></div>' +
-      '<div class="top"><div class="brand">' + SLIP_MARK + '<div>Amr Abdelgawad<em>Talents</em><small>amrabdelgawad.site</small></div></div>' +
-      '<div class="doc"><h1>' + st.title + '</h1><p>No. <b>' + number + '</b></p><p>Issued <b>' + longDate(new Date()) + '</b></p></div></div>' +
+      '<div class="top"><div class="brand">' + SLIP_MARK + '<div>' + SL('Amr Abdelgawad') + '<em>Talents</em><small>amrabdelgawad.site</small></div></div>' +
+      '<div class="doc"><h1>' + SL(st.title) + '</h1><p>' + SL('No.') + ' <b>' + number + '</b></p><p>' + SL('Issued') + ' <b>' + stLong(new Date()) + '</b></p></div></div>' +
       '<div class="meta">' +
-        '<div class="box"><p>Period</p><strong>' + label + '</strong><span>' + hm(t.ownSecs) + ' yours · ' + hm(t.teamSecs) + ' team</span></div>' +
-        '<div class="box"><p>Came in</p><strong>' + egp(t.E.own + t.E.team + t.E.income) + '</strong><span>Own ' + egp(t.E.own) + ' · Team ' + egp(t.E.team) + ' · Other ' + egp(t.E.income) + '</span></div>' +
-        '<div class="box hi' + (t.net < 0 ? ' neg' : '') + '"><p>Total profit</p><strong>' + egp(t.E.net) + '</strong><span>after ' + egp(t.E.expense) + ' in expenses</span></div>' +
+        '<div class="box"><p>' + SL('Period') + '</p><strong>' + label + '</strong><span>' + SF('{} yours · {} team', stHm(t.ownSecs), stHm(t.teamSecs)) + '</span></div>' +
+        '<div class="box"><p>' + SL('Came in') + '</p><strong>' + egp(t.E.own + t.E.team + t.E.income) + '</strong><span>' + SF('Own {} · Team {} · Other {}', egp(t.E.own), egp(t.E.team), egp(t.E.income)) + '</span></div>' +
+        '<div class="box hi' + (t.net < 0 ? ' neg' : '') + '"><p>' + SL('Total profit') + '</p><strong>' + egp(t.E.net) + '</strong><span>' + SF('after {} in expenses', egp(t.E.expense)) + '</span></div>' +
       '</div>' +
       '<p class="summary">' + summary + '</p>' +
-      section('Your own work', egp(t.E.own), '<th>Company</th><th class="r">Hours</th><th class="r">Rate</th><th>Status</th><th class="r">Amount</th>', mineRows, 'You didn’t log any hours or own work this ' + w + '.') +
-      section('Profit from your team', egp(t.E.team), '<th>Date</th><th>Description</th><th>Status</th><th class="r">Amount</th>', teamRows, 'No team profit added this ' + w + '.') +
-      section('Other income', egp(t.E.income), '<th>Date</th><th>Description</th><th class="r">Hours or period</th><th>Status</th><th class="r">Amount</th>', incRows, 'No other income this ' + w + '.') +
-      section('Expenses', '−' + egp(t.E.expense), '<th>Date</th><th>Description</th><th>Category</th><th>Status</th><th class="r">Amount</th>', expRows, 'No expenses this ' + w + '.') +
-      '<div class="bottom"><div class="note"><b>How this is worked out.</b> Your own work is your hours × each company’s rate, with nothing taken out, plus any own work you added yourself. Team profit is the amount you added yourself. Other income and expenses are what you logged for ' + label + '. Amounts are in EGP, each payment at the dollar rate saved with it, and your hours at the rate for their day.' +
-        (note ? '<span class="custom"><b>Note:</b> ' + escHtml(note) + '</span>' : '') + '</div>' +
-        '<div class="totals"><div><span>Your own work</span><span class="mono">' + egp(t.E.own) + '</span></div>' +
-        '<div><span>From your team</span><span class="mono">' + egp(t.E.team) + '</span></div>' +
-        '<div><span>Other income</span><span class="mono">' + egp(t.E.income) + '</span></div>' +
-        '<div><span>Expenses</span><span class="mono">−' + egp(t.E.expense) + '</span></div>' +
-        (t.toReceive > 0 ? '<div><span>Not received yet</span><span class="mono">' + egp(t.E.toReceive) + '</span></div>' : '') +
-        '<div class="grand"><span>Total profit</span><span class="mono">' + egp(t.E.net) + '</span></div>' +
-        (t.savings > 0 ? '<div><span>Put into savings</span><span class="mono">' + egp(t.E.savings) + '</span></div>' : '') +
-        '<div class="in-egp"><span>' + egp(t.E.net) + ' = ' + usd(t.net) + '</span><span>each payment at its own dollar rate</span></div>' +
+      (st.oneMonth ? section(SL('Top changes from last month'), SF('compared with {}', stMonth(stepMonth(st.key, -1))), th('Line') + th('Last month', 1) + th('This month', 1) + th('Change', 1), chRows, SL('Nothing changed much from last month.')) : '') +
+      section(SL('Your own work'), egp(t.E.own), th('Company') + th('Hours', 1) + th('Rate', 1) + th('Status') + th('Amount', 1), mineRows, SL(isM ? 'You didn’t log any hours or own work this month.' : 'You didn’t log any hours or own work this period.')) +
+      section(SL('Profit from your team'), egp(t.E.team), th('Date') + th('Description') + th('Status') + th('Amount', 1), teamRows, SL(isM ? 'No team profit added this month.' : 'No team profit added this period.')) +
+      section(SL('Other income'), egp(t.E.income), th('Date') + th('Description') + th('Hours or period', 1) + th('Status') + th('Amount', 1), incRows, SL(isM ? 'No other income this month.' : 'No other income this period.')) +
+      section(SL('Expenses'), '−' + egp(t.E.expense), th('Date') + th('Description') + th('Category') + th('Status') + th('Amount', 1), expRows, SL(isM ? 'No expenses this month.' : 'No expenses this period.')) +
+      '<div class="bottom"><div class="note"><b>' + SL('How this is worked out.') + '</b> ' + SL('Your own work is your hours × each company’s rate, with nothing taken out, plus any own work you added yourself. Team profit is worked out from team hours from Nov 17, 2026 on, plus any you added yourself. Other income and expenses are what you logged. Amounts are in EGP, each payment at the dollar rate saved with it, and your hours at the rate for their day.') +
+        (note ? '<span class="custom"><b>' + SL('Note:') + '</b> ' + escHtml(note) + '</span>' : '') + '</div>' +
+        '<div class="totals"><div><span>' + SL('Your own work') + '</span><span class="mono">' + egp(t.E.own) + '</span></div>' +
+        '<div><span>' + SL('From your team') + '</span><span class="mono">' + egp(t.E.team) + '</span></div>' +
+        '<div><span>' + SL('Other income') + '</span><span class="mono">' + egp(t.E.income) + '</span></div>' +
+        '<div><span>' + SL('Expenses') + '</span><span class="mono">−' + egp(t.E.expense) + '</span></div>' +
+        (t.toReceive > 0 ? '<div><span>' + SL('Not received yet') + '</span><span class="mono">' + egp(t.E.toReceive) + '</span></div>' : '') +
+        '<div class="grand"><span>' + SL('Total profit') + '</span><span class="mono">' + egp(t.E.net) + '</span></div>' +
+        (t.savings > 0 ? '<div><span>' + SL('Put into savings') + '</span><span class="mono">' + egp(t.E.savings) + '</span></div>' : '') +
+        '<div class="in-egp"><span>' + egp(t.E.net) + ' = ' + usd(t.net) + '</span><span>' + SL('each payment at its own dollar rate') + '</span></div>' +
         '</div></div>' +
-      '<div class="foot"><div><span>Amr Abdelgawad Talents · amrabdelgawad.site</span><span>' + number + '</span></div></div>';
+      '<div class="foot"><div><span>' + SL('Amr Abdelgawad Talents · amrabdelgawad.site') + '</span><span>' + number + '</span></div></div>';
   }
   function fitStatement(){
     if ($('slipOverlay').hidden) return;
@@ -1669,10 +1712,13 @@
     fit.style.width = (w * s) + 'px'; fit.style.height = (h * s) + 'px';
   }
   $('statementBtn').addEventListener('click', openStatement);
+  if ($('chartCur')) { $('chartCur').value = chartCur; $('chartCur').addEventListener('change', e => { chartCur = e.target.value === 'USD' ? 'USD' : 'EGP'; try { localStorage.setItem('cashChartCur', chartCur); } catch(err) {} render(); }); }
   window.addEventListener('resize', fitStatement);
   $('slipNote').addEventListener('input', () => { drawStatement(); fitStatement(); });
+  if ($('slipLang')) { $('slipLang').value = stLang; $('slipLang').addEventListener('change', e => { stLang = e.target.value === 'ar' ? 'ar' : 'en'; if (st) { drawStatement(); fitStatement(); } }); }
   function closeStatement(){ $('slipOverlay').hidden = true; document.body.style.overflow = ''; st = null; }
   $('slipClose').addEventListener('click', closeStatement);
+  if ($('slipPrint')) $('slipPrint').addEventListener('click', () => { document.body.classList.add('print-slip'); window.print(); setTimeout(() => document.body.classList.remove('print-slip'), 500); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('slipOverlay').hidden) closeStatement(); });
 
   let pdfLib = null;
@@ -1696,7 +1742,7 @@
       const clone = $('slip').cloneNode(true);
       clone.style.transform = 'none'; clone.style.boxShadow = 'none';
       await html2pdf().set({
-        margin: [10, 0, 10, 0], filename: 'Statement-' + st.key + '.pdf',
+        margin: [10, 0, 10, 0], filename: (stLang === 'ar' ? 'Statement-AR-' : 'Statement-') + st.key + '.pdf',
         image: { type:'jpeg', quality:0.96 },
         html2canvas: { scale:2, useCORS:true, backgroundColor:'#ffffff', scrollX:0, scrollY:0 }, // capture from the top, or a scrolled page gives a blank PDF
         jsPDF: { unit:'mm', format:'a4', orientation:'portrait' },
