@@ -106,17 +106,22 @@
     const errLevel = errN == null ? 'warn' : errN === 0 ? 'ok' : errN < 6 ? 'warn' : 'bad';
     const smLevel = sm.err || sm.none ? 'warn' : sm.c === 'success' ? 'ok' : sm.c === 'failure' ? 'bad' : 'warn';
     const rows = [
-      ['R2 media Worker', r2Level, r2.err ? esc(r2.err) : 'Answered in <b>' + num(r2.ms) + ' ms</b>.' + (r2.files != null ? ' It lists ' + plural(r2.files, 'file') + ' (' + esc(size(r2.bytes)) + ').' : '')],
+      ['R2 media Worker', r2Level, r2.err ? esc(r2.err) : 'Answered in <b>' + num(r2.ms) + ' ms</b>.' + (r2.files != null ? ' <span>It lists</span> <b>' + plural(r2.files, 'file') + '</b> (' + esc(size(r2.bytes)) + ').' : '')],
       ['Errors in the last 24 hours', errLevel, errN == null ? 'Couldn’t read the error log.' : errN ? '<b>' + plural(errN, 'error') + '</b> seen by people using the app. Details are in Today’s errors below and in Logs.' : 'No errors in the last 24 hours.'],
       ['Smoke tests', smLevel, sm.err ? 'Couldn’t read the result from GitHub.' : sm.none ? 'No finished run found on the main branch.' :
-        (sm.c === 'success' ? 'The last run on main passed' : sm.c === 'failure' ? 'The last run on main failed' : 'The last run on main ended as ' + esc(sm.c || 'unknown')) + ' ' + esc(since(sm.at)) + '. <a href="' + esc(sm.url) + '" target="_blank" rel="noopener">Open the run</a>']
+        (sm.c === 'success' ? '<span>The last run on main passed</span>' : sm.c === 'failure' ? '<span>The last run on main failed</span>' : '<span>The last run on main ended as ' + esc(sm.c || 'unknown') + '</span>') + ' <span>' + esc(since(sm.at)) + '</span>. <a href="' + esc(sm.url) + '" target="_blank" rel="noopener">Open the run</a>']
     ];
     chkBox.innerHTML = card('Platform checks', worst(rows.map(r => r[1])) === 'ok' ? pill('All good', 'ok') : '', rows.map(([n, l, t]) => '<div class="p-row r6-check" data-r62row="' + esc(n) + '"><span class="r6-dot is-' + l + '" aria-hidden="true"></span><span><b>' + esc(n) + '</b><br><small>' + t + '</small></span>' + pill(LV[l][0], LV[l][1]) + '</div>').join(''), 'r62Checks');
 
     // ---- the line
-    const lvOfRows = names => { const rs = [...body.querySelectorAll('.r6-check')].filter(r => names.includes(((r.querySelector('b') || {}).textContent || '').trim()));
+    // The base rows are found by their English label; when the page is in Arabic the label has been
+    // translated, so fall back to the row's place in the list (Website, Sign-in, Database, Nightly backup,
+    // Off-site copy, Monthly restore test, Scheduled jobs).
+    const BASE = { 'Nightly backup': 3, 'Off-site copy': 4, 'Monthly restore test': 5, 'Scheduled jobs': 6 };
+    const baseRows = [...body.querySelectorAll('.r6-check')].filter(r => !r.closest('#r62Checks') && !r.closest('#r17More'));
+    const rowEl = n => baseRows.find(r => ((r.querySelector('b') || {}).textContent || '').trim() === n) || (baseRows.length > BASE[n] ? baseRows[BASE[n]] : null);
+    const lvOfRows = names => { const rs = names.map(rowEl).filter(Boolean);
       return rs.length ? worst(rs.map(r => r.querySelector('.r6-dot.is-bad') ? 'bad' : r.querySelector('.r6-dot.is-warn') ? 'warn' : 'ok')) : 'warn'; };
-    const rowEl = n => [...body.querySelectorAll('.r6-check')].find(r => ((r.querySelector('b') || {}).textContent || '').trim() === n);
     const emailPills = [...body.querySelectorAll('#r20Status .p-row .p-pill')];
     const emailLevel = !emailPills.length ? 'warn' : emailPills.some(p => p.classList.contains('is-no')) ? 'bad' : emailPills.every(p => p.classList.contains('is-ok')) ? 'ok' : 'warn';
     const pcRows = [...body.querySelectorAll('#r17More .r6-check')].filter(r => !/RentCast/i.test((r.querySelector('b') || {}).textContent || ''));
