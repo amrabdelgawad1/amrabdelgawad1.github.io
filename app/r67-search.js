@@ -91,12 +91,16 @@
   // ---------- reading files as they are uploaded ----------
   let chain = Promise.resolve();
   const queue = fn => { chain = chain.then(fn, fn).catch(() => {}); };
+  // supabase-js builds a new storage object on every db.storage access, so the patch goes on the class that owns from()
   function patchStorage(){
     const d = db(); if (!d || !d.storage) return false;
-    if (d.storage.__r67) return true;
-    const orig = d.storage.from.bind(d.storage);
-    d.storage.from = function(b){
-      const api = orig(b);
+    let proto = Object.getPrototypeOf(d.storage);
+    while (proto && !Object.prototype.hasOwnProperty.call(proto, 'from')) proto = Object.getPrototypeOf(proto);
+    if (!proto) return false;
+    if (proto.__r67) return true;
+    const orig = proto.from;
+    proto.from = function(b){
+      const api = orig.call(this, b);
       if (WATCH.indexOf(b) < 0 || api.__r67) return api;
       const up = api.upload.bind(api), rm = api.remove.bind(api);
       api.upload = async function(path, body, opts){
@@ -117,7 +121,7 @@
       api.__r67 = true;
       return api;
     };
-    d.storage.__r67 = true;
+    proto.__r67 = true;
     return true;
   }
   (function wait(n){ if (!patchStorage() && n < 60) setTimeout(() => wait(n + 1), 500); })(0);
