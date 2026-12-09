@@ -112,7 +112,7 @@
       const name = NAME[k] || k;
       ask.dataset.u = p.user_id; ask.dataset.k = k; ask.dataset.on = on ? '' : '1';
       ask.hidden = false;
-      ask.innerHTML = '<p><b>' + esc((on ? 'Turn off ' : 'Turn on ') + name + ' for ' + (p.name || '') + '?') + '</b><br><small>' +
+      ask.innerHTML = '<p><b>' + esc((on ? 'Turn off {} for {}?' : 'Turn on {} for {}?').replace('{}', name).replace('{}', p.name || '')) + '</b><br><small>' +
         (on ? 'They lose it the next time a page loads.' : 'They get it the next time a page loads.') + (k !== 'voice' ? ' The Learning Hub follows the courses: it stays on while any course is on.' : '') + ' The change is logged with the others on the person page.</small></p>' +
         '<button type="button" class="p-btn" data-r62yes>' + (on ? 'Turn it off' : 'Turn it on') + '</button> <button type="button" class="p-btn is-ghost" data-r62no>Cancel</button>';
       const y = ask.querySelector('[data-r62yes]'); if (y) y.focus();
