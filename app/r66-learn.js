@@ -26,7 +26,7 @@
     const rows = [], cell = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
     const t = sec.querySelector('table');
     if (t) t.querySelectorAll('tr').forEach(r => rows.push([...r.children].map(cell)));
-    else sec.querySelectorAll('.r17-frow').forEach((r, i) => { if (!i) rows.push(['Module', 'Started and finished']); rows.push([cell(r.querySelector('.r17-fname')), cell(r.querySelector('.r17-fnum'))]); });
+    else sec.querySelectorAll('.r17-frow').forEach((r, i) => { const n = r.querySelector('.r17-fnum').cloneNode(true), pill = n && n.querySelector('[class*="pill"]'), note = pill ? cell(pill) : ''; if (!i) rows.push(['Module', 'Started and finished', 'Note']); if (pill) pill.remove(); rows.push([cell(r.querySelector('.r17-fname')), cell(n), note]); });
     return rows.length > 1 ? rows : null;
   }
   function download(rows, name){
