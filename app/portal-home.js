@@ -439,13 +439,14 @@
     const meBox = meRows ? box5('Me today', 'Only you see this', meRows.map(m => row(m[0], m[3] ? pillR(m[1]) : muted(m[1]), m[2]))) : '';
     // Round 59 (H1, H5): the person picks which boxes show and sees their pins and recent pages (r59-home.js). Me today always shows.
     if (window.R59Home) await window.R59Home.prepare();
+    const briefBox = window.R60 ? await window.R60.briefBox().catch(() => '') : '';
     const R = window.R59Home;
     const html = '<section aria-labelledby="pvNow"><div class="r59-now-head"><h2 class="p-h2" id="pvNow">Right now</h2>' +
       (R ? '<button type="button" class="p-btn is-ghost" data-r59-custom aria-expanded="false" aria-controls="r59Panel">Customize home</button>' : '') + '</div>' +
       '<div class="p-grid p-boxes">' +
       (R ? R.wrap('shift', box5('On shift', plural(onShift.length, 'person', 'people'), shiftRows)) + R.wrap('voice', box5('Narration', online ? 'PC online' : 'PC offline', voiceRows)) + R.wrap('cash', box5('Cash this month', cashOk ? 'In pounds' : '', cashRows))
         : box5('On shift', plural(onShift.length, 'person', 'people'), shiftRows) + box5('Narration', online ? 'PC online' : 'PC offline', voiceRows) + box5('Cash this month', cashOk ? 'In pounds' : '', cashRows)) +
-      meBox + (R ? R.extra() : '') + '</div></section>';
+      meBox + briefBox + (R ? R.extra() : '') + '</div></section>';
     return { html, waits };
   }
 

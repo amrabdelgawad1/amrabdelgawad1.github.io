@@ -243,6 +243,16 @@
     b.notes.addEventListener('change', e => { if (e.target.closest('[data-mailme], [data-mailhour]')) saveMail(b); });
     b.notes.addEventListener('click', e => {
       if (e.target.closest('[data-allread]')) { markAll(); return; }
+      const gr = e.target.closest('[data-gread]'); if (gr) { markGroup(gr.dataset.gread); return; }
+      const gt = e.target.closest('[data-gtoggle]');
+      if (gt) {
+        const g = gt.dataset.gtoggle, sec = gt.closest('.p-notes-grp'), nowShut = !sec.classList.contains('is-shut');
+        sec.classList.toggle('is-shut', nowShut); gt.setAttribute('aria-expanded', String(!nowShut));
+        const ul = sec.querySelector('.p-notes-list'); if (ul) ul.hidden = nowShut;
+        shutGroups = shut().filter(x => x !== g); if (nowShut) shutGroups.push(g);
+        try { localStorage.setItem('pNotesShut', JSON.stringify(shutGroups)); } catch (er) {}
+        return;
+      }
       const a = e.target.closest('a[data-nid]'); if (!a) return;
       const n = notes.find(x => String(x.id) === a.dataset.nid);
       closeAll(false);
@@ -344,7 +354,7 @@
     if (!opts || !opts.db || !me) return;
     const db = opts.db;
     const [l, c] = await Promise.all([
-      db.from('notifications').select('id,kind,title,body,link,created_at,read_at').order('created_at', { ascending:false }).limit(20).then(x => x, () => ({})),
+      db.from('notifications').select('id,kind,title,body,link,created_at,read_at').order('created_at', { ascending:false }).limit(60).then(x => x, () => ({})),
       db.from('notifications').select('id', { count:'exact', head:true }).is('read_at', null).then(x => x, () => ({}))
     ]);
     if (Array.isArray(l.data)) notes = l.data;
@@ -374,10 +384,51 @@
     if (keepList && !b.notes.hidden) return;   // an open panel keeps its list (and keyboard focus); the badge still updates
     b.notes.innerHTML = '<div class="p-notes-head"><p role="heading" aria-level="2">Notifications</p>' +
       (unread ? '<button type="button" data-allread>Mark all read</button>' : '') + '</div>' +
-      (notes.length ? '<ul class="p-notes-list">' + notes.map(n => '<li><a href="' + esc(safeLink(n.link)) + '" data-nid="' + esc(n.id) + '"' + (n.read_at ? '' : ' class="is-new"') + '>' +
-          '<b>' + esc(n.title) + '</b>' + (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + esc(ago(n.created_at)) + (n.read_at ? '' : ' · New') + '</small></a></li>').join('') + '</ul>'
-        : '<p class="p-notes-empty">Nothing new. Requests, reviews and deal changes show up here.</p>') + mailHtml() +
+      (notes.length ? groupsHtml() : '<p class="p-notes-empty">Nothing new. Requests, reviews and deal changes show up here.</p>') + mailHtml() +
       '<a class="p-notes-set" href="/app/#notify">Choose which alerts you get</a>';   // round 22 (N4): bell, phone or email per kind
+  }
+  // Round 60 (I27): the bell groups alerts by type. Each group folds, shows how many are new, and can be marked read on its own.
+  // The kinds below mirror private.notify_group() in the database (the same groups as Settings › Notifications).
+  const KIND_GROUP = (() => {
+    const m = {};
+    const put = (g, list) => list.forEach(k => { m[k] = g; });
+    put('locked', ['security', 'must_read', 'system']); put('tasks', ['task']); put('mentions', ['mention']); put('messages', ['message']); put('news', ['news']);
+    put('pay', ['payment', 'bonus', 'referral']); put('shifts', ['shift_request', 'shift_decided', 'swap', 'schedule', 'late', 'time_off', 'offboarding']);
+    put('deals', ['deal', 'deal_stage', 'deal_comment', 'deal_shared', 'deal_stuck', 'speed_to_lead', 'daily_summary', 'pof', 'seller_upload', 'callback', 'lead', 'offer', 'stage', 'deadline']);
+    put('learning', ['review_sent', 'review_done', 'access_request', 'coaching', 'qa_question', 'qa_answer', 'study_nudge', 'signup_request']);
+    put('money', ['budget', 'subscription']); put('clients', ['client_followup', 'contact']); put('team', ['application', 'feedback']);
+    put('automations', ['automation', 'weekly_summary', 'unusual']);
+    return m;
+  })();
+  const GROUP_NAME = { locked:'Important', tasks:'Tasks', mentions:'Mentions', messages:'Messages', news:'Announcements', pay:'Pay', shifts:'Shifts and schedule', deals:'Deals',
+    learning:'Learning and reviews', money:'Money', clients:'Clients', team:'Team and site', automations:'Automations and summaries', other:'Everything else' };
+  const groupOf = n => KIND_GROUP[n.kind] || 'other';
+  let shutGroups = null;
+  const shut = () => { if (!shutGroups) { try { shutGroups = JSON.parse(localStorage.getItem('pNotesShut') || '[]'); } catch (e) { shutGroups = []; } if (!Array.isArray(shutGroups)) shutGroups = []; } return shutGroups; };
+  function groupsHtml(){
+    const by = {};
+    notes.forEach(n => { (by[groupOf(n)] = by[groupOf(n)] || []).push(n); });
+    const order = Object.keys(by).sort((a, b) => {
+      const ua = by[a].filter(n => !n.read_at).length, ub = by[b].filter(n => !n.read_at).length;
+      if ((ua > 0) !== (ub > 0)) return ua > 0 ? -1 : 1;
+      return new Date(by[b][0].created_at) - new Date(by[a][0].created_at);
+    });
+    return order.map(g => {
+      const list = by[g], fresh = list.filter(n => !n.read_at).length, closed = shut().includes(g) && !fresh;
+      const id = 'pNotesG' + g;
+      return '<section class="p-notes-grp' + (closed ? ' is-shut' : '') + '" data-g="' + esc(g) + '">' +
+        '<div class="p-notes-gh"><button type="button" class="p-notes-gt" data-gtoggle="' + esc(g) + '" aria-expanded="' + (closed ? 'false' : 'true') + '" aria-controls="' + id + '">' +
+          '<span class="p-notes-gn">' + esc(GROUP_NAME[g] || 'Everything else') + '</span>' + (fresh ? '<span class="p-notes-gc">' + fresh + ' new</span>' : '<span class="p-notes-gz">' + list.length + '</span>') + '</button>' +
+          (fresh ? '<button type="button" class="p-notes-gr" data-gread="' + esc(g) + '">Mark read</button>' : '') + '</div>' +
+        '<ul class="p-notes-list" id="' + id + '"' + (closed ? ' hidden' : '') + '>' + list.map(n => '<li><a href="' + esc(safeLink(n.link)) + '" data-nid="' + esc(n.id) + '"' + (n.read_at ? '' : ' class="is-new"') + '>' +
+          '<b>' + esc(n.title) + '</b>' + (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + esc(ago(n.created_at)) + (n.read_at ? '' : ' · New') + '</small></a></li>').join('') + '</ul></section>';
+    }).join('');
+  }
+  async function markGroup(g){
+    const now = new Date().toISOString();
+    notes.forEach(n => { if (!n.read_at && groupOf(n) === g) { n.read_at = now; unread = Math.max(0, unread - 1); } });
+    bars.forEach(drawBell);
+    if (opts && opts.db && !window.PORTAL_TEST && !opts.test) { await opts.db.rpc('notifications_read_group', { p_group:g }).then(x => x, () => ({})); refreshNotes(); }
   }
   function bellOpen(b, open){
     if (open) closeAll();
@@ -399,6 +450,35 @@
     notesTimer = setInterval(() => { if (!document.hidden) refreshNotes(); }, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNotes(); });
   }
+
+
+  // ---------- banner announcements (Round 60, H11) ----------
+  // A notice at the top of every portal page, with an end date. Amr writes them in Announcements › Banner. Shown only inside
+  // the portal; nothing is emailed, texted or sent to the bell. Info and warning banners can be closed on this device.
+  const BANNER_KEY = 'pBannerX';
+  const bannerShut = () => { try { const a = JSON.parse(localStorage.getItem(BANNER_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  async function loadBanners(){
+    if (!opts || !opts.db || !me || window.PORTAL_TEST || (opts && opts.test)) return;
+    const r = await opts.db.rpc('portal_banners_now').then(x => x, () => ({}));
+    const list = Array.isArray(r.data) ? r.data : [];
+    const head = opts.header && opts.header.isConnected ? opts.header : document.querySelector('header.p-top, .p-top');
+    if (!head) return;
+    let box = document.getElementById('pBanners');
+    if (!box) { box = document.createElement('div'); box.id = 'pBanners'; box.className = 'p-banners'; head.after(box); }
+    const closed = bannerShut();
+    const show = list.filter(b => b.tone === 'urgent' || !closed.includes(b.id));
+    box.hidden = !show.length;
+    box.innerHTML = show.map(b => '<div class="p-banner is-' + esc(b.tone) + '" role="' + (b.tone === 'urgent' ? 'alert' : 'status') + '"><span class="p-banner-t">' + esc(b.message) + '</span>' +
+      (b.link ? '<a class="p-banner-a" href="' + esc(safeLink(b.link)) + '">Open</a>' : '') +
+      (b.tone === 'urgent' ? '' : '<button type="button" class="p-banner-x" data-bx="' + esc(b.id) + '" aria-label="Close this notice">×</button>') + '</div>').join('');
+  }
+  document.addEventListener('click', e => {
+    const x = e.target.closest('[data-bx]'); if (!x) return;
+    const id = +x.dataset.bx, list = bannerShut().filter(v => v !== id); list.push(id);
+    try { localStorage.setItem(BANNER_KEY, JSON.stringify(list.slice(-40))); } catch (er) {}
+    const row = x.closest('.p-banner'); if (row) row.remove();
+    const box = document.getElementById('pBanners'); if (box && !box.children.length) box.hidden = true;
+  });
 
   // ---------- error reports (Phase 0) ----------
   // Errors this page hits go to log_app_error() (Amr reads them in /app > Logs). At most 5 per page load, each once,
@@ -460,7 +540,7 @@
       if (o.page) page = o.page;
       mount(o.header, o);
       reportErrors(o.db);
-      if (!loading) loading = load().then(() => loadNotes().catch(() => {})).then(() => { drawAll(); watchNotes(); }, () => {});
+      if (!loading) loading = load().then(() => loadNotes().catch(() => {})).then(() => { drawAll(); watchNotes(); loadBanners().catch(() => {}); }, () => {});
       return loading;
     },
     // The page moved to another app (/app's hash routes)
@@ -470,7 +550,7 @@
     // A page that already counted something tells the bar (no second query): setCount('requests', 2), setCount('review', 4)
     setCount(name, n){ counts[name] = Number(n) || 0; drawAll(); },
     // Counts changed (a request was decided, a review approved)
-    async refresh(){ if (!opts) return; loading = load().then(() => loadNotes().catch(() => {})).then(drawAll, () => {}); return loading; },
+    async refresh(){ if (!opts) return; loading = load().then(() => loadNotes().catch(() => {})).then(() => { drawAll(); loadBanners().catch(() => {}); }, () => {}); return loading; },
     // Notifications changed (for example after asking for course access)
     refreshNotes,
     get me(){ return me; },
