@@ -5,5 +5,5 @@
 .r60-blist li > span:first-child{ flex:1 1 220px; display:grid; gap:2px; overflow-wrap:anywhere; }
 .r60-blist small, .r60-sub{ display:block; color:var(--p-muted); font-size:12.5px; }
 .r60-chk{ display:flex; align-items:center; gap:8px; min-height:var(--p-tap); }
-#pView .r60-chk{ display:flex; align-items:center; gap:8px; }
-#pView .r60-chk input{ width:20px; min-height:0; height:20px; padding:0; flex:none; }
+#pView label.sc-f.r60-chk{ display:flex; align-items:center; gap:8px; }
+#pView label.sc-f.r60-chk input[type=checkbox]{ width:20px; min-height:0; height:20px; padding:0; flex:none; }
