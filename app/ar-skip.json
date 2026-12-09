@@ -434,6 +434,13 @@
     "header.p-top, .p-top",
     "Bearer {}",
     "form, article, .p-card, details",
-    "p-card r20-warn r62-confirm"
+    "p-card r20-warn r62-confirm",
+    "800 {}px",
+    "Cairo, \"IBM Plex Sans Arabic\", \"Segoe UI\", Arial, sans-serif",
+    "Inter, \"Segoe UI\", Arial, sans-serif",
+    "NFC",
+    "r69c-frame r69c-{}",
+    "{} sec · {} · {} · {}",
+    "{} {} (module {})"
   ]
 }
