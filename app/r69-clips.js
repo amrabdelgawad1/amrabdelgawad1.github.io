@@ -1,7 +1,7 @@
 // Plan Round 69, item V5 of the Portal Master Feature Plan (Dec 9 2026): short clips maker. Amr only.
 //   #clips   Learning › Clips: pick a course, a lesson and its video, set a start and end (30 to 60 seconds), pick 9:16, 1:1 or 16:9,
 //            optionally burn in captions from the lesson's caption file and open with a title card in the course's look.
-//            It is cut in this browser with ffmpeg.wasm (no PC and no paid service), saved to R2 under voice/clips/, and listed
+//            It is cut in this browser with ffmpeg.wasm (no PC and no paid service), saved to R2 under clips/, and listed
 //            with Download and Delete. It only reads the lesson video and its .json captions; it never changes them.
 // ffmpeg.wasm: the small JavaScript files are kept in app/vendor/ffmpeg/ (the app only allows its own scripts); the 32 MB
 // engine file is fetched once from jsDelivr by the ffmpeg worker, and the browser keeps it afterwards.
@@ -242,7 +242,7 @@
     async function saveClip(btn){
       const r = S.last; if (!r) return;
       btn.disabled = true; say('r69cMsg', 'Saving to your media storage…');
-      const key = 'voice/clips/' + S.course + '-' + r.v.id.replace(/\./g, '-') + '-' + Math.round(r.a) + 's-' + Date.now() + '.mp4';
+      const key = 'clips/' + S.course + '-' + r.v.id.replace(/\./g, '-') + '-' + Math.round(r.a) + 's-' + Date.now() + '.mp4';
       const up = await M.put(key, r.blob, 'video/mp4', { upsert:false });
       if (up.error) { btn.disabled = false; return say('r69cMsg', 'Couldn’t upload it: ' + up.error.message); }
       const x = await safe(db().from('social_clips').insert({ course:S.course, module_id:r.v.mod, lesson_id:r.v.id, lesson_title:r.v.title, r2_key:key, start_s:r.a, end_s:r.b, length_s:+(r.b - r.a).toFixed(2), ratio:S.ratio, captions:!!S.caps, title_card:!!S.titleCard, bytes:r.blob.size }));
