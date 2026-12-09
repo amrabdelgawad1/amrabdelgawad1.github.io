@@ -6394,9 +6394,64 @@
     'Not now':'ليس الآن', 'Publish on':'انشر في', 'Scheduled':'مجدول', 'Publishing now':'يُنشر الآن', 'Scheduled publish failed':'فشل النشر المجدول', 'Published on schedule':'نُشر في موعده',
     'Pick a date and time.':'اختر تاريخاً ووقتاً.', 'Pick a time at least 5 minutes from now.':'اختر وقتاً بعد 5 دقائق على الأقل من الآن.', 'Schedule cancelled. Your draft stays as it is.':'أُلغيت الجدولة. تبقى مسودتك كما هي.'
   });
+  Object.assign(L.AR, {
+    // Round 60: notices and alerts
+    'A banner shows inside the portal only. Nothing is emailed, texted or sent to the bell.':'اللافتة تظهر داخل البوابة فقط. لا يُرسل شيء بالبريد أو الرسائل أو الجرس.',
+    'Approved time off':'إجازة معتمدة',
+    'Automations and summaries':'الأتمتة والملخصات',
+    'Banner notices':'إشعارات اللافتة',
+    'Check now':'افحص الآن',
+    'Couldn’t check.':'تعذّر الفحص.',
+    'Couldn’t post the banner.':'تعذّر نشر اللافتة.',
+    'Dials dropped by at least (%)':'انخفضت المكالمات بنسبة لا تقل عن (%)',
+    'Every morning the portal compares each rep’s dials over the last 3 shifts with the 10 shifts before, and this month’s spending with the usual for the same day. A big move rings your bell. Only you get these.':'كل صباح تقارن البوابة مكالمات كل مندوب في آخر 3 ورديات بالورديات العشر قبلها، ومصروفات هذا الشهر بالمعتاد لنفس اليوم. أي تغيّر كبير يرن جرسك. أنت وحدك تصلك هذه التنبيهات.',
+    'Ignore reps who averaged fewer dials than this before':'تجاهل المندوبين الذين كان متوسط مكالماتهم أقل من هذا سابقاً',
+    'Important':'مهم',
+    'Info':'معلومة',
+    'Link inside the portal (optional)':'رابط داخل البوابة (اختياري)',
+    'New applicants':'متقدمون جدد',
+    'No banners yet.':'لا توجد لافتات بعد.',
+    'No shifts in the next 14 hours.':'لا ورديات في الـ14 ساعة القادمة.',
+    'Nobody is clocked in.':'لا أحد مسجّل دخول.',
+    'Nothing is waiting for a decision.':'لا شيء ينتظر قراراً.',
+    'Nothing unusual right now.':'لا شيء غير معتاد الآن.',
+    'Nothing unusual so far.':'لا شيء غير معتاد حتى الآن.',
+    'Notice':'الإشعار',
+    'Off today':'في إجازة اليوم',
+    'Open the full briefing':'افتح الإحاطة كاملة',
+    'Post the banner':'انشر اللافتة',
+    'Recent alerts':'التنبيهات الأخيرة',
+    'Refresh':'تحديث',
+    'Reps only':'المندوبون فقط',
+    'Scheduled next':'الوردية التالية',
+    'Shift requests':'طلبات الورديات',
+    'Shift-start briefing':'إحاطة بداية الوردية',
+    'Showing now':'تظهر الآن',
+    'Shown across the top of every page':'تظهر أعلى كل صفحة',
+    'Spending rose by at least (%)':'ارتفع الإنفاق بنسبة لا تقل عن (%)',
+    'Style':'النمط',
+    'Swaps to approve':'تبديلات للموافقة',
+    'Tasks due or late':'مهام مستحقة أو متأخرة',
+    'The end date comes before the start date.':'تاريخ النهاية قبل تاريخ البداية.',
+    'The link must start with / (a page inside the portal).':'يجب أن يبدأ الرابط بـ / (صفحة داخل البوابة).',
+    'Time off requests':'طلبات الإجازة',
+    'Unread alerts':'تنبيهات غير مقروءة',
+    'Unusual change alerts':'تنبيهات التغيّر غير المعتاد',
+    'Urgent (cannot be closed)':'عاجل (لا يمكن إغلاقه)',
+    'Waiting for a decision':'في انتظار قرار',
+    'Warning':'تحذير',
+    'Who is on, who is next, what is due and what waits for you. It is only for you to read. Nothing here is sent to anyone.':'من يعمل الآن ومن التالي وما المستحق وما ينتظرك. للقراءة فقط، ولا يُرسل منها شيء لأحد.',
+    'new alert':'تنبيه جديد'
+  });
   if (L.TPL) Object.assign(L.TPL, {
     'Goes live {}':'يُنشر {}', 'Saved {}. Edits you make after that are not included; press Schedule again to include them.':'حُفظ {}. التعديلات بعد ذلك غير مشمولة؛ اضغط «جدول مرة أخرى» لتضمينها.',
     '{} (your time)':'{} (بتوقيتك)', 'Scheduled for {}. It goes live within 10 minutes of that time and your bell rings.':'مجدول في {}. يُنشر خلال 10 دقائق من هذا الوقت ويرن جرسك.',
     'Not scheduled: {}':'لم تتم الجدولة: {}', 'Not cancelled: {}':'لم يُلغَ: {}', 'Schedule: {}':'الجدولة: {}'
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    'Checked {} (your time).':'تم الفحص {} (بتوقيتك).',
+    'Plus {} more in':'وهناك {} أخرى في',
+    '{} kinds':'{} أنواع',
+    '{} sent to your bell.':'{} أُرسل إلى جرسك.'
   });
 })();

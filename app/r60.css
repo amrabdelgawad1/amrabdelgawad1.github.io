@@ -1,0 +1,7 @@
+/* Round 60: notices and alerts (banners and bell groups are in portal.css) */
+.r60-brief .p-btn{ margin:10px 16px 14px; }
+.r60-blist{ list-style:none; margin:12px 0 0; padding:0; display:grid; gap:8px; }
+.r60-blist li{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 12px; border:1px solid var(--p-line); border-radius:10px; }
+.r60-blist li > span:first-child{ flex:1 1 220px; display:grid; gap:2px; overflow-wrap:anywhere; }
+.r60-blist small, .r60-sub{ display:block; color:var(--p-muted); font-size:12.5px; }
+.r60-chk{ display:flex; align-items:center; gap:8px; min-height:var(--p-tap); }

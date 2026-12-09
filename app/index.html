@@ -19,7 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/portal.css?v=14">
+<link rel="stylesheet" href="/portal.css?v=15">
+<link rel="stylesheet" href="r60.css?v=1">
 <link rel="stylesheet" href="/portal-ui.css?v=1">
 <link rel="stylesheet" href="app.css?v=45" />
 <link rel="stylesheet" href="voice-studio.css?v=14" />
@@ -392,6 +393,8 @@
     <a class="mi" href="#requests" data-sec="requests"><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>Missed-shift requests<span class="cnt due" id="reqCnt" hidden></span></a>
     <a class="mi" href="#people" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.2"/><path d="M4 19c.8-3.2 3.2-5 6-5s4.9 1.6 5.7 4"/><path d="M18 8v6M15 11h6"/></svg>Invite and access</a>
     <a class="mi" href="#announcements" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>Announcements</a>
+    <a class="mi" href="#briefing" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/></svg>Shift-start briefing</a>
+    <a class="mi" href="#unusual" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/></svg>Unusual change alerts</a>
     <a class="mi" href="#sendmail" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/><path d="M15 15l3 1.5-3 1.5"/></svg>Send an email</a>
     <a class="mi" href="#schedule" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Schedule</a>
     <a class="mi" href="#coaching" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 3.5z"/><path d="M9 9.5h6"/></svg>Coaching</a>
@@ -499,10 +502,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="../tracker/config.js?v=4"></script>
 <script src="../ask.js?v=5"></script>
-<script src="/portal-shell.js?v=17"></script>
+<script src="/portal-shell.js?v=18"></script>
 <script src="/portal-ui.js?v=2"></script>
 <script src="app.js?v=87"></script>
-<script src="portal-home.js?v=36"></script>
+<script src="portal-home.js?v=37"></script>
 <script src="people.js?v=13"></script>
 <script src="tool-files.js?v=3"></script>
 <script src="logs.js?v=8"></script>
@@ -562,6 +565,7 @@
 <script src="r57-clients.js?v=1"></script>
 <script src="r58-cash.js?v=1"></script>
 <script src="r69-match.js?v=1"></script>
+<script src="r60-alerts.js?v=1"></script>
 <script src="r51-coaching.js?v=3"></script>
 <script src="/lesson-fold.js?v=1"></script>
 <script src="/course-ix.js?v=1"></script>
@@ -573,7 +577,7 @@
 <script src="r69-schedule.js?v=2"></script>
 <script src="r38-auto.js?v=1"></script>
 <script src="r39-home.js?v=2"></script>
-<script src="ar-more.js?v=70"></script>
+<script src="ar-more.js?v=71"></script>
 <script src="r23-ar.js?v=2"></script>
 <script src="signin.js?v=1"></script>
 </body>
