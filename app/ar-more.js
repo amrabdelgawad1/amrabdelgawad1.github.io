@@ -6318,4 +6318,44 @@
     "Own {} · Team {} · Other {}":"خاص {} · فريق {} · أخرى {}",
     "after {} in expenses":"بعد {} مصروفات"
   });
+  // Round 69 (O9, Dec 8 2026): rep matching
+  if (L.AR) Object.assign(L.AR, {
+    "A new client":"عميل جديد",
+    "Add a niche to this client to rank reps by experience too.":"أضف مجالًا لهذا العميل لترتيب المندوبين حسب الخبرة أيضًا.",
+    "Already on this client":"يعمل بالفعل لدى هذا العميل",
+    "Attendance":"الحضور",
+    "Call scores":"تقييمات المكالمات",
+    "Client (optional)":"العميل (اختياري)",
+    "Every active rep is already on this client.":"كل المندوبين النشطين يعملون بالفعل لدى هذا العميل.",
+    "Find reps":"ابحث عن مندوبين",
+    "Free hours":"الساعات المتاحة",
+    "Hours a week they need":"الساعات المطلوبة أسبوعيًا",
+    "Match":"التوافق",
+    "Niche (what they do)":"المجال (ما يعملون فيه)",
+    "No active reps.":"لا يوجد مندوبون نشطون.",
+    "No niche given, so niche counts the same for everyone":"لم يُحدد مجال، لذا يُحسب المجال بالتساوي للجميع",
+    "No scheduled shifts in 30 days":"لا ورديات مجدولة خلال 30 يومًا",
+    "No scored calls in 90 days":"لا مكالمات مقيَّمة خلال 90 يومًا",
+    "Rep matching":"مطابقة المندوبين",
+    "See all":"عرض الكل",
+    "Suggested reps":"المندوبون المقترحون",
+    "Who fits":"من يناسب",
+    "no niche":"بلا مجال",
+    "Niche":"المجال",
+    "Why":"السبب",
+    "Working it out…":"جارٍ الحساب…",
+    "e.g. Land, Solar, Healthcare":"مثل: أراضٍ، طاقة شمسية، رعاية صحية",
+    "Suggests reps for a new client by niche, free hours, call scores and attendance. It only suggests; place a rep in Invite and access › Works for. Add skills in Person files and availability in Schedule to make it sharper.":"يقترح مندوبين لعميل جديد حسب المجال والساعات المتاحة وتقييمات المكالمات والحضور. هو اقتراح فقط؛ اربط المندوب من الدعوة والوصول › يعمل لدى. أضف المهارات في ملفات الأشخاص والتوفر في الجدول لنتائج أدق."
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    "About {} free hours a week (no availability set, 40 assumed)":"حوالي {} ساعة متاحة أسبوعيًا (لم يُحدد التوفر، افترضنا 40)",
+    "Attendance {} of 100":"الحضور {} من 100",
+    "Call score {} of 50":"تقييم المكالمات {} من 50",
+    "Has “{}” in their skills":"لديه «{}» في مهاراته",
+    "No {} experience on record":"لا خبرة مسجلة في {}",
+    "niche: {}":"المجال: {}",
+    "{} free hours a week":"{} ساعة متاحة أسبوعيًا",
+    "{} hours a week":"{} ساعة أسبوعيًا",
+    "{} hours on {} clients in the last 6 months":"{} ساعة مع عملاء {} في آخر 6 أشهر"
+  });
 })();
