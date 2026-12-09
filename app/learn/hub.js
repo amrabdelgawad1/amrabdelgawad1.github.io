@@ -33,6 +33,10 @@
 
   let db = null, uid = null, owner = false, asLearner = false;
   const open = {}, prog = {}, people = {};
+  // Round 66: add-ons (badges and streak, group deadlines, time left, ratings) plug in here; see app/learn/r66-hub.js
+  const HUB = window.LearnHub = Object.assign(window.LearnHub || {}, { COURSES, prog, open, get db(){ return db; }, get uid(){ return uid; }, get owner(){ return owner && !asLearner; },
+    canOpen:c => canOpen(c), redraw:() => draw() });
+  const hook = (name, ...a) => { try { return typeof HUB[name] === 'function' ? (HUB[name](...a) || '') : ''; } catch(e) { console.warn('hub ' + name, e); return ''; } };
 
   // ---------- progress, read the same way each course saves it ----------
   // Marketing and Psychology save to learn_progress; Acquisitions keeps its own tables (course_state).
@@ -167,6 +171,7 @@
         <span class="lh-sub">${esc(c.sub)}</span>
         <span class="lh-tags">${c.tags.map(t => `<span>${esc(t)}</span>`).join('')}</span>
         ${meta ? `<span class="lh-meta">${meta}</span>` : ''}
+        ${hook('cardExtra', c, ok, p)}
         ${ok && p ? `<span class="lh-prog" role="progressbar" aria-label="${esc(c.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="cp-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b></span>` : ''}
         ${ok ? `<span class="btn lh-go">${p && p.done ? 'Continue' : 'Open course'} ${arrowIc}</span>` : lockedFoot(c)}
         ${owner && !asLearner ? `<span class="lh-own">${people[c.id] ? `<b>${people[c.id]}</b> ${people[c.id] === 1 ? 'person has' : 'people have'} access` : 'No one else has access yet'}</span>` : ''}
@@ -218,7 +223,9 @@
         <p>${COURSES.length} courses · ${owner && !asLearner ? 'you can open all of them' : mine ? (mine === COURSES.length ? 'all open for you' : mine + ' open for you') : 'none open for you yet'}</p>
       </section>
       ${resumeHtml()}
+      ${hook('topHtml')}
       <section class="lh-grid" aria-label="Courses">${COURSES.map(card).join('')}</section>
+      ${hook('afterGridHtml')}
       ${pathHtml()}
       ${mine ? `<section aria-label="Daily review"><div class="lh-tools">
           <a class="lh-tool" href="/app/#daily"><span class="lh-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg></span>
@@ -271,7 +278,7 @@
       test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : [], open.own ? ['learn', 'own'] : [], open.hts ? ['learn', 'hts'] : []) } : null });
     draw();                                         // show the cards at once, then fill in progress
     loadReview();
-    await Promise.all([loadProgress(), owner ? loadOwner() : null, loadResume(), loadAsked()]).catch(() => {});
+    await Promise.all([loadProgress(), owner ? loadOwner() : null, loadResume(), loadAsked(), typeof HUB.load === 'function' ? Promise.resolve(HUB.load()).catch(e => console.warn('hub load', e)) : null]).catch(() => {});
     draw();
   }
   start();
