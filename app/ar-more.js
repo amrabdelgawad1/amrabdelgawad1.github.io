@@ -6454,4 +6454,44 @@
     '{} kinds':'{} أنواع',
     '{} sent to your bell.':'{} أُرسل إلى جرسك.'
   });
+  Object.assign(L.AR, {
+    // Round 61: channels, template center, crumbs, empty states
+    'A callback is a lead you promised to ring at a set time. Set one from My lists, and you get a bell 10 minutes before.':'الاتصال المؤجل هو عميل وعدتَ بالاتصال به في وقت محدد. حدّده من قوائمي ويرن الجرس قبلها بـ10 دقائق.',
+    'A channel with that name exists.':'توجد قناة بهذا الاسم.',
+    'Add each tool you pay for. You get a bell before it renews and can log the payment into Cash.':'أضف كل أداة تدفع ثمنها. يرن الجرس قبل التجديد ويمكنك تسجيل الدفعة في الكاش.',
+    'Alerts show here when dials or spending move a lot compared with usual.':'تظهر التنبيهات هنا عندما تتغير المكالمات أو الإنفاق كثيراً عن المعتاد.',
+    'Archive channel':'أرشفة القناة',
+    'Couldn’t archive it.':'تعذّرت الأرشفة.',
+    'Couldn’t copy. Select it and copy by hand.':'تعذّر النسخ. حدّده وانسخه يدوياً.',
+    'Couldn’t create it.':'تعذّر الإنشاء.',
+    'Couldn’t send the reply. Try again.':'تعذّر إرسال الرد. حاول مرة أخرى.',
+    'Create channel':'إنشاء القناة',
+    'Give the channel a name.':'أعطِ القناة اسماً.',
+    'Members':'الأعضاء',
+    'New channel':'قناة جديدة',
+    'News for the team goes here. Mark one must-read and everyone has to confirm it.':'أخبار الفريق هنا. اجعل أحدها «يجب قراءته» ليؤكد الجميع قراءته.',
+    'No messages in this channel yet. Start the conversation.':'لا رسائل في هذه القناة بعد. ابدأ المحادثة.',
+    'No replies yet.':'لا ردود بعد.',
+    'Only the members of this channel see it':'يراها أعضاء هذه القناة فقط',
+    'Open My lists':'افتح قوائمي',
+    'Open in Gmail':'افتح في جيميل',
+    'Pick a person, the whole team or a channel on the left and write the first message. Reply under a message to keep a thread together.':'اختر شخصاً أو الفريق كله أو قناة من اليسار واكتب أول رسالة. ردّ أسفل أي رسالة لتبقى المحادثة مجمّعة.',
+    'Save members':'حفظ الأعضاء',
+    'Subject copied.':'تم نسخ العنوان.',
+    'Thread':'محادثة فرعية',
+    'What it is for (optional)':'الغرض منها (اختياري)',
+    'Who is in it':'من فيها',
+    'You are here':'أنت هنا',
+    'Talk to Amr here, to the whole team, or in your channels. Reply under a message to keep a thread together.':'تحدّث مع عمرو هنا، أو مع الفريق كله، أو في قنواتك. ردّ أسفل أي رسالة لتبقى المحادثة مجمّعة.',
+    'Talk to each person here instead of WhatsApp. One conversation per person, the whole team, and channels for a topic. Reply under any message to keep a thread together.':'تحدّث مع كل شخص هنا بدل واتساب. محادثة لكل شخص، والفريق كله، وقنوات لكل موضوع. ردّ أسفل أي رسالة لتبقى المحادثة مجمّعة.',
+    'Tasks are what has to get done and by when. Add one in the box on the right, and give it a repeat if it comes back.':'المهام هي ما يجب إنجازه ومتى. أضف مهمة في المربع على اليمين وحدّد تكرارها إن كانت تعود.',
+    'Templates are texts and emails you reuse. Pick one, fill in the blanks, copy it. The opt-out wording is added for you.':'القوالب رسائل وبريد تعيد استخدامها. اختر قالباً واملأ الفراغات وانسخه. صياغة إلغاء الاشتراك تُضاف لك.',
+    'The handbook is how you work, written once. Each page shows who has read it.':'الدليل هو طريقة عملكم مكتوبة مرة واحدة. تُظهر كل صفحة من قرأها.',
+    'Your text and email center for sellers, buyers, agents and clients. Pick one, fill in the blanks, preview it, then copy it or open it in your mail app. Opt-out wording is always added for you.':'مركز الرسائل والبريد للبائعين والمشترين والوكلاء والعملاء. اختر قالباً واملأ الفراغات وعاينه ثم انسخه أو افتحه في تطبيق البريد. صياغة إلغاء الاشتراك تُضاف دائماً.'
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    'Members of #{}':'أعضاء #{}',
+    'A line telling them how to stop emails is always added at the end, and it can’t be taken out. About {}':'يُضاف دائماً في النهاية سطر يخبرهم كيف يوقفون البريد ولا يمكن حذفه. حوالي {}',
+    '{} words.':'{} كلمة.'
+  });
 })();

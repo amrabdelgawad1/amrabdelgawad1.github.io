@@ -174,7 +174,7 @@
   }
   V.templates = { title:'Templates', sec:'everyone', async open(el, ok){
     const owner = isOwner(), me = (T().user || {}).id;
-    const body = PX.page(el, 'Calls', 'Templates', 'Texts and emails for sellers, buyers and agents. Fill in the blanks, copy, send. Opt-out wording is added for you.');
+    const body = PX.page(el, 'Calls', 'Templates', 'Your text and email center for sellers, buyers, agents and clients. Pick one, fill in the blanks, preview it, then copy it or open it in your mail app. Opt-out wording is always added for you.');
     const S = { ch:'', aud:'', q:'', open:null, vals:{}, edit:null };
     try { const p = T().profile || {}; S.vals.my_name = (p.display_name || (T().me || {}).name || '').split(' ')[0]; S.vals.my_phone = p.phone || ''; } catch (e) {}
     let list = [];
@@ -202,8 +202,9 @@
         (keys.length ? '<div class="px-form r20-row">' + keys.map(k => f(LABEL[k] || k.replace(/_/g, ' '), '<input type="text" data-r20v="' + esc(k) + '" value="' + esc(S.vals[k] || '') + '" maxlength="120">')).join('') + '</div>' : '') +
         (t.channel === 'email' ? '<p class="r20-subj"><b>Subject:</b> <span id="r20tSubj">' + esc(out.subject) + '</span></p>' : '') +
         '<pre class="r20-pre" id="r20tOut">' + esc(out.body) + '</pre>' +
-        '<p class="p-hint">' + (t.channel === 'sms' ? len + ' characters' + (segs > 1 ? ' · sends as ' + segs + ' texts' : '') + '. “' + STOP_SMS + '” is always added.' : 'A line telling them how to stop emails is always added.') + (/\{[a-z_]+\}/.test(out.body + out.subject) ? ' <b>Fill in every blank before sending.</b>' : '') + '</p>' +
+        '<p class="p-hint">' + (t.channel === 'sms' ? len + ' characters' + (segs > 1 ? ' · sends as ' + segs + ' texts' : '') + '. “' + STOP_SMS + '” is always added.' : 'A line telling them how to stop emails is always added at the end, and it can’t be taken out. About ' + Math.max(1, Math.round(out.body.split(/\s+/).length)) + ' words.') + (/\{[a-z_]+\}/.test(out.body + out.subject) ? ' <b>Fill in every blank before sending.</b>' : '') + '</p>' +
         '<div class="acts"><button type="button" class="p-btn" id="r20tCopy">Copy</button>' +
+          (t.channel === 'email' ? '<button type="button" class="p-btn is-ghost" id="r61tSubj">Copy subject</button><a class="p-btn is-ghost" id="r61tGm" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent(out.subject) + '&body=' + encodeURIComponent(out.body) + '">Open in Gmail</a>' : '') +
           (t.channel === 'sms' ? '<a class="p-btn is-ghost" id="r20tSms" href="sms:?&body=' + encodeURIComponent(out.body) + '">Open in Messages</a>' : '<a class="p-btn is-ghost" id="r20tMail" href="mailto:?subject=' + encodeURIComponent(out.subject) + '&body=' + encodeURIComponent(out.body) + '">Open in email</a>') +
           (can ? '<button type="button" class="p-btn is-ghost" data-r20tedit="' + t.id + '">Edit</button><button type="button" class="p-btn is-ghost" data-r20tdel="' + t.id + '">Delete</button>' : '<button type="button" class="p-btn is-ghost" data-r20tcopy="' + t.id + '">Make my own copy</button>') + '</div>' +
         '<p class="p-hint" id="r20tMsg" role="status"></p>' +
@@ -222,7 +223,7 @@
     }
     await load();
     const refreshOut = () => { const t = list.find(x => x.id === S.open); if (!t) return; const o = finalText(t, S.vals); const p = $('r20tOut'); if (p) p.textContent = o.body; const s = $('r20tSubj'); if (s) s.textContent = o.subject;
-      const a = $('r20tSms'); if (a) a.href = 'sms:?&body=' + encodeURIComponent(o.body); const m = $('r20tMail'); if (m) m.href = 'mailto:?subject=' + encodeURIComponent(o.subject) + '&body=' + encodeURIComponent(o.body); };
+      const a = $('r20tSms'); if (a) a.href = 'sms:?&body=' + encodeURIComponent(o.body); const gm = $('r61tGm'); if (gm) gm.href = 'https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent(o.subject) + '&body=' + encodeURIComponent(o.body); const m = $('r20tMail'); if (m) m.href = 'mailto:?subject=' + encodeURIComponent(o.subject) + '&body=' + encodeURIComponent(o.body); };
     body.addEventListener('input', e => {
       if (e.target.dataset.r20v) { S.vals[e.target.dataset.r20v] = e.target.value; refreshOut(); return; }
       if (e.target.id === 'r20tQ') { S.q = e.target.value.trim().toLowerCase(); const p = e.target.selectionStart; draw(); const q = $('r20tQ'); q.focus(); q.setSelectionRange(p, p); }
@@ -237,7 +238,8 @@
       const dl = e.target.closest('[data-r20tdel]');
       if (dl && window.PortalUI && PortalUI.del) { PortalUI.del(dl, { text:'Template deleted.', label:'Delete', rows:[dl.closest('.p-card')], run:() => safe(db().from('outreach_templates').delete().eq('id', +dl.dataset.r20tdel)), after:() => { S.open = null; load(); } }); return; }
       if (dl) { if (dl.dataset.sure !== '1') { dl.dataset.sure = '1'; dl.textContent = 'Sure?'; return; } const x = await safe(db().from('outreach_templates').delete().eq('id', +dl.dataset.r20tdel)); if (!x.error) { S.open = null; load(); } return; }
-      if (e.target.id === 'r20tCopy' || e.target.id === 'r20tSms' || e.target.id === 'r20tMail') {
+      if (e.target.id === 'r61tSubj') { const t0 = list.find(x => x.id === S.open); if (t0) { try { await navigator.clipboard.writeText(finalText(t0, S.vals).subject); say('r20tMsg', 'Subject copied.'); } catch (er) { say('r20tMsg', 'Couldn’t copy. Select it and copy by hand.'); } } return; }
+      if (e.target.id === 'r20tCopy' || e.target.id === 'r20tSms' || e.target.id === 'r20tMail' || e.target.id === 'r61tGm') {
         const t = list.find(x => x.id === S.open); if (!t) return;
         const o = finalText(t, S.vals);
         if (/\{[a-z_]+\}/.test(o.body + o.subject) && e.target.id === 'r20tCopy') say('r20tMsg', 'Some blanks are still empty. Fill them in first, or edit after pasting.');
