@@ -6847,3 +6847,11 @@
   Object.keys(ar).forEach(k => { if (!(k in L.AR)) L.AR[k] = ar[k]; });
   if (L.TPL) Object.keys(tpl).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = tpl[k]; });
 })();
+
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.TPL) return;
+  const tpl = {"Turn on {} for {}?": "تشغيل {} لـ {}؟", "Turn off {} for {}?": "إيقاف {} لـ {}؟", "Turned on {} for {}.": "تم تشغيل {} لـ {}.", "Turned off {} for {}.": "تم إيقاف {} لـ {}."};
+  Object.keys(tpl).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = tpl[k]; });
+})();
