@@ -1,0 +1,11 @@
+/* Plan Round 57: client targets, feedback, payroll vs revenue */
+#pView .r57-hit{ color:var(--p-ok); }
+#pView .r57-miss{ color:var(--p-no); }
+#pView .r57-chart{ width:100%; height:auto; max-height:260px; display:block; margin:4px 0 6px; }
+#pView .r57-chart text{ font:11px var(--p-body, Inter, sans-serif); fill:var(--p-muted); }
+#pView .r57-chart .r57-ax{ stroke:var(--p-line); }
+#pView .r57-b1, #pView .r57-k1{ fill:var(--p-line2); background:var(--p-line2); }
+#pView .r57-b2, #pView .r57-k2{ fill:var(--p-ok); background:var(--p-ok); }
+#pView .r57-b3, #pView .r57-k3{ fill:var(--p-accent); background:var(--p-accent); }
+#pView .r57-key{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:0 0 12px; font-size:13px; color:var(--p-muted); }
+#pView .r57-key span{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:-8px; }

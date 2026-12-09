@@ -69,6 +69,22 @@
     $('cShifts').innerHTML = data.shifts.length ? table(S, data.shifts.map(r => tr([esc(fday(r.day)), esc(r.rep), esc(r.start ? clock(r.start) + (r.end ? ' to ' + clock(r.end) : '') : '–'), hrs(r.hours), num(r.dials), num(r.conversations), num(r.appointments), num(r.offers)], S))) : empty('No shifts in these dates.');
   }
 
+  // ---------- weekly targets (Round 57, O7): only when Amr chose to show them; hours and numbers only ----------
+  async function loadTargets(){
+    const { data, error } = await db.rpc('client_targets_mine', { p_weeks:4 });
+    if (error || !data || !data.targets) { $('cTargetsBox').hidden = true; return; }
+    const t = data.targets, team = t.per === 'team';
+    const K = [['weekly_hours', 'hours', 'Hours', hrs], ['weekly_dials', 'dials', 'Dials', num], ['weekly_conversations', 'conversations', 'Conversations', num], ['weekly_appointments', 'appointments', 'Appointments', num], ['weekly_offers', 'offers', 'Offers', num]].filter(k => t[k[0]] != null);
+    const rows = {};
+    (data.weeks || []).forEach(w => { const key = w.week + (team ? '' : '|' + w.rep); const r = rows[key] = rows[key] || { week:w.week, rep:team ? L('Whole team') : w.rep, hours:0, dials:0, conversations:0, appointments:0, offers:0 }; K.forEach(k => r[k[1]] += Number(w[k[1]] || 0)); });
+    const list = Object.values(rows).sort((a, b) => a.week < b.week ? 1 : a.week > b.week ? -1 : String(a.rep).localeCompare(b.rep));
+    const cell = (got, want, fmt) => '<span class="' + (got >= want ? 'hit' : 'miss') + '">' + fmt(got) + '</span><span class="of">' + esc(L('of')) + ' ' + fmt(want) + '</span>';
+    const H = ['Week', 'Rep', ...K.map(k => k[2])];
+    $('cTargetsTxt').textContent = L(team ? 'The weekly numbers you agreed for the whole team. Weeks start on Monday.' : 'The weekly numbers you agreed for each rep. Weeks start on Monday.');
+    $('cTargets').innerHTML = list.length ? table(H, list.map(r => tr([esc(L('Week of') + ' ' + fday(r.week, { month:'short', day:'numeric' })), esc(r.rep), ...K.map(k => cell(r[k[1]], +t[k[0]], k[3]))], H))) : empty('No shifts in the last 4 weeks.');
+    $('cTargetsBox').hidden = false;
+  }
+
   // ---------- calls ----------
   async function loadCalls(){
     loaded.calls = true; $('cCalls').innerHTML = '<p class="muted">Loading…</p>';
@@ -129,7 +145,7 @@
     document.title = me.company + ' · Client portal';
     $('cApp').hidden = false;
     db.rpc('client_seen').then(() => {}, () => {});
-    loadNumbers();
+    loadNumbers(); loadTargets();
     const h = location.hash.slice(1); show(['numbers', 'calls', 'invoices'].includes(h) ? h : 'numbers');
   })();
   db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.replace('/app/'); });
