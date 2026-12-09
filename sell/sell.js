@@ -46,6 +46,7 @@
     });
     $('sGo').disabled = false; $('sGo').textContent = 'Send my details';
     if (error) return say(error.code === '22023' ? error.message : 'Something went wrong sending this. Please try again in a minute.');
+    if (window.pvSignup) window.pvSignup('seller');
     $('sForm').hidden = true; $('sDone').hidden = false; $('sDone').focus();
   });
 
