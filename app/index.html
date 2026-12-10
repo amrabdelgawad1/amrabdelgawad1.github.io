@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="r61.css?v=2">
 <link rel="stylesheet" href="r62.css?v=4">
 <link rel="stylesheet" href="/portal-ui.css?v=1">
-<link rel="stylesheet" href="app.css?v=45" />
+<link rel="stylesheet" href="app.css?v=46" />
 <link rel="stylesheet" href="voice-studio.css?v=14" />
 <link rel="stylesheet" href="../ask.css?v=3">
 <link rel="stylesheet" href="../hub.css?v=8">
@@ -164,11 +164,11 @@
   <!-- the app -->
   <div id="vApp" hidden>
     <header class="p-top app-bar">
-      <button class="burger" id="burger" aria-label="Open menu" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="dot" id="burgerDot" hidden></span></button>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="dot" id="burgerDot" hidden></span></button>
       <h1 id="title">Tracker</h1>
       <button type="button" class="me" id="me" aria-haspopup="menu" aria-expanded="false" aria-label="Your account: profile, settings, sign out">?</button>
     </header>
-    <div class="notice" id="notice" hidden></div>
+    <div class="notice" id="notice" hidden role="status"></div>
 
     <!-- round 4: the Team home, Amr's Portal and Admin overview, Learner progress (portal-home.js) -->
     <main id="pView" class="p-page p-viewmain" hidden><div class="p-main" id="pViewBody"></div></main>
@@ -501,15 +501,15 @@
   </nav>
 
   <div class="update" id="updateBar" hidden role="status"><span>A new version of the app is ready.</span><button class="btn small" type="button" id="updateBtn">Update</button></div>
-  <div class="toast" id="toast"><span id="toastMsg"></span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span id="toastMsg"></span></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="../tracker/config.js?v=4"></script>
-<script src="../ask.js?v=5"></script>
+<script src="../ask.js?v=6"></script>
 <script src="/portal-shell.js?v=19"></script>
 <script src="/portal-ui.js?v=2"></script>
-<script src="app.js?v=87"></script>
+<script src="app.js?v=88"></script>
 <script src="portal-home.js?v=37"></script>
 <script src="people.js?v=14"></script>
 <script src="tool-files.js?v=3"></script>

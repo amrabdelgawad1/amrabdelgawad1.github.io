@@ -6,10 +6,10 @@
 // input.numbers: [{ key, label, value, required }] adds number boxes above the text; it then resolves { text, nums } instead of the text.
 // A required box keeps the dialog open until something is typed in it (0 counts); input.numbersError is the message shown.
 (function(){
-  let dlg, ttl, msg, inp, ta, lbl, err, okB, noB, nb, done = null, need = 0, needMsg = '', keep = null, numKeys = null, numNeed = [], numMsg = '';
+  let opener = null, dlg, ttl, msg, inp, ta, lbl, err, okB, noB, nb, done = null, need = 0, needMsg = '', keep = null, numKeys = null, numNeed = [], numMsg = '';
   function build(){
-    dlg = document.createElement('dialog'); dlg.className = 'ask';
-    dlg.innerHTML = '<form method="dialog" novalidate><h3 class="ask-t"></h3><p class="ask-m"></p><div class="ask-nums" hidden></div><label class="ask-l"><span></span><input class="ask-i" autocomplete="off"><textarea class="ask-i ask-ta" rows="5"></textarea></label>' +
+    dlg = document.createElement('dialog'); dlg.className = 'ask'; dlg.setAttribute('aria-labelledby', 'askT'); dlg.setAttribute('aria-describedby', 'askM');
+    dlg.innerHTML = '<form method="dialog" novalidate><h3 class="ask-t" id="askT"></h3><p class="ask-m" id="askM"></p><div class="ask-nums" hidden></div><label class="ask-l"><span></span><input class="ask-i" autocomplete="off"><textarea class="ask-i ask-ta" rows="5"></textarea></label>' +
       '<p class="ask-e" role="alert" hidden></p><div class="ask-b"><button type="button" class="ask-no"></button><button type="submit" class="ask-ok"></button></div></form>';
     document.body.appendChild(dlg);
     ttl = dlg.querySelector('.ask-t'); msg = dlg.querySelector('.ask-m'); lbl = dlg.querySelector('.ask-l'); err = dlg.querySelector('.ask-e');
@@ -18,7 +18,7 @@
     const field = () => ta.hidden ? inp : ta;
     const end = v => {
       if (v === null && keep) keep(field().value, nums()); // backed out: hand back what was typed so it isn't lost
-      const f = done; done = null; keep = null; if (dlg.open) dlg.close(); if (f) f(v);
+      const f = done; done = null; keep = null; if (dlg.open) dlg.close(); if (opener && opener.isConnected && typeof opener.focus === 'function') { try { opener.focus(); } catch (e) {} } opener = null; if (f) f(v);
     };
     dlg.querySelector('form').addEventListener('submit', e => {
       e.preventDefault();
@@ -46,7 +46,9 @@
     if (typeof o === 'string') o = { msg: o };
     if (!dlg) build();
     if (done) done(o.input ? null : false);
+    opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : opener;
     ttl.textContent = o.title || ''; ttl.hidden = !o.title;
+    if (o.title) dlg.setAttribute('aria-labelledby', 'askT'); else dlg.removeAttribute('aria-labelledby');
     msg.textContent = o.msg || ''; msg.hidden = !o.msg;
     lbl.hidden = !o.input; err.hidden = true;
     const multi = !!(o.input && o.input.multiline);

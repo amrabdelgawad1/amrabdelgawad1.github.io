@@ -757,6 +757,14 @@
 
   // ---------- menu ----------
   function closeMenu(){ document.body.classList.remove('menu-open'); }
+  // P17: the slide-in menu tells screen readers when it is open, moves focus into it, and gives focus back when it closes
+  let menuOpener = null;
+  new MutationObserver(() => {
+    const open = document.body.classList.contains('menu-open'), dr = $('drawer');
+    $('burger').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { menuOpener = document.activeElement; const first = dr && (dr.querySelector('.mi.on[href]') || dr.querySelector('.mi[href]')); if (first && window.innerWidth < 1100) first.focus(); }
+    else if (menuOpener) { if (dr && dr.contains(document.activeElement) && menuOpener.isConnected && menuOpener.offsetParent !== null) menuOpener.focus(); menuOpener = null; }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   $('burger').addEventListener('click', () => document.body.classList.add('menu-open'));
   $('shade').addEventListener('click', closeMenu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });

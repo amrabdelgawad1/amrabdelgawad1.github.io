@@ -444,6 +444,8 @@
     "{} {} (module {})",
     "[data-r56set] :focus",
     "r62-pt is-{}",
-    "p-card r62-matrix"
+    "p-card r62-matrix",
+    "SHA-1",
+    "Add-Padding"
   ]
 }
