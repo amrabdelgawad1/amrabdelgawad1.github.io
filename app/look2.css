@@ -106,3 +106,13 @@ html.look2 #pView .wk-send{ display:flex; gap:10px; align-items:flex-end; paddin
 html.look2 #pView .wk-send textarea{ flex:1; border-radius:10px; border:1px solid var(--p-line2); background:var(--p-card); }
 html.look2 #pView .wk-send .p-btn{ width:auto; height:auto; min-height:44px; padding:0 18px; border-radius:999px; }
 html.look2 #pView .r5-replies{ padding:6px 14px; }
+/* templates: options in a left column, top to bottom; the preview takes the wide column */
+@media (min-width:821px){
+  html.look2 #pView .px-body:has(> .r20-tgrid){ display:grid; grid-template-columns:320px minmax(0,1fr); column-gap:18px; align-items:start; }
+  html.look2 #pView .px-body:has(> .r20-tgrid) > .px-form{ grid-column:1; grid-row:1; display:grid; grid-template-columns:1fr; gap:10px; }
+  html.look2 #pView .px-body:has(> .r20-tgrid) > .r20-tgrid{ display:contents; }
+  html.look2 #pView .r20-tgrid > div:first-child{ grid-column:1; grid-row:2; }
+  html.look2 #pView .r20-tgrid > div:last-child{ grid-column:2; grid-row:1 / span 2; position:sticky; top:12px; }
+}
+html.look2 #pView .r20-titem{ min-height:52px; border-radius:10px; }
+html.look2 #pView .r20-titem b{ font:650 14px var(--p-body,inherit); }
