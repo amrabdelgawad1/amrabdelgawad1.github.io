@@ -257,7 +257,7 @@ a.p-cont:hover{ border-color:var(--p-accent); }
 .p-bell{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:var(--p-tap); height:var(--p-tap); padding:0; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); cursor:pointer; }
 .p-bell svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .p-bell[aria-expanded="true"]{ border-color:var(--p-accent); background:var(--p-accent-soft); color:var(--p-accent); }
-.p-badge{ position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:var(--p-accent-hi); color:#fff; font:800 11.5px/20px var(--p-body); text-align:center; box-shadow:0 0 0 2px var(--p-card); }
+.p-badge{ position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:var(--p-accent); color:#fff; font:800 11.5px/20px var(--p-body); text-align:center; box-shadow:0 0 0 2px var(--p-card); }
 .p-notes{ position:absolute; top:calc(100% + 8px); right:0; z-index:60; width:min(400px, calc(100vw - 16px)); max-height:calc(100vh - var(--p-top) - 24px); overflow:auto; background:var(--p-card); border:1px solid var(--p-line); border-radius:14px; box-shadow:var(--p-shadow); color:var(--p-ink); font:15px/1.4 var(--p-body); text-align:start; }
 .p-notes-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px 10px; border-bottom:1px solid var(--p-line); }
 .p-notes-foot{ display:grid; gap:6px; padding:10px 16px 14px; border-top:1px solid var(--p-line); font-size:13.5px; color:var(--p-ink2); }
