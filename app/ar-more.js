@@ -6855,3 +6855,9 @@
   const tpl = {"Turn on {} for {}?": "تشغيل {} لـ {}؟", "Turn off {} for {}?": "إيقاف {} لـ {}؟", "Turned on {} for {}.": "تم تشغيل {} لـ {}.", "Turned off {} for {}.": "تم إيقاف {} لـ {}.", "{} of {} this month": "{1} من {2} هذا الشهر", "{} recordings": "{} تسجيلات", "{} recording": "تسجيل واحد"};
   Object.keys(tpl).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = tpl[k]; });
 })();
+
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (L && L.AR && !('Handbook page' in L.AR)) L.AR['Handbook page'] = 'صفحة الدليل';
+})();
