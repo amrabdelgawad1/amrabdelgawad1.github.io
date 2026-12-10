@@ -89,3 +89,20 @@ html.look2 .p-empty{ color:var(--p-muted); }
 .r19-day li span:last-child{ color:var(--p-muted,#625D53); }
 html.look2 .r17-acts .p-btn{ padding:6px 12px; font-size:12.5px; position:relative; }
 html.look2 .r17-acts .p-btn::after{ content:""; position:absolute; inset:-8px -3px; }
+/* messages: Slack-like. Compact channel/DM list with square avatars, flat bubbles, small send pill */
+html.look2 #pView .wk-msg{ border-radius:12px; min-height:560px; }
+html.look2 #pView .wk-threads{ background:var(--p-soft); }
+html.look2 #pView .wk-thread{ padding:8px 14px; min-height:52px; gap:10px; border-bottom:0; }
+html.look2 #pView .wk-thread:hover{ background:rgb(0 0 0 / .04); }
+html.look2 #pView .wk-thread.on{ background:var(--p-card); box-shadow:inset 3px 0 0 var(--p-accent); }
+html.look2 #pView .wk-thread.on:dir(rtl){ box-shadow:inset -3px 0 0 var(--p-accent); }
+html.look2 #pView .wk-av{ width:34px; height:34px; border-radius:9px; font-size:11px; background:var(--p-dark); }
+html.look2 #pView .wk-th-txt b{ font:650 14px var(--p-body,inherit); }
+html.look2 #pView .wk-th-txt small{ font-size:12px; }
+html.look2 #pView .wk-chat-head{ background:var(--p-card); }
+html.look2 #pView .wk-bubble{ border-radius:10px; background:var(--p-soft); border-color:transparent; }
+html.look2 #pView .wk-bubble.is-me{ border-radius:10px; background:var(--p-accent-soft); color:var(--p-ink); border-color:transparent; }
+html.look2 #pView .wk-send{ display:flex; gap:10px; align-items:flex-end; padding:10px 14px; border-top:1px solid var(--p-line); }
+html.look2 #pView .wk-send textarea{ flex:1; border-radius:10px; border:1px solid var(--p-line2); background:var(--p-card); }
+html.look2 #pView .wk-send .p-btn{ width:auto; height:auto; min-height:44px; padding:0 18px; border-radius:999px; }
+html.look2 #pView .r5-replies{ padding:6px 14px; }
