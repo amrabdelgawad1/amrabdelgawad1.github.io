@@ -1,8 +1,11 @@
+// Round 62 P13 update (Dec 10 2026): the check now has seven named checks (row security off, no policy, public buckets, functions open to
+//   signed-out visitors, signed-out write access, owner sign-in strength, edge functions) plus two carried over, each pass / warning / fail
+//   with a plain sentence, compared to allowed lists in security_allowed. The last 12 runs are kept. A new fail sends one bell (kind security_check).
 // Round 62 (Sonnet part, second pass), Dec 9 2026 (Amr only).
 //   P13  Weekly security check on #status. The database looks at itself every Monday (cron talents-security-check) and
 //        saves what it finds: tables with row security off, owner-rights functions with no fixed search path and
 //        owner-rights views are red; anything newly open to people who are not signed in (a function, a table or a file
-//        bucket) since the last run is amber. The first run is the baseline. "Run it now" does the same check by hand.
+//        bucket) since the last run is amber. The first run is the baseline. "Run now" does the same check by hand.
 //        This is the database part of what Supabase's advisor looks at; sign-in settings can't be read from the database.
 //   P4   Grid on #people (Invite and access): every person against every area they can open, from the same database
 //        functions that decide access. Course and Voice Studio cells turn on or off after a confirm, through the same
@@ -40,22 +43,27 @@
     }
     const d = res.data, l = d.latest;
     if (!l) {
-      box.innerHTML = card('Security check', pill('Check', ''), '<p>No check has run yet. It runs every Monday at 3:00 (database time).</p><p><button type="button" class="p-btn" data-r62sec="run">Run it now</button></p>', 'r62Security');
+      box.innerHTML = card('Security check', pill('Check', ''), '<p>No check has run yet. It runs every Monday at 3:00 (database time).</p><p><button type="button" class="p-btn" data-r62sec="run">Run now</button></p>', 'r62Security');
     } else {
       const stale = Date.now() - new Date(l.at) > STALE_DAYS * 864e5;
       const f = l.findings || [];
       const head = '<p><b>' + esc(l.summary) + '</b></p><p class="p-muted"><small>Last run ' + esc(when(l.at)) + (l.manual ? ' (by hand)' : ' (weekly)') + '. ' +
         (stale ? 'That is more than a week ago, so the weekly run may have stopped. ' : '') + 'It runs every Monday at 3:00 (database time).</small></p>';
-      const finds = f.length ? f.map(x => '<div class="p-row"><span class="r6-dot is-' + (x.level === 'bad' ? 'bad' : 'warn') + '" aria-hidden="true"></span><span><b>' + esc(x.what) + '</b>' + list(x.items) + '</span></div>').join('') :
+      const CK = { ok:['Pass', 'ok'], warn:['Warning', ''], bad:['Fail', 'no'], skip:['Not checked', ''] };
+      const checks = l.checks || [];
+      const finds = checks.length ? checks.map(c => {
+        const k = CK[c.level] || CK.skip;
+        return '<div class="p-row r62-ck"><span class="r6-dot' + (c.level === 'skip' ? '' : ' is-' + (c.level === 'bad' ? 'bad' : c.level === 'warn' ? 'warn' : 'ok')) + '" aria-hidden="true"></span><span><b>' + esc(c.name) + '</b><br><small>' + esc(c.text) + '</small>' + ((c.items || []).length ? list(c.items) : '') + '</span>' + pill(k[0], k[1]) + '</div>';
+      }).join('') : f.length ? f.map(x => '<div class="p-row"><span class="r6-dot is-' + (x.level === 'bad' ? 'bad' : 'warn') + '" aria-hidden="true"></span><span><b>' + esc(x.what) + '</b>' + list(x.items) + '</span></div>').join('') :
         '<p>Nothing new is open to people who are not signed in, and nothing that should never exist was found.</p>';
       const seen = '<details class="r62-det"><summary>What is open to people who are not signed in</summary>' +
         '<p><b>' + plural((l.anon_functions || []).length, 'form function') + '</b> (public forms and pages, like the contact form and job applications)</p>' + list(l.anon_functions, 80) +
         '<p><b>' + plural((l.public_buckets || []).length, 'public file bucket') + '</b></p>' + list(l.public_buckets) +
         '<p><b>' + plural((l.anon_tables || []).length, 'table') + '</b> anyone can read</p>' + list(l.anon_tables) + '</details>';
-      const runs = (d.runs || []).length > 1 ? '<details class="r62-det"><summary>Earlier runs</summary>' + d.runs.map(r => '<div class="p-row"><span class="r6-dot is-' + r.level + '" aria-hidden="true"></span><span><b>' + esc(when(r.at)) + '</b><br><small>' + esc(r.summary) + '</small></span></div>').join('') + '</details>' : '';
+      const runs = (d.runs || []).length > 1 ? '<details class="r62-det"><summary>Earlier runs (last 12)</summary>' + d.runs.map(r => '<div class="p-row"><span class="r6-dot is-' + r.level + '" aria-hidden="true"></span><span><b>' + esc(when(r.at)) + '</b><br><small>' + esc(r.summary) + '</small></span></div>').join('') + '</details>' : '';
       const note = '<p class="p-muted"><small>This is the database part of what Supabase’s advisor looks at. Sign-in settings, like leaked-password protection, can’t be read from here, so check those in the Supabase dashboard.</small></p>';
       box.innerHTML = card('Security check', lv === 'ok' ? pill('All good', 'ok') : pill(LV[lv][0], LV[lv][1]),
-        head + finds + seen + runs + '<p><button type="button" class="p-btn" data-r62sec="run">Run it now</button> <span id="r62SecMsg" class="p-muted" role="status"></span></p>' + note, 'r62Security');
+        head + finds + seen + runs + '<p><button type="button" class="p-btn" data-r62sec="run">Run now</button> <span id="r62SecMsg" class="p-muted" role="status"></span></p>' + note, 'r62Security');
     }
     const b = box.querySelector('[data-r62sec="run"]');
     if (b) b.addEventListener('click', async () => {

@@ -6861,3 +6861,46 @@
   const L = window.AppLang;
   if (L && L.AR && !('Handbook page' in L.AR)) L.AR['Handbook page'] = 'صفحة الدليل';
 })();
+
+// Round 62 (P13 scheduled security checks): the Security card rows, pills and the allowed-list sentences saved by the database.
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {
+    "Run now": "شغّله الآن",
+    "Pass": "سليم",
+    "Warning": "تنبيه",
+    "Fail": "فشل",
+    "Not checked": "لم يُفحص",
+    "Earlier runs (last 12)": "الفحوصات السابقة (آخر 12)",
+    "Row security off": "أمان الصفوف متوقف",
+    "Tables with no policy": "جداول بلا سياسة",
+    "Public file buckets": "مجلدات الملفات العامة",
+    "Functions open to signed-out visitors": "دوال مفتوحة للزوار بلا تسجيل دخول",
+    "Signed-out write access": "صلاحية الكتابة بلا تسجيل دخول",
+    "Owner sign-in strength": "قوة تسجيل دخول المالك",
+    "Edge functions without a sign-in check": "دوال الحافة بلا فحص لتسجيل الدخول",
+    "Tables open to read": "جداول مفتوحة للقراءة",
+    "Owner-rights settings": "إعدادات صلاحيات المالك",
+    "Every table in the public area has row security on.": "كل جدول في المنطقة العامة أمان الصفوف فيه مفعّل.",
+    "Some tables in the public area have row security off, so anyone with the public key could read or change them.": "بعض الجداول في المنطقة العامة أمان الصفوف فيها متوقف، فيمكن لأي شخص يملك المفتاح العام قراءتها أو تغييرها.",
+    "No table has row security on without a policy, apart from the server-only ones on the allowed list.": "لا يوجد جدول أمان الصفوف فيه مفعّل بلا سياسة، عدا جداول الخادم فقط الموجودة في القائمة المسموحة.",
+    "Some tables have row security on but no policy, so nobody can use them through the app. If that is not on purpose, they need a policy.": "بعض الجداول أمان الصفوف فيها مفعّل لكن بلا سياسة، فلا يستطيع أحد استخدامها عبر التطبيق. إن لم يكن هذا مقصوداً فهي تحتاج سياسة.",
+    "Only the file buckets meant to be public are public.": "المجلدات العامة هي فقط التي يُراد لها أن تكون عامة.",
+    "A file bucket is public that is not on the allowed list, so anyone with a file link can open its files.": "يوجد مجلد ملفات عام وليس في القائمة المسموحة، فيمكن لأي شخص معه رابط ملف فتح ملفاته.",
+    "Every owner-rights function that signed-out visitors can call is on the allowed list.": "كل دالة بصلاحيات المالك يستطيع الزوار بلا تسجيل دخول استدعاءها موجودة في القائمة المسموحة.",
+    "A function that runs with owner rights can be called by signed-out visitors and is not on the allowed list.": "توجد دالة بصلاحيات المالك يستطيع الزوار بلا تسجيل دخول استدعاءها وليست في القائمة المسموحة.",
+    "Signed-out visitors cannot write to any table, and the upload rules open to them are all on the allowed list.": "لا يستطيع الزوار بلا تسجيل دخول الكتابة في أي جدول، وقواعد الرفع المفتوحة لهم كلها في القائمة المسموحة.",
+    "Signed-out visitors can write somewhere that is not on the allowed list.": "يستطيع الزوار بلا تسجيل دخول الكتابة في مكان ليس في القائمة المسموحة.",
+    "The owner account has an authenticator app turned on, which the portal requires for the owner pages.": "حساب المالك عليه تطبيق المصادقة مفعّل، وهو ما تشترطه البوابة لصفحات المالك.",
+    "The owner account has no authenticator app turned on, which the portal requires for the owner pages.": "حساب المالك ليس عليه تطبيق مصادقة مفعّل، وهو ما تشترطه البوابة لصفحات المالك.",
+    "Not checked. The owner account could not be found.": "لم يُفحص. تعذّر العثور على حساب المالك.",
+    "Not checked. Whether an edge function checks sign-in is a Supabase setting that the database cannot read, so it is compared by hand against the allowed list.": "لم يُفحص. كون دالة الحافة تفحص تسجيل الدخول إعداد في Supabase لا تستطيع قاعدة البيانات قراءته، لذا يُقارَن يدوياً بالقائمة المسموحة.",
+    "Only the tables on the allowed list can be read by signed-out visitors.": "الجداول التي يقرؤها الزوار بلا تسجيل دخول هي فقط التي في القائمة المسموحة.",
+    "A table can be read by signed-out visitors that is not on the allowed list.": "يوجد جدول يقرؤه الزوار بلا تسجيل دخول وليس في القائمة المسموحة.",
+    "Every owner-rights function has a fixed search path and every view runs with the caller's rights.": "كل دالة بصلاحيات المالك لها مسار بحث ثابت وكل عرض يعمل بصلاحيات من يستدعيه.",
+    "An owner-rights function has no fixed search path, or a view runs with its owner's rights.": "توجد دالة بصلاحيات المالك بلا مسار بحث ثابت، أو عرض يعمل بصلاحيات مالكه."
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
