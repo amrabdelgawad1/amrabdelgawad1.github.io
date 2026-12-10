@@ -123,6 +123,7 @@
     }
     window.addEventListener('hashchange', function(){ setTimeout(updateBar,40); });
     setTimeout(updateBar, 400);
+    var last=''; setInterval(function(){ var k=location.hash+'|'+((document.getElementById('title')||{}).textContent||''); if(k!==last){ last=k; updateBar(); } }, 700);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
