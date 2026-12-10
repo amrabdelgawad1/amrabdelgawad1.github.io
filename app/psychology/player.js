@@ -308,6 +308,11 @@ function renderItem(m, it) {
     var nb = document.createElement('div'), lv = document.getElementById('lvideo');
     if (lv) { lv.after(nb); window.PsyNarrate.mount(nb, { db: V.db, module: m, item: it }); }
   }
+  // Round 70: narration and video for the whole part, from its approved script (/course-narrate.js). Shown on the first section of each part.
+  if (it.type === 'section' && it.part && window.CourseNarrate && V && V.db && (m.items || []).filter(function (x) { return x.type === 'section' && x.part === it.part; })[0] === it) {
+    var cn = document.createElement('div'), lv2 = document.getElementById('lvideo'); cn.style.margin = '14px 0';
+    if (lv2) { lv2.after(cn); window.CourseNarrate.mount(cn, { db: V.db, course: 'psy', moduleId: m.id, partId: String(it.part), owner: OWNER && !asLearner, title: m.id + ' ' + it.part }); }
+  }
   // Round 29: questions under each section (E1), and the section saved as this person's place in the course (I16)
   if (!isQ && window.LessonQA && V && V.db) {
     var qa = document.createElement('div'); (app.querySelector('.cp-lesson') || app).appendChild(qa);
