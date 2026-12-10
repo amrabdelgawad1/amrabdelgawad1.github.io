@@ -1,4 +1,4 @@
-// Files that live in Cloudflare R2 (Nov 25, 2026): lesson videos and narration (course/content/<m>/videos|narration/...)
+// Files that live in Cloudflare R2 (Nov 25, 2026): lesson videos and narration (course/content/<m or dsp, psy, mkt>/videos|narration/..., Dec 2026)
 // and Voice Studio audio (voice/...). The amr-media Worker checks the signed-in person's Supabase token on every request.
 //   const M = AmrMedia(db);
 //   await M.url('course/content/m1/videos/1-1.mp4')    -> link for <video>/<audio>/<img>, or null if the file isn't there
@@ -22,7 +22,7 @@
     const auth = async () => ({ Authorization:'Bearer ' + await token() });
     return {
       base:BASE,
-      inR2:key => /^course\/content\/m\d+\/(videos|narration)\//.test(key) || /^voice\//.test(key),
+      inR2:key => /^course\/content\/(m\d+|dsp|psy|mkt)\/(videos|narration)\//.test(key) || /^voice\//.test(key),
       async url(key, check = true){
         const t = await token(); if (!t) return null;
         const u = BASE + enc(key) + '?t=' + encodeURIComponent(t);
