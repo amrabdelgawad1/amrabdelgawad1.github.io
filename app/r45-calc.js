@@ -185,7 +185,7 @@
           f('Estimate ($)', '<input type="number" inputmode="decimal" name="amount" step="any" min="0" value="' + esc(est.amount) + '">') +
         '</form><div id="r45Verdict">' + verdictHtml() + '</div></section>' +
         '<div class="px-tools r45-noprint"><label class="r17-check">Show ZIP <input type="text" name="zipfilter" inputmode="numeric" maxlength="5" value="' + esc(S.zip) + '" data-r45zip></label>' +
-          '<select data-r45trade>' + opt('all', 'All trades', S.trade === 'all') + trades.map(t => opt(t, t, S.trade === t)).join('') + '</select></div>' +
+          '<select data-r45trade aria-label="Trade">' + opt('all', 'All trades', S.trade === 'all') + trades.map(t => opt(t, t, S.trade === t)).join('') + '</select></div>' +
         (S.err ? '<p class="p-empty">' + esc(S.err) + '</p>' : '') +
         card('Summary by trade', S.zip && zipOk(S.zip) ? 'ZIP ' + S.zip : 'all ZIPs',
           sum.length ? table(['Trade', 'Bids', 'Lowest', 'Median', 'Highest'], sum.map(x => tr([esc(x.t), x.n, usd(x.lo), usd(x.med), usd(x.hi)]))) : empty('No bids yet. Add the first one above.')) +
