@@ -291,7 +291,7 @@
       return '<fieldset class="r52-q" data-i="' + i + '"><legend>Question ' + (i + 1) + '</legend>' +
         f('Kind', '<select data-k="kind">' + opt('knowledge', 'Knowledge', q.kind !== 'english') + opt('english', 'English', q.kind === 'english') + '</select>') +
         f('Question', '<input type="text" data-k="q" maxlength="300" value="' + esc(q.q || '') + '">', 'px-wide') +
-        [0, 1, 2, 3].map(j => '<label class="r52-opt"><input type="radio" name="r52a' + i + '" value="' + j + '"' + (q.a === j ? ' checked' : '') + ' aria-label="Answer ' + (j + 1) + ' is right"><input type="text" data-o="' + j + '" maxlength="200" value="' + esc((q.opts || [])[j] || '') + '" placeholder="Answer ' + (j + 1) + '"></label>').join('') +
+        [0, 1, 2, 3].map(j => '<label class="r52-opt"><input type="radio" name="r52a' + i + '" value="' + j + '"' + (q.a === j ? ' checked' : '') + ' aria-label="Answer ' + (j + 1) + ' is right"><input type="text" data-o="' + j + '" maxlength="200" value="' + esc((q.opts || [])[j] || '') + '" placeholder="Answer ' + (j + 1) + '" aria-label="Answer ' + (j + 1) + '"></label>').join('') +
         '<div class="wk-row px-wide"><small class="p-hint">Tick the right answer.</small><button type="button" class="p-btn is-ghost r34-no" data-r52qdel="' + i + '">Remove</button></div></fieldset>';
     }
     function read(){

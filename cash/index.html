@@ -273,6 +273,7 @@
   .toast{ position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px); opacity:0; pointer-events:none; background:var(--bg4); border:1px solid var(--border2); color:var(--text); padding:12px 18px; border-radius:999px; font-size:14px; transition:opacity .3s, transform .3s; z-index:100; display:flex; gap:12px; align-items:center; max-width:calc(100vw - 32px); }
   .toast.show{ opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
   .toast button{ background:none; border:0; color:var(--accent2); font:600 14px var(--font-body); cursor:pointer; }
+  .toast:not(.show) button{ visibility:hidden; }   /* P17: a faded-out toast must not keep an Undo button that Tab can reach */
 
   @media (max-width:1000px){
     .pay-grid{ grid-template-columns:repeat(3, 1fr); }
@@ -1251,8 +1252,8 @@
   <div class="slip-stage" id="tm-repStage" data-no-ar dir="ltr" lang="en"><div class="slip-fit" id="tm-repFit"><div class="rep-sheets" id="tm-repSheets"><div class="slip statement report" id="tm-rep"></div><div class="slip statement report invoice" id="tm-inv" hidden></div></div></div></div>
 </div>
 
-<div class="toast" id="tm-toast"><span id="tm-toastMsg"></span><button id="tm-undo">Undo</button></div>
-<div class="toast" id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
+<div class="toast" id="tm-toast" role="status" aria-live="polite"><span id="tm-toastMsg"></span><button id="tm-undo">Undo</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="../tracker/config.js?v=4"></script>
