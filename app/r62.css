@@ -28,20 +28,20 @@
 .as-banner span{ flex:1 1 200px; }
 .as-banner button{ min-height:var(--p-tap, 44px); padding:0 14px; border-radius:999px; border:1px solid currentColor; background:transparent; color:inherit; font:600 14px/1 var(--p-body, inherit); cursor:pointer; }
 /* Security check and Who can see what (r62-security.js) */
-#pView .r62-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
-#pView .r62-table{ border-collapse:collapse; min-width:100%; font:14px/1.35 var(--p-body, inherit); }
-#pView .r62-table th, #pView .r62-table td{ padding:8px 10px; border-bottom:1px solid rgba(128,128,128,.25); text-align:center; vertical-align:middle; }
-#pView .r62-table thead th{ font-weight:600; vertical-align:bottom; min-width:96px; }
-#pView .r62-table th:first-child, #pView .r62-table tbody th{ text-align:start; position:sticky; inset-inline-start:0; background:var(--p-card, #fff); min-width:120px; }
-#pView .r62-table small{ font-weight:400; opacity:.75; }
-#pView .r62-yes{ color:#1a7f37; font-weight:600; }
-#pView .r62-no{ opacity:.55; }
-#pView .r62-held{ color:#9a6700; font-weight:600; }
-#pView .r62-off{ opacity:.6; }
+:is(#pView, #pPeople) .r62-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+:is(#pView, #pPeople) .r62-table{ border-collapse:collapse; min-width:100%; font:14px/1.35 var(--p-body, inherit); }
+:is(#pView, #pPeople) .r62-table th, :is(#pView, #pPeople) .r62-table td{ padding:8px 10px; border-bottom:1px solid rgba(128,128,128,.25); text-align:center; vertical-align:middle; }
+:is(#pView, #pPeople) .r62-table thead th{ font-weight:600; vertical-align:bottom; min-width:96px; }
+:is(#pView, #pPeople) .r62-table th:first-child, :is(#pView, #pPeople) .r62-table tbody th{ text-align:start; position:sticky; inset-inline-start:0; background:var(--p-card, #fff); min-width:120px; }
+:is(#pView, #pPeople) .r62-table small{ font-weight:400; opacity:.75; }
+:is(#pView, #pPeople) .r62-yes{ color:#1a7f37; font-weight:600; }
+:is(#pView, #pPeople) .r62-no{ opacity:.8; }
+:is(#pView, #pPeople) .r62-held{ color:#9a6700; font-weight:600; }
+:is(#pView, #pPeople) .r62-off{ opacity:.8; }
 #pView #r62Security ul{ margin:4px 0 8px; padding-inline-start:20px; }
-#pView .r62-cell{ min-height:var(--p-tap, 44px); min-width:64px; padding:0 10px; border-radius:8px; border:1px solid rgba(128,128,128,.4); background:transparent; color:inherit; font:inherit; font-weight:600; cursor:pointer; }
-#pView .r62-cell:hover, #pView .r62-cell:focus-visible{ border-color:currentColor; }
-#pView .r62-matrix .r62-confirm{ margin:8px 0; }
+:is(#pView, #pPeople) .r62-cell{ min-height:var(--p-tap, 44px); min-width:64px; padding:0 10px; border-radius:8px; border:1px solid rgba(128,128,128,.4); background:transparent; color:inherit; font:inherit; font-weight:600; cursor:pointer; }
+:is(#pView, #pPeople) .r62-cell:hover, :is(#pView, #pPeople) .r62-cell:focus-visible{ border-color:currentColor; }
+:is(#pView, #pPeople) .r62-matrix .r62-confirm{ margin:8px 0; }
 
 /* Round 67 (I4): loading placeholders draw as grey bars that gently sweep. The words ("Loading…", "Checking…") stay in the
    page for screen readers; only their look changes. Paragraph placeholders only, so inline "Checking…" next to a label stays text. */
