@@ -118,3 +118,5 @@ html.look2 #pView .r20-titem{ min-height:52px; border-radius:10px; }
 html.look2 #pView .r20-titem b{ font:650 14px var(--p-body,inherit); }
 /* contrast: pills use the deeper accent so every mood passes 4.5:1 */
 html.look2 .p-pill{ color:var(--p-accent-deep); }
+/* responsive safety (both looks): a wide table inside a grid page must scroll in its own box, never stretch the page */
+.p-wrap > *, .pp > *{ min-width:0; }
