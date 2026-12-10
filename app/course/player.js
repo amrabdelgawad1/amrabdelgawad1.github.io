@@ -405,6 +405,11 @@
         link:BASE + '#/' + m.id + '/' + k, owner:owner && !asLearner, lang:PL });
     }
     if (window.LH_STUDY && m && /^\d+$/.test(k || '') && m.parts[+k - 1] && isOpen(m)) LH_STUDY.attach(main.querySelector('.cp-page') || main, m.id + '/' + k, C.access || 'mkt', PL, loc(m).t + ' · ' + loc(m).parts[+k - 1].t);
+    // Round 70: narration and video for this part, made from its approved script (course-narrate.js). Owner sends it to Voice Studio; everyone with access sees the live video.
+    if (window.CourseNarrate && /^(dsp|mkt)$/.test(C.access || 'mkt') && m && /^\d+$/.test(k || '') && m.parts[+k - 1] && db && isOpen(m)) {
+      const nb = document.createElement('div'); nb.style.margin = '18px 0'; (main.querySelector('.cp-wrap') || main).insertBefore(nb, (main.querySelector('.cp-wrap') || main).firstChild.nextSibling);
+      window.CourseNarrate.mount(nb, { db, course:C.access || 'mkt', moduleId:m.id, partId:((C.access || 'mkt') === 'dsp' ? 'l' : 'p') + k, owner:owner && !asLearner, title:m.n + '.' + k + ' ' + loc(m).parts[+k - 1].t });
+    }
     window.scrollTo(0, same ? y : 0); Pen.mount(pageKey());
     document.title = (m ? t('module', m.n) + ' · ' : '') + t('docTitle');
     if (jump) { const j = jump; jump = null; requestAnimationFrame(() => land(j)); }
