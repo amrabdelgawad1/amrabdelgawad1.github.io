@@ -60,3 +60,17 @@ html body #drawer p.sec[data-nav]{ cursor:pointer; }
 .l2-bar{ display:none !important; }
 .l2-all{ min-height:44px; padding:0 10px; background:transparent; color:#B9B3A6; font:600 11px var(--p-body,inherit); text-transform:none; }
 html body #drawer p.sec[data-nav]{ cursor:inherit; }
+/* phase 3a: shared portal pieces (hero, tiles, cards, pills, buttons). Every page that uses p-* classes picks this up. */
+html.look2 .p-hero{ box-shadow:none; border-radius:14px; }
+html.look2 .p-card, html.look2 .p-tile{ border-radius:12px; }
+html.look2 .p-tile{ display:flex; flex-direction:column; gap:2px; }
+html.look2 .p-tile b{ font:700 26px/1.1 var(--p-display,inherit); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+html.look2 .p-tile > span{ font:600 12px var(--p-body,inherit); color:var(--p-muted); }
+html.look2 .p-tile small{ color:var(--p-muted); }
+html.look2 .p-card-head h2{ font:700 17px var(--p-display,inherit); }
+html.look2 .p-pill{ font-weight:600; }
+/* small buttons: "mark as paid" style actions stay compact but keep a 44px tap area */
+html.look2 .p-btn{ border-radius:999px; font-weight:600; }
+html.look2 .p-btn.sm, html.look2 .p-btn.small, html.look2 [class*="paid"] .p-btn{ padding:6px 14px; font-size:12.5px; position:relative; }
+html.look2 .p-btn.sm::after, html.look2 .p-btn.small::after, html.look2 [class*="paid"] .p-btn::after{ content:""; position:absolute; inset:-8px -4px; }
+html.look2 .p-empty{ color:var(--p-muted); }
