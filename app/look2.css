@@ -1,0 +1,31 @@
+/* look2: the new portal look (Dec 2026), phase 1.
+   Everything here is scoped to html.look2, so removing that class (Settings > Look > Classic) restores the old look exactly.
+   Backup of the old look: git branch/tag look-classic-2026-12-11.
+   Rules: flat warm surfaces, no grids, no glows, no shadows stacks. Moods are swapped with html[data-mood]. */
+html.look2{
+  --p-paper:#F4F1EA; --p-card:#FBFAF6; --p-soft:#EDE9DF;
+  --p-ink:#1A1713; --p-ink2:#3F3A31; --p-muted:#665F53;
+  --p-line:#E0DBCF; --p-line2:#CFC9BA;
+  --p-accent:#C2410C; --p-accent-hi:#F2753D; --p-accent-soft:#F8E6DA; --p-accent-deep:#9A3412; --p-on-accent:#FFFFFF;
+  --p-dark:#1B1814; --p-dark2:#26221C; --p-dark-line:#322E26;
+  --p-shadow:none;
+  --bg:var(--p-paper); --panel:var(--p-card); --sunk:var(--p-soft); --border:var(--p-line); --border2:var(--p-line2);
+  --text:var(--p-ink); --light:var(--p-ink2); --muted:var(--p-muted); --accent:var(--p-accent); --accent2:var(--p-accent-deep);
+  --accent-dim:var(--p-accent-soft);
+}
+html.look2[data-mood="forest"]{ --p-paper:#EEF1EA; --p-card:#F8FAF5; --p-soft:#E3E8DD; --p-line:#D5DCCD; --p-line2:#C4CDBA; --p-accent:#2F6B4F; --p-accent-hi:#5FA883; --p-accent-soft:#DDEBE3; --p-accent-deep:#1F4D38; --p-dark:#16201B; --p-dark2:#1F2C25; --p-dark-line:#2A3A31; }
+html.look2[data-mood="sand"]{ --p-paper:#F3EEE3; --p-card:#FBF8F1; --p-soft:#EAE3D2; --p-line:#DDD4BF; --p-line2:#CBC0A5; --p-accent:#0F766E; --p-accent-hi:#34B3A8; --p-accent-soft:#D9EEEA; --p-accent-deep:#0B5650; --p-dark:#1C1A14; --p-dark2:#27241B; --p-dark-line:#35311F; }
+html.look2[data-mood="berry"]{ --p-paper:#F6EFF1; --p-card:#FCF8F9; --p-soft:#EEE2E6; --p-line:#E4D3D9; --p-line2:#D3BCC5; --p-accent:#A21C5B; --p-accent-hi:#E04C93; --p-accent-soft:#F6DCE8; --p-accent-deep:#7D1446; --p-dark:#1D1318; --p-dark2:#291B22; --p-dark-line:#38252E; }
+/* flat surfaces: cards, panels and hero blocks lose gradients and glows */
+html.look2 .card, html.look2 .p-acard, html.look2 [class*="p-card"]{ box-shadow:none; }
+html.look2 .card{ border-radius:12px; }
+html.look2 body, html.look2 .shell{ background-image:none; }
+html.look2 [class*="hero"], html.look2 [class*="band"]{ background-image:none; }
+html.look2 *::before, html.look2 *::after{ background-image:none; }
+/* nav: the active item is a flat tint with a thin accent edge */
+html.look2 body #drawer .mi.on{ background:var(--p-dark2); border-left-color:var(--p-accent-hi); }
+html.look2 .p-looksw{ display:flex; gap:6px; flex-wrap:wrap; padding:10px 20px 16px; align-items:center; }
+html.look2 .p-looksw b{ flex-basis:100%; font:600 11px/1 var(--p-mono); letter-spacing:.04em; color:var(--p-on-dark3,#8E887B); text-transform:lowercase; }
+.p-looksw button{ min-height:44px; min-width:44px; border-radius:999px; border:1px solid #3a352c; background:transparent; color:#E6E7EA; font:600 12px var(--p-body,inherit); padding:0 12px; }
+.p-looksw button[aria-pressed="true"]{ background:var(--p-accent,#C2410C); border-color:transparent; color:#fff; }
+.p-looksw i{ width:14px; height:14px; border-radius:50%; display:inline-block; vertical-align:-2px; margin-right:6px; }
