@@ -56,3 +56,7 @@ html.look2 .p-looksw b{ flex-basis:100%; font:600 11px/1 var(--p-mono); letter-s
 .l2-crumb [aria-current]{ font-weight:700; }
 .l2-sbtn{ display:block; width:calc(100% - 40px); margin:6px 20px 10px; min-height:44px; padding:0 14px; border-radius:10px; border:1px solid #3a352c; background:transparent; color:#B9B3A6; text-align:left; font:500 13px var(--p-body,inherit); }
 html body #drawer p.sec[data-nav]{ cursor:pointer; }
+
+.l2-bar{ display:none !important; }
+.l2-all{ min-height:44px; padding:0 10px; background:transparent; color:#B9B3A6; font:600 11px var(--p-body,inherit); text-transform:none; }
+html body #drawer p.sec[data-nav]{ cursor:inherit; }
