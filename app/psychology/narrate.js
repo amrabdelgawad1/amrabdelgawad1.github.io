@@ -1,7 +1,7 @@
 // Owner only (Nov 2026): "Narrate in Arabic" under each Psychology section, and "Narrate this module in Arabic".
 // Sends the section's Arabic (فصحى) text, turned into a speakable script, to Voice Studio (voice_jobs). The worker
 // (Amr's PC or the Modal cloud) narrates it with his Arabic voice clip and saves
-// psy/narration/ar/<module>/<section>.mp3 and .json (Arabic captions and chapters) in the "course-content" bucket,
+// course/content/psy/narration/ar/<module>/<section>.mp3 and .json (Arabic captions and chapters) in Cloudflare R2 (before Dec 2026: the "course-content" bucket),
 // ready for the Psychology lesson videos. Nothing a learner sees changes, and the lesson text is only read.
 (function(){
   'use strict';
@@ -65,8 +65,10 @@
       if (!document.contains(box)) return;
       var j = by[it.id], play = '';
       if (j && j.status === 'done') {
-        var u = await db.storage.from('course-content').createSignedUrl('psy/narration/ar/' + m.id + '/' + it.id + '.mp3', 3600);
-        if (u.data) play = '<audio controls preload="none" src="' + esc(u.data.signedUrl) + '"></audio>';
+        // Dec 2026: narration lives in R2 (course/content/psy/narration/ar/...); older files are still in the Supabase bucket
+        var src = window.AmrMedia ? await window.AmrMedia(db).url('course/content/psy/narration/ar/' + m.id + '/' + it.id + '.mp3') : null;
+        if (!src) { var u = await db.storage.from('course-content').createSignedUrl('psy/narration/ar/' + m.id + '/' + it.id + '.mp3', 3600); src = u.data && u.data.signedUrl; }
+        if (src) play = '<audio controls preload="none" src="' + esc(src) + '"></audio>';
       }
       var done = sections.filter(function (x) { return by[x.id] && by[x.id].status === 'done'; }).length;
       var waiting = sections.filter(function (x) { return by[x.id] && /queued|running/.test(by[x.id].status); }).length;

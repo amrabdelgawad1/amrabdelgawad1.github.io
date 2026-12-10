@@ -14,10 +14,15 @@
   const AR = {"Play": "تشغيل", "Pause": "إيقاف مؤقت", "Back 10 seconds": "رجوع 10 ثوانٍ", "Forward 10 seconds": "تقديم 10 ثوانٍ", "Mute": "كتم الصوت", "Unmute": "تشغيل الصوت", "Volume": "مستوى الصوت", "Seek": "الانتقال في الفيديو", "Chapters": "الفصول", "Captions": "الترجمة", "Captions on": "الترجمة مفعّلة", "Captions off": "الترجمة متوقفة", "Off": "إيقاف", "Playback speed": "سرعة التشغيل", "Full screen": "ملء الشاشة", "Exit full screen": "الخروج من ملء الشاشة", "Lesson video": "فيديو الدرس", "Picking up at ": "نكمل من ", "Start over": "من البداية"};
 
   // One listing per module tells us which sections have a video, so sections without one cost a single request.
+  // Dec 2026: videos live in Cloudflare R2 (course/content/<folder>/...). Anything made before that is still in the
+  // Supabase bucket, so each module is listed in both and R2 wins when a file is in both places.
+  const R2 = 'course/content/';
   function listModule(db, folder){
     // A failed listing is not remembered, so one network blip doesn't hide a module's videos until reload.
-    if (!listCache[folder]) listCache[folder] = db.storage.from(BUCKET).list(folder, { limit:1000 })
-      .then(r => { if (r.error) throw r.error; return new Set((r.data || []).map(f => f.name)); })
+    if (!listCache[folder]) listCache[folder] = Promise.all([
+      (window.AmrMedia ? window.AmrMedia(db).list(R2 + folder + '/') : Promise.resolve([])).catch(() => []),
+      db.storage.from(BUCKET).list(folder, { limit:1000 }).then(r => { if (r.error) throw r.error; return r.data || []; })
+    ]).then(([a, b]) => { const s = new Set(b.map(f => f.name)); s.r2 = new Set(a.map(f => f.name)); a.forEach(f => s.add(f.name)); return s; })
       .catch(() => { delete listCache[folder]; return new Set(); });
     return listCache[folder];
   }
@@ -30,11 +35,20 @@
     const folder = O.course + '/videos/' + mod.id, path = folder + '/' + it.id + '.mp4', base = folder + '/' + it.id;
     const rpc = async (n, a) => { const { data, error } = await db.rpc(n, a); if (error) throw error; return data; };
     const toast = O.toast || (() => {});
+    let have = new Set();
     const videoUrl = async p => {
-      try { const { data, error } = await db.storage.from(BUCKET).createSignedUrl(p, 15 * 60); return error ? null : data.signedUrl; }
+      try {
+        if (have.r2 && have.r2.has(p.slice(p.lastIndexOf('/') + 1)) && window.AmrMedia) return await window.AmrMedia(db).url(R2 + p, !/\.mp4$/.test(p));
+        const { data, error } = await db.storage.from(BUCKET).createSignedUrl(p, 15 * 60); return error ? null : data.signedUrl;
+      }
       catch(e){ return null; }
     };
-    const have = await listModule(db, folder);
+    have = await listModule(db, folder);
+    // The Worker only lets the owner list R2 folders, so for a learner we ask for this section's file directly.
+    if (!have.has(it.id + '.mp4') && window.AmrMedia && await window.AmrMedia(db).url(R2 + path, true)) {
+      have = new Set(have); have.r2 = new Set(have.r2 || []);
+      ['.mp4', '.json', '.jpg'].forEach(e => { have.add(it.id + e); have.r2.add(it.id + e); });
+    }
     const url = have.has(it.id + '.mp4') ? await videoUrl(path) : null;
     let X = null, prog = null, posterUrl = null;
     if (url) {
@@ -54,9 +68,11 @@
         const st = $('vidState');
         inp.value = '';
         if (!/\.mp4$/i.test(f.name) || (f.type && f.type !== 'video/mp4')) { st.textContent = 'Use an MP4 video.'; return; }
-        if (f.size > 50 * 1024 * 1024) { st.textContent = 'That video is over 50 MB.'; return; }
+        if (f.size > 90 * 1024 * 1024) { st.textContent = 'That video is over 90 MB.'; return; }
         inp.disabled = true; st.textContent = 'Uploading…';
-        const { error } = await db.storage.from(BUCKET).upload(path, f, { upsert:true, contentType:'video/mp4' });
+        // Uploads go to R2 (not Supabase storage); the list is refreshed so the new file shows
+        const { error } = window.AmrMedia ? await window.AmrMedia(db).put(R2 + path, f, 'video/mp4') : await db.storage.from(BUCKET).upload(path, f, { upsert:true, contentType:'video/mp4' });
+        delete listCache[folder];
         inp.disabled = false;
         if (error) { if (document.contains(st)) st.textContent = 'The upload didn’t work. Check your connection and try again.'; return; }
         delete listCache[folder]; toast('Video uploaded');
