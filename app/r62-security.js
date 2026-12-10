@@ -1,4 +1,4 @@
-// Round 62 P13 update (Dec 10 2026): the check now has seven named checks (row security off, no policy, public buckets, functions open to
+// Round 62 P13 update (Dec 10 2026, Arabic labels on the summary and last-run line added Dec 10): the check now has seven named checks (row security off, no policy, public buckets, functions open to
 //   signed-out visitors, signed-out write access, owner sign-in strength, edge functions) plus two carried over, each pass / warning / fail
 //   with a plain sentence, compared to allowed lists in security_allowed. The last 12 runs are kept. A new fail sends one bell (kind security_check).
 // Round 62 (Sonnet part, second pass), Dec 9 2026 (Amr only).
@@ -37,18 +37,19 @@
   function draw(box, res, ok, body, el){
     if (!box) return;
     const lv = level(res);
+    const T = s => (window.AppLang && window.AppLang.t) ? window.AppLang.t(s) : s;
     if (!res || res.error || !res.data) {
       box.innerHTML = card('Security check', pill('Check', ''), '<p class="p-empty">Couldn’t read the security check. ' + esc(errText ? errText(res && res.error) : '') + '</p>', 'r62Security');
       return;
     }
     const d = res.data, l = d.latest;
     if (!l) {
-      box.innerHTML = card('Security check', pill('Check', ''), '<p>No check has run yet. It runs every Monday at 3:00 (database time).</p><p><button type="button" class="p-btn" data-r62sec="run">Run now</button></p>', 'r62Security');
+      box.innerHTML = card('Security check', pill('Check', ''), '<p>' + esc(T('No check has run yet.')) + ' ' + esc(T('It runs every Monday at 3:00 (database time).')) + '</p><p><button type="button" class="p-btn" data-r62sec="run">Run now</button></p>', 'r62Security');
     } else {
       const stale = Date.now() - new Date(l.at) > STALE_DAYS * 864e5;
       const f = l.findings || [];
-      const head = '<p><b>' + esc(l.summary) + '</b></p><p class="p-muted"><small>Last run ' + esc(when(l.at)) + (l.manual ? ' (by hand)' : ' (weekly)') + '. ' +
-        (stale ? 'That is more than a week ago, so the weekly run may have stopped. ' : '') + 'It runs every Monday at 3:00 (database time).</small></p>';
+      const head = '<p><b>' + esc(T(l.summary)) + '</b></p><p class="p-muted"><small>' + esc(T('Last run')) + ' ' + esc(when(l.at)) + ' ' + esc(T(l.manual ? '(by hand)' : '(weekly)')) + '. ' +
+        (stale ? esc(T('That is more than a week ago, so the weekly run may have stopped.')) + ' ' : '') + esc(T('It runs every Monday at 3:00 (database time).')) + '</small></p>';
       const CK = { ok:['Pass', 'ok'], warn:['Warning', ''], bad:['Fail', 'no'], skip:['Not checked', ''] };
       const checks = l.checks || [];
       const finds = checks.length ? checks.map(c => {
