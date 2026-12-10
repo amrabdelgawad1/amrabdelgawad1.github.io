@@ -6904,3 +6904,17 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+
+// Round 62 P13 (Dec 10 2026): Arabic for the Security card summary and last-run line (r62-security.js uses AppLang.t on these).
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'Last run':'آخر تشغيل',
+    '(by hand)':'(يدوياً)',
+    '(weekly)':'(أسبوعياً)',
+    'No check has run yet.':'لم يُجرَ أي فحص بعد.',
+    'It runs every Monday at 3:00 (database time).':'يعمل كل يوم اثنين الساعة 3:00 (توقيت قاعدة البيانات).',
+    'That is more than a week ago, so the weekly run may have stopped.':'مضى أكثر من أسبوع، لذا ربما توقف الفحص الأسبوعي.'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.RULES) L.RULES.push([/^(\d+) passed, (\d+) to look at, (\d+) failed, (\d+) not checked\.$/, (m, a, b, c, d) => 'نجح ' + a + ' · للمراجعة ' + b + ' · فشل ' + c + ' · لم يُفحص ' + d + '.']);
+})();
