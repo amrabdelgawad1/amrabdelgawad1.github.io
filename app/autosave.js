@@ -4,8 +4,8 @@
 // cleared when the form saves (its window closes or the page redraws after Save), or when you press Discard.
 // Pages need no changes: the list below names the fields by their ids. A new form can opt in with
 //   Autosave.attach(textarea, { label:'Proposal intro' })   and opt out with   data-no-autosave
-// NEVER saved: passwords, payment details, the Deal CRM and the private journal (both encrypted), and Handbook edits
-// (Round 63 is working on those pages). Drafts belong to the signed-in person, are dropped after 14 days, and stay on this device.
+// NEVER saved: passwords, payment details, and the Deal CRM and the private journal (both encrypted). Handbook page edits
+// are saved since Round 63 (only the page text; the title and order are short and quick to retype). Drafts belong to the signed-in person, are dropped after 14 days, and stay on this device.
 (function(){
   'use strict';
   const PREFIX = 'portal-draft:v1:', MAX_DRAFTS = 40, MAX_LEN = 60000, TTL = 14 * 864e5, DELAY = 700;
@@ -28,10 +28,11 @@
     ['#anBody, #coBody', 'Announcement'],
     ['#r20eB', 'Template'],
     ['textarea[data-tbody]', 'Text template'],
-    ['#ooWins, #ooWork, #ooAgreed', 'One-to-one notes']
+    ['#ooWins, #ooWork, #ooAgreed', 'One-to-one notes'],
+    ['#hbBody', 'Handbook page']
   ];
   const SEL = FIELDS.map(f => f[0]).join(',');
-  const NEVER_ROUTE = /^(journal|deal|deals|crm|cash|payroll|handbook|files)$/i;
+  const NEVER_ROUTE = /^(journal|deal|deals|crm|cash|payroll|files)$/i;
   const NEVER_FIELD = /pass|card|cvv|cvc|iban|routing|account|ssn|secret|token|journal|payment/i;
   const route = () => location.hash.replace(/^#/, '').split(/[?]/)[0].split('/')[0];
   const uid = () => { try { return ((window.PX && window.PX.T && window.PX.T().user) || {}).id || ''; } catch (e) { return ''; } };
