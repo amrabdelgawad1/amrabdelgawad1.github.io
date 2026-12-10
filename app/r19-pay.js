@@ -56,7 +56,7 @@
   V.payroll = { title:'Payroll', sec:'owner', async open(el, ok){
     const body = PX.page(el, 'Team', 'Payroll', 'Every other Friday: who is owed what for the pay cycle, approve it, mark each person paid, and make their payslip. This page prepares and tracks pay only; you send the money yourself.');
     // Opens on the current cycle: its pay day is the Friday it ends (earlier unpaid shifts carry into it)
-    const S = { from:cycleOf(today()), open:null, paying:null, fx:null, names:[] };
+    const S = { from:cycleOf(today()), open:null, paying:null, fx:null, names:[], view:'period' };
     [S.fx, S.names] = await Promise.all([latestFx(), people()]);
     let D = null;
     async function load(){
@@ -91,14 +91,32 @@
           tile(usd(paid), 'marked paid', run && run.paid_at ? 'all paid ' + day(run.paid_at) : '')
         ]) +
         (newer.length ? '<p class="p-card r19-warn">Owed since you approved: ' + newer.map(x => esc(x.name) + ' ' + usd(x.extra)).join(', ') + '. Reopen the run to add it, or it moves into the next cycle on its own.</p>' : '') +
-        card(run ? 'This run' : 'Who is owed what', run ? 'approved ' + esc(day(run.approved_at)) + ' ' + esc(fmtTime(run.approved_at)) : esc(cycleText(D.cycle_from)),
+        viewTabs() + (S.view === 'daily' ? dailyCard(rows) : '') +
+        (S.view === 'daily' ? '' : card(run ? 'This run' : 'Who is owed what', run ? 'approved ' + esc(day(run.approved_at)) + ' ' + esc(fmtTime(run.approved_at)) : esc(cycleText(D.cycle_from)),
           rows.length ? '<div class="p-tablewrap"><table class="p-table px-table r19-table"><thead><tr>' + ['Person', 'Hours', 'Pay', 'Bonuses', 'Commissions', 'Deductions', 'To pay', run ? 'Status' : '', ''].map(h => '<th scope="col">' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
-            rows.map(x => personRow(x, run)).join('') + '</tbody></table></div>' : empty('Nobody is owed anything for this cycle.')) +
+            rows.map(x => personRow(x, run)).join('') + '</tbody></table></div>' : empty('Nobody is owed anything for this cycle.'))) +
         (run ? '' : '<form class="px-form r20-row" id="r19ApForm" novalidate>' + f('Note on this run (optional)', '<input type="text" id="r19ApNote" maxlength="300" placeholder="e.g. Youssef asked for Monday">', 'px-wide') +
           '<div class="px-tools px-wide"><button type="submit" class="p-btn"' + (rows.length ? '' : ' disabled') + '>Approve this run</button><span class="p-hint" id="r19ApMsg" role="status">Approving saves exactly what each person is owed now. Nothing is paid or sent.</span></div></form>') +
         (run && run.status !== 'paid' && !lines.some(l => l.status === 'paid') ? '<div class="px-tools"><button type="button" class="p-btn is-ghost" id="r19Reopen">Reopen this run</button><span class="p-hint" id="r19RoMsg" role="status"></span></div>' : '') +
         adjCard() +
         card('Past runs', plural((D.runs || []).length, 'run'), (D.runs || []).length ? table(['Cycle', 'Pay day', 'People', 'Total', 'Paid', 'Status'], D.runs.map(r => tr(['<a href="#payroll" data-r19go="' + esc(r.cycle_from) + '">' + esc(cycleText(r.cycle_from)) + '</a>', esc(day(r.pay_day)), num(r.people), usd(r.total), usd(r.paid), r.status === 'paid' ? pill('All paid', 'ok') : pill('Approved', 'plain')]))) : empty('No runs approved yet.'));
+    }
+    function viewTabs(){
+      return '<div class="r19-views" role="group" aria-label="Payroll view"><button type="button" class="p-btn is-ghost" data-r19view="period" aria-pressed="' + (S.view === 'period') + '">End of period</button><button type="button" class="p-btn is-ghost" data-r19view="daily" aria-pressed="' + (S.view === 'daily') + '">Daily</button></div>';
+    }
+    // Daily view: one compact card per work day, built from the same shift lines, so nothing here changes what is owed
+    function dailyCard(rows){
+      const days = {};
+      rows.forEach(x => (x.items || []).filter(i => i.t === 'shift').forEach(i => {
+        const d = days[i.d] = days[i.d] || { d:i.d, people:{}, secs:0, amt:0 };
+        const q = d.people[x.name] = d.people[x.name] || { secs:0, amt:0 };
+        q.secs += +i.secs || 0; q.amt += +i.amt || 0; d.secs += +i.secs || 0; d.amt += +i.amt || 0;
+      }));
+      const list = Object.values(days).sort((a, b) => a.d < b.d ? 1 : -1);
+      if (!list.length) return card('Day by day', '', empty('No shifts to pay in this cycle yet.'));
+      return '<section class="p-card r19-daily"><div class="p-card-head"><h2>Day by day</h2><span>' + plural(list.length, 'work day') + '. Mark people paid in End of period.</span></div><div class="r19-days">' +
+        list.map(d => '<article class="r19-day"><header><b>' + esc(fmtDay(d.d, { weekday:'short', month:'short', day:'numeric' })) + '</b><span>' + hrs(d.secs / 3600) + ' · ' + usd(d.amt) + '</span></header><ul>' +
+          Object.keys(d.people).sort().map(n => '<li><span>' + esc(n) + '</span><span>' + hrs(d.people[n].secs / 3600) + ' · ' + usd(d.people[n].amt) + '</span></li>').join('') + '</ul></article>').join('') + '</div></section>';
     }
     function personRow(x, run){
       const name = x.name, key = x.person_key || x.k, items = x.items || [], openNow = S.open === key;
@@ -139,6 +157,7 @@
     body.addEventListener('change', e => { if (e.target.id === 'r19Cyc') { S.from = e.target.value; S.open = S.paying = null; load(); } });
     body.addEventListener('click', async e => {
       const go = e.target.closest('[data-r19go]'); if (go) { e.preventDefault(); S.from = go.dataset.r19go; S.open = S.paying = null; load(); window.scrollTo(0, 0); return; }
+      const vw = e.target.closest('[data-r19view]'); if (vw) { S.view = vw.dataset.r19view; draw(); return; }
       const det = e.target.closest('[data-r19det]'); if (det) { S.open = S.open === det.dataset.r19det ? null : det.dataset.r19det; draw(); return; }
       const sl = e.target.closest('[data-r19slip]'); if (sl) { openSlip(sl.dataset.r19slip, D.cycle_from); return; }
       const pay = e.target.closest('[data-r19pay]'); if (pay) { S.paying = +pay.dataset.r19pay; draw(); const fx = $('r19PayFx'); if (fx) fx.focus(); return; }
