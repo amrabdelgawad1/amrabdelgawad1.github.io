@@ -74,3 +74,18 @@ html.look2 .p-btn{ border-radius:999px; font-weight:600; }
 html.look2 .p-btn.sm, html.look2 .p-btn.small, html.look2 [class*="paid"] .p-btn{ padding:6px 14px; font-size:12.5px; position:relative; }
 html.look2 .p-btn.sm::after, html.look2 .p-btn.small::after, html.look2 [class*="paid"] .p-btn::after{ content:""; position:absolute; inset:-8px -4px; }
 html.look2 .p-empty{ color:var(--p-muted); }
+
+/* payroll: view tabs and the daily view */
+.r19-views{ display:flex; gap:8px; margin:6px 0 12px; }
+.r19-views .p-btn{ padding:6px 16px; font-size:13px; position:relative; }
+.r19-views .p-btn::after{ content:""; position:absolute; inset:-8px -2px; }
+.r19-views .p-btn[aria-pressed="true"]{ background:var(--p-ink,#16140F); color:var(--p-paper,#fff); border-color:transparent; }
+.r19-days{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; padding:4px 0 8px; }
+.r19-day{ border:1px solid var(--p-line,#e4e1d9); border-radius:10px; background:var(--p-paper,#f5f4f0); overflow:hidden; }
+.r19-day header{ display:flex; justify-content:space-between; gap:8px; padding:10px 12px; border-bottom:1px solid var(--p-line,#e4e1d9); font:600 13px var(--p-body,inherit); }
+.r19-day header span{ font-variant-numeric:tabular-nums; color:var(--p-muted,#625D53); }
+.r19-day ul{ list-style:none; margin:0; padding:4px 12px 8px; }
+.r19-day li{ display:flex; justify-content:space-between; gap:8px; padding:5px 0; font:500 13px var(--p-body,inherit); font-variant-numeric:tabular-nums; }
+.r19-day li span:last-child{ color:var(--p-muted,#625D53); }
+html.look2 .r17-acts .p-btn{ padding:6px 12px; font-size:12.5px; position:relative; }
+html.look2 .r17-acts .p-btn::after{ content:""; position:absolute; inset:-8px -3px; }
