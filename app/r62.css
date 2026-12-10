@@ -42,3 +42,17 @@
 #pView .r62-cell{ min-height:var(--p-tap, 44px); min-width:64px; padding:0 10px; border-radius:8px; border:1px solid rgba(128,128,128,.4); background:transparent; color:inherit; font:inherit; font-weight:600; cursor:pointer; }
 #pView .r62-cell:hover, #pView .r62-cell:focus-visible{ border-color:currentColor; }
 #pView .r62-matrix .r62-confirm{ margin:8px 0; }
+
+/* Round 67 (I4): loading placeholders draw as grey bars that gently sweep. The words ("Loading…", "Checking…") stay in the
+   page for screen readers; only their look changes. Paragraph placeholders only, so inline "Checking…" next to a label stays text. */
+p.p-loading{ position:relative; display:block; min-height:84px; margin:0; overflow:hidden; border-radius:10px; font-size:0; line-height:0; color:transparent; user-select:none;
+  background:
+    linear-gradient(rgba(120,110,95,.16), rgba(120,110,95,.16)) 0 6px / 92% 12px no-repeat,
+    linear-gradient(rgba(120,110,95,.16), rgba(120,110,95,.16)) 0 30px / 78% 12px no-repeat,
+    linear-gradient(rgba(120,110,95,.16), rgba(120,110,95,.16)) 0 54px / 58% 12px no-repeat; }
+[dir="rtl"] p.p-loading, html[dir="rtl"] p.p-loading{ background-position:100% 6px, 100% 30px, 100% 54px; }
+@media (prefers-reduced-motion: no-preference){
+  p.p-loading::after{ content:""; position:absolute; inset:0; transform:translateX(-100%); animation:r62sweep 1.4s ease-in-out infinite;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); }
+  @keyframes r62sweep{ to{ transform:translateX(100%); } }
+}
