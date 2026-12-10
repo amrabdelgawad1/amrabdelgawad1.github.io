@@ -179,6 +179,7 @@
     if (wantUn && !UN_OK.test(un)) { $('pwErr').textContent = 'Pick a username of 3 to 30 letters, numbers, dots or underscores, starting with a letter or number.'; return; }
     if (a.length < 8) { $('pwErr').textContent = 'Use at least 8 characters.'; return; }
     if (a !== b) { $('pwErr').textContent = 'The two passwords don’t match.'; return; }
+    if (window.pwnedPassword && await window.pwnedPassword(a)) { $('pwErr').textContent = 'That password has shown up in a data breach. Pick a different one.'; return; }
     $('pwBtn').setAttribute('aria-busy', 'true');
     if (wantUn) {
       const r = await db.rpc('set_my_username', { p_username: un });

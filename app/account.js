@@ -532,6 +532,7 @@
       const a = $('npw1').value, b = $('npw2').value, err = m => { $('npwErr').textContent = m; };
       if (a.length < 8) return err('Use at least 8 characters.');
       if (a !== b) return err('The two passwords don’t match.');
+      if (window.pwnedPassword && await window.pwnedPassword(a)) return err('That password has shown up in a data breach. Pick a different one.');
       const btn = f.querySelector('[type=submit]'); btn.setAttribute('aria-busy', 'true');
       const { error } = await db.auth.updateUser({ password: a });
       btn.removeAttribute('aria-busy');
