@@ -1,0 +1,11 @@
+/* Cash in the new portal look: same warm tokens and moods as /app/look2.css. Active only when the portal has html.look2. */
+html.look2{
+  --bg:#F4F1EA; --bg2:#FBFAF6; --bg3:#FBFAF6; --bg4:#FBFAF6; --sunk:#EDE9DF;
+  --border:#E0DBCF; --border2:#CFC9BA; --accent:#C2410C; --accent2:#9A3412; --accent-dim:rgba(194,65,12,.10);
+  --text:#1A1713; --muted:#665F53; --light:#3F3A31; --net-bg:#EAF3EC; --net-bd:#BCD8C3;
+}
+html.look2[data-mood="forest"]{ --bg:#EEF1EA; --bg2:#F8FAF5; --bg3:#F8FAF5; --bg4:#F8FAF5; --sunk:#E3E8DD; --border:#D5DCCD; --border2:#C4CDBA; --accent:#2F6B4F; --accent2:#1F4D38; --accent-dim:rgba(47,107,79,.12); }
+html.look2[data-mood="sand"]{ --bg:#F3EEE3; --bg2:#FBF8F1; --bg3:#FBF8F1; --bg4:#FBF8F1; --sunk:#EAE3D2; --border:#DDD4BF; --border2:#CBC0A5; --accent:#0F766E; --accent2:#0B5650; --accent-dim:rgba(15,118,110,.12); }
+html.look2[data-mood="berry"]{ --bg:#F6EFF1; --bg2:#FCF8F9; --bg3:#FCF8F9; --bg4:#FCF8F9; --sunk:#EEE2E6; --border:#E4D3D9; --border2:#D3BCC5; --accent:#A21C5B; --accent2:#7D1446; --accent-dim:rgba(162,28,91,.12); }
+html.look2 .t-card{ box-shadow:none; border-radius:12px; }
+html.look2 .money, html.look2 .stat{ border-radius:10px; }
