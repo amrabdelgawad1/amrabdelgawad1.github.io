@@ -419,7 +419,7 @@ html body :is(#pView, #pPeople) .p-btn{ color:var(--p-on-accent); }
 html body :is(#pView, #pPeople) .p-btn.is-ghost{ color:var(--p-ink); }
 html body :is(#pView, #pPeople) .p-btn.is-ghost:hover{ color:var(--p-accent); }
 html body #pPeople .p-btn.is-ghost{ color:var(--p-ink); }
-html body #pPeople .p-btn.is-danger{ color:var(--p-no); }
+html body :is(#pPeople, #pView) .p-btn.is-danger{ color:var(--p-no); }   /* P17: red buttons were white on white inside #pView (Offboarding "Close their sign-in") */
 html body header.app-bar h1#title.p-name{ font-family:var(--p-display) !important; font-weight:800; font-size:19px; letter-spacing:0; text-transform:none; color:var(--p-ink); }
 
 /* the drawer is now the dark sidebar (screen 5): groups People, Learning, Deals, Money, Site */
