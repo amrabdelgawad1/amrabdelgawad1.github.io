@@ -117,13 +117,11 @@
     });
     var d = document.getElementById('drawer');
     if(d){
-      d.addEventListener('click', function(e){ var s = e.target.closest && e.target.closest('p.sec'); if(s && s.getAttribute('data-nav')){ e.preventDefault(); openGroup(s.getAttribute('data-nav')); } });
+      var heads=d.querySelectorAll('p.sec[data-nav]');
+      for(var i=0;i<heads.length;i++){ (function(h){ if(h.querySelector('.l2-all')) return; var b=el('button','l2-all','See all'); b.type='button'; b.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); openGroup(h.getAttribute('data-nav')); }); h.appendChild(b); })(heads[i]); }
       var sb = el('button','l2-sbtn','Search pages  (Ctrl K)'); sb.type='button'; sb.addEventListener('click', openSearch);
       var h3 = d.querySelector('p.who'); if(h3 && h3.parentNode) h3.parentNode.insertBefore(sb, h3.nextSibling);
     }
-    window.addEventListener('hashchange', function(){ setTimeout(updateBar,40); });
-    setTimeout(updateBar, 400);
-    var last=''; setInterval(function(){ var k=location.hash+'|'+((document.getElementById('title')||{}).textContent||''); if(k!==last){ last=k; updateBar(); } }, 700);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
