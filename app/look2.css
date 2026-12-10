@@ -120,3 +120,5 @@ html.look2 #pView .r20-titem b{ font:650 14px var(--p-body,inherit); }
 html.look2 .p-pill{ color:var(--p-accent-deep); }
 /* responsive safety (both looks): a wide table inside a grid page must scroll in its own box, never stretch the page */
 .p-wrap > *, .pp > *{ min-width:0; }
+/* tablet: the header holds too many items for ~770px, so the name text goes (the avatar stays) */
+@media (max-width:900px){ header.p-top .p-me-name{ display:none; } }
