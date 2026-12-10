@@ -330,3 +330,10 @@ html[lang="ar"] body{ font-family:var(--body); }
   .cp-crumb a{ position:relative; }
   .cp-crumb a::after{ content:""; position:absolute; inset:-12px -4px; }
 }
+
+/* module jump strip (parts-strip.js) */
+.cps{ position:sticky; top:0; z-index:5; display:flex; gap:8px; overflow-x:auto; padding:8px 4px; margin:0 0 12px; background:#F4F1EA; border-bottom:2px solid #16140F; scrollbar-width:thin; }
+.cps a{ flex:none; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:2px solid #16140F; border-radius:999px; background:#fff; color:#16140F; font:700 13px/1 inherit; text-decoration:none; white-space:nowrap; }
+.cps a:hover{ background:#FFD23F; }
+.cps a[aria-current="page"]{ background:#E6007E; color:#fff; }
+@media print{ .cps{ display:none; } }
