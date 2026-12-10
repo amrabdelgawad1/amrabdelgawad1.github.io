@@ -141,6 +141,9 @@ a{ color:inherit; text-decoration:none; }
 .drawer{ position:fixed; z-index:21; top:0; bottom:0; left:0; width:min(300px, 82vw); background:var(--panel); border-right:1px solid var(--border); padding:18px 12px; padding-top:max(18px, env(safe-area-inset-top)); transform:translateX(-102%); transition:transform .25s cubic-bezier(.16,1,.3,1); display:flex; flex-direction:column; gap:2px; overflow-y:auto; }
 .menu-open .shade{ opacity:1; pointer-events:auto; }
 .menu-open .drawer{ transform:none; }
+/* P17: while the slide-in menu is shut, its links must not be reachable with Tab (the wide-screen sidebar stays as it is) */
+@media (max-width:1099px){ .drawer{ visibility:hidden; transition:transform .25s cubic-bezier(.16,1,.3,1), visibility 0s linear .25s; } .menu-open .drawer{ visibility:visible; transition-delay:0s; } }
+@media (prefers-reduced-motion:reduce){ .drawer, .shade, .toast{ transition:none !important; } }
 .drawer h3{ font:400 20px var(--serif); padding:0 10px; }
 .drawer .who{ font-size:12.5px; color:var(--muted); padding:0 10px 12px; }
 .mi{ display:flex; align-items:center; gap:12px; padding:11px 10px; border-radius:10px; color:#344054; font-weight:500; text-align:left; width:100%; }
@@ -195,7 +198,7 @@ img.logo{ width:64px; height:64px; border-radius:16px; display:block; margin:0 a
 
 /* update bar */
 .update{ position:fixed; z-index:45; left:50%; transform:translateX(-50%); bottom:max(16px, env(safe-area-inset-bottom)); width:min(460px, calc(100vw - 24px)); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 10px 10px 16px; border-radius:999px; background:var(--text); color:#fff; font-size:14px; box-shadow:0 10px 30px rgba(16,24,40,.25); }
-.update .btn{ flex-shrink:0; }
+.update .btn{ flex-shrink:0; background:#fff; color:var(--text); }   /* P17: white on the dark bar, readable */
 
 /* people and requests: name on one line, details under it */
 .person .n{ flex:1; min-width:0; }
@@ -416,7 +419,7 @@ html body :is(#pView, #pPeople) .p-btn{ color:var(--p-on-accent); }
 html body :is(#pView, #pPeople) .p-btn.is-ghost{ color:var(--p-ink); }
 html body :is(#pView, #pPeople) .p-btn.is-ghost:hover{ color:var(--p-accent); }
 html body #pPeople .p-btn.is-ghost{ color:var(--p-ink); }
-html body #pPeople .p-btn.is-danger{ color:var(--p-no); }
+html body :is(#pPeople, #pView) .p-btn.is-danger{ color:var(--p-no); }   /* P17: red buttons were white on white inside #pView (Offboarding "Close their sign-in") */
 html body header.app-bar h1#title.p-name{ font-family:var(--p-display) !important; font-weight:800; font-size:19px; letter-spacing:0; text-transform:none; color:var(--p-ink); }
 
 /* the drawer is now the dark sidebar (screen 5): groups People, Learning, Deals, Money, Site */
