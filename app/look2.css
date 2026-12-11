@@ -122,3 +122,5 @@ html.look2 .p-pill{ color:var(--p-accent-deep); }
 .p-wrap > *, .pp > *{ min-width:0; }
 /* tablet: the header holds too many items for ~770px, so the name text goes (the avatar stays) */
 @media (max-width:900px){ header.p-top .p-me-name{ display:none; } }
+/* wide monitors: use more of the screen for data pages, text blocks keep their own readable width */
+@media (min-width:1500px){ html.look2 #pView .p-wrap{ max-width:1320px; } }
