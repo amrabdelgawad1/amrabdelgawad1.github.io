@@ -6,7 +6,7 @@
   var NS = 'http://www.w3.org/2000/svg', state = new WeakMap(), n = 0;
   var host = document.createElementNS(NS, 'svg');
   host.setAttribute('width', '0'); host.setAttribute('height', '0'); host.setAttribute('aria-hidden', 'true'); host.style.position = 'absolute';
-  document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(host); });
+  if (document.body) document.body.appendChild(host); else document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(host); });
   function get(el){
     var s = state.get(el); if (s) return s;
     var id = 'lhliq' + (n++);
