@@ -191,6 +191,7 @@ html.look2[data-mood="midnight"] body::before{ opacity:.07; }
 @media print{ html.look2 body::before{ display:none; } }
 
 /* Midnight: danger buttons keep red text (the dark-text rule for filled buttons must not reach them) */
+html.look2[data-mood="midnight"] .p-btn.is-danger:not(.is-ghost):not(.is-quiet):not(.x){ color:var(--p-no) !important; }
 html.look2[data-mood="midnight"] .p-btn.is-danger{ color:var(--p-no) !important; }
 
 /* Home pages, matched to the prototype: a big open title, then colored section tiles. Scoped to pages that show the area cards. */
