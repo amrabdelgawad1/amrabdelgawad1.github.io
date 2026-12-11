@@ -231,7 +231,8 @@
   // ---------- Round 79: keep the floating buttons above a pinned Previous / Next bar ----------
   function foot(){
     var f = document.querySelector('#cpMain .cp-foot, .lesson .bar-foot, .bar-foot');
-    var on = !!(f && f.offsetParent !== null && /fixed|sticky/.test(getComputedStyle(f).position));
+    // a fixed bar has no offsetParent, so test its size instead
+    var on = !!(f && f.getBoundingClientRect().height > 0 && getComputedStyle(f).visibility !== 'hidden' && /fixed|sticky/.test(getComputedStyle(f).position));
     if (root.classList.contains('cl-foot') !== on) root.classList.toggle('cl-foot', on);
     if (on) { var h = Math.round(f.getBoundingClientRect().height) + 'px'; if (root.style.getPropertyValue('--cl-foot-h') !== h) root.style.setProperty('--cl-foot-h', h); }
   }
@@ -336,6 +337,7 @@
     new MutationObserver(soon).observe(root, { attributes:true, attributeFilter:['lang', 'class'] });
     window.addEventListener('hashchange', soon);
     window.addEventListener('resize', soon);
+    window.addEventListener('load', soon); // late stylesheets can pin the footer with no DOM change
     soon();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
