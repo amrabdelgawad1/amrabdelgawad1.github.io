@@ -138,3 +138,8 @@ html.look2[data-mood="midnight"] #pView .p-seg-b[aria-pressed="true"]{ color:var
 html.look2[data-mood="midnight"] .p-badge{ color:#1A0F08; }
 html.look2[data-mood="midnight"] .r62-yes{ color:#56D364 !important; }
 html.look2[data-mood="midnight"] .r62-held, html.look2[data-mood="midnight"] .r62-cell{ color:#E3B341 !important; }
+/* Midnight, found by the full 121-page sweep */
+html.look2[data-mood="midnight"] .btn:not(.ghost){ color:#1A0F08; }
+html.look2[data-mood="midnight"] .lb-chip[aria-pressed="true"]{ color:var(--p-paper); }
+html.look2[data-mood="midnight"] .tile.due strong, html.look2[data-mood="midnight"] .tile.due .num{ color:#E3B341; }
+html.look2[data-mood="midnight"] .p-btn.is-ghost[aria-pressed="true"]{ color:var(--p-paper); }
