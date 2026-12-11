@@ -19,9 +19,12 @@
 .lw-frame{ width:100%; min-height:360px; border:1px solid var(--p-line, #e4e1da); border-radius:10px; background:#fff; }
 /* T8 still-here check: the owner card under Live now, and the question on a team member's clock */
 .t8-box{ margin-top:16px; }
-.t8-row{ flex-wrap:wrap; align-items:flex-end; gap:10px; }
-.t8-row .sc-f{ min-width:min(220px, 100%); }
-.t8-row select{ max-width:100%; }
+/* Live now is outside #pView, so the card brings its own row and field styles */
+.t8-box .cb-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+.t8-box .t8-row{ align-items:flex-end; gap:12px; }
+.t8-box .sc-f{ display:grid; gap:5px; flex:1 1 180px; min-width:min(180px, 100%); font-size:14px; font-weight:600; color:var(--p-ink2); }
+.t8-box .sc-f:last-child{ flex-basis:100%; }
+.t8-box .sc-f select{ width:100%; max-width:100%; min-height:44px; padding:8px 11px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); font:400 16px/1.4 var(--p-body); color:var(--p-ink); }
 .t8-h{ font-size:15px; margin:14px 0 8px; }
 .idle-ask{ position:fixed; inset:0; z-index:9000; display:grid; place-items:center; padding:20px; background:rgba(10, 14, 22, .45); }
 .idle-ask[hidden]{ display:none; }
