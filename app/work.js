@@ -128,12 +128,12 @@
       const btn = t => {
         const list = msgs.filter(m => keyOf(m) === t.key), last = list[list.length - 1];
         const unread = list.filter(m => m.sender !== uid() && (!reads[t.key] || m.created_at > reads[t.key])).length;
-        return '<button type="button" role="listitem" class="wk-thread' + (t.key === cur.key ? ' on' : '') + '" data-th="' + esc(t.key) + '"><span class="wk-av">' + (t.key === 'team' ? 'ALL' : t.channel ? '#' : esc(initials(t.name))) + '</span>' +
+        return '<button type="button" class="wk-thread' + (t.key === cur.key ? ' on' : '') + '" data-th="' + esc(t.key) + '"><span class="wk-av">' + (t.key === 'team' ? 'ALL' : t.channel ? '#' : esc(initials(t.name))) + '</span>' +
           '<span class="wk-th-txt"><b>' + esc(t.name) + '</b><small>' + (last ? esc((last.sender === uid() ? 'You: ' : '') + last.body.slice(0, 60)) : 'No messages yet') + '</small></span>' +
           (unread && t.key !== cur.key ? '<span class="wk-unread">' + unread + '</span>' : '') + '</button>';
       };
       const grp = (label, list, extra) => (list.length || extra) ? '<div class="wk-grp" role="group" aria-label="' + esc(label) + '"><p class="wk-grp-h" aria-hidden="true">' + esc(label) + '</p>' +
-        '<div role="list">' + list.map(btn).join('') + '</div>' + (extra || '') + '</div>' : '';
+        '<div class="wk-grp-list">' + list.map(btn).join('') + '</div>' + (extra || '') + '</div>' : '';
       const isCh = t => t.key === 'team' || !!t.channel;
       $('msThreads').innerHTML = grp('Channels', threads.filter(isCh), owner ? '<button type="button" class="wk-grp-add" data-channew>+ New channel</button>' : '') +
         grp('Direct messages', threads.filter(t => !isCh(t)));

@@ -20,3 +20,4 @@
 html.look2 .lh-hero, html.look2 .r66-streak{ background:var(--p-dark); border-color:var(--p-dark-line); }
 html.look2[data-mood="midnight"] .lh-hero, html.look2[data-mood="midnight"] .r66-streak{ background:var(--p-dark2); border:1px solid var(--p-dark-line); }
 html.look2[data-mood="midnight"] :is(.chip.t, .cp-filter button[aria-pressed="true"], .cp-langs button[aria-pressed="true"]){ color:var(--p-paper); }
+html.look2[data-mood="midnight"] .cp-logo{ background:var(--p-dark2); }

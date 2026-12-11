@@ -177,7 +177,7 @@ html[dir=rtl] #pView .px-slot{ padding:6px 8px 6px 22px; }
 #pView .wk-grp-add:hover{ text-decoration:underline; }
 #pView .wk-grp-add:focus-visible{ outline:2px solid var(--p-accent); outline-offset:-2px; }
 @media (max-width:760px){
-  #pView .wk-grp, #pView .wk-grp > [role="list"]{ display:contents; }
+  #pView .wk-grp, #pView .wk-grp > .wk-grp-list{ display:contents; }
   #pView .wk-grp-h{ display:none; }
   #pView .wk-grp-add{ flex:none; width:auto; padding:14px 16px; white-space:nowrap; border-inline-end:1px solid var(--p-line); }
 }
