@@ -13,3 +13,7 @@
 .r66-st{ color:#F2A20C; letter-spacing:1px; }
 .r66-st i{ font-style:normal; color:var(--p-line, #d9d5cc); }
 @media (max-width:860px){ .r66-co{ grid-template-columns:minmax(0, 1fr); } }
+/* E14 weekly progress email card */
+.lw-row{ flex-wrap:wrap; align-items:flex-end; gap:10px; }
+.lw-row .sc-f{ min-width:min(220px, 100%); }
+.lw-frame{ width:100%; min-height:360px; border:1px solid var(--p-line, #e4e1da); border-radius:10px; background:#fff; }
