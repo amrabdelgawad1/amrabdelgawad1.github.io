@@ -6918,3 +6918,14 @@
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
   if (L.RULES) L.RULES.push([/^(\d+) passed, (\d+) to look at, (\d+) failed, (\d+) not checked\.$/, (m, a, b, c, d) => 'نجح ' + a + ' · للمراجعة ' + b + ' · فشل ' + c + ' · لم يُفحص ' + d + '.']);
 })();
+// Look 2 motion layer: Admin compare slider
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'This week vs last week':'هذا الأسبوع مقابل الأسبوع الماضي', 'Team hours, Monday to Sunday':'ساعات الفريق، من الاثنين إلى الأحد',
+    'No hours logged in either week yet. Bars fill in as shifts are logged.':'لا توجد ساعات مسجّلة في أي من الأسبوعين بعد. تمتلئ الأعمدة عند تسجيل الورديات.',
+    'View':'العرض', 'Grid':'شبكة', 'Spiral':'حلزوني', 'List':'قائمة', 'Exploded view':'عرض مفكّك', 'Pull the layers apart':'اسحب الطبقات بعيدًا عن بعضها'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
