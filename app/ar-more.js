@@ -6991,3 +6991,27 @@
   });
   Object.assign(L.AR, { 'No course in progress in the last 60 days':'لا كورس قيد الدراسة في آخر 60 يومًا', 'Not an active member':'ليس عضوًا نشطًا', 'The owner does not get this email':'المالك لا تصله هذه الرسالة', 'nothing to report':'لا جديد' });
 })();
+// T8 (Dec 11 2026): still-here check on the clock, and its card under Live now
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'Still working?':'هل ما زلت تعمل؟', 'Yes, I’m here':'نعم، أنا هنا', 'Still-here check':'التحقق من التواجد', 'Clocks never pause on their own.':'لا تتوقف الساعات من تلقاء نفسها.',
+    'Ask after':'اسأل بعد', 'Wait for an answer':'انتظر الرد', 'What pauses':'ما الذي يتوقف', 'Save rule':'احفظ القاعدة',
+    'Turn the check on':'شغّل التحقق', 'Turn the check off':'أوقف التحقق', 'Rule saved.':'تم حفظ القاعدة.',
+    'Pause when the wait runs out (quiet minutes before the question still count)':'أوقف عند انتهاء الانتظار (دقائق الهدوء قبل السؤال تُحسب)',
+    'Pause from the last activity (quiet minutes are taken off)':'أوقف من آخر نشاط (تُخصم دقائق الهدوء)',
+    'Activity is a mouse move, key, tap or scroll on any portal page, on any of their devices. Work done only in other apps or tabs doesn’t count, so set the minutes with calls in mind. Pausing changes paid hours.':'النشاط هو تحريك الماوس أو الضغط على مفتاح أو لمسة أو تمرير في أي صفحة من البوابة، على أي جهاز من أجهزتهم. العمل في تطبيقات أو تبويبات أخرى فقط لا يُحسب، لذا اختر الدقائق مع مراعاة المكالمات. الإيقاف يغيّر الساعات المدفوعة.',
+    'Who':'مَن', 'Paused at':'توقف في', 'Time taken off':'الوقت المخصوم', 'none taken off':'لم يُخصم شيء', 'None.':'لا شيء.',
+    'Still-here check turned on.':'تم تشغيل التحقق من التواجد.', 'Still-here check turned off.':'تم إيقاف التحقق من التواجد.'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    '{} minutes':'{} دقيقة', '{} min taken off':'خُصمت {} دقيقة', 'Automatic pauses in the last 7 days: {}':'الإيقافات التلقائية في آخر 7 أيام: {}',
+    'After {} quiet minutes the clock asks “Still working?” and pauses {} minutes later with no answer.':'بعد {} دقيقة من الهدوء تسأل الساعة «هل ما زلت تعمل؟» وتتوقف بعد {} دقيقة إن لم يأتِ رد.',
+    'Nothing has moved on this page for {} minutes. Your clock will pause at {} if you don’t answer.':'لم يتحرك شيء في هذه الصفحة منذ {} دقيقة. ستتوقف ساعتك الساعة {} إن لم ترد.',
+    'Still working? · {}':'هل ما زلت تعمل؟ · {}',
+    'Your clock paused at {} because Still working? got no answer. Press Resume when you’re back.':'توقفت ساعتك الساعة {} لأن سؤال «هل ما زلت تعمل؟» لم يلقَ ردًا. اضغط استئناف عند عودتك.',
+    'Paused at {} because Still working? got no answer.':'توقفت الساعة {} لأن سؤال «هل ما زلت تعمل؟» لم يلقَ ردًا.'
+  });
+})();

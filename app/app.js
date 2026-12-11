@@ -315,6 +315,7 @@
     drawClock();
     clearInterval(tickTimer); tickTimer = setInterval(drawClock, 1000);
     clearInterval(memberSyncTimer); memberSyncTimer = setInterval(() => { if (!document.hidden) syncLive(true); }, 30000);
+    loadIdleRule();
     loadHistory();
     loadRequests();
     loadFx().then(() => loadHistory());
@@ -361,6 +362,77 @@
     loadHistory();
   });
 
+  // T8 still-here check (Portal Master Feature Plan, Dec 11 2026). Off until Amr turns it on in Live now.
+  // While the clock runs, no mouse, keyboard or touch on any portal page for the set minutes asks "Still working?".
+  // Moving the mouse or pressing the button answers it. No answer within the grace minutes pauses the clock, either at the
+  // end of the grace minutes or (Amr's rule) at the last activity, taking the quiet minutes off. Activity from another
+  // device counts too: each device sends its last activity to live_status.active_at every 2 minutes.
+  const ACT_KEY = 'talents-active-at';
+  let idleRule = null, idleShown = false, idleBusy = false, idleSent = 0, idleTitle = '';
+  const ampm = d => d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+  async function loadIdleRule(){
+    const { data, error } = await db.from('idle_check_settings').select('enabled,idle_min,grace_min,pause_from').eq('id', 1).maybeSingle();
+    idleRule = !error && data && data.enabled ? data : null;
+  }
+  function lastSeen(){
+    let v = 0; try { v = Number(localStorage.getItem(ACT_KEY) || 0); } catch(e){}
+    if (!live) return v;
+    return Math.max(v, new Date(live.seg_at).getTime() || 0, live.active_at ? new Date(live.active_at).getTime() || 0 : 0);
+  }
+  function idleBox(){
+    let box = $('idleAsk');
+    if (box) return box;
+    box = document.createElement('div'); box.id = 'idleAsk'; box.className = 'idle-ask'; box.hidden = true;
+    box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-labelledby', 'idleAskT'); box.setAttribute('aria-describedby', 'idleAskP');
+    box.innerHTML = '<div class="card"><h2 id="idleAskT">Still working?</h2><p id="idleAskP"></p><button class="btn" type="button" id="idleYes">Yes, I’m here</button></div>';
+    document.body.appendChild(box);
+    $('idleYes').addEventListener('click', () => { try { localStorage.setItem(ACT_KEY, String(Date.now())); } catch(e){} hideIdle(); });
+    return box;
+  }
+  function showIdle(deadline){
+    const box = idleBox();
+    $('idleAskP').textContent = 'Nothing has moved on this page for ' + idleRule.idle_min + ' minutes. Your clock will pause at ' + ampm(new Date(deadline)) + ' if you don’t answer.';
+    if (!idleShown) { idleShown = true; box.hidden = false; idleTitle = document.title; document.title = 'Still working? · ' + idleTitle; $('idleYes').focus(); }
+  }
+  function hideIdle(){
+    if (!idleShown) return;
+    idleShown = false; const box = $('idleAsk'); if (box) box.hidden = true;
+    if (idleTitle) document.title = idleTitle;
+  }
+  function checkIdle(){
+    if (!idleRule || role !== 'member' || !live || live.mode !== 'run') return hideIdle();
+    const last = lastSeen(), now = Date.now();
+    // send this device's activity so a quiet phone doesn't pause a shift someone is working on a laptop
+    if (last > idleSent + 120e3 && last > (live.active_at ? new Date(live.active_at).getTime() : 0) + 60e3) {
+      idleSent = last; live.active_at = new Date(last).toISOString(); keepLocal();
+      db.from('live_status').update({ active_at: live.active_at }).eq('user_id', user.id).then(() => {}, () => {});
+    }
+    const askAt = last + idleRule.idle_min * 60e3, deadline = askAt + idleRule.grace_min * 60e3;
+    if (now < askAt) return hideIdle();
+    if (now < deadline) return showIdle(deadline);
+    idlePause();
+  }
+  async function idlePause(){
+    if (idleBusy) return; idleBusy = true;
+    try {
+      await syncLive(true); // another device, or Amr, may have changed the clock
+      if (!live || live.mode !== 'run' || !idleRule) return hideIdle();
+      const last = lastSeen(), now = Date.now(), deadline = last + (idleRule.idle_min + idleRule.grace_min) * 60e3;
+      if (now < deadline) return; // activity came in from another device
+      const segAt = new Date(live.seg_at).getTime() || now;
+      const at = Math.min(now, Math.max(segAt, idleRule.pause_from === 'last' ? last : deadline));
+      const cut = Math.max(0, (now - at) / 1000);
+      live.work_seconds = Math.round(Math.max(0, workNow() - cut));
+      live.mode = 'pau'; live.seg_at = new Date(at).toISOString();
+      drawClock(); await saveLive();
+      db.from('idle_pauses').insert({ paused_at: live.seg_at, idle_min: idleRule.idle_min, cut_seconds: Math.round(Math.min(cut, 86400)) }).then(() => {}, () => {});
+      hideIdle();
+      toast('Your clock paused at ' + ampm(new Date(at)) + ' because Still working? got no answer. Press Resume when you’re back.');
+      $('tErr').textContent = 'Paused at ' + ampm(new Date(at)) + ' because Still working? got no answer.';
+    } finally { idleBusy = false; }
+  }
+  ['pointerdown', 'keydown', 'mousemove', 'touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, () => { if (idleShown) setTimeout(checkIdle, 50); }, { passive:true }));
+
   // Weekly goal: hours from Monday (saved shifts plus the running clock) against the hours Amr set
   let weekGoal = 0, weekDone = 0;
   function weekStart(){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); }
@@ -378,6 +450,7 @@
   function drawClock(){
     if (window.PortalHome) window.PortalHome.tick();
     drawGuard();
+    checkIdle();
     drawGoal();
     const mode = live ? live.mode : 'off';
     $('tStatus').className = 'status ' + LBL[mode][1]; $('tStatus').querySelector('span').textContent = LBL[mode][0];
@@ -406,6 +479,7 @@
   document.querySelectorAll('.ctl').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
   async function setMode(m){
     if (!profile || !profile.company_id) return;
+    if (m === 'run') $('tErr').textContent = '';
     if (m === 'off') return finish();
     if (live) await syncLive(true); // Amr may have changed it from Live now
     const now = new Date();
