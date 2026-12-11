@@ -206,9 +206,10 @@ html.look2 .p-acards .p-acard{ --c:#E0561F; position:relative; background:var(--
 html.look2 .p-acards .p-acard:nth-child(6n+2){ --c:#0F766E; } html.look2 .p-acards .p-acard:nth-child(6n+3){ --c:#7C3AED; }
 html.look2 .p-acards .p-acard:nth-child(6n+4){ --c:#D97706; } html.look2 .p-acards .p-acard:nth-child(6n+5){ --c:#2563EB; } html.look2 .p-acards .p-acard:nth-child(6n+6){ --c:#BE185D; }
 html.look2 .p-acards .p-acard-band{ background:transparent; min-height:124px; overflow:hidden; }
-html.look2 .p-acards .p-acard-band::before{ content:""; position:absolute; right:-34px; bottom:-44px; width:132px; height:132px; border-radius:50%; background:var(--c); transition:transform .4s; }
+html.look2 .p-acards .p-acard-band::before{ content:""; position:absolute; inset-inline-end:-30px; right:auto; left:auto; bottom:-40px; width:104px; height:104px; border-radius:50%; background:var(--c); transition:transform .4s; }
 html.look2 .p-acards .p-acard:hover .p-acard-band::before{ transform:scale(1.35); }
-html.look2 .p-acards .p-acard-band svg{ z-index:1; color:#fff; right:30px; bottom:24px; }
+html.look2 .p-acards .p-acard-band svg{ z-index:1; color:#fff; right:auto !important; left:auto !important; inset-inline-end:22px; bottom:18px; width:44px; height:44px; }
+html.look2 .p-acards .p-acard-kick, html.look2 .p-acards .p-acard-band .p-hero-bar{ position:relative; z-index:2; }
 html.look2 .p-acards .p-acard-kick{ color:var(--p-muted); text-transform:none; letter-spacing:0; font-size:14px; font-weight:600; }
 html.look2 .p-acards .p-acard-band .p-hero-bar{ background:var(--c); }
 html.look2 .p-acards .p-acard-body h3{ font-weight:400; font-size:28px; }
