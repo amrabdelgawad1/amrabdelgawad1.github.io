@@ -67,6 +67,7 @@
     if (/answer every task/.test(m)) return 'Answer every task before you submit.';
     const cd = m.match(/cooldown until (\S+)/);
     if (cd) { const t = new Date(cd[1]); return 'You can try again ' + (isNaN(t) ? 'later' : (t - Date.now() > 12 * 3600e3 ? t.toLocaleString([], { weekday:'short', hour:'numeric', minute:'2-digit' }) : 'at ' + t.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }))) + '. Use the time to review the lessons.'; }
+    if (/time is up/.test(m)) return 'Time ran out on this try.';
     if (/final needs unlock/.test(m)) return 'You’ve used three tries on the final exam. Amr reviews your results and unlocks the next try.';
     if (/Failed to fetch|NetworkError|network/i.test(m)) return 'You seem to be offline. Check your connection and try again.';
     return 'Something went wrong. Try again.';
@@ -1215,8 +1216,14 @@
     catch(err){ return msgView(errText(err), { header:header({ back:'#/m/' + mod.id, title:'Quiz' }), link:['#/m/' + mod.id, 'Back to Module ' + mod.number] }); }
     if (!location.hash.startsWith('#/m/' + mod.id + '/q/' + e.it.id)) return; // they left while it loaded
     if (restart) history.replaceState(null, '', '#/m/' + mod.id + '/q/' + e.it.id);
+    if (r.expired) { // the time limit ran out while they were away: the server graded what was answered
+      resultCache = null; await refresh().catch(() => {});
+      toast('Time ran out on that try, so it was graded as it stood.');
+      location.replace('#/m/' + mod.id + '/r/' + r.attempt); return;
+    }
     const qs = r.questions || (e.it.quiz && e.it.quiz.questions) || [];
-    Q = { mod, e, qs, exam:!!r.mode && r.mode !== 'practice', attempt:r.attempt, answered:r.answered || {}, idx:0, picks:new Set(), submitted:false };
+    Q = { mod, e, qs, exam:!!r.mode && r.mode !== 'practice', attempt:r.attempt, answered:r.answered || {}, idx:0, picks:new Set(), submitted:false,
+      deadline:r.deadline ? Date.parse(r.deadline) - (Date.parse(r.now) - Date.now()) : null, limit:r.timeLimit || null, warned:{} };
     Q.idx = qs.findIndex(q => !Q.answered[q.id]);
     if (Q.idx < 0) return quizFinish();
     await refresh().catch(() => {});
@@ -1236,7 +1243,7 @@
         '<span class="bdg" aria-hidden="true">' + L + '</span><span><span class="vh">Option ' + L + ': </span>' + esc(o.text) + '</span></label>';
     }).join('');
     const last = Q.idx === qs.length - 1;
-    mount(header({ back, close:true, backLabel:'Leave the quiz. Your answers so far are saved.', ctx, title:'Question ' + (Q.idx + 1) + ' of ' + qs.length, aside:passText(it) }) +
+    mount(header({ back, close:true, backLabel:Q.deadline ? 'Leave the quiz. Your answers are saved, and the clock keeps running.' : 'Leave the quiz. Your answers so far are saved.', ctx, title:'Question ' + (Q.idx + 1) + ' of ' + qs.length, aside:Q.deadline ? clockText() : passText(it) }) +
       bar(pct(Q.idx + 1, qs.length), 'qbar') +
       '<main id="main" class="col"><div class="page has-bar" data-s="quizpage">' +
         '<span class="label">' + (multi ? 'Multiple choice' : 'Single choice') + '</span>' +
@@ -1256,7 +1263,7 @@
           try {
             const r = await rpc('course_quiz_answer', { p_attempt:Q.attempt, p_question:q.id, p_picks:[...Q.picks] });
             Q.answered[q.id] = r; Q.submitted = true;
-          } catch(err){ b.removeAttribute('aria-busy'); toast(errText(err)); return; }
+          } catch(err){ b.removeAttribute('aria-busy'); if (/time is up/.test(err && err.message || '')) return timeUp(); toast(errText(err)); return; }
           questionView();
           const n = $('qNext'); if (n) n.focus();
           announce(Q.exam ? 'Answer saved.' : Q.answered[q.id].right ? 'Correct. ' + Q.answered[q.id].explanation : 'Not quite. ' + Q.answered[q.id].explanation);
@@ -1268,6 +1275,7 @@
           questionView();
         }
       } });
+    if (Q.deadline) startClock();
     if (!fb) appEl.querySelector('.opts').addEventListener('change', ev => {
       const inp = ev.target;
       if (multi) inp.checked ? Q.picks.add(inp.value) : Q.picks.delete(inp.value); else Q.picks = new Set([inp.value]);
@@ -1275,6 +1283,45 @@
       $('qSubmit').disabled = !Q.picks.size;
     });
   }
+  // E16 time limit: the clock follows the server's deadline (corrected for this device's clock)
+  let clockTimer = null;
+  function clockText(){
+    const s = Math.max(0, Math.ceil((Q.deadline - Date.now()) / 1000));
+    return 'Time left ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function startClock(){
+    clearInterval(clockTimer);
+    const asideEl = appEl.querySelector('.crumb .aside');
+    if (asideEl) { asideEl.id = 'qClock'; asideEl.setAttribute('role', 'timer'); }
+    const tick = () => {
+      const el = $('qClock');
+      if (!Q || !Q.deadline || !el || !el.isConnected) { clearInterval(clockTimer); return; }
+      const left = Q.deadline - Date.now();
+      el.textContent = clockText();
+      el.classList.toggle('low', left < 60e3);
+      [[300e3, '5 minutes left.'], [60e3, '1 minute left.']].forEach(([ms, msg]) => { if (left <= ms && left > ms - 30e3 && !Q.warned[ms]) { Q.warned[ms] = 1; announce(msg); } });
+      if (left <= 0) { clearInterval(clockTimer); timeUp(); }
+    };
+    tick(); clockTimer = setInterval(tick, 1000);
+  }
+  let finishing = false;
+  async function timeUp(){
+    if (finishing || !Q) return;
+    finishing = true; clearInterval(clockTimer);
+    announce('Time is up. Your answers are being graded.');
+    msgView('Time is up. Grading what you answered…');
+    await new Promise(r => setTimeout(r, 1200));
+    try { await quizFinish(); } finally { finishing = false; }
+  }
+  // Exam settings (time limit), set by Amr on each checkpoint page
+  let EXS = null;
+  async function loadExs(force){
+    if (EXS && !force) return EXS;
+    try { EXS = await rpc('course_exam_settings_get', { p_course:'acq' }) || {}; } catch(err){ EXS = EXS || {}; }
+    return EXS;
+  }
+  const exOf = (mod, it) => (EXS && (EXS[mod.id + '/' + it.id] || EXS[mod.id])) || null;
+
   // Starting over with an unfinished attempt: the server keeps that attempt on record (it never counts)
   function startOverView(mod, e){
     const it = e.it, q = qState(mod, it), isCp = it.type === 'checkpoint';
@@ -1332,6 +1379,7 @@
           '<span class="label">' + r.correct + ' of ' + r.total + ' correct · Pass mark ' + r.passMark + '%</span>' +
           '<span class="num" aria-hidden="true">' + r.score + '%</span>' +
           '<h1 class="msg" id="scoreMsg" data-s="m0"><span class="vh">You scored ' + r.score + '%. </span>' + esc(msg) + '</h1>' +
+          (r.timedOut ? '<p class="note" role="status">Time ran out' + (r.timeLimit ? ' (' + plural(r.timeLimit, 'minute') + ')' : '') + '. Questions you didn’t answer count as wrong.</p>' : '') +
           '<span class="fine">' + (r.passed || quizPassed(mod, it) ? 'Retake it anytime to practise. Once you’ve passed, a lower score won’t lock anything.' : 'Review the lesson, then retake it.') + '</span>' +
         '</section>' +
         '<section class="stack" aria-labelledby="rvH"><h2 class="sub" id="rvH">Review</h2><ol class="stack" data-s="list">' + review + '</ol>' +
@@ -1350,6 +1398,8 @@
   function checkpointView(mod, e){
     const it = e.it, open = mod.checkpointOpen, q = qState(mod, it);
     const nextMod = mod.number >= S.totalModules ? 'your certification' : 'Module ' + (mod.number + 1);
+    if (!EXS) { const at = location.hash; loadExs().then(() => { if (location.hash === at && EXS) checkpointView(mod, e); }); }
+    const ex = exOf(mod, it), lim = ex && ex.timeLimit;
     let body;
     if (!open) {
       const reqs = lessonsOf(mod).filter(x => x.it.quiz).map(x => ({ ok:quizPassed(mod, x.it), text:'Pass ' + quizLabel(x), href:quizHref(mod, x.it) }));
@@ -1362,19 +1412,34 @@
           (x.ok ? '<span><span class="vh">Done: </span>' + esc(x.text) + '</span>' : '<a href="' + esc(x.href) + '"><span class="vh">Not done yet: </span>' + esc(x.text) + '</a>') + '</li>').join('') + '</ul></section>';
       body += '</div></main><div class="bar-foot"><div class="col"><a class="btn dark lg go" href="' + esc(left[0] ? left[0].href : '#/m/' + mod.id) + '"><span>' + esc(left[0] ? 'Next: ' + left[0].text : 'Back to the module') + '</span>' + IC.next + '</a></div></div>';
     } else {
-      body = '<p class="lead" data-s="fs15">' + plural(qCount(it), 'mixed question') + ' from the whole module. Get ' + needCount(passMark(it), qCount(it)) + ' of ' + qCount(it) + ' right (' + passMark(it) + '%) to unlock ' + nextMod + '. Retake it as often as you like.</p>' +
+      body = '<p class="lead" data-s="fs15">' + plural(qCount(it), 'mixed question') + ' from the whole module. Get ' + needCount(passMark(it), qCount(it)) + ' of ' + qCount(it) + ' right (' + passMark(it) + '%) to unlock ' + nextMod + '. Retake it as often as you like.' +
+        (lim ? ' You have ' + plural(lim, 'minute') + ' once you start. The clock keeps running if you leave, and questions you haven’t answered when it runs out count as wrong.' : '') + '</p>' +
         (q.latest ? '<section class="card stack"><span class="label">Your last try</span><p data-s="p15"><b>' + q.latest.score + '%</b> · ' + (q.latest.passed ? 'Passed' : quizPassed(mod, it) ? 'Under the mark, but you’ve already passed' : 'Not passed yet') + ' · ' + when(q.latest.finishedAt) + '</p><a href="#/m/' + esc(mod.id) + '/r/' + esc(q.latest.id) + '">See that result</a></section>' : '') +
         '</div></main><div class="bar-foot"><div class="col"><a class="btn dark lg" href="#/m/' + esc(mod.id) + '/q/' + esc(it.id) + (q.open ? '' : q.latest ? '/new' : '') + '">' +
         (q.open ? 'Continue the checkpoint (' + q.open.answered + ' of ' + qCount(it) + ' answered)' : q.latest ? 'Take it again' : 'Start the checkpoint') + '</a></div></div>';
     }
+    if (S.isAdmin) {
+      const opts = [0, 10, 15, 20, 30, 45, 60, 90].map(n => '<option value="' + n + '"' + ((lim || 0) === n ? ' selected' : '') + '>' + (n ? n + ' minutes' : 'No time limit') + '</option>').join('');
+      body = body.replace('</div></main>', '<section class="card stack ex-set" aria-labelledby="exH"><h2 class="sub" id="exH">Exam settings</h2>' +
+        '<p class="note">Only you see this. Questions are drawn fresh and the answer order is shuffled on every try already.</p>' +
+        '<label class="field-lbl" for="exLim">Time limit</label><select id="exLim">' + opts + '</select>' +
+        '<div><button class="btn line" type="button" data-act="exSave">Save settings</button></div></section></div></main>');
+    }
     mount(header({ back:'#/m/' + mod.id, backLabel:'Back to Module ' + mod.number, ctx:'Module ' + mod.number, title:'Checkpoint' }) +
       '<main id="main" class="col"><div class="page gate has-bar">' +
         thumbOf(mod, it, open ? 'hero-img' : 'faded') +
-        '<span class="label o">Checkpoint · ' + plural(qCount(it), 'question') + ' · ' + passText(it) + '</span>' +
+        '<span class="label o">Checkpoint · ' + plural(qCount(it), 'question') + ' · ' + passText(it) + (lim ? ' · ' + lim + ' min' : '') + '</span>' +
         '<h1 class="display" data-s="fs30">' + esc(it.title) + '</h1>' +
         (open ? '' : '<p class="lead" data-s="fs15">' + IC.lock.replace('<svg', '<svg width="16" height="16" data-s="va"') + ' Locked for now. Pass every lesson quiz and submit the written drill to open it.</p>') +
         body,
-      { title:'Checkpoint' });
+      { title:'Checkpoint', acts:{ exSave: async b => {
+        const n = +$('exLim').value || null;
+        b.setAttribute('aria-busy', 'true');
+        try { EXS = await rpc('course_exam_settings_set', { p_course:'acq', p_module:mod.id, p_item:it.id, p_minutes:n, p_shuffle:false }) || {}; }
+        catch(err){ b.removeAttribute('aria-busy'); toast(errText(err)); return; }
+        toast(n ? 'Saved. New tries get ' + n + ' minutes.' : 'Saved. No time limit.');
+        checkpointView(mod, e);
+      } } });
   }
 
   // ==================================================================

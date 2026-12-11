@@ -229,3 +229,6 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus{ outline:none; }
 .dr-secret summary{ cursor:pointer; font-weight:600; font-size:14px; }
 .dr-secret ul{ margin-top:8px; }
 @media (max-width:560px){ .dr-script li.you p, .dr-them{ font-size:17.5px; } .drill{ padding:12px; } }
+/* Round 71: exam time limit */
+.crumb .aside.low{ color:var(--err-line); }
+.ex-set select{ font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line, #ddd); background:transparent; max-width:260px; }
