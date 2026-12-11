@@ -78,8 +78,8 @@
       if (isCur) r.setAttribute('aria-current', 'page');
       var dot = el('span', 'cl-dot'); if (done && !isCur) dot.appendChild(svg(CHECK)); else dot.textContent = String(i + 1);
       var tx = el('span', 'cl-pt'); if (L.n) tx.appendChild(el('em', '', L.n)); tx.appendChild(document.createTextNode(L.t));
-      if (done) tx.appendChild(el('span', 'vh', ' (' + t('Done') + ')'));
-      if (lock) tx.appendChild(el('span', 'vh', ' (' + t('Locked') + ')'));
+      if (done) tx.appendChild(el('span', 'cl-vh', ' (' + t('Done') + ')'));
+      if (lock) tx.appendChild(el('span', 'cl-vh', ' (' + t('Locked') + ')'));
       r.appendChild(dot); r.appendChild(tx); li.appendChild(r); ol.appendChild(li);
     });
     box.appendChild(ol);
@@ -127,7 +127,7 @@
     var m = o.on, i = m.items.indexOf(o.cur), nav = el('nav', 'cl-dots'); nav.id = 'clDots'; nav.setAttribute('aria-label', t('Parts in this module'));
     var dl = el('div', 'cl-dl'); dl.appendChild(el('span', '', t('Step') + ' ' + (i + 1) + ' ' + t('of') + ' ' + m.items.length)); dl.appendChild(el('b', '', label(o.cur).t));
     nav.appendChild(dl);
-    var segs = el('div', 'cl-segs');
+    var segs = el('div', 'cl-segs' + (m.items.length > 20 ? ' many' : ''));
     m.items.forEach(function(a, k){
       var h = safeHref(a.getAttribute('href')); if (!h) return;
       var st = a.querySelector('.st'), s = el('a', 'cl-seg' + (a === o.cur ? ' cur' : st && st.classList.contains('done') ? ' done' : '')); s.href = h;
