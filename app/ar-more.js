@@ -6968,3 +6968,26 @@
     'Module {} is due today':'الوحدة {} مستحقة اليوم', 'Module {} is due in 2 days':'الوحدة {} مستحقة خلال يومين'
   });
 })();
+// E14 (Dec 11 2026): weekly progress email card on Learner analytics
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'Weekly progress email':'رسالة التقدم الأسبوعية', 'No weekly emails go to learners.':'لا تُرسل رسائل أسبوعية للمتعلمين.', 'Send on':'أرسل يوم', 'Save day':'احفظ اليوم',
+    'Turn on the weekly email':'شغّل الرسالة الأسبوعية', 'Turn off the weekly email':'أوقف الرسالة الأسبوعية',
+    'Each learner with a course in progress gets one email a week: days studied, their streak, modules passed, what is next and their next due date. Learners who turned Learning emails off in Settings get nothing.':'كل متعلم لديه كورس قيد الدراسة يصله بريد واحد في الأسبوع: أيام الدراسة، وسلسلته، والوحدات المجتازة، وما التالي، وموعد التسليم القادم. من أوقف رسائل التعلم في الإعدادات لا يصله شيء.',
+    'Preview one learner’s email':'معاينة رسالة متعلم واحد', 'Learner':'المتعلم', 'No learners yet':'لا متعلمين بعد', 'Show preview':'اعرض المعاينة',
+    'The preview only shows on this screen. Nothing is sent.':'المعاينة تظهر على هذه الشاشة فقط. لا يُرسل شيء.',
+    'This learner turned Learning emails off, so they would not get it.':'أوقف هذا المتعلم رسائل التعلم، لذا لن تصله.',
+    'Weekly email turned on.':'شُغّلت الرسالة الأسبوعية.', 'Weekly email turned off.':'أُوقفت الرسالة الأسبوعية.', 'Day saved.':'تم حفظ اليوم.',
+    'Sunday':'الأحد', 'Monday':'الاثنين', 'Tuesday':'الثلاثاء', 'Wednesday':'الأربعاء', 'Thursday':'الخميس', 'Friday':'الجمعة', 'Saturday':'السبت', 'off':'متوقفة'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    'on, every {}':'مفعّلة، كل {}', 'Goes out every {} at 9:15 AM Cairo time.':'تُرسل كل {} الساعة 9:15 صباحًا بتوقيت القاهرة.',
+    'Last sent on {} to {}.':'آخر إرسال في {} إلى {}.', 'No email this week: {}.':'لا رسالة هذا الأسبوع: {}.',
+    'Last sent on {} to':'آخر إرسال في {} إلى', 'No email this week: {}':'لا رسالة هذا الأسبوع: {}', 'Not saved: {}':'لم يُحفظ: {}',
+    'Your week in the Learning Hub: {} days studied':'أسبوعك في مركز التعلم: {} أيام دراسة', 'Your week in the Learning Hub: {} day studied':'أسبوعك في مركز التعلم: {} يوم دراسة'
+  });
+  Object.assign(L.AR, { 'No course in progress in the last 60 days':'لا كورس قيد الدراسة في آخر 60 يومًا', 'Not an active member':'ليس عضوًا نشطًا', 'The owner does not get this email':'المالك لا تصله هذه الرسالة', 'nothing to report':'لا جديد' });
+})();
