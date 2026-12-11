@@ -116,7 +116,7 @@
       '</div></main>', { title:L.name, at, acts:{
         fast: async b => {
           const on = b.dataset.on !== 'true'; b.disabled = true;
-          try { await rpc('course_fast_track_set', { p_user:uid, p_on:on }); } catch(e){ b.disabled = false; toast(errText(e)); return; }
+          try { await rpc('course_fast_track_set', { p_user:uid, p_on:on }); } catch(e){ b.disabled = false; toast(plainErr(e)); return; }
           b.dataset.on = String(on); b.textContent = on ? 'Turn the fast track off' : 'Turn the fast track on'; b.disabled = false; toast(on ? 'Fast track on' : 'Fast track off');
         } } });
     certSection(uid, L, at);
@@ -174,7 +174,7 @@
         revoke: async b => {
           b.disabled = true;
           try { await rpc('certificate_revoke', { p_id:+b.dataset.id, p_note:($('rvN' + b.dataset.id) || {}).value || '' }); }
-          catch(e){ b.disabled = false; toast(errText(e)); return; }
+          catch(e){ b.disabled = false; toast(plainErr(e)); return; }
           toast('Certificate revoked.'); certsView();
         } } });
   }
@@ -232,6 +232,8 @@
       else if (a === 'unlock') { const m = 'Allow one more final exam try for ' + L.name + '?'; (window.PortalUI ? PortalUI.confirm({ msg:m, ok:'Allow', danger:false }) : Promise.resolve(confirm(m))).then(y => { if (y) run(b, () => rpc('course_exam_unlock', { p_user:uid }), 'Unlocked. They can take the final exam again.'); }); }
     };
   }
+  // the database's own sentence when it explains a refusal (like "Pick someone with the Acquisitions course."), else the usual message
+  const plainErr = e => (e && e.message && !/^course:|^hub:/.test(e.message) && /^[A-Z][^<>]{3,160}[.!]$/.test(e.message)) ? e.message : errText(e);
   const statusChip = s => s === 'approved' ? chip('Approved', 'ok') : s === 'submitted' ? chip('Waiting for you', 'warm') : s === 'needs_changes' ? chip('Returned') : chip('Draft');
   function duration(a, b){
     if (!a || !b) return '';
