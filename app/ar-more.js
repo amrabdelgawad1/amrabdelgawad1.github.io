@@ -7035,3 +7035,20 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+// Round 37 finish (Dec 11 2026): Course sales
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'Course sales':'مبيعات الدورات', 'Every purchase from the sales page’s Polar checkout. Most open the course by themselves; the ones that need you are first. Nothing here charges, refunds or emails anyone until you press a button that says so.':'كل عملية شراء من دفع Polar في صفحة البيع. معظمها يفتح الدورة تلقائيًا، والتي تحتاجك تظهر أولًا. لا شيء هنا يخصم أو يسترد أو يرسل بريدًا لأحد إلا عندما تضغط زرًا يقول ذلك.',
+    'paid sale':'عملية بيع مدفوعة', 'paid sales':'عمليات بيع مدفوعة', 'live checkouts, refunds left out':'عمليات دفع حقيقية، بدون المستردة', 'money in':'الداخل', 'before Polar’s fees':'قبل رسوم Polar',
+    'launch spots used':'أماكن الإطلاق المستخدمة', 'Time to raise the price to $297 in Polar':'حان وقت رفع السعر إلى 297$ في Polar', 'need a look':'تحتاج نظرة', 'open them below':'افتحها بالأسفل', 'nothing waiting':'لا شيء في الانتظار',
+    'Needs a look':'تحتاج نظرة', 'Course open':'الدورة مفتوحة', 'Handled or refunded':'تمت معالجتها أو مستردة', 'Handled':'تمت معالجتها', 'Refunded':'مستردة', 'Opening':'جارٍ الفتح', 'Test mode':'وضع التجربة',
+    'Open the course':'افتح الدورة', 'Invite as a student':'ادعُه كطالب', 'Mark handled':'علّمها كمعالَجة', 'Mark refunded':'علّمها كمستردة', 'Back to needs a look':'أعدها إلى تحتاج نظرة', 'Mark course open':'علّم الدورة كمفتوحة', 'Their access':'صلاحياتهم', 'Open their access':'افتح صلاحياتهم',
+    'No account yet':'لا يوجد حساب بعد', 'Has a turned-off account':'لديه حساب موقوف', 'Account has the course':'الحساب فيه الدورة', 'Has an account without this course':'لديه حساب بدون هذه الدورة', 'Free checkout':'دفع مجاني', '{} left at the launch price':'{} متبقية بسعر الإطلاق', 'Only {}':'فقط {}', 'launch spot':'مكان إطلاق', 'launch spots':'أماكن إطلاق', 'People and access didn’t load. Refresh and try again.':'لم تُحمّل صفحة الأشخاص والصلاحيات. حدّث الصفحة وحاول مرة أخرى.', 'course purchase':'شراء دورة', 'course purchases':'مشتريات دورات', '{} to look at, latest {}':'{} تحتاج نظرة، آخرها {}',
+    'No purchases waiting. The sales page is amrabdelgawad.site/courses/acquisitions/.':'لا توجد مشتريات في الانتظار. صفحة البيع هي amrabdelgawad.site/courses/acquisitions/.', 'No purchases in this list.':'لا توجد مشتريات في هذه القائمة.',
+    'Course opened on their account.':'تم فتح الدورة على حسابهم.', 'Marked as course open.':'تم التعليم كدورة مفتوحة.', 'Marked handled.':'تم التعليم كمعالَجة.', 'Marked refunded. Their access was left as it is.':'تم التعليم كمستردة. بقيت صلاحياتهم كما هي.', 'Back to needs a look.':'أُعيدت إلى تحتاج نظرة.',
+    'Purchase marked as course open.':'تم تعليم الشراء كدورة مفتوحة.', 'Course purchase':'شراء دورة'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
