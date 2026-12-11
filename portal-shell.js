@@ -22,6 +22,14 @@
 // Styles: /portal.css (.p-*). No inline styles anywhere: /course/ forbids them.
 (function(){
   'use strict';
+
+  // T8 still-here check: any portal page counts as activity for the clock's "Still working?" question (app.js reads it)
+  (function(){
+    let t = 0;
+    const stamp = () => { const n = Date.now(); if (n - t < 15000) return; t = n; try { localStorage.setItem('talents-active-at', String(n)); } catch(e){} };
+    ['pointerdown', 'keydown', 'mousemove', 'touchstart', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, stamp, { passive:true, capture:true }));
+    stamp();
+  })();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   const IC = {

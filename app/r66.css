@@ -17,3 +17,13 @@
 .lw-row{ flex-wrap:wrap; align-items:flex-end; gap:10px; }
 .lw-row .sc-f{ min-width:min(220px, 100%); }
 .lw-frame{ width:100%; min-height:360px; border:1px solid var(--p-line, #e4e1da); border-radius:10px; background:#fff; }
+/* T8 still-here check: the owner card under Live now, and the question on a team member's clock */
+.t8-box{ margin-top:16px; }
+.t8-row{ flex-wrap:wrap; align-items:flex-end; gap:10px; }
+.t8-row .sc-f{ min-width:min(220px, 100%); }
+.t8-row select{ max-width:100%; }
+.t8-h{ font-size:15px; margin:14px 0 8px; }
+.idle-ask{ position:fixed; inset:0; z-index:9000; display:grid; place-items:center; padding:20px; background:rgba(10, 14, 22, .45); }
+.idle-ask[hidden]{ display:none; }
+.idle-ask .card{ max-width:420px; width:100%; margin:0; }
+.idle-ask .btn{ width:100%; margin-top:8px; }
