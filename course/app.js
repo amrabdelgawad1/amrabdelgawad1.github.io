@@ -1314,13 +1314,15 @@
     try { await quizFinish(); } finally { finishing = false; }
   }
   // Exam settings (time limit), set by Amr on each checkpoint page
+  // Kyle, Dec 11 2026: keep Round 71 off for now. Set to true to bring back the time limits and the settings card.
+  const EXAM_ON = false;
   let EXS = null;
   async function loadExs(force){
     if (EXS && !force) return EXS;
     try { EXS = await rpc('course_exam_settings_get', { p_course:'acq' }) || {}; } catch(err){ EXS = EXS || {}; }
     return EXS;
   }
-  const exOf = (mod, it) => (EXS && (EXS[mod.id + '/' + it.id] || EXS[mod.id])) || null;
+  const exOf = (mod, it) => (EXAM_ON && EXS && (EXS[mod.id + '/' + it.id] || EXS[mod.id])) || null;
 
   // Starting over with an unfinished attempt: the server keeps that attempt on record (it never counts)
   function startOverView(mod, e){
@@ -1398,7 +1400,7 @@
   function checkpointView(mod, e){
     const it = e.it, open = mod.checkpointOpen, q = qState(mod, it);
     const nextMod = mod.number >= S.totalModules ? 'your certification' : 'Module ' + (mod.number + 1);
-    if (!EXS) { const at = location.hash; loadExs().then(() => { if (location.hash === at && EXS) checkpointView(mod, e); }); }
+    if (EXAM_ON && !EXS) { const at = location.hash; loadExs().then(() => { if (location.hash === at && EXS) checkpointView(mod, e); }); }
     const ex = exOf(mod, it), lim = ex && ex.timeLimit;
     let body;
     if (!open) {
@@ -1418,7 +1420,7 @@
         '</div></main><div class="bar-foot"><div class="col"><a class="btn dark lg" href="#/m/' + esc(mod.id) + '/q/' + esc(it.id) + (q.open ? '' : q.latest ? '/new' : '') + '">' +
         (q.open ? 'Continue the checkpoint (' + q.open.answered + ' of ' + qCount(it) + ' answered)' : q.latest ? 'Take it again' : 'Start the checkpoint') + '</a></div></div>';
     }
-    if (S.isAdmin) {
+    if (S.isAdmin && EXAM_ON) {
       const opts = [0, 10, 15, 20, 30, 45, 60, 90].map(n => '<option value="' + n + '"' + ((lim || 0) === n ? ' selected' : '') + '>' + (n ? n + ' minutes' : 'No time limit') + '</option>').join('');
       body = body.replace('</div></main>', '<section class="card stack ex-set" aria-labelledby="exH"><h2 class="sub" id="exH">Exam settings</h2>' +
         '<p class="note">Only you see this. Questions are drawn fresh and the answer order is shuffled on every try already.</p>' +
