@@ -1,0 +1,79 @@
+/* look2-side.css: Round 71, the fixed left sidebar from the "Portal prototype with motion".
+   Only for the new look (html.look2), so Settings > Look > Classic still restores the old menu exactly.
+   Wide screens (1100px and up): the menu is always open, runs the full height of the window, and the top bar starts
+   beside it. Phones and tablets keep the slide-out menu (the phone fallback) with the same colours and header.
+   The sidebar takes the mood's quiet surface (light in Paper, Forest, Sand and Berry, near black in Midnight),
+   the active page is an ink pill, and group headings are small spaced capitals, as in the prototype. */
+html.look2{
+  --l2s-w:240px;
+  --l2s-bg:var(--p-soft); --l2s-ink:var(--p-ink2); --l2s-mu:var(--p-muted); --l2s-line:var(--p-line);
+  --l2s-hover:rgba(26,23,19,.06); --l2s-on:var(--p-ink); --l2s-on-ink:var(--p-paper);
+}
+html.look2[data-mood="midnight"]{ --l2s-bg:var(--p-dark); --l2s-hover:rgba(255,255,255,.06); --l2s-line:var(--p-dark-line); }
+
+/* ---------- the menu itself (all widths) ---------- */
+html.look2 body #drawer{ background:var(--l2s-bg); color:var(--l2s-ink); border-right:1px solid var(--l2s-line); padding:0 0 12px; gap:2px; }
+html.look2 body #drawer .mi{ width:auto; box-sizing:border-box; margin:0 10px; padding:0 12px; min-height:42px; border:0 !important; border-radius:10px; color:var(--l2s-ink); font:500 14.5px/1.2 var(--p-body) !important; }
+html.look2 body #drawer .mi .i{ color:var(--l2s-mu); }
+html.look2 body #drawer .mi-row{ margin:0 10px; }
+html.look2 body #drawer .mi-row .mi{ flex:1; min-width:0; margin:0; }
+html.look2 body #drawer .mi:hover{ background:var(--l2s-hover); color:var(--p-ink); }
+html.look2 body #drawer .mi:hover .i{ color:var(--p-ink); }
+html.look2 body #drawer .mi.on, html.look2 body #drawer .mi.grp-on{ background:var(--l2s-on); color:var(--l2s-on-ink); font-weight:600 !important; padding:0 12px; border:0 !important; }
+html.look2 body #drawer .mi.on .i{ color:var(--l2s-on-ink); }
+html.look2 body #drawer .mi.is-off{ color:var(--l2s-mu); }
+html.look2 body #drawer .sub .mi{ padding-left:42px; font-size:13.5px !important; color:var(--l2s-ink); }
+html.look2 body #drawer .mi-tog{ color:var(--l2s-mu); }
+html.look2 body #drawer .mi-tog:hover{ background:var(--l2s-hover); color:var(--p-ink); }
+html.look2 body #drawer .sec{ margin:14px 0 2px; padding:0 22px; min-height:32px; color:var(--l2s-mu); font:700 10.5px/1.4 var(--p-body); letter-spacing:.18em; }
+html.look2 body #drawer .sec:hover{ background:none; color:var(--p-ink); }
+html.look2 body #drawer .sec.l2s-here{ color:var(--p-accent-deep); }
+html.look2 body #drawer .sec .l2-all{ color:var(--l2s-mu); letter-spacing:0; }
+html.look2 body #drawer .sec .l2-all:hover{ color:var(--p-ink); }
+html.look2 body #drawer .bottom{ border-top:1px solid var(--l2s-line); }
+html.look2 body #drawer .bottom .mi{ color:var(--l2s-ink); }
+html.look2 body #drawer :focus-visible{ outline:2px solid var(--p-accent); outline-offset:-2px; }
+/* the data search box (team-plus.js: people, contracts, lessons) sits under the header on the light surface */
+html.look2 body #drawer .tp-menu-q{ margin:0 14px 8px; }
+html.look2 body #drawer .tp-menu-q input{ border-color:var(--p-line2); background:var(--p-card); color:var(--p-ink); }
+html.look2 body #drawer .tp-menu-q input::placeholder{ color:var(--p-muted); }
+/* look switcher at the bottom of the menu */
+html.look2 body #drawer .p-looksw b{ color:var(--l2s-mu); }
+html.look2 body #drawer .p-looksw button{ border-color:var(--p-line2); color:var(--l2s-ink); }
+html.look2 body #drawer .p-looksw button[aria-pressed="true"]{ background:var(--p-ink); border-color:transparent; color:var(--p-paper); }
+
+/* ---------- header at the top of the menu: AMR.PORTAL, Back, Search ---------- */
+.l2s-head{ display:none; }
+html.look2 body #drawer > .l2-sbtn:not(.l2s-sbtn){ display:none; }
+html.look2 body #drawer .l2s-head{ display:block; position:sticky; top:0; z-index:2; background:var(--l2s-bg); padding:20px 14px 12px; padding-top:max(20px, env(safe-area-inset-top)); }
+html.look2 body #drawer .l2s-logo{ display:inline-block; padding:0 8px 14px; color:var(--p-ink); font:400 22px/1 var(--p-display) !important; letter-spacing:.02em; text-decoration:none; }
+html.look2 body #drawer .l2s-logo em{ font-style:normal; color:var(--p-accent); }
+html.look2 .l2s-tools{ display:flex; gap:8px; }
+html.look2 .l2s-back{ flex:none; width:44px; height:44px; border-radius:10px; border:1px solid var(--p-line2); background:var(--p-card); color:var(--p-ink); display:grid; place-items:center; cursor:pointer; }
+html.look2 .l2s-back svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+html.look2 body #drawer .l2s-tools .l2-sbtn{ flex:1; width:auto; margin:0; min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 12px; border-radius:10px; border:1px solid var(--p-line2); background:var(--p-card); color:var(--p-muted); font:500 13.5px var(--p-body); cursor:pointer; }
+html.look2 .l2s-tools .l2-sbtn kbd{ font:600 11px var(--p-mono, monospace); color:var(--p-muted); border:1px solid var(--p-line2); border-radius:6px; padding:2px 6px; }
+html.look2 .l2s-back:hover, html.look2 body #drawer .l2s-tools .l2-sbtn:hover{ border-color:var(--p-accent); color:var(--p-ink); }
+html[dir="rtl"].look2 .l2s-back svg{ transform:scaleX(-1); }
+
+/* ---------- wide screens: always open, full height, top bar beside it ---------- */
+@media (min-width:1100px){
+  html.look2 .p-apps{ width:min(760px, calc(100vw - var(--l2s-w) - 120px)); }
+  html.look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) .drawer{ top:0; width:var(--l2s-w); transform:none; visibility:visible; z-index:35; padding-top:0; transition:none; }
+  html.look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp{ padding-left:var(--l2s-w); }
+  html.look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp > .app-bar{ margin-left:0; }
+  /* the menu is always there, so its button, the dimmed backdrop and the top bar's own logo and Back step aside */
+  html.look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp > .app-bar #burger,
+  html.look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp > .app-bar > a.p-brand,
+  html.look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp > .app-bar > .p-back{ display:none !important; }
+  html.look2 body:has(#drawer:not([hidden])) .shade{ display:none; }
+  /* right to left: the sidebar sits on the right */
+  html[dir="rtl"].look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) .drawer{ left:auto; right:0; border-right:0; border-left:1px solid var(--l2s-line); }
+  html[dir="rtl"].look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp{ padding-left:0; padding-right:var(--l2s-w); }
+  html[dir="rtl"].look2 body:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp > .app-bar{ margin-right:0; }
+}
+html[dir="rtl"].look2 body #drawer{ border-right:0; border-left:1px solid var(--l2s-line); }
+html[dir="rtl"].look2 body #drawer .mi, html[dir="rtl"].look2 body #drawer .mi.on, html[dir="rtl"].look2 body #drawer .mi.grp-on{ padding:0 12px; }
+html[dir="rtl"].look2 body #drawer .sub .mi{ padding-left:12px; padding-right:42px; }
+@media (hover:none){ html.look2 .l2s-tools .l2-sbtn kbd{ display:none; } }
+@media (prefers-reduced-motion:reduce){ html.look2 .l2s-back, html.look2 .l2s-tools .l2-sbtn{ transition:none; } }
