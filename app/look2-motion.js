@@ -56,14 +56,17 @@
     build(); window.addEventListener('resize', build);
     (function tick(){
       if (!alive || !document.contains(cv)) { window.removeEventListener('resize', build); return; }
-      if (W && !document.hidden) {
+      var fits = hero.clientWidth >= 1000;   // on a narrow hero the dots would sit on the title, so they stay off
+      cv.style.display = fits ? 'block' : 'none';
+      if (fits && !W) build();
+      if (fits && W && !document.hidden) {
         cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
         var cs = getComputedStyle(root), ink = cs.getPropertyValue('--p-on-dark').trim() || '#f4f0e8', acc = cs.getPropertyValue('--p-accent').trim() || '#e0561f';
         for (var i = 0; i < P.length; i++) {
           var p = P[i], dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy;
           if (d2 < 14000) { var f = (14000 - d2) / 14000 * 5, l = Math.sqrt(d2) || 1; p.vx += dx / l * f; p.vy += dy / l * f; }
           p.vx += (p.hx - p.x) * .035; p.vy += (p.hy - p.y) * .035; p.vx *= .86; p.vy *= .86; p.x += p.vx; p.y += p.vy;
-          cx.fillStyle = p.o ? acc : ink; cx.globalAlpha = p.o ? .95 : .5; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+          cx.fillStyle = p.o ? acc : ink; cx.globalAlpha = p.o ? .7 : .3; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
         }
       }
       requestAnimationFrame(tick);

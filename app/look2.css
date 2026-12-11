@@ -150,8 +150,7 @@ html.look2[data-mood="midnight"] .p-btn:not(.is-ghost):not(.is-quiet){ color:#1A
 html.look2 .p-acard, html.look2 .p-cont, html.look2 .px-tile{ transition:transform .18s ease-out, background-color .2s; transform-style:preserve-3d; will-change:transform; }
 html.look2 .l2-hero{ isolation:isolate; }
 html.look2 .l2-hero > *:not(canvas){ position:relative; z-index:1; }
-html.look2 canvas.l2-pc{ position:absolute; right:0; top:0; bottom:0; width:42%; height:100%; z-index:0; pointer-events:none; }
-@media (max-width:760px){ html.look2 canvas.l2-pc{ opacity:.35; width:60%; } }
+html.look2 canvas.l2-pc{ position:absolute; left:50%; top:0; bottom:0; width:30%; height:100%; transform:translateX(-50%); z-index:0; pointer-events:none; display:none; }
 html.look2 .l2-hero{ pointer-events:auto; }
 /* liquid button */
 html.look2 .p-btn.l2-venom{ position:relative; isolation:isolate; overflow:visible; }
