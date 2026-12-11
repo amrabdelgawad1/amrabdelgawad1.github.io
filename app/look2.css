@@ -165,3 +165,19 @@ html.look2 .l2-venom:hover .l2-goo i:nth-child(5){ transform:translate(48px,12px
   html.look2 .p-acard, html.look2 .p-cont, html.look2 .px-tile{ transition:none; transform:none !important; }
   html.look2 canvas.l2-pc, html.look2 .l2-venom .l2-goo{ display:none; }
 }
+
+/* Admin compare slider */
+html.look2 .l2-cmp{ margin:22px 0; }
+html.look2 .l2-cmp-box{ position:relative; max-width:860px; height:300px; border-radius:18px; overflow:hidden; background:var(--p-card); border:1px solid var(--p-line); touch-action:none; user-select:none; cursor:ew-resize; direction:ltr; }
+html.look2 .l2-cmp-box:focus-visible{ outline:2px solid var(--p-accent); outline-offset:2px; }
+html.look2 .l2-cmp-box svg{ position:absolute; inset:0; width:100%; height:100%; }
+html.look2 .l2-cmp-box .last{ fill:var(--p-muted); fill-opacity:.35; }
+html.look2 .l2-cmp-box .this{ fill:var(--p-accent); }
+html.look2 .l2-cmp-box .bg{ fill:var(--p-card); }
+html.look2 .l2-cmp-box .lbl text{ fill:var(--p-muted); font-size:13px; }
+html.look2 .l2-cmp-b{ clip-path:inset(0 calc(100% - var(--p,50%)) 0 0); }
+html.look2 .l2-cmp-bar{ position:absolute; top:0; bottom:0; left:var(--p,50%); width:3px; background:var(--p-ink); }
+html.look2 .l2-cmp-bar span{ position:absolute; top:50%; left:50%; width:40px; height:40px; border-radius:50%; background:var(--p-accent); color:var(--p-on-accent); transform:translate(-50%,-50%); display:grid; place-items:center; font-weight:700; }
+html.look2 .l2-tag{ position:absolute; top:12px; padding:4px 11px; border-radius:999px; background:var(--p-paper); color:var(--p-ink2); font-size:12px; font-weight:600; border:1px solid var(--p-line); }
+html.look2 .l2-tag.l{ left:12px; } html.look2 .l2-tag.r{ right:12px; }
+@media (max-width:640px){ html.look2 .l2-cmp-box{ height:240px; } html.look2 .l2-tag{ font-size:11px; } }
