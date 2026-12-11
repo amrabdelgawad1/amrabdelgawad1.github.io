@@ -5,6 +5,8 @@
 //   #/admin/u/<user>/a/<attempt>    one quiz attempt, with the correct options
 //   #/admin/u/<user>/s/<mod>/<item> one drill, with the reviewer answer key; approve or return
 //   #/admin/add                     add or update a module from module-N.json, then its images
+//   #/admin/missed                  the questions learners miss most on their first try (Round 77)
+//   #/admin/certs                   every certificate issued, with its public check link and Revoke (Round 77)
 // The database refuses all of this for anyone else (course_require_admin).
 (function(){
   'use strict';
@@ -81,6 +83,8 @@
           (people.length ? '<ul class="people">' + rows + '</ul>' : '<p class="note">No one has the course yet. Switch on Acquisitions course for someone in the Talents app, under Invite and access.</p>') + '</section>' +
         '<section class="card stack"><h2 class="sub">Modules</h2><p class="note">' + A.S.modules.map(m => 'Module ' + m.number + ': ' + esc(m.title)).join('<br>') + '</p>' +
           '<a class="btn line" href="#/admin/add">Add or update a module</a></section>' +
+        '<section class="card stack"><h2 class="sub">Most-missed questions</h2><p class="note">Which questions learners get wrong most on their first try. A high one usually means the lesson needs clearer wording.</p><a class="btn line" href="#/admin/missed">See them</a></section>' +
+        '<section class="card stack"><h2 class="sub">Certificates</h2><p class="note">Every certificate issued, with its public check page. Revoke one here if it was issued by mistake.</p><a class="btn line" href="#/admin/certs">See certificates</a></section>' +
       '</div></main>', { title:'Admin', at });
   }
 
@@ -105,11 +109,74 @@
         '<div class="stack" data-s="g4"><h1 data-s="h22">' + esc(L.name) + '</h1><span class="small muted">' + esc(L.email || '') + '</span></div>' +
         '<section class="card stack" aria-label="Progress">' + (mods || '<p class="note">No progress yet.</p>') + '</section>' +
         '<section class="stack" aria-labelledby="vH"><h2 class="sub" id="vH">Lesson videos (' + (V || []).length + ')</h2>' + (vids ? '<ul class="items">' + vids + '</ul><p class="note">Only time actually played counts, so skipping ahead does not add to the percentage. Finished means 90% or more.</p>' : '<p class="note">No lesson videos watched yet.</p>') + '</section>' +
+        '<section class="card stack" aria-labelledby="ftH"><h2 class="sub" id="ftH">Fast track</h2><p class="note">For someone who already calls well: the Module 1 to 4 checkpoints open without the lessons. They still pass each at 85% to move on.</p><button class="btn line" type="button" data-act="fast" id="ftBtn" disabled>Checking…</button></section>' +
         '<section class="stack" aria-labelledby="sH"><h2 class="sub" id="sH">Written drills</h2>' + (subs ? '<ul class="items">' + subs + '</ul>' : '<p class="note">Nothing started yet.</p>') + '</section>' +
         '<section class="stack" aria-labelledby="aH"><h2 class="sub" id="aH">Quiz attempts (' + L.attempts.length + ')</h2>' + (atts ? '<ul class="items">' + atts + '</ul>' : '<p class="note">No finished quizzes yet.</p>') + '</section>' +
         '<section class="stack" aria-labelledby="cH" id="certBox"><h2 class="sub" id="cH">Certification</h2><p class="note">Loading…</p></section>' +
-      '</div></main>', { title:L.name, at });
+      '</div></main>', { title:L.name, at, acts:{
+        fast: async b => {
+          const on = b.dataset.on !== 'true'; b.disabled = true;
+          try { await rpc('course_fast_track_set', { p_user:uid, p_on:on }); } catch(e){ b.disabled = false; toast(errText(e)); return; }
+          b.dataset.on = String(on); b.textContent = on ? 'Turn the fast track off' : 'Turn the fast track on'; b.disabled = false; toast(on ? 'Fast track on' : 'Fast track off');
+        } } });
     certSection(uid, L, at);
+    const ft = await db.from('course_fast_track').select('user_id').eq('user_id', uid).then(x => x, () => ({}));
+    const fb = $('ftBtn'); if (!fb || location.hash !== at) return;
+    const on = Array.isArray(ft.data) && ft.data.length > 0;
+    fb.dataset.on = String(on); fb.textContent = ft.error ? 'Fast track not available' : on ? 'Turn the fast track off' : 'Turn the fast track on'; fb.disabled = !!ft.error;
+  }
+
+  // ---------- Round 77: most-missed questions (first finished try only) ----------
+  async function missedView(){
+    const at = location.hash, head = header(Object.assign(back('#/admin', 'Back to learners'), { ctx:'Admin', title:'Most-missed questions' }));
+    msgView('Loading…', { header:head });
+    let rows; try { rows = await rpc('course_missed_questions', { p_min:2 }); } catch(e){ return msgView(errText(e), { retry:true, at, header:head }); }
+    const mods = A.S.modules;
+    const list = (rows || []).map(r => { const m = mods.find(x => x.id === r.module_id), cp = /\.checkpoint$/.test(r.item_id);
+      return '<li class="card stack" data-s="g4"><span class="small muted">' + (m ? 'Module ' + m.number + ' · ' : '') + (cp ? 'Checkpoint' : 'Quiz ' + esc(r.item_id)) + '</span><b>' + esc(r.prompt || r.question_id) + '</b>' +
+        '<span class="small">Missed by ' + r.missed + ' of ' + r.tries + ' (' + pct(r.missed, r.tries) + '%) on their first try</span>' + bar(pct(r.missed, r.tries)) +
+        (m ? '<a class="small drill-back" href="#/m/' + esc(m.id) + (cp ? '/c/' : '/l/') + esc(r.item_id) + '">' + (cp ? 'Open the checkpoint' : 'Open the lesson') + '</a>' : '') + '</li>'; }).join('');
+    mount(head + '<main id="main" class="col"><div class="page"><h1 class="display">Most-missed questions</h1>' +
+      '<p class="note">Each learner’s first finished try at every quiz, for questions at least two people answered. Retakes don’t count, so this shows what the lesson didn’t teach.</p>' +
+      (list ? '<ul class="stack plain" data-s="g8">' + list + '</ul>' : '<p class="note">Not enough answers yet. This fills in as learners take quizzes.</p>') + '</div></main>', { title:'Most-missed questions', at });
+  }
+
+  // ---------- Round 77: every certificate issued, with Revoke ----------
+  async function certsView(){
+    const at = location.hash, head = header(Object.assign(back('#/admin', 'Back to learners'), { ctx:'Admin', title:'Certificates' }));
+    msgView('Loading…', { header:head });
+    let rows, ppl; try { [rows, ppl] = await Promise.all([rpc('certificate_list'), rpc('certificate_people').catch(() => [])]); } catch(e){ return msgView(errText(e), { retry:true, at, header:head }); }
+    rows = rows || []; ppl = (ppl || []).filter(p => !p.cert_id);
+    const near = ppl.map(p => '<li><a class="item" href="#/admin/u/' + esc(p.user_id) + '"><span class="txt"><span class="n">' + esc(p.name) + '</span>' +
+      '<span class="m">' + plural(p.checkpoints || 0, 'checkpoint') + ' at 85% · ' + (p.final_exam ? 'final exam passed' : 'final exam not yet') + ' · ' + (p.capstone ? 'capstone approved' : 'capstone not yet') +
+      ' · ' + plural(p.calls_40 || 0, 'call') + ' at 40+' + (p.best_call ? ' (best ' + p.best_call + ')' : '') + '</span></span></a></li>').join('');
+    const today = new Date().toISOString().slice(0, 10);
+    const state = c => c.revoked_at ? chip('Revoked', 'err') : (c.valid_until && c.valid_until < today) ? chip('Expired', 'warm') : chip('Current', 'ok');
+    const list = rows.map(c => '<li class="card stack" data-s="g6" data-id="' + esc(c.id) + '"><div class="between"><b>' + esc(c.name) + '</b>' + state(c) + '</div>' +
+      '<span class="small muted">Code ' + esc(c.code) + ' · issued ' + esc(c.issued_on) + (c.renewed_on ? ' · renewed ' + esc(c.renewed_on) : '') + (c.valid_until ? ' · valid until ' + esc(c.valid_until) : '') + '</span>' +
+      (c.revoked_at ? '<span class="small">Revoked ' + dateTime(c.revoked_at) + (c.revoked_note ? ': ' + esc(c.revoked_note) : '') + '</span>' : '') +
+      '<div class="row"><a class="btn line" href="/cert/?c=' + encodeURIComponent(c.code) + '" target="_blank" rel="noopener">Open the check page</a>' +
+        (c.user_id ? '<a class="btn line" href="#/admin/u/' + esc(c.user_id) + '">Open the learner</a>' : '') +
+        (c.revoked_at ? '' : '<button class="btn line" type="button" data-act="revokeAsk" data-id="' + esc(c.id) + '">Revoke</button>') + '</div>' +
+      (c.revoked_at ? '' : '<div class="stack" data-s="g6" id="rv' + esc(c.id) + '" hidden><label class="small" for="rvN' + esc(c.id) + '">Reason (optional, shown to you only)</label>' +
+        '<input type="text" id="rvN' + esc(c.id) + '" maxlength="200"><div class="row"><button class="btn orange" type="button" data-act="revoke" data-id="' + esc(c.id) + '">Revoke this certificate</button>' +
+        '<button class="btn line" type="button" data-act="revokeNo" data-id="' + esc(c.id) + '">Cancel</button></div><p class="note">The check page will then say the certificate is no longer valid. Issuing a new one later is still possible.</p></div>') +
+      '</li>').join('');
+    const cur = rows.filter(c => !c.revoked_at).length;
+    mount(head + '<main id="main" class="col"><div class="page"><h1 class="display">Certificates</h1>' +
+      '<p class="note">' + plural(rows.length, 'certificate') + ' issued, ' + cur + ' not revoked. Issue and renew from each learner’s page.</p>' +
+      (list ? '<ul class="stack plain" data-s="g8">' + list + '</ul>' : '<p class="note">No certificates issued yet.</p>') +
+      (near ? '<section class="stack" aria-labelledby="nearH"><h2 class="sub" id="nearH">Not certified yet (' + ppl.length + ')</h2><p class="note">Everyone with the course and no current certificate, closest first. Open someone to see every requirement.</p><ul class="items">' + near + '</ul></section>' : '') +
+      '</div></main>',
+      { title:'Certificates', at, acts:{
+        revokeAsk: b => { const f = $('rv' + b.dataset.id); if (f) { f.hidden = false; b.hidden = true; const i = $('rvN' + b.dataset.id); if (i) i.focus(); } },
+        revokeNo: b => { const f = $('rv' + b.dataset.id); if (f) f.hidden = true; const a = document.querySelector('[data-act="revokeAsk"][data-id="' + CSS.escape(b.dataset.id) + '"]'); if (a) a.hidden = false; },
+        revoke: async b => {
+          b.disabled = true;
+          try { await rpc('certificate_revoke', { p_id:+b.dataset.id, p_note:($('rvN' + b.dataset.id) || {}).value || '' }); }
+          catch(e){ b.disabled = false; toast(errText(e)); return; }
+          toast('Certificate revoked.'); certsView();
+        } } });
   }
 
   // ---------- Certification: requirements, live-call checklist, issue, renew, final-exam unlock ----------
@@ -380,6 +447,8 @@
   function route(parts){
     if (!parts.length) return homeView();
     if (parts[0] === 'add') return addView();
+    if (parts[0] === 'missed') return missedView();
+    if (parts[0] === 'certs') return certsView();
     if (parts[0] === 'u' && parts[1]) {
       if (parts[2] === 'a' && parts[3]) return attemptView(parts[1], parts[3]);
       if (parts[2] === 's' && parts[4]) return submissionView(parts[1], parts[3], parts[4]);
