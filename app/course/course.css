@@ -337,3 +337,10 @@ html[lang="ar"] body{ font-family:var(--body); }
 .cps a:hover{ background:#FFD23F; }
 .cps a[aria-current="page"]{ background:#E6007E; color:#fff; }
 @media print{ .cps{ display:none; } }
+/* Round 71: exam time limit, tries log and owner settings */
+.cp-clock{ font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+.cp-clock.low{ color:var(--no); }
+.cp-exset{ display:grid; gap:10px; }
+.cp-exrow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:14px; }
+.cp-exrow select{ font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line, #ddd); background:transparent; color:inherit; }
+.cp-log li b{ font-variant-numeric:tabular-nums; }

@@ -13,6 +13,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const IXE = h => window.CourseIX ? window.CourseIX.expand(h) : h;   // interactive blocks inside lesson HTML (/course-ix.js)
   let db = null, uid = 'me', owner = false, asLearner = false;
+  let EXS = {};   // Round 71 (E16): exam settings per module from course_exam_settings_get: { m01:{ timeLimit, shuffle } }
 
   // ---------- language ----------
   // lang: what the person chose. PL: the language of the page being drawn (English when a module isn't translated yet).
@@ -314,20 +315,29 @@
   }
 
   // ---------- checkpoint quiz: one question at a time, instant feedback, results page ----------
-  let Q = null; // the attempt in progress: { m, i, ans:[], order:[], shown }
+  let Q = null; // the attempt in progress: { m, i, qo:[question order], ans:[] by question, order:[option order by question], shown, deadline }
+  const exOf = m => EXS[m.id] || null;
+  const mins = s => s < 60 ? t('exUnder') : t('exMin', Math.round(s / 60));
+  const whenAt = ms => new Date(ms).toLocaleString(PL === 'ar' ? 'ar-EG' : 'en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
   function shuffle(n, seed){ const a = [...Array(n).keys()]; let x = seed * 9301 + 49297; for (let i = n - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const j = Math.floor(x / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function quizStart(m){
-    const s = M(m.id).quiz, L = loc(m);
+    const s = M(m.id).quiz, L = loc(m), ex = exOf(m), log = s.log || [];
     return `<div class="cp-wrap">${crumb([[t('module', m.n), '#/' + m.id], [t('quizCrumb')]])}
       <span class="cp-thumb">${thumb({ kick:t('quizKick', m.n), title:t('quizThumb', L.t), foot:t('quizFoot', m.quiz.length, C.pass) })}</span>
       <div class="cp-card cp-quiz" data-a="top"><h1 class="cp-h1">${t('quiz')}</h1><p class="cp-sub">${t('quizDesc', m.quiz.length, m.n, C.pass, m.n >= C.plan.length)}</p>
         <p class="cp-meta"><span>${t('tries')}: <b>${s.tries || 0}</b></span>${s.best != null ? `<span>${t('best')}: <b>${s.best}%</b></span>` : ''}${passed(m) ? '<span class="chip b">' + t('passedChip') + '</span>' : ''}</p>
-        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-qstart>${s.tries ? t('retake') : t('startQuiz')}</button>${s.last ? `<a class="btn ghost" href="#/${m.id}/results">${t('lastRes')}</a>` : ''}</div></div></div>`;
+        ${ex && ex.timeLimit ? `<p class="cp-sub" data-a="limit"><b>${t('exTime', ex.timeLimit)}</b></p>` : ''}${ex && ex.shuffle ? `<p class="cp-sub">${t('exShuf')}</p>` : ''}
+        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-qstart>${s.tries ? t('retake') : t('startQuiz')}</button>${s.last ? `<a class="btn ghost" href="#/${m.id}/results">${t('lastRes')}</a>` : ''}</div></div>
+      ${log.length ? `<div class="cp-card" data-a="log"><h2>${t('exLog')}</h2><ul class="cp-review cp-log">${log.slice().reverse().map(x => `<li class="${x.score >= C.pass ? '' : 'no'}"><b>${x.score}%</b> ${esc(t('exRow', whenAt(x.at), x.right, x.total, mins(x.secs || 0), x.to))}</li>`).join('')}</ul></div>` : ''}
+      ${owner && !asLearner && db ? `<div class="cp-card cp-exset" data-a="exset"><h2>${t('exSet')}</h2><p class="cp-sub">${t('exOwner')}</p>
+        <label class="cp-exrow"><span>${t('exLimit')}</span><select data-exlim>${[0, 10, 15, 20, 30, 45, 60, 90].map(n => `<option value="${n}"${((ex && ex.timeLimit) || 0) === n ? ' selected' : ''}>${n ? t('exMin', n) : t('exOff')}</option>`).join('')}</select></label>
+        <label class="cp-exrow"><input type="checkbox" data-exshuf${ex && ex.shuffle ? ' checked' : ''}> <span>${t('exShufL')}</span></label>
+        <div class="row"><button class="btn ghost" type="button" data-exsave>${t('exSave')}</button> <span class="cp-sub" data-exmsg aria-live="polite"></span></div></div>` : ''}</div>`;
   }
   function quizQ(){
-    const { m, i } = Q, q = loc(m).quiz[i], multi = q.c.length > 1, order = Q.order[i], pick = Q.pick || [], shown = Q.shown;
+    const { m, i } = Q, qi = Q.qo[i], q = loc(m).quiz[qi], multi = q.c.length > 1, order = Q.order[qi], pick = Q.pick || [], shown = Q.shown;
     const right = new Set(q.c), ok = shown && pick.length === q.c.length && pick.every(x => right.has(x));
-    return `<div class="cp-wrap"><div class="cp-card cp-quiz" data-a="top"><div class="cp-qcount"><span>${t('qCount', i + 1, m.quiz.length)}</span><span>${t('modCheck', m.n)}</span></div>
+    return `<div class="cp-wrap"><div class="cp-card cp-quiz" data-a="top"><div class="cp-qcount"><span>${t('qCount', i + 1, m.quiz.length)}</span>${Q.deadline ? `<span class="cp-clock" id="cpClock" role="timer">${clock()}</span>` : `<span>${t('modCheck', m.n)}</span>`}</div>
       <span class="pbar"><i style="width:${Math.round(i / m.quiz.length * 100)}%"></i></span>
       <h2>${esc(q.q)}</h2>${multi ? '<span class="chip a" style="justify-self:start">' + t('pickAll') + '</span>' : ''}
       <div class="cp-opts" role="${multi ? 'group' : 'radiogroup'}">${order.map(j => {
@@ -343,10 +353,36 @@
     return `<div class="cp-wrap">${crumb([[t('module', m.n), '#/' + m.id], [t('resCrumb')]])}
       <div class="cp-card cp-quiz" data-a="top"><span class="cp-kick">${t('resKick', m.n)}</span><span class="cp-score" style="color:${pass ? 'var(--ok)' : 'var(--no)'}">${last.score}%</span>
         <h2>${!pass ? t('notYet', C.pass) : nx ? t('passOpen', nx.n) : m.n < C.plan.length ? t('passSoon', m.n + 1) : t('passDone')}</h2>
-        <p class="cp-meta"><span>${t('ofRight', last.right, m.quiz.length)}</span><span>${t('best')}: <b>${s.best}%</b></span><span>${t('tries')}: <b>${s.tries}</b></span></p>
+        ${last.to ? `<p class="cp-sub" role="status">${t('exUp')}</p>` : ''}<p class="cp-meta"><span>${t('ofRight', last.right, m.quiz.length)}</span><span>${t('best')}: <b>${s.best}%</b></span><span>${t('tries')}: <b>${s.tries}</b></span></p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ${pass ? 'ghost' : ''}" type="button" data-qstart>${t('retake')}</button>${pass ? (nx ? `<a class="btn" href="#/${nx.id}">${t('startMod', nx.n)}</a>` : `<a class="btn" href="#/">${t('backCourse')}</a>`) : `<a class="btn ghost" href="#/${m.id}">${t('reviewMod')}</a>`}</div></div>
       <div class="cp-card" data-a="review"><h2>${t('reviewH')}</h2><ul class="cp-review">${L.quiz.map((q, i) => { const ok = last.ok[i]; return `<li class="${ok ? '' : 'no'}"><b>${ok ? '✓' : '✕'}</b> ${esc(q.q)}<br><span class="cp-why">${esc(q.why)}</span></li>`; }).join('')}</ul></div></div>`;
   }
+
+  // Grade the attempt. Unanswered questions (time ran out) count as wrong. Each try goes in a short log (last 20).
+  function finishQuiz(timedOut){
+    const m = Q.m;
+    const ok = m.quiz.map((q, i) => { const a = Q.ans[i] || []; return a.length === q.c.length && a.every(x => q.c.includes(x)); });
+    const right = ok.filter(Boolean).length, score = Math.round(right / m.quiz.length * 100), s = M(m.id).quiz, now = Date.now();
+    s.tries = (s.tries || 0) + 1; s.last = { score, right, ok, at:now, to:!!timedOut }; s.best = Math.max(s.best || 0, score);
+    s.log = (s.log || []).concat([{ at:now, score, right, total:m.quiz.length, secs:Math.round((now - (Q.started || now)) / 1000), to:!!timedOut }]).slice(-20);
+    save(); clearInterval(clockTimer);
+    Q = null; location.hash = '#/' + m.id + '/results';
+  }
+  let clockTimer = null;
+  function clock(){ const s = Math.max(0, Math.ceil((Q.deadline - Date.now()) / 1000)); return t('exLeft') + ' ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function startClock(){
+    clearInterval(clockTimer);
+    const tick = () => {
+      const el = $('cpClock');
+      if (!Q || !Q.deadline || !el) { clearInterval(clockTimer); return; }
+      const left = Q.deadline - Date.now();
+      el.textContent = clock(); el.classList.toggle('low', left < 60e3);
+      [[300e3, 5], [60e3, 1]].forEach(([ms, n]) => { if (left <= ms && left > ms - 30e3 && !Q.warned[ms]) { Q.warned[ms] = 1; say(t('exWarn', n)); } });
+      if (left <= 0) { clearInterval(clockTimer); finishQuiz(true); }   // an answer picked but not submitted doesn't count
+    };
+    tick(); clockTimer = setInterval(tick, 1000);
+  }
+  function say(msg){ let a = $('cpSay'); if (!a) { a = document.createElement('p'); a.id = 'cpSay'; a.className = 'vh'; a.setAttribute('aria-live', 'assertive'); document.body.appendChild(a); a.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)'; } a.textContent = ''; setTimeout(() => a.textContent = msg, 30); }
 
   // ---------- footer: previous / mark complete / next across the whole course ----------
   function seq(){ const out = []; built().forEach(m => keys(m).forEach(k => out.push([m, k]))); return out; }
@@ -459,19 +495,31 @@
     }
     if (m && (k === 'quiz' || k === 'results')) {
       const st = box.querySelector('[data-qstart]');
-      if (st) st.addEventListener('click', () => { const s = M(m.id).quiz; Q = { m, i:0, ans:[], pick:[], shown:false, order:m.quiz.map((q, i) => shuffle(q.o.length, (s.tries || 0) * 31 + i + 7)) }; if (k !== 'quiz') location.hash = '#/' + m.id + '/quiz'; else show(); });
+      if (st) st.addEventListener('click', () => {
+        const s = M(m.id).quiz, ex = exOf(m), n = m.quiz.length, seed = Date.now() % 100000;
+        Q = { m, i:0, ans:[], pick:[], shown:false, order:m.quiz.map((q, i) => shuffle(q.o.length, (s.tries || 0) * 31 + i + 7)),
+          qo:ex && ex.shuffle ? shuffle(n, seed) : [...Array(n).keys()], started:Date.now(), deadline:ex && ex.timeLimit ? Date.now() + ex.timeLimit * 60e3 : null, warned:{} };
+        if (k !== 'quiz') location.hash = '#/' + m.id + '/quiz'; else show();
+      });
+      const es = box.querySelector('[data-exsave]'); if (es) es.addEventListener('click', async () => {
+        const lim = +box.querySelector('[data-exlim]').value || null, shuf = box.querySelector('[data-exshuf]').checked, msgEl = box.querySelector('[data-exmsg]');
+        es.disabled = true;
+        const { data, error } = await db.rpc('course_exam_settings_set', { p_course:C.access || 'mkt', p_module:m.id, p_item:'', p_minutes:lim, p_shuffle:shuf });
+        es.disabled = false;
+        if (error) { msgEl.textContent = t('exSaveFail'); return; }
+        EXS = data || {}; route();
+        const after = document.querySelector('[data-exmsg]'); if (after) after.textContent = t('exSaved');
+      });
       if (Q && Q.m === m) {
-        const q = m.quiz[Q.i];
+        const q = m.quiz[Q.qo[Q.i]];
+        if (Q.deadline) startClock();
         box.querySelectorAll('.cp-opt input').forEach(inp => inp.addEventListener('change', () => {
           const v = +inp.value; Q.pick = q.c.length > 1 ? (inp.checked ? [...Q.pick, v] : Q.pick.filter(x => x !== v)) : [v]; show();
         }));
-        const sb = box.querySelector('[data-qsubmit]'); if (sb) sb.addEventListener('click', () => { Q.shown = true; Q.ans[Q.i] = Q.pick.slice(); show(); });
+        const sb = box.querySelector('[data-qsubmit]'); if (sb) sb.addEventListener('click', () => { Q.shown = true; Q.ans[Q.qo[Q.i]] = Q.pick.slice(); show(); });
         const nx = box.querySelector('[data-qnext]'); if (nx) nx.addEventListener('click', () => {
           if (Q.i + 1 < m.quiz.length) { Q.i++; Q.pick = []; Q.shown = false; show(); window.scrollTo(0, 0); return; }
-          const ok = m.quiz.map((q, i) => { const a = Q.ans[i] || []; return a.length === q.c.length && a.every(x => q.c.includes(x)); });
-          const right = ok.filter(Boolean).length, score = Math.round(right / m.quiz.length * 100), s = M(m.id).quiz;
-          s.tries = (s.tries || 0) + 1; s.last = { score, right, ok, at:Date.now() }; s.best = Math.max(s.best || 0, score); save();
-          Q = null; location.hash = '#/' + m.id + '/results';
+          finishQuiz(false);
         });
       }
     }
@@ -698,7 +746,8 @@
           db.rpc('is_tracker_admin'),
           db.rpc('learn_can_open', { p_course:C.access }),       // Learning Hub plus this course's own switch (always true for Amr)
           content(),
-          pull()
+          pull(),
+          db.rpc('course_exam_settings_get', { p_course:C.access || 'mkt' }).then(r => { EXS = (r && r.data) || {}; }, () => {})
         ]);
       } catch(e) { return msg('loadFail'); }   // a dropped connection mid-request: say so instead of hanging on "Checking"
       owner = own.data === true;

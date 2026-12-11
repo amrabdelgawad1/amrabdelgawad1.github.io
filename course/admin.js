@@ -190,6 +190,7 @@
       '<main id="main" class="col"><div class="page">' +
         '<h1 data-s="h22">' + esc(quizName(a)) + '</h1>' +
         '<dl class="kv card"><dt>Score</dt><dd>' + a.score + '% (' + a.correct + ' of ' + a.total + ') · ' + (a.passed ? 'Passed' : 'Not passed') + ', pass mark ' + a.passMark + '%</dd>' +
+          (a.timeLimit ? '<dt>Time limit</dt><dd>' + plural(a.timeLimit, 'minute') + (a.timedOut ? ' · ran out before every question was answered' : '') + '</dd>' : '') +
           '<dt>Started</dt><dd>' + dateTime(a.startedAt) + '</dd><dt>Finished</dt><dd>' + dateTime(a.finishedAt) + '</dd><dt>Time</dt><dd>' + duration(a.startedAt, a.finishedAt) + '</dd></dl>' +
         '<ol class="stack" data-s="list">' + qs + '</ol>' +
       '</div></main>', { title:'Quiz attempt', at });
