@@ -7,6 +7,7 @@
      - the names of the parts that Previous and Next lead to, and Previous / Next cards where a course has none
      - the left and right arrow keys move between parts (right to left in Arabic), unless you are typing or using a widget
    It also draws the portal's own left menu, the same one as on the portal and the Learning Hub.
+   Round 79: the sections of the part you are reading are listed under it in the rail, and the floating buttons sit above Previous / Next.
    Links come only from the outline on this page or the portal's saved menu (site paths only); nothing from storage runs. */
 (function(){
   'use strict';
@@ -20,7 +21,8 @@
     'Full course outline':'مخطط الدورة كاملًا', 'Back to this module':'العودة إلى هذه الوحدة', 'Step':'الخطوة', 'of':'من',
     'Parts in this module':'أجزاء هذه الوحدة', 'Previous':'السابق', 'Next':'التالي', 'Up next':'التالي', 'Done':'مكتمل', 'Locked':'مقفل',
     'Tip: the arrow keys move between parts.':'نصيحة: مفاتيح الأسهم تنقلك بين الأجزاء.', 'Menu':'القائمة', 'Close menu':'إغلاق القائمة',
-    'Portal menu':'قائمة البوابة', 'Home':'الرئيسية', 'Learning Hub':'مركز التعلم', 'Module {}':'الوحدة {}'
+    'Portal menu':'قائمة البوابة', 'Home':'الرئيسية', 'Learning Hub':'مركز التعلم', 'Module {}':'الوحدة {}',
+    'On this page':'في هذه الصفحة'
   };
   function ar(){ return root.lang === 'ar'; }
   function t(s, n){ var o = ar() && AR[s] || s; return n == null ? o : o.replace('{}', n); }
@@ -61,7 +63,11 @@
   function railFor(side, o){
     var box = el('div', 'cl-rail'); box.id = 'clRail';
     var brand = document.querySelector('.cp-top .cp-brand'), home = safeHref(brand && brand.getAttribute('href')) || '#/';
-    var back = el('a', 'cl-back'); back.href = home; back.appendChild(svg(BACK)); back.appendChild(document.createTextNode(t('Course home'))); box.appendChild(back);
+    var back = el('a', 'cl-back'); back.href = home; back.appendChild(svg(BACK)); back.appendChild(document.createTextNode(t('Course home')));
+    var row = el('div', 'cl-backrow'); row.appendChild(back);
+    var pm = el('button', 'cl-pmenu', t('Portal menu')); pm.type = 'button'; pm.setAttribute('aria-controls', 'clpSide');
+    pm.addEventListener('click', function(){ document.body.classList.remove('side-open'); var sd = document.getElementById('cpSide'); if (sd) sd.classList.remove('open'); toggle(true); });
+    row.appendChild(pm); box.appendChild(row);
     var m = o.on, head = el('div', 'cl-head');
     var num = el('span', 'cl-num', String(m.n).trim().padStart(2, '0')); num.setAttribute('aria-hidden', 'true');
     head.appendChild(num); head.appendChild(el('p', 'cl-kick', t('Module {}', String(m.n).trim()))); head.appendChild(el('h2', 'cl-title', m.title.trim()));
@@ -187,7 +193,48 @@
     footer(side, main, o);
   }
   var queued = false;
-  function soon(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; try { draw(); portal(); } catch (e) {} }); }
+  function soon(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; try { draw(); portal(); secs(); foot(); } catch (e) {} }); }
+
+  // ---------- Round 79: this part's sections under the current part in the rail, with the one you are reading marked ----------
+  var SEC = '.cp-page > .cp-sec > h3, .lesson .prose > h2, .cp-lesson .content > h2', spy = null;
+  function headText(h){ var c = h.cloneNode(true); [].forEach.call(c.querySelectorAll('.chip, .vh, .cl-vh'), function(x){ x.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); }
+  function secs(){
+    var side = document.getElementById('cpSide'), main = document.getElementById('cpMain'); if (!side || !main) return;
+    var cur = side.querySelector('.cl-rail .cl-part.cur');
+    var hs = [].filter.call(main.querySelectorAll(SEC), function(h){ return headText(h); });
+    var sig = hs.map(headText).join('|'), ex = side.querySelector('.cl-rail .cl-secs');
+    if (ex && ex.dataset.sig === sig && cur && cur.parentNode === ex.parentNode) return;
+    if (ex) ex.remove();
+    if (spy) { spy.disconnect(); spy = null; }
+    if (!cur || hs.length < 2) return;
+    var ul = el('ul', 'cl-secs'); ul.dataset.sig = sig; ul.setAttribute('aria-label', t('On this page'));
+    var btns = hs.map(function(h){
+      var li = el('li'), b = el('button', '', headText(h).slice(0, 90)); b.type = 'button';
+      b.addEventListener('click', function(){
+        if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+        h.scrollIntoView({ behavior:'smooth', block:'start' }); try { h.focus({ preventScroll:true }); } catch (e) {}
+      });
+      li.appendChild(b); ul.appendChild(li); return b;
+    });
+    cur.parentNode.appendChild(ul);
+    if (!('IntersectionObserver' in window)) return;
+    var seen = new Map();
+    spy = new IntersectionObserver(function(es){
+      es.forEach(function(x){ seen.set(x.target, x.isIntersecting); });
+      var at = -1; hs.forEach(function(h, i){ if (h.getBoundingClientRect().top < window.innerHeight * .4) at = i; });
+      if (at < 0) at = 0;
+      btns.forEach(function(b, i){ if (i === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    }, { rootMargin:'0px 0px -55% 0px', threshold:[0, 1] });
+    hs.forEach(function(h){ spy.observe(h); });
+  }
+
+  // ---------- Round 79: keep the floating buttons above a pinned Previous / Next bar ----------
+  function foot(){
+    var f = document.querySelector('#cpMain .cp-foot, .lesson .bar-foot, .bar-foot');
+    var on = !!(f && f.offsetParent !== null && /fixed|sticky/.test(getComputedStyle(f).position));
+    if (root.classList.contains('cl-foot') !== on) root.classList.toggle('cl-foot', on);
+    if (on) { var h = Math.round(f.getBoundingClientRect().height) + 'px'; if (root.style.getPropertyValue('--cl-foot-h') !== h) root.style.setProperty('--cl-foot-h', h); }
+  }
 
   // ---------- the arrow keys ----------
   document.addEventListener('keydown', function(e){
@@ -288,6 +335,7 @@
     new MutationObserver(soon).observe(document.body, { childList:true, subtree:true });
     new MutationObserver(soon).observe(root, { attributes:true, attributeFilter:['lang', 'class'] });
     window.addEventListener('hashchange', soon);
+    window.addEventListener('resize', soon);
     soon();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

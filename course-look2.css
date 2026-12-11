@@ -167,7 +167,16 @@ html.look2[data-mood="midnight"] .clp-logo em{ color:#F2753D; }
   html.look2.clp-on[dir="rtl"] .clp-side{ transform:translateX(100%); }
   html.look2.clp-on.clp-open[dir="rtl"] .clp-side{ transform:none; }
 }
-@media (max-width:640px){ html.look2.clp-on .clp-menu{ padding:7px 10px; font-size:13px; } }
+/* phones: the top bar has no room for Menu, so the portal menu opens from the module rail (and Apps) instead */
+@media (max-width:640px){ html.look2.clp-on .cp-top .clp-menu{ display:none; } }
+.cl-backrow{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 14px; }
+.cl-backrow .cl-back{ margin-bottom:0; }
+.cl-pmenu{ display:none; }
+@media (max-width:1279px){
+  html.look2.clp-on .cl-pmenu{ all:unset; display:inline-block; cursor:pointer; padding:5px 11px; border-radius:999px; border:1px solid var(--cl-line2); font-size:12.5px; font-weight:600; color:var(--cl-ink2); }
+  html.look2.clp-on .cl-pmenu:hover{ color:var(--cl-ink); background:var(--cl-hover); }
+  html.look2.clp-on .cl-pmenu:focus-visible{ outline:2px solid var(--cl-acc-hi); outline-offset:2px; }
+}
 html.look2.clp-on[dir="rtl"] .clp-side{ left:auto; right:0; border-right:0; border-left:1px solid var(--cl-line); }
 @media (prefers-reduced-motion:reduce){ html.look2.clp-on .clp-side{ transition:none; } }
 @media print{ .clp-side, .clp-menu, .cl-dots, .cl-pn{ display:none !important; } html.look2.clp-on body{ padding:0 !important; } }
