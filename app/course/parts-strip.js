@@ -6,11 +6,30 @@
   function ar(){ return /^ar/i.test(document.documentElement.lang || '') || document.documentElement.dir === 'rtl'; }
   function words(){ return ar() ? { part:'جزء', recap:'ملخص', assignment:'واجب', quiz:'اختبار', label:'أجزاء الوحدة' } : { part:'Part', recap:'Recap', assignment:'Assignment', quiz:'Quiz', label:'Module parts' }; }
   function remove(){ var o = document.getElementById(ID); if (o) o.remove(); }
+  function renderPsy(m, mod, host){
+    var cur = m[2] || '', W = words(), key = m[1] + '|' + cur + '|' + W.part;
+    var old = document.getElementById(ID); if (old && old.getAttribute('data-k') === key) return;
+    remove();
+    var items = mod.items || [];
+    var curPart = (/^[sq](\d+)/.exec(cur) || [])[1];
+    var nav = document.createElement('nav'); nav.id = ID; nav.className = 'cps'; nav.setAttribute('aria-label', W.label); nav.setAttribute('data-k', key);
+    mod.parts.forEach(function(p){
+      var first = items.filter(function(it){ return new RegExp('^s' + p.n + '-').test(it.id); })[0];
+      if (!first) return;
+      var a = document.createElement('a'); a.href = '#/' + m[1] + '/' + first.id; a.textContent = W.part + ' ' + p.n;
+      if (String(curPart) === String(p.n)) a.setAttribute('aria-current', 'page');
+      nav.appendChild(a);
+    });
+    if (nav.children.length) host.insertBefore(nav, host.firstChild);
+  }
   function render(){
     var m = /^#\/(m\d+)(?:\/([^/?]+))?$/.exec(location.hash || '');
     var host = document.getElementById('cpMain');
-    var mod = m && window.COURSE && COURSE.modules && COURSE.modules[m[1]];
+    var mods = window.COURSE && COURSE.modules;
+    var mod = m && mods && (Array.isArray(mods) ? mods.filter(function(x){ return x.id === m[1]; })[0] : mods[m[1]]);
     if (!m || !host || !mod || !mod.parts) { remove(); return; }
+    // Psychology player: modules are arrays of sections (s1-1...) and quizzes (q1...), grouped in numbered parts
+    if (Array.isArray(mods)) { renderPsy(m, mod, host); return; }
     var cur = m[2] || '', W = words(), key = m[1] + '|' + cur + '|' + W.part;
     var old = document.getElementById(ID);
     if (old && old.getAttribute('data-k') === key) return;
