@@ -544,3 +544,9 @@ html.vfill-lock, html.vfill-lock body{ overflow:hidden; }
 .r70 .r70-ta{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;font:14px/1.5 ui-monospace,Consolas,monospace;border:1px solid #c9c9c9;border-radius:8px;background:#fff;color:#111;resize:vertical}
 .r70 .r70-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .r70 code{font-size:12px}
+/* Round 77: daily drill (extras.js), most-missed questions and certificates (admin.js) */
+.drill-q{ border:0; padding:0; margin:0 0 22px; min-width:0; }
+.drill-q legend{ padding:0; margin-bottom:8px; }
+.drill-back{ display:inline-flex; align-items:center; min-height:44px; }
+ul.plain{ list-style:none; margin:0; padding:0; }
+.card .row{ flex-wrap:wrap; }
