@@ -145,3 +145,24 @@ html.look2[data-mood="midnight"] .tile.due strong, html.look2[data-mood="midnigh
 html.look2[data-mood="midnight"] .p-btn.is-ghost[aria-pressed="true"]{ color:var(--p-paper); }
 html.look2[data-mood="midnight"] .lb-chip[aria-pressed="true"]{ color:#1A0F08 !important; }
 html.look2[data-mood="midnight"] .p-btn:not(.is-ghost):not(.is-quiet){ color:#1A0F08 !important; }
+
+/* ---- Motion layer (look2-motion.js). Everything here is off for reduced motion. ---- */
+html.look2 .p-acard, html.look2 .p-cont, html.look2 .px-tile{ transition:transform .18s ease-out, background-color .2s; transform-style:preserve-3d; will-change:transform; }
+html.look2 .l2-hero{ isolation:isolate; }
+html.look2 .l2-hero > *:not(canvas){ position:relative; z-index:1; }
+html.look2 canvas.l2-pc{ position:absolute; right:0; top:0; bottom:0; width:42%; height:100%; z-index:0; pointer-events:none; }
+@media (max-width:760px){ html.look2 canvas.l2-pc{ opacity:.35; width:60%; } }
+html.look2 .l2-hero{ pointer-events:auto; }
+/* liquid button */
+html.look2 .p-btn.l2-venom{ position:relative; isolation:isolate; overflow:visible; }
+html.look2 .l2-venom .l2-goo{ position:absolute; inset:0; z-index:-1; filter:url(#l2goo); pointer-events:none; }
+html.look2 .l2-venom .l2-goo i{ position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px; border-radius:50%; background:var(--p-accent); transform:scale(.2); transition:transform .6s cubic-bezier(.3,1.6,.4,1); }
+html.look2 .l2-venom .l2-goo i.base{ left:0; top:0; width:100%; height:100%; margin:0; border-radius:inherit; transform:none; background:var(--p-accent); }
+html.look2 .l2-venom:hover .l2-goo i:nth-child(2){ transform:translate(-44px,-12px) scale(1.2); }
+html.look2 .l2-venom:hover .l2-goo i:nth-child(3){ transform:translate(-14px,16px) scale(1.4); }
+html.look2 .l2-venom:hover .l2-goo i:nth-child(4){ transform:translate(24px,-14px) scale(1.1); }
+html.look2 .l2-venom:hover .l2-goo i:nth-child(5){ transform:translate(48px,12px) scale(1.3); }
+@media (prefers-reduced-motion:reduce){
+  html.look2 .p-acard, html.look2 .p-cont, html.look2 .px-tile{ transition:none; transform:none !important; }
+  html.look2 canvas.l2-pc, html.look2 .l2-venom .l2-goo{ display:none; }
+}
