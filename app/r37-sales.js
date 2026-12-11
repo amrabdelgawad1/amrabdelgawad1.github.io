@@ -1,0 +1,138 @@
+// Plan Round 37 finish (Dec 11 2026): Course sales, Amr only. The sales page (/courses/acquisitions/, S2) and the Polar
+// checkout (S4, edge functions course-checkout and polar-webhook) went live Nov 26. Until now a purchase that needed a hand
+// (free checkout, turned-off account, failed invite) could only be fixed in Supabase. This page shows every purchase.
+//   #sales   People › Course sales. Launch spots used (the page promises $147 for the first 50, then $297; the price itself
+//            is changed in Polar), money in, and each purchase with what to do:
+//              Needs a look, has an account  -> Open the course (course_purchase_set 'grant')
+//              Needs a look, no account      -> Invite as a student (fills the invite form; marked opened once the invite goes out)
+//              Mark handled / Mark refunded / Back to needs a look
+//            Nothing here charges, refunds or emails anyone by itself. Refunds are made in Polar.
+//   Waiting  the command center's "Waiting for you" gets purchases that need a look (R37Sales.waits).
+// Database (talents-database migration round37_course_sales_admin): course_purchases_admin(), course_purchase_set(),
+// course_purchases.status adds 'handled'.
+(function(){
+  'use strict';
+  const PX = window.PX; if (!PX) return;
+  const { T, esc, safe, card, empty, failed, isOwner, plural } = PX;
+  const V = window.PortalViews = window.PortalViews || {};
+  const db = () => T().db;
+  const toast = t => { if (T().toast) T().toast(t); };
+  const when = at => window.PortalUI ? window.PortalUI.when(at, { zone:false }) : new Date(at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
+  const COURSE = { course:'Acquisitions', mkt:'Marketing', psy:'Psychology' };
+  const LAUNCH = 50;   // the sales page says the launch price is for the first 50 students
+  const STATUS = { needs_look:['Needs a look', 'no'], paid:['Opening', ''], granted:['Course open', 'ok'], handled:['Handled', 'plain'], refunded:['Refunded', 'plain'] };
+  const money = (cents, cur) => {
+    try { return new Intl.NumberFormat('en-US', { style:'currency', currency:String(cur || 'usd').toUpperCase(), minimumFractionDigits:cents % 100 ? 2 : 0 }).format((+cents || 0) / 100); }
+    catch (e) { return ((+cents || 0) / 100).toFixed(2) + ' ' + String(cur || '').toUpperCase(); }
+  };
+  const seg = (list, cur, n) => '<div class="p-seg r35-seg" role="group" aria-label="Show">' + list.map(([k, l]) =>
+    '<button type="button" class="p-seg-b" data-f="' + k + '" aria-pressed="' + (cur === k) + '">' + l + ' <b>' + n[k] + '</b></button>').join('') + '</div>';
+  const tile = (v, k, s, hot) => '<div class="p-tile' + (hot ? ' r19-hot' : '') + '"><b>' + esc(v) + '</b><span>' + esc(k) + '</span>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</div>';
+  let rows = [], rf = 'look';
+
+  // A real sale: live mode, money taken, not refunded or set aside
+  const real = p => !p.sandbox && +p.amount > 0 && p.status !== 'refunded' && p.status !== 'handled';
+  const needs = p => p.status === 'needs_look' || p.status === 'paid';
+
+  function draw(body){
+    const sold = rows.filter(real), launch = sold.filter(p => p.course === 'course');
+    const byCur = {}; sold.forEach(p => { const c = String(p.currency || 'usd').toLowerCase(); byCur[c] = (byCur[c] || 0) + (+p.amount || 0); });
+    const cash = Object.keys(byCur).map(c => money(byCur[c], c)).join(' + ') || money(0, 'usd');
+    const left = Math.max(0, LAUNCH - launch.length);
+    const n = { look:rows.filter(needs).length, open:rows.filter(p => p.status === 'granted').length, other:rows.filter(p => p.status === 'handled' || p.status === 'refunded').length, all:rows.length };
+    const list = rows.filter(p => rf === 'all' || (rf === 'look' ? needs(p) : rf === 'open' ? p.status === 'granted' : p.status === 'handled' || p.status === 'refunded'));
+    body.innerHTML =
+      '<div class="p-tiles r20-tiles">' +
+        tile(String(sold.length), plural(sold.length, 'paid sale').replace(/^\d+ /, ''), 'live checkouts, refunds left out') +
+        tile(cash, 'money in', 'before Polar’s fees') +
+        tile(launch.length + ' of ' + LAUNCH, 'launch spots used', left ? plural(left, 'spot') + ' left at the launch price' : 'Time to raise the price to $297 in Polar', !left) +
+        tile(String(n.look), 'need a look', n.look ? 'open them below' : 'nothing waiting', n.look > 0) +
+      '</div>' +
+      (left && left <= 5 ? '<p class="p-card r37-warn">Only ' + plural(left, 'launch spot') + ' left. When they’re gone, change the Acquisitions Playbook price to $297 in Polar so the page stays true.</p>' : '') +
+      seg([['look', 'Needs a look'], ['open', 'Course open'], ['other', 'Handled or refunded'], ['all', 'All']], rf, n) +
+      (list.length ? '<div class="r35-list">' + list.map(item).join('') + '</div>'
+        : card('Nothing here', '', empty(rf === 'look' ? 'No purchases waiting. The sales page is amrabdelgawad.site/courses/acquisitions/.' : 'No purchases in this list.'))) +
+      '<p class="p-hint">Purchases come from the Polar checkout on the sales page. A paid checkout opens the course by itself; this list shows the ones that need you. Refunds are made in Polar, and a refund there doesn’t close course access: turn it off in People and access if it should close.</p>';
+  }
+  function item(p){
+    const acct = p.member_id ? (!p.member_active ? 'Has a turned-off account' : p.member_has_course ? 'Account has the course' : 'Has an account without this course') : 'No account yet';
+    const s = STATUS[p.status] || [p.status, 'plain'];
+    let acts = '';
+    if (needs(p)) {
+      acts = p.member_id && p.member_active ? (p.member_has_course ? '<button type="button" class="p-btn" data-ps="invited" data-id="' + p.id + '">Mark course open</button>' : '<button type="button" class="p-btn" data-ps="grant" data-id="' + p.id + '">Open the course</button>')
+        : p.member_id ? '<a class="p-btn" href="#people/' + esc(p.member_id) + '">Open their access</a>'
+        : '<button type="button" class="p-btn" data-invite="' + p.id + '">Invite as a student</button>';
+      acts += '<button type="button" class="p-btn is-ghost" data-ps="handled" data-id="' + p.id + '">Mark handled</button>';
+    } else {
+      if (p.status === 'granted') acts += '<button type="button" class="p-btn is-ghost" data-ps="refunded" data-id="' + p.id + '">Mark refunded</button>';
+      acts += '<button type="button" class="p-btn is-ghost" data-ps="reopen" data-id="' + p.id + '">Back to needs a look</button>';
+    }
+    if (p.member_id && p.member_active && p.status !== 'refunded') acts += '<a class="p-btn is-ghost" href="#people/' + esc(p.member_id) + '">Their access</a>';
+    return '<section class="p-card r35-item' + (needs(p) ? ' is-new' : '') + '" data-p="' + p.id + '">' +
+      '<div class="r35-top"><b>' + esc(p.name || p.email) + '</b>' + PX.pill(s[0], s[1]) + PX.pill(COURSE[p.course] || p.course, 'plain') +
+        (p.sandbox ? PX.pill('Test mode', 'plain') : '') + '<span class="r35-when">' + esc(when(p.created_at)) + '</span></div>' +
+      '<p class="r35-meta"><a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a> · ' + esc(money(p.amount, p.currency)) + (+p.amount === 0 ? ' · Free checkout' : '') + ' · ' + esc(acct) + '</p>' +
+      (p.note ? '<p class="r35-body">' + esc(p.note) + '</p>' : '') +
+      '<div class="r35-acts">' + acts + '</div></section>';
+  }
+  const DONE = { grant:'Course opened on their account.', invited:'Marked as course open.', handled:'Marked handled.', refunded:'Marked refunded. Their access was left as it is.', reopen:'Back to needs a look.' };
+  async function setP(p, action){
+    const r = await safe(db().rpc('course_purchase_set', { p_id:p.id, p_action:action }));
+    if (r.error) { toast(/no account|turned off/i.test(r.error.message || '') ? r.error.message : 'Couldn’t save that. Try again.'); return false; }
+    return true;
+  }
+  async function load(){
+    const r = await safe(db().rpc('course_purchases_admin'));
+    if (r.error) throw r.error;
+    rows = r.data || [];
+  }
+  async function click(e, body){
+    const b = e.target.closest('[data-f],[data-ps],[data-invite]'); if (!b) return;
+    if (b.dataset.f) { rf = b.dataset.f; return draw(body); }
+    const id = +(b.dataset.id || b.dataset.invite), p = rows.find(x => x.id === id); if (!p) return;
+    if (b.dataset.invite) {
+      if (!window.PortalPeople || !window.PortalPeople.prefill) { toast('People and access didn’t load. Refresh and try again.'); return; }
+      const ticks = COURSE[p.course] ? [p.course] : [];
+      window.PortalPeople.prefill({ name:p.name || p.email.split('@')[0], email:p.email, ticks, labels:ticks.map(c => COURSE[c]),
+        onDone:() => setP(p, 'invited').then(ok => ok && toast('Purchase marked as course open.')) });
+      location.hash = '#people';
+      return;
+    }
+    b.disabled = true;
+    if (await setP(p, b.dataset.ps)) { try { await load(); } catch (err) {} draw(body); toast(DONE[b.dataset.ps]); counts(); }
+    else b.disabled = false;
+  }
+
+  V.sales = { title:'Course sales', sec:'owner', async open(el, ok){
+    const body = PX.page(el, 'People', 'Course sales', 'Every purchase from the sales page’s Polar checkout. Most open the course by themselves; the ones that need you are first. Nothing here charges, refunds or emails anyone until you press a button that says so.');
+    try { await load(); } catch (e) { if (ok()) body.innerHTML = failed(e); return; }
+    if (!ok()) return;
+    draw(body);
+    body.onclick = e => click(e, body);
+  }};
+
+  // ---------- command center, search and menu count ----------
+  async function waits(d){
+    if (!isOwner()) return [];
+    const r = await safe((d || db()).rpc('course_purchases_admin'));
+    const w = (r.data || []).filter(needs);
+    return w.length ? [{ tag:'Sales', text:plural(w.length, 'course purchase') + ' to look at, latest ' + String(w[0].name || w[0].email).split(' ')[0], href:'#sales', act:'Look' }] : [];
+  }
+  async function search(d){
+    if (!isOwner()) return [];
+    const r = await safe((d || db()).rpc('course_purchases_admin'));
+    return (r.data || []).map(p => ({ kind:'Course purchase', title:p.name || p.email, sub:p.email + ' · ' + (COURSE[p.course] || p.course) + ' · ' + money(p.amount, p.currency), text:p.note || '', href:'#sales' }));
+  }
+  let busy = false;
+  async function counts(){
+    if (busy || !T().db || !isOwner()) return; busy = true;
+    try {
+      const r = await safe(db().rpc('course_purchases_admin'));
+      const c = document.getElementById('salesCnt'), n = (r.data || []).filter(needs).length;
+      if (c) { c.textContent = n; c.hidden = !n; }
+    } finally { busy = false; }
+  }
+  window.R37Sales = { waits, search, counts };
+  addEventListener('hashchange', () => setTimeout(counts, 400));
+  setTimeout(counts, 2500);
+})();

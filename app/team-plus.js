@@ -182,6 +182,7 @@
     // Round 33 (P2): help articles (only the ones this person may read: r33-help.js filters by their pages)
     if (window.R33Help) (await window.R33Help.search().catch(() => [])).forEach(x => out.push(x));
     if (window.R35Site) (await window.R35Site.search(db()).catch(() => [])).forEach(x => out.push(x));   // round 35: site messages, sign-up requests
+    if (window.R37Sales) (await window.R37Sales.search(db()).catch(() => [])).forEach(x => out.push(x));   // round 37: course purchases
     const mods = cst.data && Array.isArray(cst.data.modules) ? cst.data.modules : [];
     mods.forEach(m => (m.items || []).forEach(it => (it.type === 'group' ? (it.items || []) : [it]).forEach(c => {
       if (c && c.type === 'lesson' && c.title) out.push({ kind:'Lesson', title:c.title, sub:'Acquisitions · Module ' + m.number + (m.open === false ? ' · locked' : ''), text:c.bodyMarkdown || '', href:'/course/#/m/' + m.id + '/l/' + c.id });
