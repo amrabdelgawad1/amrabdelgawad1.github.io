@@ -145,8 +145,11 @@
   async function certsView(){
     const at = location.hash, head = header(Object.assign(back('#/admin', 'Back to learners'), { ctx:'Admin', title:'Certificates' }));
     msgView('Loading…', { header:head });
-    let rows; try { rows = await rpc('certificate_list'); } catch(e){ return msgView(errText(e), { retry:true, at, header:head }); }
-    rows = rows || [];
+    let rows, ppl; try { [rows, ppl] = await Promise.all([rpc('certificate_list'), rpc('certificate_people').catch(() => [])]); } catch(e){ return msgView(errText(e), { retry:true, at, header:head }); }
+    rows = rows || []; ppl = (ppl || []).filter(p => !p.cert_id);
+    const near = ppl.map(p => '<li><a class="item" href="#/admin/u/' + esc(p.user_id) + '"><span class="txt"><span class="n">' + esc(p.name) + '</span>' +
+      '<span class="m">' + plural(p.checkpoints || 0, 'checkpoint') + ' at 85% · ' + (p.final_exam ? 'final exam passed' : 'final exam not yet') + ' · ' + (p.capstone ? 'capstone approved' : 'capstone not yet') +
+      ' · ' + plural(p.calls_40 || 0, 'call') + ' at 40+' + (p.best_call ? ' (best ' + p.best_call + ')' : '') + '</span></span></a></li>').join('');
     const today = new Date().toISOString().slice(0, 10);
     const state = c => c.revoked_at ? chip('Revoked', 'err') : (c.valid_until && c.valid_until < today) ? chip('Expired', 'warm') : chip('Current', 'ok');
     const list = rows.map(c => '<li class="card stack" data-s="g6" data-id="' + esc(c.id) + '"><div class="between"><b>' + esc(c.name) + '</b>' + state(c) + '</div>' +
@@ -162,7 +165,9 @@
     const cur = rows.filter(c => !c.revoked_at).length;
     mount(head + '<main id="main" class="col"><div class="page"><h1 class="display">Certificates</h1>' +
       '<p class="note">' + plural(rows.length, 'certificate') + ' issued, ' + cur + ' not revoked. Issue and renew from each learner’s page.</p>' +
-      (list ? '<ul class="stack plain" data-s="g8">' + list + '</ul>' : '<p class="note">No certificates issued yet.</p>') + '</div></main>',
+      (list ? '<ul class="stack plain" data-s="g8">' + list + '</ul>' : '<p class="note">No certificates issued yet.</p>') +
+      (near ? '<section class="stack" aria-labelledby="nearH"><h2 class="sub" id="nearH">Not certified yet (' + ppl.length + ')</h2><p class="note">Everyone with the course and no current certificate, closest first. Open someone to see every requirement.</p><ul class="items">' + near + '</ul></section>' : '') +
+      '</div></main>',
       { title:'Certificates', at, acts:{
         revokeAsk: b => { const f = $('rv' + b.dataset.id); if (f) { f.hidden = false; b.hidden = true; const i = $('rvN' + b.dataset.id); if (i) i.focus(); } },
         revokeNo: b => { const f = $('rv' + b.dataset.id); if (f) f.hidden = true; const a = document.querySelector('[data-act="revokeAsk"][data-id="' + CSS.escape(b.dataset.id) + '"]'); if (a) a.hidden = false; },
