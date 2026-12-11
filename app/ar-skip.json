@@ -448,6 +448,10 @@
     "SHA-1",
     "Add-Padding",
     "prefers-reduced-motion: reduce)",
-    "[data-r19pay], .p-hero-act .p-btn"
+    "[data-r19pay], .p-hero-act .p-btn",
+    "AMR",
+    "PORTAL",
+    "Ctrl K",
+    "l2-sbtn l2s-sbtn"
   ]
 }
