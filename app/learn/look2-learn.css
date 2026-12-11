@@ -8,7 +8,7 @@
 .l2-sps{ height:clamp(300px,42vw,420px); perspective:1400px; display:grid; place-items:center; overflow:hidden; cursor:grab; touch-action:pan-y; user-select:none; }
 .l2-sps:active{ cursor:grabbing; }
 .l2-spc{ position:relative; width:var(--iw,290px); height:var(--ih,163px); transform-style:preserve-3d; }
-.l2-sp{ position:absolute; inset:0; transform:rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--R,380px)) translateY(calc((var(--i) - (var(--n) - 1) / 2) * 22px)); }
+.l2-sp{ position:absolute; inset:0; backface-visibility:hidden; transform:rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--R,380px)) translateY(calc((var(--i) - (var(--n) - 1) / 2) * 22px)); }
 .l2-spi{ width:100%; height:100%; border-radius:14px; overflow:hidden; box-shadow:0 14px 30px -14px rgba(0,0,0,.45); backface-visibility:hidden; pointer-events:none; }
 .l2-spi .lh-cv{ width:100%; height:100%; aspect-ratio:auto; }
 .l2-sp:not([aria-disabled]){ cursor:pointer; }
