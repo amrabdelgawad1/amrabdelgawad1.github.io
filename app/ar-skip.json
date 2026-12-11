@@ -446,6 +446,8 @@
     "r62-pt is-{}",
     "p-card r62-matrix",
     "SHA-1",
-    "Add-Padding"
+    "Add-Padding",
+    "prefers-reduced-motion: reduce)",
+    "[data-r19pay], .p-hero-act .p-btn"
   ]
 }

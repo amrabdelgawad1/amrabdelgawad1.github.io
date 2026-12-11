@@ -106,7 +106,7 @@
           '<span class="r64-seg" role="group" aria-label="Days shown">' + [[1, '1 day'], [3, '3 days'], [7, 'Week']].map(([n, l]) => '<button type="button" class="p-btn' + (S.span === n ? '' : ' is-ghost') + '" aria-pressed="' + (S.span === n) + '" data-r64span="' + n + '">' + l + '</button>').join('') + '</span>' +
           '<button type="button" class="p-btn" data-r64dnew>+ Add a block</button></div>' +
         tiles([tile(mins(planned), 'planned today', longDay(today)), tile(next ? t12(hm(next.s)) : '–', 'next block', next ? (next.blk ? next.blk.title : next.study.subject) + ' · ' + nyOf(today, hm(next.s)) + ' New York' : 'Nothing else today'),
-          tile(off + ' hours', 'Cairo is ahead of New York', 'on ' + day(S.start))]) +
+          tile(off + ' hours', 'Cairo is ahead of New York', day(S.start))]) +
         (S.form ? card(S.form.id ? 'Edit block' : 'New block', '', blockForm(S.form)) : '') +
         '<section class="p-card r64-plan"><div class="r64-scroll" id="r64Scroll"><div class="r64-grid r64-n' + S.span + '">' +
           '<div class="r64-hd r64-gut">Cairo</div><div class="r64-hd r64-gut">New York</div>' +

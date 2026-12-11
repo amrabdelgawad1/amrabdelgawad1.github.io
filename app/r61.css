@@ -23,3 +23,7 @@
 .r69k-post p{ margin:0; }
 .r69k-msg{ overflow-wrap:anywhere; white-space:pre-wrap; }
 .r69k-post small{ color:var(--p-muted); }
+/* Round 72: the New channel and Members form gets room: the title, the people list and the buttons take the full width */
+#pView #msChF{ grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+#pView #msChF > b, #pView #msChF > .wk-chpick, #pView #msChF > .px-tools{ grid-column:1 / -1; }
+#pView #msChF > .px-tools{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }

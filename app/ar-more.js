@@ -6929,3 +6929,22 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+// Round 72: Look 2 search and themes, the compare slider tags and the daily payroll view
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'Search every page: payroll, templates, calculator...':'ابحث في كل الصفحات: الرواتب، القوالب، الحاسبة...', 'Search pages':'ابحث في الصفحات',
+    'Search pages (Ctrl K)':'ابحث في الصفحات (Ctrl K)', 'Enter to open · Up and Down to move · Esc to close':'Enter للفتح · الأسهم للتنقل · Esc للإغلاق',
+    'No page matches that. Try a shorter word.':'لا توجد صفحة بهذا الاسم. جرّب كلمة أقصر.', 'Nothing in this group is open to you yet.':'لا شيء في هذه المجموعة متاح لك بعد.',
+    'Paper':'ورقي', 'Forest':'غابة', 'Sand':'رملي', 'Berry':'توتي', 'Midnight':'منتصف الليل', 'Classic look':'الشكل الكلاسيكي',
+    'No shifts to pay in this cycle yet.':'لا توجد ورديات للدفع في هذه الدورة بعد.', 'work day':'يوم عمل', 'End of period':'نهاية الفترة',
+    '1 work day. Mark people paid in End of period.':'يوم عمل واحد. علّم من تم الدفع له في نهاية الفترة.'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    'This week · {}':'هذا الأسبوع · {}', 'Last week · {}':'الأسبوع الماضي · {}', '{} pages':'{} صفحة',
+    '{} work days. Mark people paid in End of period.':'{} أيام عمل. علّم من تم الدفع لهم في نهاية الفترة.',
+    '{}. Mark people paid in End of period.':'{}. علّم من تم الدفع لهم في نهاية الفترة.'
+  });
+})();
