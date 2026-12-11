@@ -1,6 +1,8 @@
 // Round 66 of the Portal Master Feature Plan (Dec 8 2026): learning extras, Amr's side.
 //   E10  #cohorts  groups of learners taking one course together, with a due date per module. Each member sees their next
-//                  due module on their Learning Hub card. On screen only: no reminder emails or messages are sent.
+//                  due module on their Learning Hub card. Dec 11 2026: optional reminders per group (off by default). When the
+//                  owner turns them on, private.cohort_due_reminders() (cron talents-cohort-due, 06:35 UTC = 8:35 AM Cairo) sends
+//                  a bell and an email 2 days before each due date and on the day, only for modules the member has not passed.
 //   E19  #learnstats gets "Module ratings": average stars per module and every comment.
 //   E9   #learnstats gets "Study streaks": each learner's current streak and days studied in the last 30.
 //   I20  #learnstats: every card gets a "Download CSV" button (opens in Excel or Google Sheets).
@@ -93,7 +95,7 @@
   // ======================================================================
   const C = { list:[], sel:null, people:[], members:[], prog:[], due:[] };
   V.cohorts = { title:'Cohorts', sec:'owner', async open(el, ok){
-    const body = PX.page(el, 'Learning', 'Cohorts and deadlines', 'Put learners in a group for one course and give each module a due date. Members see their next due module on their Learning Hub card. Nothing is emailed.');
+    const body = PX.page(el, 'Learning', 'Cohorts and deadlines', 'Put learners in a group for one course and give each module a due date. Members see their next due module on their Learning Hub card. Reminders are off unless you turn them on for a group.');
     C.body = body; C.ok = ok; C.sel = (location.hash.split('/')[1] || '') || null;
     body.innerHTML = PX.loading;
     await loadList(); if (!ok()) return;
@@ -108,8 +110,9 @@
     if (C.sel) await loadOne();
   }
   async function loadOne(){
-    const [pr, d] = await Promise.all([safe(db().rpc('learn_cohort_progress', { p_cohort:C.sel })), safe(db().from('learn_cohort_due').select('module_no,due_on').eq('cohort_id', C.sel).order('module_no'))]);
-    C.prog = pr.data || []; C.due = d.data || []; C.progErr = pr.error || null;
+    const [pr, d, sent] = await Promise.all([safe(db().rpc('learn_cohort_progress', { p_cohort:C.sel })), safe(db().from('learn_cohort_due').select('module_no,due_on').eq('cohort_id', C.sel).order('module_no')),
+      safe(db().from('learn_cohort_reminders').select('cohort_id', { count:'exact', head:true }).eq('cohort_id', C.sel))]);
+    C.prog = pr.data || []; C.due = d.data || []; C.progErr = pr.error || null; C.sent = sent.error ? null : (sent.count || 0);
   }
   const canOpen = (p, course) => { const k = p.keys || p.access || []; return p.role === 'owner' || (k.includes(KEY[course]) && (course === 'acq' || k.includes('learn'))); };
   function draw(){
@@ -139,16 +142,32 @@
             '<button type="button" class="p-btn is-ghost" data-codel="' + esc(m.user_id) + '">Remove</button>']))) : empty('No members yet.')) +
         '<form class="px-form r66-coadd" data-coform="add" novalidate>' + (candidates.length ? f('Add a member', '<select name="user">' + candidates.map(p => opt(p.user_id, p.name || p.email)).join('') + '</select>') + '<button class="p-btn" type="submit">Add</button>'
           : '<p class="p-empty">Everyone who can open ' + esc(COURSES[c.course]) + ' is in this group. Open more people’s access in Invite and access.</p>') + '</form>') +
+      remindHtml(c) +
       card('Due dates', 'one per module, shown on each member’s Learning Hub card', '<form class="px-form" data-coform="due" novalidate><div class="r66-due-rows">' +
           due.map((d, i) => dueRow(d.module_no, d.due_on, i)).join('') + dueRow('', '', due.length) + '</div>' +
           '<div class="cb-row"><button type="button" class="p-btn is-ghost" data-coaddrow="1">Add another module</button><button type="button" class="p-btn is-ghost" data-cospread="1">Fill one module a week</button><button class="p-btn" type="submit">Save due dates</button></div>' +
           '<p class="p-hint">Leave a row empty to remove it. Dates are Cairo days.</p></form>') +
       '<section class="p-card"><div class="cb-row"><button type="button" class="p-btn is-ghost" data-codelgroup="1">Delete this group</button><span class="p-empty">Members keep their own progress; only the group and its due dates go.</span></div></section></div>';
   }
+  // Reminders: off until the owner turns them on for this group.
+  function remindHtml(c){
+    const on = !!c.remind;
+    return card('Reminders', on ? 'turned on for this group' : 'off for this group',
+      '<div class="cb-row">' + (on ? pill('On', 'ok') + '<span>' + esc(C.sent == null ? 'Reminders are on.' : 'On. Reminders sent so far: ' + C.sent + '.') + '</span>'
+        : pill('Off', 'plain') + '<span>Members only see their due dates on their Learning Hub card.</span>') + '</div>' +
+      '<div class="cb-row"><button type="button" class="p-btn' + (on ? ' is-ghost' : '') + '" data-coremind="' + (on ? '0' : '1') + '">' + (on ? 'Turn off reminders' : 'Turn on reminders') + '</button></div>' +
+      '<p class="p-hint">When on, each member gets a bell and an email 2 days before each due date and again on the day, only for modules they have not passed. Members can turn the emails off in Settings › Notifications. They go out at 8:35 AM Cairo time.</p>');
+  }
   const dueRow = (n, d, i) => '<div class="r66-due-row">' + f('Module', '<input type="number" min="0" max="99" inputmode="numeric" name="m' + i + '" value="' + esc(n) + '">') + f('Due on', '<input type="date" name="d' + i + '" value="' + esc(d) + '">') + '</div>';
   async function refresh(){ await loadList(); if (C.ok()) draw(); }
   async function onClick(e){
-    const t = e.target.closest('[data-cosel],[data-codel],[data-coaddrow],[data-cospread],[data-codelgroup]'); if (!t) return;
+    const t = e.target.closest('[data-cosel],[data-codel],[data-coaddrow],[data-cospread],[data-codelgroup],[data-coremind]'); if (!t) return;
+    if (t.dataset.coremind) {
+      const on = t.dataset.coremind === '1'; t.disabled = true;
+      const r = await safe(db().from('learn_cohorts').update({ remind:on }).eq('id', C.sel).select('id'));
+      if (r.error || !(r.data || []).length) { t.disabled = false; return toast('Not changed: ' + (r.error ? r.error.message : 'only the owner can change this')); }
+      toast(on ? 'Reminders turned on for this group.' : 'Reminders turned off for this group.'); return refresh();
+    }
     if (t.dataset.cosel) { e.preventDefault(); C.sel = t.dataset.cosel; history.replaceState(null, '', '#cohorts/' + C.sel); C.body.innerHTML = PX.loading; await loadOne(); return draw(); }
     if (t.dataset.codel) { t.disabled = true; const r = await safe(db().from('learn_cohort_members').delete().eq('cohort_id', C.sel).eq('user_id', t.dataset.codel)); if (r.error) { t.disabled = false; return toast('Not removed: ' + r.error.message); } toast('Removed from the group.'); return refresh(); }
     if (t.dataset.coaddrow) { const box = C.body.querySelector('.r66-due-rows'); box.insertAdjacentHTML('beforeend', dueRow('', '', box.children.length)); return; }

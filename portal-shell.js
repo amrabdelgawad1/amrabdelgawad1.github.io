@@ -395,7 +395,7 @@
     put('locked', ['security', 'must_read', 'system']); put('tasks', ['task']); put('mentions', ['mention']); put('messages', ['message']); put('news', ['news']);
     put('pay', ['payment', 'bonus', 'referral']); put('shifts', ['shift_request', 'shift_decided', 'swap', 'schedule', 'late', 'time_off', 'offboarding']);
     put('deals', ['deal', 'deal_stage', 'deal_comment', 'deal_shared', 'deal_stuck', 'speed_to_lead', 'daily_summary', 'pof', 'seller_upload', 'callback', 'lead', 'offer', 'stage', 'deadline']);
-    put('learning', ['review_sent', 'review_done', 'access_request', 'coaching', 'qa_question', 'qa_answer', 'study_nudge', 'signup_request']);
+    put('learning', ['review_sent', 'review_done', 'access_request', 'coaching', 'qa_question', 'qa_answer', 'study_nudge', 'signup_request', 'cohort_due']);
     put('money', ['budget', 'subscription']); put('clients', ['client_followup', 'contact']); put('team', ['application', 'feedback', 'kudos']);
     put('automations', ['automation', 'weekly_summary', 'unusual']);
     return m;

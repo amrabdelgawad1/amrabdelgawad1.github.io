@@ -6948,3 +6948,23 @@
     '{}. Mark people paid in End of period.':'{}. علّم من تم الدفع لهم في نهاية الفترة.'
   });
 })();
+// E10 (Dec 11 2026): cohort due-date reminders, off until the owner turns them on per group
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'Put learners in a group for one course and give each module a due date. Members see their next due module on their Learning Hub card. Reminders are off unless you turn them on for a group.':'ضع المتعلمين في مجموعة لكورس واحد وحدد لكل وحدة موعد تسليم. يرى الأعضاء الوحدة التالية المستحقة في بطاقة مركز التعلم. التذكيرات متوقفة إلا إذا شغّلتها لمجموعة.',
+    'Reminders':'التذكيرات', 'turned on for this group':'مفعّلة لهذه المجموعة', 'off for this group':'متوقفة لهذه المجموعة', 'On':'مفعّلة', 'Off':'متوقفة',
+    'Reminders are on.':'التذكيرات مفعّلة.', 'Members only see their due dates on their Learning Hub card.':'يرى الأعضاء مواعيد التسليم في بطاقة مركز التعلم فقط.',
+    'Turn on reminders':'شغّل التذكيرات', 'Turn off reminders':'أوقف التذكيرات',
+    'When on, each member gets a bell and an email 2 days before each due date and again on the day, only for modules they have not passed. Members can turn the emails off in Settings › Notifications. They go out at 8:35 AM Cairo time.':'عند التشغيل، يصل كل عضو تنبيه في الجرس ورسالة بريد قبل كل موعد تسليم بيومين ثم في يومه، فقط للوحدات التي لم يجتزها. يمكن للأعضاء إيقاف الرسائل من الإعدادات › الإشعارات. تُرسل الساعة 8:35 صباحًا بتوقيت القاهرة.',
+    'Reminders turned on for this group.':'شُغّلت التذكيرات لهذه المجموعة.', 'Reminders turned off for this group.':'أُوقفت التذكيرات لهذه المجموعة.',
+    'Pass its checkpoint today to stay on track.':'اجتز اختبارها اليوم لتبقى في الموعد.', 'You still have time to finish it.':'ما زال لديك وقت لإنهائها.',
+    'only the owner can change this':'المالك فقط يستطيع تغيير هذا'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    'On. Reminders sent so far: {}.':'مفعّلة. أُرسل حتى الآن: {}.', 'Not changed: {}':'لم يتغير: {}',
+    'Module {} is due today':'الوحدة {} مستحقة اليوم', 'Module {} is due in 2 days':'الوحدة {} مستحقة خلال يومين'
+  });
+})();
