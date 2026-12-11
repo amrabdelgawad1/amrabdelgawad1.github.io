@@ -10,3 +10,6 @@ html.look2[data-mood="berry"]{ --bg:#F6EFF1; --bg2:#FCF8F9; --bg3:#FCF8F9; --bg4
 html.look2 .t-card{ box-shadow:none; border-radius:12px; }
 html.look2 .money, html.look2 .stat{ border-radius:10px; }
 html.look2[data-mood="midnight"]{ --bg:#16140F; --bg2:#201D18; --bg3:#201D18; --bg4:#201D18; --sunk:#27241E; --border:#352F27; --border2:#463F34; --accent:#E8622A; --accent2:#F4A27C; --accent-dim:rgba(232,98,42,.16); --text:#F1EDE4; --muted:#A8A092; --light:#CFC8BA; --white:#F1EDE4; --green:#5BD08A; --gold:#E3B341; --red:#FF8F85; --net-bg:#17301F; --net-bd:#2A5A3A; color-scheme:dark; }
+/* hub.css and portal.css inside Cash read --panel and the --p-* tokens, so map them to this page's tokens for every mood */
+html.look2{ --panel:var(--bg2); --p-paper:var(--bg); --p-card:var(--bg2); --p-soft:var(--sunk); --p-ink:var(--text); --p-ink2:var(--light); --p-muted:var(--muted); --p-line:var(--border); --p-line2:var(--border2); }
+html.look2[data-mood="midnight"] .t-card{ background:var(--bg2); }
