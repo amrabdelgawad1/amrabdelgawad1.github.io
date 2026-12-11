@@ -47,12 +47,45 @@
     var heads = d.querySelectorAll('p.sec');
     for (var i = 0; i < heads.length; i++) { var want = heads[i] === here; if (heads[i].classList.contains('l2s-here') !== want) heads[i].classList.toggle('l2s-here', want); }
   }
+  // Round 76: a copy of the menu this person can see (names, links and icons only), so the Learning Hub can show the same
+  // sidebar (app/learn/look2-hubside.js). Kept on this device under the signed-in person's id; nothing is sent anywhere.
+  var saveT = 0;
+  function saveMenu(){
+    clearTimeout(saveT);
+    saveT = setTimeout(function(){
+      var d = document.getElementById('drawer'), T = window.TalentsApp, u = T && T.user;
+      if (!d || !u || !u.id) return;
+      var out = [], kids = d.children;
+      for (var i = 0; i < kids.length; i++) {
+        var n = kids[i];
+        if (n.matches('.bottom')) break;
+        if (n.matches('p.sec')) {
+          if (n.hidden) continue;
+          var hc = n.cloneNode(true), hb = hc.querySelectorAll('button,svg'); for (var k = 0; k < hb.length; k++) hb[k].remove();
+          out.push({ s: hc.textContent.trim() }); continue;
+        }
+        var list = n.matches('a.mi') ? [n] : Array.prototype.slice.call(n.querySelectorAll('a.mi'));
+        for (var j = 0; j < list.length; j++) {
+          var a = list[j], h = a.getAttribute('href') || '';
+          if (a.closest('[hidden]') || !/^(#|\/(?![\/\\]))/.test(h)) continue;
+          var c = a.cloneNode(true), sv = c.querySelector('svg'), x = c.querySelectorAll('svg,.cnt');
+          for (var m = 0; m < x.length; m++) x[m].remove();
+          if (c.textContent.trim()) out.push({ n: c.textContent.trim(), h: h, i: sv ? sv.outerHTML : '' });
+        }
+      }
+      // drop headings with nothing under them
+      out = out.filter(function(it, ix){ return !it.s || (out[ix + 1] && !out[ix + 1].s); });
+      try { localStorage.setItem('l2sMenu', JSON.stringify({ u: u.id, m: out })); } catch (e) {}
+    }, 900);
+  }
   function init(){
-    build(); markHere();
+    build(); markHere(); saveMenu();
+    document.addEventListener('talents-signed-in', saveMenu);
     window.addEventListener('hashchange', function(){ setTimeout(markHere, 0); });
     // app.js moves the "on" mark after it draws each page
     var d = document.getElementById('drawer');
     if (d && window.MutationObserver) new MutationObserver(function(){ markHere(); }).observe(d, { subtree:true, attributes:true, attributeFilter:['class'] });
+    if (d && window.MutationObserver) new MutationObserver(saveMenu).observe(d, { subtree:true, childList:true, attributes:true, attributeFilter:['hidden'] });
   }
   // after look2-nav.js has added its search button
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 0); }); else setTimeout(init, 0);

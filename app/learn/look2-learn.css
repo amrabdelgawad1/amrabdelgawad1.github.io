@@ -21,3 +21,43 @@ html.look2 .lh-hero, html.look2 .r66-streak{ background:var(--p-dark); border-co
 html.look2[data-mood="midnight"] .lh-hero, html.look2[data-mood="midnight"] .r66-streak{ background:var(--p-dark2); border:1px solid var(--p-dark-line); }
 html.look2[data-mood="midnight"] :is(.chip.t, .cp-filter button[aria-pressed="true"], .cp-langs button[aria-pressed="true"]){ color:var(--p-paper); }
 html.look2[data-mood="midnight"] .cp-logo{ background:var(--p-dark2); }
+
+/* Round 76: the portal's left sidebar on the Learning Hub (look2-hubside.js). New look only; Classic is unchanged.
+   Same colours as the portal sidebar (look2-side.css): the mood's quiet surface, near black in Midnight, the current page an ink pill. */
+.l2h-side, .l2h-shade, .l2h-menu{ display:none; }
+html.look2.l2h-on .l2h-side{ --l2s-bg:var(--p-soft); --l2s-hover:rgba(26,23,19,.06); --l2s-line:var(--p-line);
+  display:flex; flex-direction:column; gap:2px; position:fixed; top:0; bottom:0; left:0; width:240px; z-index:60; overflow-y:auto; overscroll-behavior:contain;
+  background:var(--l2s-bg); border-right:1px solid var(--l2s-line); padding:0 0 16px; box-sizing:border-box; font-family:var(--p-body); }
+html.look2[data-mood="midnight"].l2h-on .l2h-side{ --l2s-bg:var(--p-dark); --l2s-hover:rgba(255,255,255,.06); --l2s-line:var(--p-dark-line); }
+.l2h-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:18px 16px 10px 22px; }
+.l2h-logo{ font:400 22px/1 var(--p-display, Anton, sans-serif); letter-spacing:.02em; color:var(--p-ink); text-decoration:none; }
+.l2h-logo em{ font-style:normal; color:var(--p-accent); }
+.l2h-x{ all:unset; cursor:pointer; display:none; width:36px; height:36px; border-radius:10px; text-align:center; font-size:24px; line-height:36px; color:var(--p-muted); }
+.l2h-x:hover{ background:var(--l2s-hover); color:var(--p-ink); }
+.l2h-sec{ margin:14px 0 2px; padding:0 22px; color:var(--p-muted); font:700 10.5px/1.4 var(--p-body); letter-spacing:.18em; text-transform:uppercase; }
+.l2h-mi{ display:flex; align-items:center; gap:12px; margin:0 10px; padding:0 12px; min-height:42px; border-radius:10px; color:var(--p-ink2); font:500 14.5px/1.2 var(--p-body); text-decoration:none; }
+.l2h-mi .i{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:var(--p-muted); }
+.l2h-mi:hover{ background:var(--l2s-hover); color:var(--p-ink); }
+.l2h-mi:hover .i{ color:var(--p-ink); }
+.l2h-mi.on{ background:var(--p-ink); color:var(--p-paper); font-weight:600; }
+.l2h-mi.on .i{ color:var(--p-paper); }
+.l2h-mi:focus-visible, .l2h-logo:focus-visible, .l2h-x:focus-visible, .l2h-menu:focus-visible{ outline:2px solid var(--p-accent); outline-offset:2px; }
+html.look2[data-mood="midnight"] .l2h-mi.on{ background:var(--p-paper); color:var(--p-dark); }
+html.look2[data-mood="midnight"] .l2h-mi.on .i{ color:var(--p-dark); }
+/* wide screens: always open, the page starts beside it */
+@media (min-width:1100px){
+  html.look2.l2h-on body{ padding-left:240px; }
+  html.look2.l2h-on[dir="rtl"] body{ padding-left:0; padding-right:240px; }
+}
+/* phones and tablets: a Menu button opens it over the page */
+@media (max-width:1099px){
+  html.look2.l2h-on .l2h-menu{ all:unset; display:inline-block; cursor:pointer; padding:7px 12px; margin-inline-end:8px; border-radius:999px; border:1px solid var(--p-line); font-size:13.5px; font-weight:600; color:var(--p-ink); }
+  html.look2.l2h-on .l2h-side{ transform:translateX(-100%); transition:transform .22s ease; box-shadow:0 20px 50px -20px rgba(0,0,0,.45); }
+  html.look2.l2h-on.l2h-open .l2h-side{ transform:none; }
+  html.look2.l2h-on .l2h-x{ display:block; }
+  html.look2.l2h-on.l2h-open .l2h-shade{ display:block; position:fixed; inset:0; z-index:59; background:rgba(0,0,0,.35); }
+  html.look2.l2h-on[dir="rtl"] .l2h-side{ transform:translateX(100%); }
+  html.look2.l2h-on.l2h-open[dir="rtl"] .l2h-side{ transform:none; }
+}
+html.look2.l2h-on[dir="rtl"] .l2h-side{ left:auto; right:0; border-right:0; border-left:1px solid var(--l2s-line); }
+@media (prefers-reduced-motion:reduce){ html.look2.l2h-on .l2h-side{ transition:none; } }

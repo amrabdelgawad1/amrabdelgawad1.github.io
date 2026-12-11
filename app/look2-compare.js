@@ -1,5 +1,6 @@
 // Admin overview: "This week vs last week" hours, with a line you drag to compare the two (new look only).
 // Round 75: a Quick actions column sits beside it (links only).
+// Round 76: Quick actions show even when the hours can't be read; the chart is replaced by a short note then.
 // Reads one admin-only function (portal_hours_compare: hours per weekday, no pay). Nothing is written.
 (function(){
   'use strict';
@@ -21,6 +22,7 @@
   function labels(){ return DAYS.map(function(d, i){ return '<text x="' + (53 + i * 70) + '" y="214" text-anchor="middle">' + d + '</text>'; }).join(''); }
 
   function build(data){
+    var ok = !!data; data = data || {};
     var a = data.this || [], b = data.last || [], max = Math.max.apply(null, a.concat(b).concat([1])),
         ta = sum(a), tb = sum(b), none = !ta && !tb;
     var sec = document.createElement('section');
@@ -29,15 +31,16 @@
       '<h2 class="p-h2" id="l2CmpH">This week vs last week <small>Team hours, Monday to Sunday</small></h2>' +
       '<div class="l2-cmp-row"><nav class="l2-qa" aria-label="Quick actions"><span class="l2-qa-h">Quick actions</span>' +
         QA.map(function(q){ return '<a class="l2-qa-a" href="' + q[1] + '">' + q[0] + '</a>'; }).join('') +
-      '</nav><div class="l2-cmp-main">' +
-      '<div class="l2-cmp-box" id="l2CmpBox" style="--p:50%" role="slider" tabindex="0" aria-label="Compare this week with last week" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">' +
+      '</nav><div class="l2-cmp-main">' + (!ok ? '<p class="p-hint">The hours chart could not load just now. Open this page again to try once more.</p></div></div>' : '') +
+      (!ok ? '' : '<div class="l2-cmp-box" id="l2CmpBox" style="--p:50%" role="slider" tabindex="0" aria-label="Compare this week with last week" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">' +
         '<svg viewBox="0 0 520 230" preserveAspectRatio="none" class="l2-cmp-a" aria-hidden="true"><g>' + bars(b, max, 'last') + '</g><g class="lbl">' + labels() + '</g></svg>' +
         '<svg viewBox="0 0 520 230" preserveAspectRatio="none" class="l2-cmp-b" aria-hidden="true"><rect width="520" height="230" class="bg"/><g>' + bars(a, max, 'this') + '</g><g class="lbl">' + labels() + '</g></svg>' +
         '<span class="l2-tag l">This week · ' + fmt(ta) + '</span><span class="l2-tag r">Last week · ' + fmt(tb) + '</span>' +
         '<div class="l2-cmp-bar"><span>&#8596;</span></div>' +
       '</div>' +
       (none ? '<p class="p-hint">No hours logged in either week yet. Bars fill in as shifts are logged.</p>' : '') +
-      '</div></div>';
+      '</div></div>');
+    if (!ok) return sec;
     var box = sec.querySelector('#l2CmpBox'), drag = false;
     function set(p){ p = Math.max(0, Math.min(100, p)); box.style.setProperty('--p', p + '%'); box.setAttribute('aria-valuenow', Math.round(p)); }
     function at(e){ var r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); }
@@ -58,12 +61,13 @@
     var T = window.TalentsApp; if (!T || !T.db) return;
     busy = true;
     try {
-      var r = await T.db.rpc('portal_hours_compare');
-      if (r && r.data && route() === 'admin' && !document.querySelector('.l2-cmp')) {
+      var r = null; try { r = await T.db.rpc('portal_hours_compare'); } catch (e) { r = null; }
+      var data = r && !r.error && r.data && typeof r.data === 'object' ? r.data : null;
+      if (route() === 'admin' && !document.querySelector('.l2-cmp')) {
         var h = document.querySelector('#pViewBody .p-wrap > .p-hero');
-        if (h) h.insertAdjacentElement('afterend', build(r.data));
+        if (h) h.insertAdjacentElement('afterend', build(data));
       }
-    } catch (e) { /* no slider if the function is unavailable */ }
+    } catch (e) { /* the page keeps working without the column */ }
     busy = false;
   }
   var timer = 0;

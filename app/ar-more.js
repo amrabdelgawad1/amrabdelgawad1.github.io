@@ -7025,3 +7025,13 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+// Round 76 (Dec 11 2026): leftovers (Learning Hub sidebar, Quick actions without the chart)
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'The hours chart could not load just now. Open this page again to try once more.':'تعذّر تحميل مخطط الساعات الآن. افتح هذه الصفحة مرة أخرى للمحاولة من جديد.',
+    'Portal menu':'قائمة البوابة', 'Close menu':'أغلق القائمة', 'Learning Hub':'مركز التعلّم', 'Portal':'البوابة', 'Home':'الرئيسية', 'Menu':'القائمة'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
