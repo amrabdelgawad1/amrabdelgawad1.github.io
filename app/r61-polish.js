@@ -19,7 +19,7 @@
   anchor.parentNode.insertBefore(bar, anchor.classList && anchor.classList.contains('p-ptabs') ? anchor : view);
   function sectionOf(a){
     let n = a.closest('.mi-row') || a;
-    while ((n = n.previousElementSibling)) if (n.matches('.sec')) { const t = n.textContent.trim(); return t; }
+    while ((n = n.previousElementSibling)) if (n.matches('.sec')) { const c = n.cloneNode(true); c.querySelectorAll('button,svg').forEach(b => b.remove()); return c.textContent.trim(); }   // headings carry a See all button (look2-nav)
     return '';
   }
   function crumbs(){

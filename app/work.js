@@ -100,7 +100,7 @@
     const owner = isOwner();
     el.innerHTML = '<div class="p-wrap px"><section class="p-hero"><div><span class="p-hero-bar"></span><span class="p-hero-kick">Work</span><h1>Messages</h1><p>' +
       (owner ? 'Talk to each person here instead of WhatsApp. One conversation per person, the whole team, and channels for a topic. Reply under any message to keep a thread together.' : 'Talk to Amr here, to the whole team, or in your channels. Reply under a message to keep a thread together.') + '</p></div></section>' +
-      '<section class="p-card wk-msg"><div class="wk-threads" id="msThreads" role="list"></div><div class="wk-chat"><div class="wk-chat-head" id="msHead"></div>' +
+      '<section class="p-card wk-msg"><div class="wk-threads" id="msThreads"></div><div class="wk-chat"><div class="wk-chat-head" id="msHead"></div>' +
       '<div class="wk-log" id="msLog" aria-live="polite"></div><div class="wk-thr" id="msThr" hidden></div><div class="wk-chform" id="msChForm" hidden></div><form class="wk-send" id="msForm" novalidate><label class="wk-sr" for="msBody">Message</label>' +
       '<textarea id="msBody" rows="2" maxlength="4000" placeholder="Write a message"></textarea><button class="p-btn" type="submit">Send</button></form><p class="p-empty" id="msMsg" role="status"></p></div></section></div>';
     const ppl = owner ? await people() : [];
@@ -124,13 +124,19 @@
     }
     const keyOf = m => m.channel_id ? 'c' + m.channel_id : (m.thread || 'team');
     function drawThreads(){
-      $('msThreads').innerHTML = threads.map(t => {
+      // Round 75 (from the Round 71 prototype): the list is grouped like Slack, Channels first, then Direct messages.
+      const btn = t => {
         const list = msgs.filter(m => keyOf(m) === t.key), last = list[list.length - 1];
         const unread = list.filter(m => m.sender !== uid() && (!reads[t.key] || m.created_at > reads[t.key])).length;
-        return '<button type="button" role="listitem" class="wk-thread' + (t.key === cur.key ? ' on' : '') + '" data-th="' + esc(t.key) + '"><span class="wk-av">' + (t.key === 'team' ? 'ALL' : t.channel ? '#' : esc(initials(t.name))) + '</span>' +
+        return '<button type="button" class="wk-thread' + (t.key === cur.key ? ' on' : '') + '" data-th="' + esc(t.key) + '"><span class="wk-av">' + (t.key === 'team' ? 'ALL' : t.channel ? '#' : esc(initials(t.name))) + '</span>' +
           '<span class="wk-th-txt"><b>' + esc(t.name) + '</b><small>' + (last ? esc((last.sender === uid() ? 'You: ' : '') + last.body.slice(0, 60)) : 'No messages yet') + '</small></span>' +
           (unread && t.key !== cur.key ? '<span class="wk-unread">' + unread + '</span>' : '') + '</button>';
-      }).join('');
+      };
+      const grp = (label, list, extra) => (list.length || extra) ? '<div class="wk-grp" role="group" aria-label="' + esc(label) + '"><p class="wk-grp-h" aria-hidden="true">' + esc(label) + '</p>' +
+        '<div class="wk-grp-list">' + list.map(btn).join('') + '</div>' + (extra || '') + '</div>' : '';
+      const isCh = t => t.key === 'team' || !!t.channel;
+      $('msThreads').innerHTML = grp('Channels', threads.filter(isCh), owner ? '<button type="button" class="wk-grp-add" data-channew>+ New channel</button>' : '') +
+        grp('Direct messages', threads.filter(t => !isCh(t)));
     }
     const bubble = (m, mark) => '<div class="wk-bubble' + (m.sender === uid() ? ' is-me' : '') + '">' + ((cur.key === 'team' || cur.channel) && m.sender !== uid() ? '<b>' + esc(m.sender_name || 'Team') + '</b>' : '') +
       '<p>' + esc(m.body) + '</p><time>' + esc(when(m.created_at)) + '</time>' + (mark || '') + '</div>';
@@ -160,7 +166,7 @@
     }
     if (!await load()) return;
     drawThreads(); drawLog();
-    $('msThreads').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (!b) return; cur = threads.find(t => t.key === b.dataset.th) || cur; history.replaceState(null, '', '#messages/' + encodeURIComponent(cur.key)); drawThreads(); drawLog(); $('msBody').focus(); });
+    $('msThreads').addEventListener('click', e => { if (e.target.closest('[data-channew]')) { const h = $('msHead').querySelector('[data-channew]'); if (h) h.click(); return; } const b = e.target.closest('[data-th]'); if (!b) return; cur = threads.find(t => t.key === b.dataset.th) || cur; history.replaceState(null, '', '#messages/' + encodeURIComponent(cur.key)); drawThreads(); drawLog(); $('msBody').focus(); });
     $('msLog').addEventListener('click', e => { const b = e.target.closest('[data-reply]'); if (!b) return; openThr = +b.dataset.reply; drawThr(); const t = $('msReply'); if (t) { t.focus(); $('msThr').scrollIntoView({ block:'nearest' }); } });
     $('msThr').addEventListener('click', e => { if (e.target.closest('[data-thrclose]')) { openThr = null; drawThr(); } });
     $('msThr').addEventListener('keydown', e => { if (e.target.id === 'msReply' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('msReplyForm').requestSubmit(); } });

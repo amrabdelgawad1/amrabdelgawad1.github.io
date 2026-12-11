@@ -17,7 +17,7 @@
     var kids = drawer.children;
     for(var i=0;i<kids.length;i++){
       var n = kids[i];
-      if(n.classList.contains('sec')){ cur = {key:n.getAttribute('data-nav')||n.textContent, name:n.textContent.trim()}; if(!groups[cur.key]) groups[cur.key]={name:cur.name,items:[]}; continue; }
+      if(n.classList.contains('sec')){ var hc=n.cloneNode(true), hb=hc.querySelectorAll('button,svg'); for(var j=0;j<hb.length;j++) hb[j].remove(); cur = {key:n.getAttribute('data-nav')||hc.textContent, name:hc.textContent.trim()}; if(!groups[cur.key]) groups[cur.key]={name:cur.name,items:[]}; continue; }
       var list = n.classList.contains('mi') ? [n] : Array.prototype.slice.call(n.querySelectorAll('a.mi'));
       for(var j=0;j<list.length;j++){
         var a = list[j]; if(!visible(a)) continue;

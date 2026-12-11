@@ -171,6 +171,16 @@ html[dir=rtl] #pView .px-slot{ padding:6px 8px 6px 22px; }
 #pView .wk-send textarea{ flex:1; min-height:46px; resize:vertical; font:inherit; padding:10px 12px; border:1px solid var(--p-line2); border-radius:10px; background:var(--p-card); color:var(--p-ink); }
 #pView .wk-send textarea:focus{ outline:2px solid var(--p-accent); outline-offset:1px; }
 #pView .wk-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+/* Round 75: Messages list grouped into Channels and Direct messages */
+#pView .wk-grp-h{ margin:0; padding:14px 16px 6px; font:700 11px/1.2 var(--p-body, inherit); letter-spacing:.14em; text-transform:uppercase; color:var(--p-muted); }
+#pView .wk-grp-add{ display:block; width:100%; padding:8px 16px 12px; border:0; background:transparent; color:var(--p-accent); font:600 13px var(--p-body, inherit); text-align:start; cursor:pointer; }
+#pView .wk-grp-add:hover{ text-decoration:underline; }
+#pView .wk-grp-add:focus-visible{ outline:2px solid var(--p-accent); outline-offset:-2px; }
+@media (max-width:760px){
+  #pView .wk-grp, #pView .wk-grp > .wk-grp-list{ display:contents; }
+  #pView .wk-grp-h{ display:none; }
+  #pView .wk-grp-add{ flex:none; width:auto; padding:14px 16px; white-space:nowrap; border-inline-end:1px solid var(--p-line); }
+}
 @media (max-width:760px){
   #pView .wk-msg{ grid-template-columns:1fr; }
   #pView .wk-threads{ display:flex; overflow-x:auto; max-height:none; border-right:0; border-bottom:1px solid var(--p-line); }
