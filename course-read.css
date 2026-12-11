@@ -176,6 +176,7 @@ html.look2 .cl-secs button:focus-visible{ outline:2px solid var(--cl-acc-hi); ou
 html.look2.cl-foot .rc-btn{ bottom:calc(var(--cl-foot-h, 88px) + 14px); }
 html.look2.cl-foot .rc-panel{ bottom:calc(var(--cl-foot-h, 88px) + 72px); }
 html.look2.cl-foot .fabs{ bottom:calc(var(--cl-foot-h, 88px) + 14px) !important; }
+html.look2.cl-foot .cp-fab{ bottom:calc(var(--cl-foot-h, 88px) + 14px) !important; }
 
 /* ---------- print keeps the plain layout ---------- */
 @media print{
