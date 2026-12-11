@@ -181,6 +181,16 @@ html.look2 .l2-cmp-bar span{ position:absolute; top:50%; left:50%; width:40px; h
 html.look2 .l2-tag{ position:absolute; top:12px; padding:4px 11px; border-radius:999px; background:var(--p-paper); color:var(--p-ink2); font-size:12px; font-weight:600; border:1px solid var(--p-line); }
 html.look2 .l2-tag.l{ left:12px; } html.look2 .l2-tag.r{ right:12px; }
 @media (max-width:640px){ html.look2 .l2-cmp-box{ height:240px; } html.look2 .l2-tag{ font-size:11px; } }
+/* Round 75: Quick actions column beside the compare chart (left column, top to bottom) */
+html.look2 .l2-cmp-row{ display:grid; grid-template-columns:200px minmax(0,860px); gap:18px; align-items:start; }
+html.look2 .l2-qa{ display:flex; flex-direction:column; gap:8px; }
+html.look2 .l2-qa-h{ font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--p-muted); margin:2px 2px 4px; }
+html.look2 .l2-qa-a{ display:block; padding:10px 14px; border-radius:10px; background:var(--p-card); border:1px solid var(--p-line); color:var(--p-ink); font-size:14px; font-weight:500; text-decoration:none; transition:border-color .15s, transform .15s; }
+html.look2 .l2-qa-a:hover{ border-color:var(--p-accent); transform:translateX(2px); }
+html.look2 .l2-qa-a:focus-visible{ outline:2px solid var(--p-accent); outline-offset:2px; }
+html.look2[dir="rtl"] .l2-qa-a:hover, html[dir="rtl"].look2 .l2-qa-a:hover{ transform:translateX(-2px); }
+@media (max-width:760px){ html.look2 .l2-cmp-row{ grid-template-columns:1fr; } html.look2 .l2-qa{ flex-direction:row; flex-wrap:wrap; } html.look2 .l2-qa-h{ width:100%; } }
+@media (prefers-reduced-motion:reduce){ html.look2 .l2-qa-a{ transition:none; } html.look2 .l2-qa-a:hover{ transform:none; } }
 
 /* Prototype feel: Anton for display headings and numbers, and a faint film grain over every page (as in the prototype). */
 html.look2{ --p-display:Anton, "Bricolage Grotesque", "Arial Black", system-ui, sans-serif; font-synthesis-weight:none; }

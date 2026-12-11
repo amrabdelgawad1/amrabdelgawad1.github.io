@@ -7015,3 +7015,13 @@
     'Paused at {} because Still working? got no answer.':'توقفت الساعة {} لأن سؤال «هل ما زلت تعمل؟» لم يلقَ ردًا.'
   });
 })();
+// Round 75 (Dec 11 2026): prototype gaps (Admin quick actions, Messages groups)
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'Quick actions':'إجراءات سريعة', 'New message':'رسالة جديدة', 'Use a template':'استخدم قالبًا', 'Open payroll':'افتح الرواتب',
+    'Open the Deal CRM':'افتح نظام الصفقات', 'Channels':'القنوات', 'Direct messages':'الرسائل المباشرة', '+ New channel':'+ قناة جديدة'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
