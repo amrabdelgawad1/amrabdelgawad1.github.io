@@ -10,7 +10,7 @@
     if(mood==='paper') root.removeAttribute('data-mood'); else root.setAttribute('data-mood',mood);
   }
   apply();
-  var MOODS=[['paper','Paper','#C2410C'],['forest','Forest','#2F6B4F'],['sand','Sand','#0F766E'],['berry','Berry','#A21C5B']];
+  var MOODS=[['paper','Paper','#C2410C'],['forest','Forest','#2F6B4F'],['sand','Sand','#0F766E'],['berry','Berry','#A21C5B'],['midnight','Midnight','#201D18']];
   function build(){
     var d=document.getElementById('drawer'); if(!d||d.querySelector('.p-looksw')) return;
     var box=document.createElement('div'); box.className='p-looksw'; box.setAttribute('role','group'); box.setAttribute('aria-label','Look');

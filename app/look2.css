@@ -117,10 +117,24 @@ html.look2 #pView .r5-replies{ padding:6px 14px; }
 html.look2 #pView .r20-titem{ min-height:52px; border-radius:10px; }
 html.look2 #pView .r20-titem b{ font:650 14px var(--p-body,inherit); }
 /* contrast: pills use the deeper accent so every mood passes 4.5:1 */
-html.look2 .p-pill{ color:var(--p-accent-deep); }
+html.look2 .p-pill:not(.is-ok):not(.is-no):not(.is-warn){ color:var(--p-accent-deep); }
 /* responsive safety (both looks): a wide table inside a grid page must scroll in its own box, never stretch the page */
 .p-wrap > *, .pp > *{ min-width:0; }
 /* tablet: the header holds too many items for ~770px, so the name text goes (the avatar stays) */
 @media (max-width:900px){ header.p-top .p-me-name{ display:none; } }
 /* wide monitors: use more of the screen for data pages, text blocks keep their own readable width */
 @media (min-width:1500px){ html.look2 #pView .p-wrap{ max-width:1320px; } }
+
+/* Midnight: the dark mood. Tokens first, then the few hard-coded colours that would be unreadable on dark. */
+html.look2[data-mood="midnight"]{
+  --p-paper:#16140F; --p-card:#201D18; --p-soft:#27241E; --p-ink:#F1EDE4; --p-ink2:#CFC8BA; --p-muted:#A8A092;
+  --p-line:#352F27; --p-line2:#463F34; --p-accent:#E8622A; --p-accent-hi:#F2753D; --p-accent-soft:#3A2418; --p-accent-deep:#F4A27C; --p-on-accent:#1A0F08;
+  --p-ok:#5BD08A; --p-ok-soft:#17301F; --p-no:#FF8F85; --p-no-soft:#3A1B18;
+  --p-dark:#0F0E0B; --p-dark2:#1C1914; --p-dark-line:#2A261F; color-scheme:dark;
+}
+html.look2[data-mood="midnight"] .p-btn:not(.is-ghost){ color:#1A0F08; }
+html.look2[data-mood="midnight"] .p-pill.is-warn{ color:var(--p-accent-deep); }
+html.look2[data-mood="midnight"] #pView .p-seg-b[aria-pressed="true"]{ color:var(--p-paper); }
+html.look2[data-mood="midnight"] .p-badge{ color:#1A0F08; }
+html.look2[data-mood="midnight"] .r62-yes{ color:#56D364 !important; }
+html.look2[data-mood="midnight"] .r62-held, html.look2[data-mood="midnight"] .r62-cell{ color:#E3B341 !important; }

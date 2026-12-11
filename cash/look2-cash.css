@@ -9,3 +9,4 @@ html.look2[data-mood="sand"]{ --bg:#F3EEE3; --bg2:#FBF8F1; --bg3:#FBF8F1; --bg4:
 html.look2[data-mood="berry"]{ --bg:#F6EFF1; --bg2:#FCF8F9; --bg3:#FCF8F9; --bg4:#FCF8F9; --sunk:#EEE2E6; --border:#E4D3D9; --border2:#D3BCC5; --accent:#A21C5B; --accent2:#7D1446; --accent-dim:rgba(162,28,91,.12); }
 html.look2 .t-card{ box-shadow:none; border-radius:12px; }
 html.look2 .money, html.look2 .stat{ border-radius:10px; }
+html.look2[data-mood="midnight"]{ --bg:#16140F; --bg2:#201D18; --bg3:#201D18; --bg4:#201D18; --sunk:#27241E; --border:#352F27; --border2:#463F34; --accent:#E8622A; --accent2:#F4A27C; --accent-dim:rgba(232,98,42,.16); --text:#F1EDE4; --muted:#A8A092; --light:#CFC8BA; --white:#F1EDE4; --green:#5BD08A; --gold:#E3B341; --red:#FF8F85; --net-bg:#17301F; --net-bd:#2A5A3A; color-scheme:dark; }
