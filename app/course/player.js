@@ -13,6 +13,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const IXE = h => window.CourseIX ? window.CourseIX.expand(h) : h;   // interactive blocks inside lesson HTML (/course-ix.js)
   let db = null, uid = 'me', owner = false, asLearner = false;
+  // Kyle, Dec 11 2026: keep Round 71 off for now. Set to true to bring back the time limits, shuffle, tries list and settings card.
+  const EXAM_ON = false;
   let EXS = {};   // Round 71 (E16): exam settings per module from course_exam_settings_get: { m01:{ timeLimit, shuffle } }
 
   // ---------- language ----------
@@ -316,7 +318,7 @@
 
   // ---------- checkpoint quiz: one question at a time, instant feedback, results page ----------
   let Q = null; // the attempt in progress: { m, i, qo:[question order], ans:[] by question, order:[option order by question], shown, deadline }
-  const exOf = m => EXS[m.id] || null;
+  const exOf = m => (EXAM_ON && EXS[m.id]) || null;
   const mins = s => s < 60 ? t('exUnder') : t('exMin', Math.round(s / 60));
   const whenAt = ms => new Date(ms).toLocaleString(PL === 'ar' ? 'ar-EG' : 'en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
   function shuffle(n, seed){ const a = [...Array(n).keys()]; let x = seed * 9301 + 49297; for (let i = n - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const j = Math.floor(x / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -328,8 +330,8 @@
         <p class="cp-meta"><span>${t('tries')}: <b>${s.tries || 0}</b></span>${s.best != null ? `<span>${t('best')}: <b>${s.best}%</b></span>` : ''}${passed(m) ? '<span class="chip b">' + t('passedChip') + '</span>' : ''}</p>
         ${ex && ex.timeLimit ? `<p class="cp-sub" data-a="limit"><b>${t('exTime', ex.timeLimit)}</b></p>` : ''}${ex && ex.shuffle ? `<p class="cp-sub">${t('exShuf')}</p>` : ''}
         <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-qstart>${s.tries ? t('retake') : t('startQuiz')}</button>${s.last ? `<a class="btn ghost" href="#/${m.id}/results">${t('lastRes')}</a>` : ''}</div></div>
-      ${log.length ? `<div class="cp-card" data-a="log"><h2>${t('exLog')}</h2><ul class="cp-review cp-log">${log.slice().reverse().map(x => `<li class="${x.score >= C.pass ? '' : 'no'}"><b>${x.score}%</b> ${esc(t('exRow', whenAt(x.at), x.right, x.total, mins(x.secs || 0), x.to))}</li>`).join('')}</ul></div>` : ''}
-      ${owner && !asLearner && db ? `<div class="cp-card cp-exset" data-a="exset"><h2>${t('exSet')}</h2><p class="cp-sub">${t('exOwner')}</p>
+      ${EXAM_ON && log.length ? `<div class="cp-card" data-a="log"><h2>${t('exLog')}</h2><ul class="cp-review cp-log">${log.slice().reverse().map(x => `<li class="${x.score >= C.pass ? '' : 'no'}"><b>${x.score}%</b> ${esc(t('exRow', whenAt(x.at), x.right, x.total, mins(x.secs || 0), x.to))}</li>`).join('')}</ul></div>` : ''}
+      ${EXAM_ON && owner && !asLearner && db ? `<div class="cp-card cp-exset" data-a="exset"><h2>${t('exSet')}</h2><p class="cp-sub">${t('exOwner')}</p>
         <label class="cp-exrow"><span>${t('exLimit')}</span><select data-exlim>${[0, 10, 15, 20, 30, 45, 60, 90].map(n => `<option value="${n}"${((ex && ex.timeLimit) || 0) === n ? ' selected' : ''}>${n ? t('exMin', n) : t('exOff')}</option>`).join('')}</select></label>
         <label class="cp-exrow"><input type="checkbox" data-exshuf${ex && ex.shuffle ? ' checked' : ''}> <span>${t('exShufL')}</span></label>
         <div class="row"><button class="btn ghost" type="button" data-exsave>${t('exSave')}</button> <span class="cp-sub" data-exmsg aria-live="polite"></span></div></div>` : ''}</div>`;
