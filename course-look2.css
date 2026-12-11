@@ -1,0 +1,167 @@
+/* course-look2.css: Round 78, the new portal look inside every course (modules and their parts).
+   New look only: every rule is scoped to html.look2, which /app/look2.js sets (Classic removes it and the course looks as before).
+   The frame (top bar, the left rails, the page around the lesson) takes the portal mood. The lesson itself keeps the course's
+   own theme on its own sheet, so diagrams, flip cards, steppers and scenarios look and work exactly as they did.
+   No grids, no glows. Drawn by /course-look2.js. */
+
+html.look2{
+  --cl-paper:#F4F1EA; --cl-card:#FBFAF6; --cl-soft:#EDE9DF; --cl-ink:#1A1713; --cl-ink2:#3F3A31; --cl-muted:#665F53;
+  --cl-line:#E0DBCF; --cl-line2:#CFC9BA; --cl-hover:rgba(26,23,19,.06); --cl-ok:#2F7A4F;
+  --cl-acc:var(--accent, #C2410C); --cl-acc-hi:var(--accent-hi, var(--cl-acc)); --cl-on-acc:var(--on-accent, #fff);
+  --cl-sheet:var(--card, #fff);
+}
+html.look2[data-mood="forest"]{ --cl-paper:#EEF1EA; --cl-card:#F8FAF5; --cl-soft:#E3E8DD; --cl-line:#D5DCCD; --cl-line2:#C4CDBA; }
+html.look2[data-mood="sand"]{ --cl-paper:#F3EEE3; --cl-card:#FBF8F1; --cl-soft:#EAE3D2; --cl-line:#DDD4BF; --cl-line2:#CBC0A5; }
+html.look2[data-mood="berry"]{ --cl-paper:#F6EFF1; --cl-card:#FCF8F9; --cl-soft:#EEE2E6; --cl-line:#E4D3D9; --cl-line2:#D3BCC5; }
+html.look2[data-mood="midnight"]{ --cl-paper:#16140F; --cl-card:#201D18; --cl-soft:#1C1914; --cl-ink:#F1EDE4; --cl-ink2:#CFC8BA; --cl-muted:#A8A092;
+  --cl-line:#352F27; --cl-line2:#463F34; --cl-hover:rgba(255,255,255,.07); --cl-ok:#5BD08A; }
+/* Acquisitions names its colours differently */
+html.look2.cl-acq{ --cl-acc:var(--orange-btn, #C24E1C); --cl-acc-hi:var(--orange, #E2602A); --cl-on-acc:#fff; --cl-sheet:var(--card, #fff); }
+html.look2.cl-hts{ --cl-sheet:transparent; }
+
+/* ---------- the frame takes the mood ---------- */
+html.look2 body{ background:var(--cl-paper); }
+/* the top bar and the course outline read the mood's colours through the course's own names, so their existing styles adapt */
+html.look2 .cp-top, html.look2 .cp-side{
+  --ink:var(--cl-ink); --ink2:var(--cl-ink2); --ink-2:var(--cl-ink2); --muted:var(--cl-muted); --faint:var(--cl-muted); --body:var(--cl-ink2);
+  --line:var(--cl-line); --line2:var(--cl-line2); --card:var(--cl-card); --soft:var(--cl-soft); --track:var(--cl-hover); --chip:var(--cl-soft); --chip-text:var(--cl-ink2);
+  color:var(--cl-ink); }
+html.look2 .cp-top{ background:var(--cl-paper); border-bottom-color:var(--cl-line); }
+html.look2 .cp-top :is(.cp-brand, .cp-back, .cp-prog b, .cp-view){ color:var(--cl-ink); }
+html.look2 .cp-top :is(.cp-menu, .cp-findbtn){ background:transparent; color:var(--cl-ink); border-color:var(--cl-line2); }
+html.look2 .cp-top .cp-back{ border-color:var(--cl-line2); }
+html.look2 .cp-top .cp-find input{ background:var(--cl-card); color:var(--cl-ink); border-color:var(--cl-line2); }
+html.look2 .cp-side{ background:var(--cl-soft); border-inline-end-color:var(--cl-line); }
+html.look2[data-mood="midnight"] .cp-side{ --accent-soft:color-mix(in srgb, var(--cl-acc-hi) 22%, transparent); --orange-soft:color-mix(in srgb, var(--cl-acc-hi) 22%, transparent);
+  --ok-text:var(--cl-ok); --accent:var(--cl-acc-hi); }
+html.look2[data-mood="midnight"] .cp-top{ --accent:var(--cl-acc-hi); }
+html.look2[data-mood="midnight"] .cp-top .cp-langs button[aria-pressed="false"]{ background:var(--cl-card); color:var(--cl-ink); }
+/* the lesson sits on the course's own sheet, so its content keeps the course theme in every mood */
+html.look2 .cp-body > .cp-main{ background:var(--cl-sheet); }
+@media (min-width:1025px){ html.look2:not(.cl-acq) .cp-body > .cp-main{ border-start-start-radius:18px; } }
+@media (min-width:861px){ html.look2.cl-acq .cp-body > .cp-main{ border-start-start-radius:18px; } }
+/* the part chips across the top give way to the module rail and the progress line below */
+html.look2 .cps{ display:none; }
+
+/* ---------- module rail (the course outline while inside a module) ---------- */
+.cl-rail{ display:none; }
+html.look2 .cp-side.cl-has-rail{ padding:0 0 28px; }
+html.look2 .cp-side.cl-has-rail:not(.cl-full) > :not(.cl-rail){ display:none !important; }
+html.look2 .cp-side.cl-has-rail.cl-full > .cl-rail > :not(.cl-swap){ display:none; }
+html.look2 .cl-rail{ display:flex; flex-direction:column; gap:0; padding:18px 18px 8px; font-family:var(--body, var(--sans, inherit)); }
+.cl-back{ display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:6px 10px 6px 6px; margin:0 0 14px -6px; border-radius:8px; color:var(--cl-ink2); font-size:13.5px; font-weight:600; text-decoration:none; }
+.cl-back:hover{ background:var(--cl-hover); color:var(--cl-ink); }
+.cl-back svg{ width:16px; height:16px; }
+[dir="rtl"] .cl-back{ margin:0 -6px 14px 0; padding:6px 6px 6px 10px; }
+[dir="rtl"] .cl-back svg{ transform:scaleX(-1); }
+.cl-head{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 12px; align-items:end; margin:0 0 12px; }
+.cl-num{ grid-row:span 2; font:400 46px/0.9 'Anton', var(--display, Impact), sans-serif; color:var(--cl-acc); letter-spacing:.01em; }
+html.look2[data-mood="midnight"] .cl-num{ color:var(--cl-acc-hi); }
+.cl-kick{ margin:0; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--cl-muted); }
+.cl-title{ margin:0; font:700 17px/1.25 var(--display, inherit); color:var(--cl-ink); letter-spacing:0; text-transform:none; text-wrap:balance; }
+html[lang="ar"] .cl-title{ font-family:'IBM Plex Sans Arabic', sans-serif; }
+.cl-prog{ display:grid; gap:6px; margin:0 0 16px; }
+.cl-prog > span{ display:block; height:6px; border-radius:99px; background:var(--cl-line); overflow:hidden; }
+.cl-prog i{ display:block; height:100%; border-radius:99px; background:var(--cl-ok); }
+.cl-prog small{ font-size:12.5px; color:var(--cl-muted); }
+.cl-parts{ list-style:none; margin:0 0 18px; padding:0; display:grid; gap:2px; }
+.cl-part{ display:grid; grid-template-columns:30px minmax(0, 1fr); gap:10px; align-items:center; min-height:44px; padding:6px 10px 6px 6px; border-radius:10px; color:var(--cl-ink2); font-size:14px; line-height:1.3; text-decoration:none; }
+[dir="rtl"] .cl-part{ padding:6px 6px 6px 10px; }
+.cl-part:hover{ background:var(--cl-hover); color:var(--cl-ink); }
+.cl-dot{ width:28px; height:28px; border-radius:50%; display:grid; place-items:center; border:1.5px solid var(--cl-line2); color:var(--cl-muted); font-size:12.5px; font-weight:700; background:var(--cl-card); }
+.cl-dot svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.cl-part.done .cl-dot{ background:var(--cl-ok); border-color:var(--cl-ok); color:#fff; }
+html.look2[data-mood="midnight"] .cl-part.done .cl-dot{ color:#0E1A12; }
+.cl-part.cur{ background:var(--cl-card); color:var(--cl-ink); font-weight:700; box-shadow:inset 0 0 0 1px var(--cl-line2); }
+.cl-part.cur .cl-dot{ background:var(--cl-acc); border-color:var(--cl-acc); color:var(--cl-on-acc); }
+html.look2[data-mood="midnight"] .cl-part.cur .cl-dot{ background:var(--cl-acc-hi); border-color:var(--cl-acc-hi); color:#16140F; }
+.cl-part.lock{ color:var(--cl-muted); }
+.cl-part.lock .cl-dot{ border-style:dashed; }
+.cl-pt em{ font-style:normal; color:var(--cl-muted); font-weight:600; margin-inline-end:6px; }
+.cl-sec{ margin:4px 0 8px; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--cl-muted); }
+html[lang="ar"] .cl-sec, html[lang="ar"] .cl-kick{ letter-spacing:0; }
+.cl-jump{ display:grid; grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); gap:6px; margin:0 0 18px; }
+.cl-jm{ display:grid; place-items:center; height:40px; border-radius:9px; border:1px solid var(--cl-line2); background:var(--cl-card); color:var(--cl-ink); font-weight:700; font-size:14px; text-decoration:none; }
+.cl-jm:hover{ border-color:var(--cl-ink2); }
+.cl-jm.done{ background:color-mix(in srgb, var(--cl-ok) 16%, var(--cl-card)); border-color:color-mix(in srgb, var(--cl-ok) 45%, transparent); }
+.cl-jm.on{ background:var(--cl-ink); border-color:var(--cl-ink); color:var(--cl-paper); }
+.cl-jm.lock{ color:var(--cl-muted); border-style:dashed; background:transparent; }
+.cl-tools{ display:grid; gap:2px; margin:0 0 16px; }
+.cl-tool{ display:flex; align-items:center; min-height:38px; padding:0 10px; border-radius:9px; color:var(--cl-ink2); font-size:14px; text-decoration:none; }
+.cl-tool:hover{ background:var(--cl-hover); color:var(--cl-ink); }
+.cl-tool[aria-current="page"]{ background:var(--cl-card); color:var(--cl-ink); font-weight:700; }
+.cl-swap{ all:unset; cursor:pointer; align-self:flex-start; margin:0 0 12px; padding:6px 12px; border-radius:999px; border:1px solid var(--cl-line2); color:var(--cl-ink2); font-size:13px; font-weight:600; }
+.cl-swap:hover{ color:var(--cl-ink); border-color:var(--cl-ink2); }
+html.look2 .cp-side.cl-full .cl-rail{ padding-bottom:0; }
+.cl-tip{ margin:4px 0 0; font-size:12.5px; line-height:1.45; color:var(--cl-muted); }
+.cl-tip kbd{ font:600 11.5px/1 var(--mono, ui-monospace, monospace); padding:2px 5px; border:1px solid var(--cl-line2); border-radius:5px; color:var(--cl-ink2); }
+@media (hover:none){ .cl-tip{ display:none; } }
+:is(.cl-back, .cl-part, .cl-jm, .cl-tool, .cl-swap, .cl-seg, .clp-mi, .clp-logo, .clp-x, .clp-menu):focus-visible{ outline:2px solid var(--cl-acc-hi); outline-offset:2px; }
+
+/* ---------- where you are in the module: a slim line above the lesson ---------- */
+.cl-dots{ display:none; }
+html.look2 .cl-dots{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; position:sticky; top:var(--top, 60px); z-index:6; max-width:860px; margin:0 auto 18px; padding:10px 0;
+  background:var(--cl-sheet); border-bottom:1px solid var(--line, #e4e1d9); font-size:13px; color:var(--ink2, var(--ink-2, #3f3a31)); }
+html.look2.cl-acq .cl-dots{ max-width:none; margin:0 0 6px; padding:10px clamp(16px, 4vw, 40px); }
+.cl-dl{ display:flex; gap:8px; align-items:baseline; min-width:0; flex:1 1 220px; }
+.cl-dl span{ flex:none; font-weight:700; color:var(--cl-acc); }
+.cl-dl b{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink, #1a1713); }
+.cl-segs{ display:flex; gap:4px; flex:0 1 auto; }
+.cl-seg{ width:clamp(14px, 2.4vw, 26px); height:8px; border-radius:99px; background:var(--line2, var(--line, #cfc9ba)); }
+.cl-seg.done{ background:var(--cl-ok); }
+.cl-seg.cur{ background:var(--cl-acc); }
+.cl-seg:hover{ filter:brightness(.9); }
+
+/* ---------- moving between parts: the bottom bar names where Previous and Next go ---------- */
+html.look2 .cp-foot .cl-fb{ display:inline-flex; flex-direction:column; align-items:flex-start; gap:2px; line-height:1.2; text-align:start; max-width:46%; }
+html.look2 .cp-foot > a.cl-fb:last-child{ align-items:flex-end; text-align:end; }
+.cl-fb small{ display:block; max-width:100%; font-size:12px; font-weight:500; opacity:.8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (min-width:1025px){
+  html.look2 .cp-foot{ position:sticky; bottom:0; z-index:6; background:var(--cl-sheet); padding:12px 0 14px; margin-top:6px; }
+}
+@media (max-width:640px){ html.look2 .cp-foot .cl-fb small{ display:none; } html.look2 .cp-foot .cl-fb{ max-width:none; align-items:center; } }
+/* Acquisitions has no Previous and Next of its own: two cards at the end of each step */
+.cl-pn{ display:none; }
+html.look2 .cl-pn{ display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:720px; margin:8px auto 22px; padding:0 clamp(16px, 4vw, 40px); }
+.cl-pn a{ display:grid; gap:2px; padding:12px 14px; border:1px solid var(--line, #dce2dd); border-radius:12px; background:var(--card, #fff); color:var(--ink, #13211a); text-decoration:none; min-width:0; }
+.cl-pn a:hover{ border-color:var(--cl-acc); }
+.cl-pn a small{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--cl-acc); }
+.cl-pn a b{ font-size:14.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cl-pn a.nx{ grid-column:2; text-align:end; }
+@media (max-width:560px){ html.look2 .cl-pn{ grid-template-columns:1fr; } .cl-pn a.nx{ grid-column:auto; } }
+
+/* ---------- the portal's own menu on the left (same as the portal and the Learning Hub) ---------- */
+.clp-side, .clp-shade, .clp-menu{ display:none; }
+html.look2.clp-on .clp-side{ display:flex; flex-direction:column; gap:2px; position:fixed; top:0; bottom:0; left:0; width:240px; z-index:60; overflow-y:auto; overscroll-behavior:contain;
+  background:var(--cl-soft); border-right:1px solid var(--cl-line); padding:0 0 16px; box-sizing:border-box; font-family:'Inter', var(--body, var(--sans, sans-serif)); }
+html.look2[data-mood="midnight"].clp-on .clp-side{ background:#0F0E0B; }
+.clp-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:18px 16px 10px 22px; }
+.clp-logo{ font:400 22px/1 'Anton', Impact, sans-serif; letter-spacing:.02em; color:var(--cl-ink); text-decoration:none; }
+.clp-logo em{ font-style:normal; color:#C2410C; }
+html.look2[data-mood="midnight"] .clp-logo em{ color:#F2753D; }
+.clp-x{ all:unset; cursor:pointer; display:none; width:36px; height:36px; border-radius:10px; text-align:center; font-size:24px; line-height:36px; color:var(--cl-muted); }
+.clp-x:hover{ background:var(--cl-hover); color:var(--cl-ink); }
+.clp-sec{ margin:14px 0 2px; padding:0 22px; color:var(--cl-muted); font:700 10.5px/1.4 inherit; letter-spacing:.18em; text-transform:uppercase; }
+.clp-mi{ display:flex; align-items:center; gap:12px; margin:0 10px; padding:0 12px; min-height:42px; border-radius:10px; color:var(--cl-ink2); font-size:14.5px; font-weight:500; line-height:1.2; text-decoration:none; }
+.clp-mi .i{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:var(--cl-muted); }
+.clp-mi:hover{ background:var(--cl-hover); color:var(--cl-ink); }
+.clp-mi.on{ background:var(--cl-ink); color:var(--cl-paper); font-weight:600; }
+.clp-mi.on .i{ color:var(--cl-paper); }
+@media (min-width:1280px){
+  html.look2.clp-on body{ padding-left:240px; }
+  html.look2.clp-on[dir="rtl"] body{ padding-left:0; padding-right:240px; }
+  html.look2.clp-on:not([dir="rtl"]) :is(.cp-fab, .cp-pen){ left:calc(var(--side, 316px) + 260px); }
+}
+@media (max-width:1279px){
+  html.look2.clp-on .clp-menu{ all:unset; display:inline-block; cursor:pointer; flex:none; padding:7px 12px; border-radius:999px; border:1px solid var(--cl-line2); font-size:13.5px; font-weight:600; color:var(--cl-ink); }
+  html.look2.clp-on .clp-side{ transform:translateX(-100%); visibility:hidden; transition:transform .22s ease, visibility 0s .22s; box-shadow:0 20px 50px -20px rgba(0,0,0,.45); }
+  html.look2.clp-on.clp-open .clp-side{ transform:none; visibility:visible; transition:transform .22s ease; }
+  html.look2.clp-on .clp-x{ display:block; }
+  html.look2.clp-on.clp-open .clp-shade{ display:block; position:fixed; inset:0; z-index:59; background:rgba(0,0,0,.35); }
+  html.look2.clp-on[dir="rtl"] .clp-side{ transform:translateX(100%); }
+  html.look2.clp-on.clp-open[dir="rtl"] .clp-side{ transform:none; }
+}
+@media (max-width:640px){ html.look2.clp-on .clp-menu{ padding:7px 10px; font-size:13px; } }
+html.look2.clp-on[dir="rtl"] .clp-side{ left:auto; right:0; border-right:0; border-left:1px solid var(--cl-line); }
+@media (prefers-reduced-motion:reduce){ html.look2.clp-on .clp-side{ transition:none; } }
+@media print{ .clp-side, .clp-menu, .cl-dots, .cl-pn{ display:none !important; } html.look2.clp-on body{ padding:0 !important; } }

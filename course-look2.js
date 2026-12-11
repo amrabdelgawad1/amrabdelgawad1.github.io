@@ -1,0 +1,294 @@
+/* course-look2.js: Round 78, the new portal look inside every course (new look only; Classic is untouched).
+   Works beside each course's own player and never changes what it draws: it reads the course outline the player already
+   built (#cpSide) and adds, while you are inside a module:
+     - a module rail on the left: back to the course, the module's number, title and progress, its parts as numbered steps,
+       a "Jump to module" grid and the course's tools (the full outline is one tap away)
+     - a slim "Step 3 of 7" line with clickable progress segments above the lesson
+     - the names of the parts that Previous and Next lead to, and Previous / Next cards where a course has none
+     - the left and right arrow keys move between parts (right to left in Arabic), unless you are typing or using a widget
+   It also draws the portal's own left menu, the same one as on the portal and the Learning Hub.
+   Links come only from the outline on this page or the portal's saved menu (site paths only); nothing from storage runs. */
+(function(){
+  'use strict';
+  var root = document.documentElement, NS = 'http://www.w3.org/2000/svg';
+  try { if (localStorage.getItem('portalLook') === 'classic') return; } catch (e) {}
+  if (/^\/course\//.test(location.pathname)) root.classList.add('cl-acq');
+  if (/^\/app\/hts\//.test(location.pathname)) root.classList.add('cl-hts');
+
+  var AR = {
+    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
+    'Full course outline':'مخطط الدورة كاملًا', 'Back to this module':'العودة إلى هذه الوحدة', 'Step':'الخطوة', 'of':'من',
+    'Parts in this module':'أجزاء هذه الوحدة', 'Previous':'السابق', 'Next':'التالي', 'Up next':'التالي', 'Done':'مكتمل', 'Locked':'مقفل',
+    'Tip: the arrow keys move between parts.':'نصيحة: مفاتيح الأسهم تنقلك بين الأجزاء.', 'Menu':'القائمة', 'Close menu':'إغلاق القائمة',
+    'Portal menu':'قائمة البوابة', 'Home':'الرئيسية', 'Learning Hub':'مركز التعلم', 'Module {}':'الوحدة {}'
+  };
+  function ar(){ return root.lang === 'ar'; }
+  function t(s, n){ var o = ar() && AR[s] || s; return n == null ? o : o.replace('{}', n); }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function svg(d){ var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2');
+    p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.appendChild(p); return s; }
+  var CHECK = 'M5 12.5l4.2 4.2L19 7', BACK = 'M15 18l-6-6 6-6';
+  // a link is used only when it is a hash route of this course or a path on this site
+  function safeHref(h){ return typeof h === 'string' && (/^#\/[\w\-./]*$/.test(h) || /^\/(?![\/\\])[\w\-./#?=&%]*$/.test(h)) ? h : null; }
+  // the words of an outline row, without hidden helper text and icons
+  function label(a){
+    var c = a.cloneNode(true);
+    [].forEach.call(c.querySelectorAll('.vh, .st, svg'), function(x){ x.remove(); });
+    var em = c.querySelector('em'), n = em ? em.textContent.trim() : '';
+    if (em) em.remove();
+    return { n:n, t:c.textContent.replace(/\s+/g, ' ').trim() };
+  }
+
+  // ---------- reading the outline the course player drew ----------
+  function outline(side){
+    var mods = [].slice.call(side.querySelectorAll(':scope > .cp-mod'));
+    var on = side.querySelector(':scope > .cp-mod.on');
+    var cur = on && on.querySelector('.cp-items .cp-item[aria-current="page"]');
+    if (!on || !cur) return null;   // not inside a module: the course home, a tool or the admin pages keep the full outline
+    function info(m){
+      var b = m.querySelector(':scope > button, :scope > .cp-modbtn'), items = [].slice.call(m.querySelectorAll('.cp-items .cp-item'));
+      var first = items[0], locked = m.classList.contains('locked') || (!!first && first.classList.contains('locked'));
+      var done = items.filter(function(a){ var s = a.querySelector('.st'); return s && s.classList.contains('done'); }).length;
+      return { el:m, n:(b && b.querySelector('.n') || {}).textContent || '', title:(b && b.querySelector('b') || {}).textContent || '',
+        small:(b && b.querySelector('small') || {}).textContent || '', items:items, done:done, locked:locked,
+        href:safeHref(first ? first.getAttribute('href') : b && b.getAttribute('href')) };
+    }
+    var tools = [].slice.call(side.querySelectorAll(':scope > a.cp-item, :scope > a.cp-tool'));
+    return { mods:mods.map(info), on:info(on), cur:cur, tools:tools };
+  }
+
+  function railFor(side, o){
+    var box = el('div', 'cl-rail'); box.id = 'clRail';
+    var brand = document.querySelector('.cp-top .cp-brand'), home = safeHref(brand && brand.getAttribute('href')) || '#/';
+    var back = el('a', 'cl-back'); back.href = home; back.appendChild(svg(BACK)); back.appendChild(document.createTextNode(t('Course home'))); box.appendChild(back);
+    var m = o.on, head = el('div', 'cl-head');
+    var num = el('span', 'cl-num', String(m.n).trim().padStart(2, '0')); num.setAttribute('aria-hidden', 'true');
+    head.appendChild(num); head.appendChild(el('p', 'cl-kick', t('Module {}', String(m.n).trim()))); head.appendChild(el('h2', 'cl-title', m.title.trim()));
+    box.appendChild(head);
+    var total = m.items.length, pct = total ? Math.round(m.done / total * 100) : 0;
+    var prog = el('div', 'cl-prog'), bar = el('span'), fill = el('i'); fill.style.width = pct + '%'; bar.appendChild(fill);
+    prog.appendChild(bar); prog.appendChild(el('small', '', m.small.replace(/^Done · /, '').trim())); box.appendChild(prog);
+    var ol = el('ol', 'cl-parts'); ol.setAttribute('aria-label', t('Parts in this module'));
+    m.items.forEach(function(a, i){
+      var h = safeHref(a.getAttribute('href')); if (!h) return;
+      var st = a.querySelector('.st'), done = st && st.classList.contains('done'), lock = a.classList.contains('locked') || (st && st.classList.contains('lock'));
+      var isCur = a === o.cur, L = label(a);
+      var li = el('li'), r = el('a', 'cl-part' + (done ? ' done' : '') + (isCur ? ' cur' : '') + (lock ? ' lock' : '')); r.href = h;
+      if (isCur) r.setAttribute('aria-current', 'page');
+      var dot = el('span', 'cl-dot'); if (done && !isCur) dot.appendChild(svg(CHECK)); else dot.textContent = String(i + 1);
+      var tx = el('span', 'cl-pt'); if (L.n) tx.appendChild(el('em', '', L.n)); tx.appendChild(document.createTextNode(L.t));
+      if (done) tx.appendChild(el('span', 'vh', ' (' + t('Done') + ')'));
+      if (lock) tx.appendChild(el('span', 'vh', ' (' + t('Locked') + ')'));
+      r.appendChild(dot); r.appendChild(tx); li.appendChild(r); ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    if (o.mods.length > 1) {
+      box.appendChild(el('p', 'cl-sec', t('Jump to module')));
+      var grid = el('div', 'cl-jump');
+      o.mods.forEach(function(x){
+        var h = x.href; if (!h) return;
+        var full = x.items.length && x.done === x.items.length, isOn = x.el === m.el;
+        var a = el('a', 'cl-jm' + (isOn ? ' on' : '') + (x.locked ? ' lock' : full ? ' done' : ''), String(x.n).trim()); a.href = h;
+        a.title = x.title.trim(); a.setAttribute('aria-label', t('Module {}', String(x.n).trim()) + ': ' + x.title.trim() + (x.locked ? ' (' + t('Locked') + ')' : full ? ' (' + t('Done') + ')' : ''));
+        if (isOn) a.setAttribute('aria-current', 'true');
+        grid.appendChild(a);
+      });
+      box.appendChild(grid);
+    }
+    if (o.tools.length) {
+      box.appendChild(el('p', 'cl-sec', t('More in this course')));
+      var tl = el('div', 'cl-tools');
+      o.tools.forEach(function(a){ var h = safeHref(a.getAttribute('href')); if (!h) return; var x = el('a', 'cl-tool', label(a).t); x.href = h; tl.appendChild(x); });
+      box.appendChild(tl);
+    }
+    var sw = el('button', 'cl-swap', t('Full course outline')); sw.type = 'button';
+    sw.addEventListener('click', function(){
+      var full = !side.classList.contains('cl-full'); side.classList.toggle('cl-full', full);
+      sw.textContent = full ? t('Back to this module') : t('Full course outline');
+      try { sessionStorage.setItem('clOutline', full ? 'full' : 'module'); } catch (e) {}
+    });
+    box.appendChild(sw);
+    var tip = el('p', 'cl-tip'); tip.textContent = t('Tip: the arrow keys move between parts.'); box.appendChild(tip);
+    return box;
+  }
+
+  // ---------- the order of parts, for Previous / Next and the arrow keys ----------
+  function order(side){
+    return [].slice.call(side.querySelectorAll(':scope > .cp-mod:not(.locked) .cp-items .cp-item'))
+      .filter(function(a){ var s = a.querySelector('.st'); return !a.classList.contains('locked') && !(s && s.classList.contains('lock')) && safeHref(a.getAttribute('href')); });
+  }
+  function titleOf(side, href){
+    var a = [].slice.call(side.querySelectorAll('.cp-item')).filter(function(x){ return x.getAttribute('href') === href; })[0];
+    return a ? label(a).t : '';
+  }
+
+  function dotsFor(o){
+    var m = o.on, i = m.items.indexOf(o.cur), nav = el('nav', 'cl-dots'); nav.id = 'clDots'; nav.setAttribute('aria-label', t('Parts in this module'));
+    var dl = el('div', 'cl-dl'); dl.appendChild(el('span', '', t('Step') + ' ' + (i + 1) + ' ' + t('of') + ' ' + m.items.length)); dl.appendChild(el('b', '', label(o.cur).t));
+    nav.appendChild(dl);
+    var segs = el('div', 'cl-segs');
+    m.items.forEach(function(a, k){
+      var h = safeHref(a.getAttribute('href')); if (!h) return;
+      var st = a.querySelector('.st'), s = el('a', 'cl-seg' + (a === o.cur ? ' cur' : st && st.classList.contains('done') ? ' done' : '')); s.href = h;
+      s.setAttribute('aria-label', t('Step') + ' ' + (k + 1) + ': ' + label(a).t); s.title = label(a).t;
+      if (a === o.cur) s.setAttribute('aria-current', 'step');
+      segs.appendChild(s);
+    });
+    nav.appendChild(segs);
+    return nav;
+  }
+
+  // Previous / Next: name where they lead (courses with a bottom bar), or add two cards (Acquisitions)
+  function footer(side, main, o){
+    var foot = main.querySelector('.cp-foot');
+    if (foot) {
+      [].forEach.call(foot.querySelectorAll(':scope > a.btn'), function(a){
+        if (a.querySelector('small')) return;
+        var name = titleOf(side, a.getAttribute('href')); if (!name) return;
+        a.classList.add('cl-fb'); a.appendChild(el('small', '', name));
+      });
+      return;
+    }
+    if (!root.classList.contains('cl-acq') || main.querySelector('.cl-pn')) return;
+    var list = order(side), i = list.indexOf(o.cur); if (i < 0) return;
+    var pn = el('nav', 'cl-pn'); pn.setAttribute('aria-label', t('Parts in this module'));
+    [[list[i - 1], 'pv', t('Previous')], [list[i + 1], 'nx', t('Up next')]].forEach(function(x){
+      if (!x[0]) return;
+      var a = el('a', x[1]); a.href = x[0].getAttribute('href'); a.appendChild(el('small', '', x[2])); a.appendChild(el('b', '', label(x[0]).t)); pn.appendChild(a);
+    });
+    if (!pn.children.length) return;
+    var host = main.querySelector('main') || main, bf = host.querySelector(':scope > .bar-foot') || main.querySelector(':scope > .bar-foot');
+    if (bf && bf.parentNode) bf.parentNode.insertBefore(pn, bf); else host.appendChild(pn);
+  }
+
+  // ---------- draw, and draw again whenever the player redraws ----------
+  var lastSide = null, lastMain = null, lastLang = null, lastHash = null;
+  function draw(){
+    if (!root.classList.contains('look2')) return;
+    var side = document.getElementById('cpSide'), main = document.getElementById('cpMain');
+    if (!side || !main) return;
+    var sFirst = side.querySelector(':scope > :not(.cl-rail)'), mFirst = main.querySelector(':scope > :not(.cl-dots)');
+    if (sFirst === lastSide && mFirst === lastMain && root.lang === lastLang && location.hash === lastHash && (side.querySelector('.cl-rail') || !side.classList.contains('cl-has-rail'))) {
+      if (main.querySelector('.cp-foot a.btn:not(.cl-fb)') || (root.classList.contains('cl-acq') && side.querySelector('.cl-rail') && !main.querySelector('.cl-pn'))) { var o0 = outline(side); if (o0) footer(side, main, o0); }
+      return;
+    }
+    lastSide = sFirst; lastMain = mFirst; lastLang = root.lang; lastHash = location.hash;
+    var old = side.querySelector(':scope > .cl-rail'); if (old) old.remove();
+    var oldD = main.querySelector(':scope > .cl-dots'); if (oldD) oldD.remove();
+    var o = outline(side);
+    if (!o) { side.classList.remove('cl-has-rail', 'cl-full'); return; }
+    var full = false; try { full = sessionStorage.getItem('clOutline') === 'full'; } catch (e) {}
+    var rail = railFor(side, o);
+    if (full) { side.classList.add('cl-full'); rail.querySelector('.cl-swap').textContent = t('Back to this module'); } else side.classList.remove('cl-full');
+    side.insertBefore(rail, side.firstChild); side.classList.add('cl-has-rail');
+    if (!full) side.scrollTop = 0;
+    main.insertBefore(dotsFor(o), main.firstChild);
+    footer(side, main, o);
+  }
+  var queued = false;
+  function soon(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; try { draw(); portal(); } catch (e) {} }); }
+
+  // ---------- the arrow keys ----------
+  document.addEventListener('keydown', function(e){
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    if (!root.classList.contains('look2')) return;
+    var f = document.activeElement;
+    // only when nothing on the page is using the keys: no field, no widget, no video, no open dialog
+    if (f && f !== document.body && f !== root && !(f.closest && f.closest('.cl-rail, .cl-dots, .cp-foot, .cl-pn, .cp-side'))) return;
+    if (document.querySelector('dialog[open], .viewer:not([hidden]), body.side-open, .cp-side.open, html.clp-open')) return;
+    var side = document.getElementById('cpSide'); if (!side || !side.classList.contains('cl-has-rail')) return;
+    var o = outline(side); if (!o) return;
+    var fwd = (e.key === 'ArrowRight') !== (root.dir === 'rtl');
+    var foot = document.querySelector('#cpMain .cp-foot'), target = null;
+    if (foot) {
+      var as = foot.querySelectorAll(':scope > a.btn'), first = foot.firstElementChild, last = foot.lastElementChild;
+      [].forEach.call(as, function(a){ if (fwd && a === last) target = a.getAttribute('href'); if (!fwd && a === first) target = a.getAttribute('href'); });
+    } else {
+      var list = order(side), i = list.indexOf(o.cur), n = list[i + (fwd ? 1 : -1)];
+      if (i >= 0 && n) target = n.getAttribute('href');
+    }
+    target = safeHref(target);
+    if (!target) return;
+    e.preventDefault();
+    if (target.charAt(0) === '#') location.hash = target.slice(1); else location.href = target;
+  });
+
+  // ---------- the portal's own left menu (as on the Learning Hub) ----------
+  var SHAPES = { svg:1, g:1, path:1, rect:1, circle:1, ellipse:1, line:1, polyline:1, polygon:1 };
+  var ATTRS = ['viewBox','d','x','y','width','height','rx','ry','cx','cy','r','x1','y1','x2','y2','points','fill','stroke','stroke-width','transform'];
+  function icon(src){
+    if (!src || typeof src !== 'string' || src.length > 4000) return null;
+    var doc; try { doc = new DOMParser().parseFromString(src, 'image/svg+xml'); } catch (e) { return null; }
+    var top = doc && doc.documentElement; if (!top || top.nodeName !== 'svg') return null;
+    function copy(n){
+      if (!SHAPES[n.nodeName]) return null;
+      var o = document.createElementNS(NS, n.nodeName);
+      ATTRS.forEach(function(a){ var v = n.getAttribute(a); if (v != null && /^[\w\s.,#%()\-]*$/.test(v)) o.setAttribute(a, v); });
+      for (var i = 0; i < n.children.length; i++) { var c = copy(n.children[i]); if (c) o.appendChild(c); }
+      return o;
+    }
+    var s = copy(top); if (!s) return null;
+    s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); return s;
+  }
+  function menuHref(h){ if (typeof h !== 'string') return null; if (h.charAt(0) === '#') return '/app/' + h; return /^\/(?![\/\\])[\w\-./#?=&%]*$/.test(h) ? h : null; }
+  // who is signed in on this device (the Supabase session the course already uses); only its id is read
+  function uid(){
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (/^sb-[\w-]+-auth-token$/.test(k)) { var s = JSON.parse(localStorage.getItem(k) || 'null'); var u = s && (s.user || s.currentSession && s.currentSession.user); if (u && typeof u.id === 'string') return u.id; }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function menuFor(id){
+    try {
+      var saved = JSON.parse(localStorage.getItem('l2sMenu') || 'null');
+      if (id && saved && saved.u === id && Array.isArray(saved.m) && saved.m.length) return saved.m;
+    } catch (e) {}
+    return [{ n:t('Home'), h:'#home' }, { n:t('Learning Hub'), h:'/app/learn/' }];
+  }
+  function portal(){
+    if (!root.classList.contains('look2')) return;
+    var top = document.querySelector('.cp-top'); if (!top) return;
+    if (!document.getElementById('clpSide')) {
+      var side = el('nav', 'clp-side'); side.id = 'clpSide'; side.setAttribute('aria-label', t('Portal menu'));
+      var head = el('div', 'clp-head'), logo = el('a', 'clp-logo'); logo.href = '/app/#home'; logo.setAttribute('aria-label', 'Portal');
+      logo.appendChild(document.createTextNode('AMR')); logo.appendChild(el('em', '', '.')); logo.appendChild(document.createTextNode('PORTAL'));
+      var x = el('button', 'clp-x', '×'); x.type = 'button'; x.setAttribute('aria-label', t('Close menu')); x.addEventListener('click', function(){ toggle(false); });
+      head.appendChild(logo); head.appendChild(x); side.appendChild(head);
+      var path = location.pathname.replace(/index\.html$/, '');
+      menuFor(uid()).forEach(function(it){
+        if (it && typeof it.s === 'string') { side.appendChild(el('p', 'clp-sec', it.s.slice(0, 60))); return; }
+        var h = it && menuHref(it.h); if (!h || typeof it.n !== 'string') return;
+        var a = el('a', 'clp-mi'); a.href = h; var ic = icon(it.i); if (ic) a.appendChild(ic); a.appendChild(document.createTextNode(it.n.slice(0, 80)));
+        if (h === path || (h === '/app/learn/' && path !== '/app/learn/')) { a.classList.add('on'); a.setAttribute('aria-current', h === path ? 'page' : 'true'); }
+        side.appendChild(a);
+      });
+      var shade = el('div', 'clp-shade'); shade.addEventListener('click', function(){ toggle(false); });
+      document.body.appendChild(shade); document.body.appendChild(side);
+      root.classList.add('clp-on');
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && root.classList.contains('clp-open')) toggle(false); });
+    }
+    var b = top.querySelector('.clp-menu');
+    if (!b) {
+      b = el('button', 'clp-menu', t('Menu')); b.type = 'button'; b.setAttribute('aria-controls', 'clpSide'); b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', function(){ toggle(!root.classList.contains('clp-open')); });
+      top.insertBefore(b, top.firstChild);
+    } else if (b.textContent !== t('Menu')) b.textContent = t('Menu');
+  }
+  function toggle(on){
+    root.classList.toggle('clp-open', on);
+    var b = document.querySelector('.clp-menu'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { var f = document.querySelector('#clpSide a'); if (f) f.focus(); }
+  }
+
+  function start(){
+    new MutationObserver(soon).observe(document.body, { childList:true, subtree:true });
+    new MutationObserver(soon).observe(root, { attributes:true, attributeFilter:['lang', 'class'] });
+    window.addEventListener('hashchange', soon);
+    soon();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
