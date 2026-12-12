@@ -7,7 +7,8 @@
 //   Acquisitions (acq)  course_modules, one row per module; lessons are Markdown (bodyMarkdown). Diagrams: course_diagrams.
 //                       State sheets (13.2, 13.2b, 13.3): contract_states. Videos: R2 course/content/<module>/videos/<lesson>.mp4
 //   Marketing (mkt)     one file, course-content/mkt/content.json: modules{m01..}, parts with HTML sections, Arabic in ar.modules
-//   Psychology (psy)    one file, course-content/psy/content.json: modules[], items with html.en and html.ar (فصحى)
+//   Psychology (psy)    one file, R2 course/content/psy/content.json (Supabase course-content/psy/content.json until Dec 12 2026,
+//                       kept as an old copy): modules[], items with html.en and html.ar (فصحى). Videos: R2 course/content/psy/videos/
 // Drafts are rows in course_builder_drafts (only Amr can read them), so learners see nothing until Publish.
 // Publish writes to the same table or file the course reads, and keeps the version that was live in course_modules_history
 // (Acquisitions through its trigger, the others through course_builder_history_add). Rollback puts a version back the same way.
@@ -29,7 +30,7 @@
   const IXE = h => window.CourseIX ? window.CourseIX.expand(h) : h;   // interactive blocks in HTML lessons (/course-ix.js)
   const when = at => !at ? '' : window.PortalUI ? window.PortalUI.when(at, { zone:false }) :
     new Date(at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
-  const bucket = () => db().storage.from('course-content');
+  const bucket = () => window.AmrCourseFiles ? window.AmrCourseFiles(db()) : db().storage.from('course-content');   // psy text files: R2
   const hooks = { quiz:null, makeVideo:null, afterDraw:null };
   window.CourseBuilder = { hooks };
 
@@ -407,7 +408,7 @@
             (!html && lang === 'ar' ? '<div class="note-ar">' + esc(((window.I18N || {}).ar || {}).arPending || 'الترجمة العربية لهذه الصفحة قيد الإعداد. يظهر النص بالإنجليزية مؤقتًا.') + '</div>' : '') +
             '<div class="content' + (!html && lang === 'ar' ? ' fallback-en" lang="en' : '') + '">' + IXE(html || L(it.html, 'en') || '') + '</div></div></main></div></div>' };
       },
-      videoKey:(mid, key) => 'psy/videos/' + mid + '/' + key + '.mp4',   // still in the course-content bucket (video.js)
+      videoKey:(mid, key) => 'psy/videos/' + mid + '/' + key + '.mp4',   // R2 course/content/psy/videos/... (video.js); old copies in course-content
       imageKey:(mid, key, name) => picKey('psy', mid, key, name)
     }
   };
@@ -761,6 +762,7 @@
     const box = S.body.querySelector('#cbVideo'), k = A().videoKey(S.mid, S.key); if (!box || !k) return;
     let url = null;
     if (S.course === 'acq') url = window.AmrMedia ? await window.AmrMedia(db()).url(k, true) : null;
+    else if (S.course === 'psy' && window.AmrMedia && (url = await window.AmrMedia(db()).url('course/content/' + k, true))) {}   // R2 first, then the old bucket copy
     else { const r = await safe(bucket().createSignedUrl(k, 15 * 60)); url = r.data && r.data.signedUrl;
       if (url) { try { const h = await fetch(url, { method:'HEAD' }); if (!h.ok) url = null; } catch(e) { url = null; } } }
     if (!document.contains(box)) return;

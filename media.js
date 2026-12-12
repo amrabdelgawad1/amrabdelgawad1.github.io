@@ -122,4 +122,44 @@
       },
     };
   };
+  // Course text files (content.json, outline.json) of the courses that moved to R2 (Psychology, Dec 12, 2026).
+  // Same calls as db.storage.from('course-content') for code written against Supabase storage. Paths are bucket-relative
+  // ("psy/content.json") and live in R2 under course/content/. Other courses, and a file not in R2 yet, use Supabase as before.
+  // The Worker lets in the same people as the bucket: Amr, or Learning Hub + that course switched on.
+  const R2_COURSES = ['psy'];
+  window.AmrCourseFiles = function(db){
+    const sb = db.storage.from('course-content'), M = window.AmrMedia(db);
+    const inR2 = p => { const m = String(p).match(/^([a-z]+)\/(content|outline)\.json$/); return !!m && R2_COURSES.includes(m[1]); };
+    const r2 = p => BASE + enc('course/content/' + p);
+    const auth = async () => { try { const { data } = await db.auth.getSession(); return { Authorization:'Bearer ' + ((data && data.session && data.session.access_token) || '') }; } catch(e){ return {}; } };
+    return {
+      async download(p){
+        if (!inR2(p)) return sb.download(p);
+        try {
+          const r = await fetch(r2(p), { headers:await auth() });
+          if (r.ok) return { data:await r.blob(), error:null };
+          if (r.status === 404) return sb.download(p);        // not moved yet
+          return { data:null, error:{ message:r.status === 403 ? 'Not allowed' : 'Download failed (' + r.status + ')' } };
+        } catch(e){ return { data:null, error:{ message:String(e.message || e) } }; }
+      },
+      // Only a search for one file name is answered from R2 (when the file last changed and its size); the rest goes to Supabase
+      async list(dir, opt){
+        const name = opt && opt.search, p = dir + '/' + name;
+        if (!name || !inR2(p)) return sb.list(dir, opt);
+        try {
+          const r = await fetch(r2(p), { method:'HEAD', headers:await auth() });
+          if (r.status === 404) return sb.list(dir, opt);
+          if (!r.ok) return { data:null, error:{ message:'Not allowed' } };
+          const lm = r.headers.get('Last-Modified'), at = lm ? new Date(lm).toISOString() : null;
+          return { data:[{ name, id:name, updated_at:at, created_at:at, metadata:{ size:+r.headers.get('Content-Length') || 0, lastModified:at } }], error:null };
+        } catch(e){ return { data:null, error:{ message:String(e.message || e) } }; }
+      },
+      async upload(p, body, opt){
+        if (!inR2(p)) return sb.upload(p, body, opt);
+        const r = await M.put('course/content/' + p, body, (opt && opt.contentType) || 'application/json', { upsert:!(opt && opt.upsert === false) });
+        return r.error ? { data:null, error:r.error } : { data:{ path:p }, error:null };
+      },
+      createSignedUrl:(p, secs) => sb.createSignedUrl(p, secs)
+    };
+  };
 })();
