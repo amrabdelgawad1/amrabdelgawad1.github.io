@@ -93,7 +93,7 @@
     doc.querySelectorAll('script:not([src])').forEach(s => { const n = doc.createElement('script'); n.src = blob(s.textContent); s.replaceWith(n); });
     const l = doc.createElement('script'); l.src = blob(LINKS); doc.body.appendChild(l);
     // Round 79 reading look (new look only): the frame gets its own copy of the text order the other courses use.
-    const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=1'; doc.head.appendChild(rd);
+    const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=2'; doc.head.appendChild(rd);
     if (document.documentElement.classList.contains('look2')) doc.documentElement.classList.add('rd79');
     const f = document.createElement('iframe');
     f.className = 'ht-frame'; f.title = m.t; f.setAttribute('allow', 'clipboard-write');
