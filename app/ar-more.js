@@ -7346,4 +7346,8 @@
     'Help articles and Acquisitions lessons, line by line. Every night, lines that still need Arabic are translated with AI and approved on their own. You can still edit and approve any line here.':'مقالات المساعدة ودروس الاستحواذ، سطرًا بسطر. كل ليلة تُترجم الأسطر التي لم تُترجم بعد بالذكاء الاصطناعي وتُعتمد تلقائيًا. ويمكنك تعديل أي سطر واعتماده هنا.'
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    '{} Arabic line the nightly translation could not do':'{} سطر عربي لم تتمكن الترجمة الليلية من ترجمته',
+    '{} Arabic lines the nightly translation could not do':'{} أسطر عربية لم تتمكن الترجمة الليلية من ترجمتها'
+  });
 })();
