@@ -34,7 +34,9 @@
     hide:['Hide', 'إخفاء'], show:['Show again', 'أظهر مجدداً'], del:['Delete', 'حذف'], hidden:['Hidden from learners', 'مخفي عن المتعلمين'],
     answerPh:['Write your answer. Learners see it under this lesson.', 'اكتب إجابتك. سيراها المتعلمون تحت هذا الدرس.'],
     deleted:['Question deleted.', 'حُذف السؤال.'], takenBack:['Question taken back.', 'سُحب السؤال.'],
-    loadFail:['Couldn’t load the questions. Reload to try again.', 'تعذّر تحميل الأسئلة. أعد التحميل للمحاولة.']
+    loadFail:['Couldn’t load the questions. Reload to try again.', 'تعذّر تحميل الأسئلة. أعد التحميل للمحاولة.'],
+    findH:['These parts of the course may already answer it', 'قد تجيب هذه الأجزاء من الكورس عن سؤالك'],
+    findNote:['Found by matching your words in the lessons you can open. If none of them helps, send your question to Amr.', 'وجدناها بمطابقة كلماتك في الدروس المتاحة لك. إذا لم يساعدك أي منها، أرسل سؤالك إلى عمرو.']
   };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const para = s => esc(s).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
@@ -111,6 +113,24 @@
           else { gone(); await commit(); }
         }
       } catch (err) { b.disabled = false; toast((err && err.message) || w('failed')); }
+    };
+    // Plan A4 (free): while a learner types, show the course paragraphs that match the question (course-find.js)
+    let findT = 0, findQ = '';
+    box.oninput = e => {
+      const ta = e.target.closest && e.target.closest('.lqa-form textarea'); if (!ta || typeof o.find !== 'function') return;
+      clearTimeout(findT);
+      findT = setTimeout(async () => {
+        const out = box.querySelector('.lqa-find'); if (!out) return;
+        const v = ta.value.trim();
+        if (v === findQ) return; findQ = v;
+        if (v.split(/\s+/).length < 3 && v.length < 14) { out.hidden = true; out.innerHTML = ''; return; }
+        let hits = [];
+        try { hits = (await o.find(v)) || []; } catch (err) { hits = []; }
+        if (ta.value.trim() !== v) return;
+        if (!hits.length) { out.hidden = true; out.innerHTML = ''; return; }
+        out.innerHTML = '<p class="lqa-find-h">' + esc(w('findH')) + '</p><ul>' + hits.map(h => '<li><a href="' + esc(h.href) + '"><b>' + esc(h.title) + '</b>' + (h.where ? ' <small>' + esc(h.where) + '</small>' : '') + '</a><span>' + esc(h.snip) + '</span></li>').join('') + '</ul><p class="lqa-find-n">' + esc(w('findNote')) + '</p>';
+        out.hidden = false;
+      }, 450);
     };
     box.onsubmit = async e => {
       e.preventDefault();
