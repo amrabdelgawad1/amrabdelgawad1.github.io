@@ -91,6 +91,7 @@
         '<p class="lqa-note">' + esc(w(owner ? 'noteOwner' : 'note')) + '</p>' +
         (list.length ? '<ul class="lqa-list">' + list.map(item).join('') + '</ul>' : '<p class="lqa-empty">' + esc(w('none')) + '</p>') +
         (owner ? '' : '<form class="lqa-form" novalidate><textarea class="lqa-in" rows="3" maxlength="2000" placeholder="' + esc(w('ph')) + '" aria-label="' + esc(w('ph')) + '"></textarea>' +
+          (typeof o.find === 'function' ? '<div class="lqa-find" aria-live="polite" hidden></div>' : '') +
           '<div class="lqa-row"><button type="submit" class="lqa-btn">' + esc(w('ask')) + '</button><span class="lqa-msg" role="status" aria-live="polite"></span></div></form>') +
         '</section>';
       if (editing) { const t = box.querySelector('[data-ans-in]'); if (t) t.focus(); }
