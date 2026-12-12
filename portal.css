@@ -282,6 +282,9 @@ a.p-cont:hover{ border-color:var(--p-accent); }
 @media (max-width:420px){ .p-admin-tag{ display:none; } .p-shelled.p-shelled{ gap:4px; padding-inline:8px; } .p-shelled.p-shelled .cp-prog{ display:none; } }
 /* 360 px phones: six 44 px controls need tighter gaps to fit (found in the Dec 2 Round 59 check) */
 @media (max-width:370px){ .p-shelled.p-shelled{ gap:2px; padding-inline:6px; } }
+/* Course pages on 360 px phones (Dec 12 2026 check): the owner's bar has course menu, back, apps, search, language, quick add,
+   help, bell and account, which ran 5px past the edge. Quick add goes from the course bar there; it stays on every portal page. */
+@media (max-width:380px){ .cp-top.p-shelled .p-qadd{ display:none; } }
 /* Back: the page before (portal-shell.js); on a phone it takes the logo's place */
 .p-back{ display:inline-flex; align-items:center; justify-content:center; flex:none; width:var(--p-tap); height:var(--p-tap); border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); cursor:pointer; }
 .p-back svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
