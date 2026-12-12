@@ -7052,3 +7052,27 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+
+// Plan CB6 (Dec 12 2026): Arabic queue
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'Arabic queue':'قائمة الترجمة العربية', 'Help articles and Acquisitions lessons, line by line, waiting for Arabic you approve. Drafts are made in this browser for free; nothing is published until you press Approve.':'مقالات المساعدة ودروس الاستحواذ، سطرًا بسطر، تنتظر ترجمة عربية توافق عليها. المسودات تُنشأ في هذا المتصفح مجانًا، ولا يُنشر شيء حتى تضغط موافقة.',
+    'approved':'معتمد', 'drafts to check':'مسودات للمراجعة', 'not started':'لم تبدأ', 'English changed':'تغيّر النص الإنجليزي', 'check these again':'راجعها مرة أخرى',
+    'Help articles':'مقالات المساعدة', 'Acquisitions lessons':'دروس الاستحواذ', 'Still to do':'المتبقي', 'Drafts':'المسودات', 'Approved':'معتمد', 'All':'الكل',
+    'To do':'للعمل', 'Draft':'مسودة', 'Machine draft':'مسودة آلية', 'Draft in this browser':'أنشئ مسودة في هذا المتصفح', 'Save draft':'احفظ المسودة', 'Approve':'اعتمد',
+    'Previous':'السابق', 'Next':'التالي', 'Check for new or changed lines':'ابحث عن أسطر جديدة أو متغيرة', 'Drafting…':'جارٍ الإنشاء…',
+    'Every line in this list has approved Arabic.':'كل الأسطر في هذه القائمة لها ترجمة عربية معتمدة.', 'No lines in this list.':'لا توجد أسطر في هذه القائمة.',
+    'Drafts come from Chrome’s built-in translator on this computer. The text isn’t sent anywhere. Check every draft before approving.':'المسودات من المترجم المدمج في Chrome على هذا الجهاز. لا يُرسل النص إلى أي مكان. راجع كل مسودة قبل الاعتماد.',
+    'Chrome can draft these on this computer after a one-time Arabic language pack download (starts on your first Draft press). The text isn’t sent anywhere.':'يمكن لـ Chrome إنشاء المسودات على هذا الجهاز بعد تنزيل حزمة اللغة العربية مرة واحدة (يبدأ عند أول ضغطة على المسودة). لا يُرسل النص إلى أي مكان.',
+    'This browser has no built-in translator, so type the Arabic yourself. Desktop Chrome can make drafts on this computer.':'هذا المتصفح لا يحتوي على مترجم مدمج، فاكتب العربية بنفسك. يمكن لـ Chrome على الكمبيوتر إنشاء المسودات.',
+    'Approving a Help line shows it in Help straight away for anyone using Arabic. Approved lesson lines are saved for narration and a later Arabic lesson view; lessons still show in English for now.':'اعتماد سطر في المساعدة يُظهره فورًا لكل من يستخدم العربية. أسطر الدروس المعتمدة تُحفظ للتعليق الصوتي ولعرض عربي لاحق للدروس، وتظل الدروس بالإنجليزية حاليًا.',
+    'Write the Arabic before approving.':'اكتب العربية قبل الاعتماد.', 'Couldn’t save that. Try again.':'تعذّر الحفظ. حاول مرة أخرى.', 'Draft saved. Check it, then approve.':'تم حفظ المسودة. راجعها ثم اعتمدها.',
+    'Chrome couldn’t draft this one. Type it yourself.':'تعذّر على Chrome إنشاء هذه المسودة. اكتبها بنفسك.', 'Approved. Help shows it in Arabic now.':'تم الاعتماد. المساعدة تعرضه بالعربية الآن.', 'Approved.':'تم الاعتماد.', 'Draft saved.':'تم حفظ المسودة.',
+    'Couldn’t check the lines. Try again.':'تعذّر فحص الأسطر. حاول مرة أخرى.', 'Everything is up to date.':'كل شيء محدّث.', 'Couldn’t get the lines. Try again.':'تعذّر جلب الأسطر. حاول مرة أخرى.',
+    'Getting the Arabic language pack: {}%':'جارٍ تنزيل حزمة اللغة العربية: {}%', '{}% of {}':'{}% من {}', 'Download approved lines of Module {}':'نزّل الأسطر المعتمدة من الوحدة {}',
+    'No approved lines in Module {} yet.':'لا توجد أسطر معتمدة في الوحدة {} بعد.', 'new line':'سطر جديد', 'new lines':'أسطر جديدة', 'removed line':'سطر محذوف', 'removed lines':'أسطر محذوفة', 'changed line':'سطر متغير', 'changed lines':'أسطر متغيرة'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
