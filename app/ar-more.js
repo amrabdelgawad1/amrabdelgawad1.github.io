@@ -7110,3 +7110,56 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+
+// Portal AI assistant (Round A1, Dec 12 2026): #assistant
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {
+    'Write a short Slack update for the team':'اكتب تحديثًا قصيرًا على Slack للفريق',
+    'Draft a follow-up email to a land seller':'اكتب مسودة بريد متابعة لبائع أرض',
+    'Give me 5 cold call openers for land sellers':'أعطني 5 افتتاحيات لمكالمات باردة مع بائعي الأراضي',
+    'Explain this simply in Arabic':'اشرح هذا ببساطة بالعربية',
+    'Good morning, Amr.':'صباح الخير يا عمرو.',
+    'Good afternoon, Amr.':'مساء الخير يا عمرو.',
+    'Good evening, Amr.':'مساء الخير يا عمرو.',
+    'Assistant':'المساعد',
+    'Your portal assistant':'مساعدك في البوابة',
+    'Quick brain ready':'العقل السريع جاهز',
+    'Private chat':'محادثة خاصة',
+    'New chat':'محادثة جديدة',
+    'Ask anything, or paste text and tell it what to do. It writes drafts for you to copy. It can’t send, post or change anything.':'اسأل عن أي شيء، أو الصق نصًا وقل له ماذا يفعل. يكتب مسودات لتنسخها، ولا يستطيع إرسال أو نشر أو تغيير أي شيء.',
+    'Free units today':'الوحدات المجانية اليوم',
+    'Resets at 2:00 AM Cairo time':'تتجدد في 2:00 صباحًا بتوقيت القاهرة',
+    'Chats':'المحادثات',
+    'Private chat: nothing here is saved. It’s gone when you leave this page.':'محادثة خاصة: لا يُحفظ شيء هنا، وتختفي عندما تغادر هذه الصفحة.',
+    'Ask the assistant':'اسأل المساعد',
+    'Enter sends. Shift and Enter adds a new line. Esc stops the answer.':'Enter للإرسال، وShift مع Enter لسطر جديد، وEsc لإيقاف الإجابة.',
+    'Quick brain resting':'العقل السريع في راحة',
+    'Quick brain working':'العقل السريع يعمل',
+    'Your saved chats show here.':'محادثاتك المحفوظة تظهر هنا.',
+    'Quick brain':'العقل السريع',
+    'What can I help with?':'بماذا أساعدك؟',
+    'Pick an idea below or type your own. Answers use the free Quick brain. Web search, your portal data and memory come in the next rounds.':'اختر فكرة من الأسفل أو اكتب سؤالك. الإجابات من العقل السريع المجاني. البحث في الويب وبيانات البوابة والذاكرة تأتي في الجولات القادمة.',
+    'Couldn’t load your chats. Try again in a minute.':'تعذّر تحميل محادثاتك. حاول مرة أخرى بعد دقيقة.',
+    'Resting until 2:00 AM Cairo':'في راحة حتى 2:00 صباحًا بتوقيت القاهرة',
+    'Couldn’t load this chat. Try again in a minute.':'تعذّر تحميل هذه المحادثة. حاول مرة أخرى بعد دقيقة.',
+    'Thinking…':'يفكّر…',
+    'Writing…':'يكتب…',
+    'Ready':'جاهز',
+    'Free':'مجاني',
+    'Copied':'تم النسخ',
+    'Stop':'إيقاف',
+    'Stopped.':'تم الإيقاف.',
+    'Ask anything…':'اسأل عن أي شيء…',
+    'Delete this chat':'احذف هذه المحادثة',
+    'Your sign-in ended. Sign in again with your authenticator code.':'انتهت جلسة الدخول. سجّل الدخول مرة أخرى برمز المصادقة.',
+    'Today’s free units are used up. The Quick brain starts again at 2:00 AM Cairo time.':'نفدت الوحدات المجانية لليوم. يعود العقل السريع للعمل في 2:00 صباحًا بتوقيت القاهرة.',
+    'Only Amr can use the assistant. Sign in again with your authenticator code.':'المساعد لعمرو فقط. سجّل الدخول مرة أخرى برمز المصادقة.',
+    'The assistant couldn’t answer just now. Try again in a minute.':'لم يستطع المساعد الإجابة الآن. حاول مرة أخرى بعد دقيقة.',
+    'The assistant sent an empty answer. Try asking again.':'أرسل المساعد إجابة فارغة. جرّب السؤال مرة أخرى.',
+    'The assistant can’t be reached right now. Check your connection and try again.':'لا يمكن الوصول إلى المساعد الآن. تحقّق من اتصالك وحاول مرة أخرى.'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
