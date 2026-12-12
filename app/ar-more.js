@@ -7321,3 +7321,15 @@
     '{} Arabic lines waiting for a draft or your OK':'{} أسطر عربية تنتظر مسودة أو موافقتك'
   });
 })();
+
+// Round AU3 (Dec 12 2026): the Arabic queue is translated with AI and approved each night (cb6-arabic.js)
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {
+    'AI translated':'ترجمة بالذكاء الاصطناعي',
+    'Help articles and Acquisitions lessons, line by line. Every night, lines that still need Arabic are translated with AI and approved on their own. You can still edit and approve any line here.':'مقالات المساعدة ودروس الاستحواذ، سطرًا بسطر. كل ليلة تُترجم الأسطر التي لم تُترجم بعد بالذكاء الاصطناعي وتُعتمد تلقائيًا. ويمكنك تعديل أي سطر واعتماده هنا.'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
