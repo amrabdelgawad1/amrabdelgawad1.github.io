@@ -61,3 +61,11 @@
 @media (max-width:600px){ .rv-cat{ flex-direction:column; align-items:flex-start; } .rv-course{ width:100%; } }
 .rv-vh{ position:absolute !important; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 .rv-card > a.btn{ justify-self:start; }
+/* Plan A3 (free): suggested marks from a transcript */
+.a3-btn{ margin:8px 0 4px; }
+.a3-panel{ border-top:1px solid var(--border); margin-top:8px; padding-top:8px; display:grid; gap:8px; }
+.a3-l{ display:grid; gap:4px; font-size:13px; }
+.a3-note{ margin:0; font-size:13px; opacity:.8; }
+.a3-list{ margin:0; padding-left:20px; display:grid; gap:6px; font-size:14px; }
+.a3-list small{ display:block; opacity:.75; }
+.a3-list small.a3-low{ font-style:italic; }
