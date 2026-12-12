@@ -436,7 +436,7 @@
           const h = /^\s*#{1,6}\s+(.+)/.exec(block);
           if (h && block.trim().split('\n').length === 1) { sub = h[1].replace(/[*_]/g, '').trim(); return; }
           const text = (window.CourseIX ? CourseIX.plain(block) : block).replace(/[*_|#\\]|-{2,}/g, ' ').replace(/\s+/g, ' ').trim();
-          ps.push({ text, title, where:'Module ' + m.number + (sub ? ' · ' + sub : ''), href });
+          ps.push({ text, title, head:sub, where:'Module ' + m.number + (sub ? ' · ' + sub : ''), href });
         });
       }));
       findIdx = CourseFind.build(ps); findKey = key;
