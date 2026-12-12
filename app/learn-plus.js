@@ -52,7 +52,7 @@
   }
   async function content(course){
     if (mem[course]) return mem[course];
-    const bucket = db().storage.from('course-content');
+    const bucket = window.AmrCourseFiles ? window.AmrCourseFiles(db()) : db().storage.from('course-content');   // Psychology: R2
     // an outline older than the content (content published some other way) is ignored and written again
     const [os, cs] = await Promise.all([fileStamp(bucket, course, 'outline.json'), fileStamp(bucket, course, 'content.json')]);
     const small = os && (!cs || os >= cs) ? await cached(bucket, course, 'outline.json').catch(() => null) : null;
