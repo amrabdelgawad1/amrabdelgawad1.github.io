@@ -145,17 +145,17 @@
       list.sort((a, b) => (S.deals.has(b[0]) - S.deals.has(a[0])) || a[0].localeCompare(b[0]));
       const imported = S.rows.reduce((m, r) => r.imported_at > m ? r.imported_at : m, '');
       body.innerHTML =
-        '<section class="p-card c10-imp"><form class="px-form" data-c10imp novalidate>' +
-          '<p class="p-hint c10-how">Download the free county file from Realtor.com research data (Inventory, County, the current month CSV) or the Redfin Data Center county market tracker, then import it here. The file is read on this device. The newest ' + KEEP_MONTHS + ' months are kept.</p>' +
+        '<section class="p-card c10-imp"><p class="p-hint c10-how">Download the free county file from Realtor.com research data (Inventory, County, the current month CSV) or the Redfin Data Center county market tracker, then import it here. The file is read on this device. The newest ' + KEEP_MONTHS + ' months are kept.</p>' +
+          '<form class="px-form" data-c10imp novalidate>' +
           f('County file (.csv, .tsv or .tsv.gz)', '<input type="file" name="file" accept=".csv,.tsv,.txt,.gz">', 'px-wide') +
           f('Only these states (optional, like FL, TX)', '<input type="text" name="states" maxlength="200" value="' + esc(localStorage.getItem('c10-only') || '') + '">') +
           '<div class="px-tools"><button type="submit" class="p-btn"' + (S.busy ? ' disabled' : '') + '>Import</button><span class="p-hint" data-c10msg role="status"></span></div>' +
-        '</form>' + (newest ? '<p class="p-hint">' + esc('Newest month: ' + mon(newest)) + ' · ' + esc(plural(by.size, 'county')) + (imported ? ' · ' + esc('imported ' + new Date(imported).toLocaleDateString('en-US', { month:'short', day:'numeric' })) : '') + '</p>' : '') + '</section>' +
+        '</form>' + (newest ? '<p class="p-hint">' + esc('Newest month: ' + mon(newest)) + ' · ' + esc(plural(by.size, 'county', 'counties')) + (imported ? ' · ' + esc('imported ' + new Date(imported).toLocaleDateString('en-US', { month:'short', day:'numeric' })) : '') + '</p>' : '') + '</section>' +
         '<div class="px-tools c10-filter"><select data-c10st aria-label="State">' + opt('', 'All states', !S.st) + states.map(s => opt(s, s, S.st === s)).join('') + '</select>' +
           '<input type="search" data-c10q placeholder="Find a county" value="' + esc(S.q) + '" aria-label="Find a county">' +
           '<label class="r17-check"><input type="checkbox" data-c10mine' + (S.mine ? ' checked' : '') + '> Only counties in my open deals</label></div>' +
         (S.err ? '<p class="p-empty">' + esc(S.err) + '</p>' : '') +
-        card('Counties', plural(list.length, 'county'),
+        card('Counties', plural(list.length, 'county', 'counties'),
           list.length ? table(['County', 'Month', 'Days on market', 'Price per sq ft', 'Median listing price', 'Active listings', 'Cash sale share'],
             list.slice(0, 500).map(([k, x]) => {
               const r = x.cur, p = x.prev, cs = S.cash.get(k);
@@ -164,7 +164,7 @@
                 esc(mon(r.month)),
                 one(r.dom) + delta(r.dom, p && p.dom),
                 (r.ppsf == null ? '–' : esc(usd(r.ppsf))) + delta(r.ppsf, p && p.ppsf, '$'),
-                r.median_price == null ? '–' : esc(usd(r.median_price)),
+                r.median_price == null ? '–' : esc('$' + Math.round(r.median_price).toLocaleString('en-US')),
                 r.listings == null ? '–' : esc(r.listings.toLocaleString('en-US')),
                 '<form class="c10-cash" data-c10cash="' + esc(k) + '"><input type="number" name="v" min="0" max="100" step="0.1" inputmode="decimal" value="' + (cs && cs.cash_share != null ? esc(cs.cash_share) : '') + '" aria-label="Cash sale share (%)"><span>%</span>' +
                   '<input type="text" name="note" maxlength="300" placeholder="Source" value="' + esc(cs ? cs.note : '') + '" aria-label="Source"><button type="submit" class="p-btn is-ghost">Save</button></form>'
