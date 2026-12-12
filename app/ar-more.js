@@ -7210,3 +7210,47 @@
     'Marks filled in. Change any, then Approve or Send back to save':'تمّ ملء الدرجات. غيّر ما تريد، ثم اعتمد أو أعد للتصحيح للحفظ'
   });
 })();
+
+// Plan C10: County market page (c10-market.js, Deals)
+(function(){
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'This file doesn’t look like a county market file. Use the Realtor.com county file or the Redfin county tracker.':'هذا الملف لا يبدو ملف سوق مقاطعات. استخدم ملف المقاطعات من Realtor.com أو متتبّع المقاطعات من Redfin.',
+    'This file is too big for the browser. Pick only your states, or use the current month file.':'هذا الملف أكبر من أن يقرأه المتصفح. اختر ولاياتك فقط، أو استخدم ملف الشهر الحالي.',
+    'County market':'سوق المقاطعات',
+    'Days on market, price per square foot and cash sale share by county, from free public data. Only you can see this page.':'أيام البقاء في السوق وسعر القدم المربعة ونسبة البيع النقدي لكل مقاطعة، من بيانات عامة مجانية. أنت وحدك ترى هذه الصفحة.',
+    'Could not load the market data: {}':'تعذّر تحميل بيانات السوق: {}',
+    'Download the free county file from Realtor.com research data (Inventory, County, the current month CSV) or the Redfin Data Center county market tracker, then import it here. The file is read on this device. The newest {} months are kept.':'نزّل ملف المقاطعات المجاني من بيانات أبحاث Realtor.com (المخزون، المقاطعة، ملف CSV للشهر الحالي) أو من متتبّع سوق المقاطعات في Redfin Data Center، ثم استورده هنا. يُقرأ الملف على هذا الجهاز. تُحفظ أحدث {} شهراً.',
+    'County file (.csv, .tsv or .tsv.gz)':'ملف المقاطعات (.csv أو .tsv أو .tsv.gz)',
+    'Only these states (optional, like FL, TX)':'هذه الولايات فقط (اختياري، مثل FL و TX)',
+    'Newest month: {}':'أحدث شهر: {}',
+    'imported {}':'استُورد {}',
+    'Counties':'المقاطعات',
+    'Days on market':'أيام البقاء في السوق',
+    'Price per sq ft':'سعر القدم المربعة',
+    'Median listing price':'متوسط سعر العرض',
+    'Active listings':'العروض النشطة',
+    'Cash sale share':'نسبة البيع النقدي',
+    'Cash sale share (%)':'نسبة البيع النقدي (%)',
+    'In your deals':'في صفقاتك',
+    'Showing 500 of {}. Pick a state or search to narrow it.':'يظهر 500 من {}. اختر ولاية أو ابحث لتضييق النتائج.',
+    'No county matches these filters.':'لا توجد مقاطعة تطابق هذه الفلاتر.',
+    'No market data yet. Import a county file above.':'لا توجد بيانات سوق بعد. استورد ملف مقاطعات بالأعلى.',
+    'Days on market and price per square foot come from listings in the file you import, not your own sales. Cash sale share is what you type in, from county records or a title company.':'أيام البقاء في السوق وسعر القدم المربعة مأخوذة من العروض في الملف الذي تستورده، وليس من مبيعاتك. نسبة البيع النقدي هي ما تكتبه أنت، من سجلات المقاطعة أو من شركة تسجيل الملكية.',
+    'Between 0 and 100':'بين 0 و 100',
+    'Could not save':'تعذّر الحفظ',
+    'Could not save: {}':'تعذّر الحفظ: {}',
+    'Pick the county file first.':'اختر ملف المقاطعات أولاً.',
+    'Reading the file…':'جارٍ قراءة الملف…',
+    'Reading the file… {}':'جارٍ قراءة الملف… {}',
+    'Saving {} of {}…':'جارٍ حفظ {} من {}…',
+    'No counties in those states were found in this file.':'لم يُعثر على مقاطعات في هذه الولايات داخل الملف.',
+    'No county rows were found in this file.':'لم يُعثر على صفوف مقاطعات في هذا الملف.',
+    'Imported {} county months, newest {}.':'استُورد {} شهراً من بيانات المقاطعات، أحدثها {}.',
+    'Find a county':'ابحث عن مقاطعة',
+    'Only counties in my open deals':'المقاطعات في صفقاتي المفتوحة فقط',
+    'Source':'المصدر',
+    'All states':'كل الولايات'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
