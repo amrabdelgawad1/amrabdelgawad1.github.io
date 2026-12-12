@@ -93,7 +93,9 @@
     doc.querySelectorAll('script:not([src])').forEach(s => { const n = doc.createElement('script'); n.src = blob(s.textContent); s.replaceWith(n); });
     const l = doc.createElement('script'); l.src = blob(LINKS); doc.body.appendChild(l);
     // Round 79 reading look (new look only): the frame gets its own copy of the text order the other courses use.
-    const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=2'; doc.head.appendChild(rd);
+    // Round 80: the frame gets the same fonts as the other courses (Bricolage Grotesque headings, Inter text).
+    const ft = doc.createElement('link'); ft.rel = 'stylesheet'; ft.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap'; doc.head.appendChild(ft);
+    const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=3'; doc.head.appendChild(rd);
     if (document.documentElement.classList.contains('look2')) doc.documentElement.classList.add('rd79');
     const f = document.createElement('iframe');
     f.className = 'ht-frame'; f.title = m.t; f.setAttribute('allow', 'clipboard-write');
@@ -101,8 +103,38 @@
     document.body.classList.add('in-lesson'); main.classList.add('is-lesson');
     where.textContent = 'Module ' + (C.plan.indexOf(m) + 1) + ' · ' + m.t;
     document.title = 'Module ' + (C.plan.indexOf(m) + 1) + ': ' + m.t + ' | High-Ticket Sales';
+    f.addEventListener('load', () => { try { if (document.documentElement.classList.contains('look2')) leads(f.contentDocument); } catch (e) {} });
     main.innerHTML = ''; main.appendChild(f);
     watchLook();
+  }
+  // Round 80: list items written as "Short lead: the explanation" get a bold lead, as in the Psychology course, when at
+  // least half the items in that list follow the pattern (or are already bold). Only plain lists are looked at.
+  const LEAD = /^(\s*)([A-Za-z][^:.!?\n]{1,40}?):(\s+)(?=\S)/;
+  function leadOf(li){
+    let n = li.firstChild; while (n && n.nodeType === 3 && !n.nodeValue.trim()) n = n.nextSibling;
+    if (!n) return null;
+    if (n.nodeType === 1) return /^(STRONG|B)$/.test(n.tagName) ? 'done' : null;
+    if (n.nodeType !== 3) return null;
+    const m = LEAD.exec(n.nodeValue);
+    return m && m[2].trim().split(/\s+/).length <= 6 ? { node:n, m } : null;
+  }
+  function leads(d){
+    if (!d) return;
+    d.querySelectorAll('.card-body ul:not([class]), .card-body ol:not([class])').forEach(list => {
+      if (list.hasAttribute('data-rdl')) return;
+      list.setAttribute('data-rdl', '');
+      const items = [...list.children].filter(x => x.tagName === 'LI');
+      if (items.length < 2) return;
+      const hits = items.map(leadOf);
+      if (hits.filter(Boolean).length * 2 < items.length) return;
+      hits.forEach(h => {
+        if (!h || h === 'done') return;
+        const s = d.createElement('strong'); s.className = 'rd-lead'; s.textContent = h.m[2] + ':';
+        const rest = h.node.nodeValue.slice(h.m[0].length);
+        h.node.nodeValue = h.m[1];
+        h.node.after(s); s.after(d.createTextNode(' ' + rest));
+      });
+    });
   }
   // Keeps the frame's reading look in step if the portal look changes while a module is open.
   let lookWatch = null;
@@ -110,7 +142,7 @@
     if (lookWatch) return;
     lookWatch = new MutationObserver(() => {
       const fr = main.querySelector('iframe.ht-frame'), d = fr && fr.contentDocument;
-      if (d && d.documentElement) d.documentElement.classList.toggle('rd79', document.documentElement.classList.contains('look2'));
+      if (d && d.documentElement) { d.documentElement.classList.toggle('rd79', document.documentElement.classList.contains('look2')); if (document.documentElement.classList.contains('look2')) leads(d); }
     });
     lookWatch.observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
   }

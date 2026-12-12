@@ -51,3 +51,18 @@ html.rd79 .card-body > table > tbody:first-child > tr:first-child > td{ border-t
 
 /* pictures */
 html.rd79 .card-body > figure figcaption{ margin-top:10px; font-size:14px; line-height:1.5; color:var(--rd-muted); text-align:center; }
+
+/* ---------- Round 80: the same type system as every other course ----------
+   Headings in Bricolage Grotesque (H2 and H3 800), body and labels in Inter, small text 15.5px in tables and 14px in
+   captions. hts.js links both fonts into the frame. Tables get the Dispositions row tint and a bold first column, diagrams
+   get the same light card, and "Short lead: the explanation" list items get a bold lead (hts.js marks them). */
+html.rd79{ --rd-head:'Bricolage Grotesque', system-ui, sans-serif; --rd-text:'Inter', system-ui, sans-serif; }
+html.rd79 body{ font-family:var(--rd-text); }
+html.rd79 :is(.card-body > h2, .card-body > h3){ font-family:var(--rd-head); font-weight:800; }
+html.rd79 .card-body h4{ font-family:var(--rd-head); font-weight:600; }
+html.rd79 .card-body li{ font-family:var(--rd-text); }
+html.rd79 .card-body li > :is(strong, b):first-child{ color:var(--rd-ink); font-weight:700; }
+html:not(.rd79) strong.rd-lead{ font-weight:inherit; color:inherit; }
+html.rd79 .card-body > table tbody tr:nth-child(even) td{ background:color-mix(in srgb, var(--rd-soft) 55%, transparent); }
+html.rd79 .card-body > table td:first-child{ font-weight:650; color:var(--rd-ink); }
+html.rd79 .card-body > figure:has(svg){ padding:18px; margin:28px 0; border:1px solid var(--rd-line); border-radius:var(--rd-r); background:var(--surface, transparent); }
