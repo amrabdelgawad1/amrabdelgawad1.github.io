@@ -454,6 +454,10 @@
     "Ctrl K",
     "l2-sbtn l2s-sbtn",
     "Translator",
-    "p-card l12-card"
+    "p-card l12-card",
+    "Atlas",
+    "Gemma 4 26B",
+    "GLM 4.7 Flash",
+    "').replace(/\\*\\*([^* ]+)\\*\\*/g, '"
   ]
 }

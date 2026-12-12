@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <!-- Browser safety rules: only code from this site and the services listed here may run or load. Add a service here before using it. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; connect-src 'self' https://api.github.com https://open.er-api.com https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev wss://vepqjjophogryvbkfgcu.supabase.co https://cloudflare-dns.com; media-src 'self' blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; frame-src 'self' https://vepqjjophogryvbkfgcu.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; connect-src 'self' https://api.github.com https://open.er-api.com https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev https://amr-assistant.amrabdelgawad423.workers.dev wss://vepqjjophogryvbkfgcu.supabase.co https://cloudflare-dns.com; media-src 'self' blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; frame-src 'self' https://vepqjjophogryvbkfgcu.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <script src="../guard.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="r66.css?v=4">
 <link rel="stylesheet" href="r20.css?v=2">
 <link rel="stylesheet" href="r21.css?v=1">
+<link rel="stylesheet" href="assistant.css?v=1">
 <link rel="stylesheet" href="r64.css?v=1">
 <link rel="stylesheet" href="r56.css?v=5">
 <link rel="stylesheet" href="r23.css?v=1">
@@ -362,6 +363,7 @@
     <h3 id="drawName">Amr Abdelgawad</h3><p class="who" id="drawWho">Owner · all access</p>
     <!-- Round 4: the Admin side (Amr) and the smaller one for managers, grouped like screen 5. Headings with nothing visible under them hide themselves (app.js). -->
     <a class="mi" href="#admin" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Overview</a>
+    <a class="mi" href="#assistant" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="4"/><path d="M12 7V4"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 12v1M14.5 12v1"/></svg>Assistant</a>
     <a class="mi" href="#home" data-sec="home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/></svg>Portal</a>
     <a class="mi" href="#track" data-sec="track" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>My hours</a>
     <p class="sec" data-nav="me">Me</p>
@@ -563,6 +565,7 @@
 <script src="r20-reps.js?v=6"></script>
 <script src="r19-pay.js?v=4"></script>
 <script src="r21-me.js?v=2"></script>
+<script src="assistant.js?v=1"></script>
 <script src="r64-me.js?v=3"></script>
 <script src="r56-transcripts.js?v=5"></script>
 <script src="r56-videos.js?v=2"></script>
@@ -607,7 +610,7 @@
 <script src="r62-pwned.js?v=1"></script>
 <script src="r62-security.js?v=5"></script>
 <script src="autosave.js?v=2"></script>
-<script type="text/x-lazy-ar" id="arMoreLazy" src="ar-more.js?v=99"></script>
+<script type="text/x-lazy-ar" id="arMoreLazy" src="ar-more.js?v=100"></script>
 <script src="ar-load.js?v=1"></script>
 <script src="r23-ar.js?v=2"></script>
 <script src="signin.js?v=1"></script>
