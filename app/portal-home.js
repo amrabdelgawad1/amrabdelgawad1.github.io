@@ -461,6 +461,7 @@
       safe(db.from('members').select('active')), safe(db.rpc('visit_stats', { p_hours:168 })), safe(db.rpc('portal_calls_today')), safe(db.rpc('portal_announcement')), safe(db.rpc('portal_eod')), safe(db.from('deals').select('inspection_ends,closing_on').eq('stage', 'contract')), safe(db.from('commissions').select('amount').eq('status', 'owed')), safe(db.rpc('portal_gate1')), safe(db.rpc('portal_weekly_summary', { p_from:mondayIso() }))]);
     if (my !== run) return;
     const names = await nameMap(db), cc = await command(db, names);
+    const flagged = window.AU1Flags ? await window.AU1Flags.box(db).catch(() => '') : '';   // Round AU1: assistant inbox
     if (my !== run) return;
     const r = reqs || [], team = (mem.data || []).filter(x => x.active).length, dc = dealCounts();
     const payOwed = wk && wk.data ? Number(wk.data.owed_all) || 0 : null;   // same number as Numbers > Weekly summary, "pay owed (all time)"
@@ -471,6 +472,7 @@
     box().innerHTML = '<div class="p-wrap">' +
       hero('Admin', 'Overview', need ? plural(need, 'thing') + (need === 1 ? ' needs' : ' need') + ' you today' : 'Nothing needs you right now',
         '<div class="p-stats">' + stat(revs.length, 'to review', '#review') + stat(r.length, r.length === 1 ? 'shift request' : 'shift requests', '#requests') + stat(live == null ? '–' : live, 'clocked in now', '#live') + '</div>') +
+      flagged +
       '<section aria-labelledby="pvWaitA"><h2 class="p-h2" id="pvWaitA">Waiting for you</h2>' + waitingList(revs, r, names, cc.waits) + '</section>' +
       '<div id="r39Tl"></div><div id="r39Wk"></div>' +
       cc.html +
@@ -489,6 +491,7 @@
           row('Zoho Campaigns', muted('Open'), 'https://campaigns.zoho.com/', true)]) +
       '</div>' + gate1(g1.data) + callsToday(ct) + eodSection(eod.data) + annForm(ann.data) + '</div>';
     wireAnnForm(db);
+    if (window.AU1Flags) window.AU1Flags.wire(document.getElementById('au1Box'));
     wireEod(db, my);
     r39(db, my, { uid:T.user.id, owner:true, deals:true });   // round 39 (H2, H8)
     box().querySelectorAll('[data-open-bell]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); const b = document.querySelector('.p-bell'); if (b) { b.click(); b.focus(); } }));
