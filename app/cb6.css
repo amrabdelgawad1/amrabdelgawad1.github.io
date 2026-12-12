@@ -1,0 +1,10 @@
+/* Plan CB6 (Dec 12 2026): Arabic queue (#arabicq) */
+.cb6-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}
+.cb6-mod{display:flex;gap:6px;align-items:center;font-size:14px}
+.cb6-mod select{min-height:36px}
+.cb6-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.cb6-en{font-size:14px;line-height:1.55;color:var(--ink-2,inherit);background:var(--bg-2,rgba(127,127,127,.06));border-radius:10px;padding:10px 12px;max-height:260px;overflow:auto;overflow-wrap:anywhere}
+.cb6-ar{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.7;border-radius:10px;padding:10px 12px;resize:vertical;min-height:52px}
+.cb6-pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:12px 0}
+.cb6-foot{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+@media (max-width:720px){.cb6-pair{grid-template-columns:1fr}}
