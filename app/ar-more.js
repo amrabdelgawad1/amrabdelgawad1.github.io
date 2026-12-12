@@ -276,6 +276,19 @@
     'Notes (optional)':'ملاحظات (اختياري)', 'Log it':'سجّله', 'Save':'احفظ', 'Write the job or the person first.':'اكتب الوظيفة أو الشخص أولاً.', 'The link should start with https://':'يجب أن يبدأ الرابط بـ https://',
     'Nothing logged yet. Log each proposal when you send it, with the Connects it cost.':'لم يُسجَّل شيء بعد. سجّل كل عرض عند إرساله، مع عدد الـ Connects.',
     'Last 30 days':'آخر 30 يوماً', 'Last 90 days':'آخر 90 يوماً', 'All time':'كل الوقت', 'This week':'هذا الأسبوع',
+    // Upwork and LinkedIn: email tracking (Dec 12 2026)
+    'Email tracking':'التتبع من البريد', 'Set it up':'جهّزه', 'Show setup':'اعرض خطوات التجهيز', 'Hide setup':'أخفِ خطوات التجهيز',
+    'Not connected yet. Set it up once and new Upwork and LinkedIn emails fill this log on their own.':'غير متصل بعد. جهّزه مرة واحدة وستملأ رسائل أب وورك ولينكدإن الجديدة هذا السجل تلقائياً.',
+    'Open script.google.com while signed in to the Gmail that gets your Upwork and LinkedIn emails, and start a new project.':'افتح script.google.com وأنت مسجّل الدخول بحساب Gmail الذي تصله رسائل أب وورك ولينكدإن، وابدأ مشروعاً جديداً.',
+    'Delete what is in the editor, paste the script below, and save.':'احذف ما في المحرّر، والصق السكربت أدناه، ثم احفظ.',
+    'Pick setup in the list of functions next to Run, then press Run. Google asks you to allow it to read your Gmail and connect to an outside service.':'اختر setup من قائمة الدوال بجوار Run، ثم اضغط Run. ستطلب منك Google السماح له بقراءة بريدك والاتصال بخدمة خارجية.',
+    'That is all. It checks every 15 minutes, and the first run brings in the last 30 days.':'هذا كل شيء. يفحص كل 15 دقيقة، وأول تشغيل يجلب آخر 30 يوماً.',
+    'The script only reads. It never sends, deletes or changes an email. It sends the sender, subject, date and text of Upwork and LinkedIn emails to this page, and nobody else can see them.':'السكربت يقرأ فقط. لا يرسل ولا يحذف ولا يغيّر أي رسالة. يرسل المرسِل والعنوان والتاريخ والنص لرسائل أب وورك ولينكدإن إلى هذه الصفحة، ولا يراها أحد غيرك.',
+    'Copy script':'انسخ السكربت', 'New key':'مفتاح جديد', 'Sure? The old script stops working':'متأكد؟ السكربت القديم سيتوقف', 'Couldn’t make a new key.':'تعذّر إنشاء مفتاح جديد.',
+    'New key made. Paste the new script into your Google project.':'تم إنشاء مفتاح جديد. الصق السكربت الجديد في مشروع Google.',
+    'Copied. Paste it at script.google.com.':'تم النسخ. الصقه في script.google.com.', 'Press Ctrl+C to copy.':'اضغط Ctrl+C للنسخ.',
+    'Added to the log':'أُضيف إلى السجل', 'Updated an entry':'حدّث إدخالاً', 'Dismissed':'تم التجاهل', 'Connects receipt':'إيصال Connects', 'Needs a look':'يحتاج نظرة',
+    'Add as entry':'أضفه كإدخال', 'Dismiss':'تجاهل', 'Lately from your email':'مؤخراً من بريدك', 'What happened':'ما حدث', 'From email':'من البريد', 'Received':'وصل',
     // Study planner
     'Plan your study blocks for the week, tick them when done, and see how close you are to each weekly target. Days and times follow Cairo time.':'خطّط فترات مذاكرتك للأسبوع، وعلّمها عند الانتهاء، وشاهد قربك من هدف كل أسبوع. الأيام والأوقات بتوقيت القاهرة.',
     '+ Add study blocks':'+ أضف فترات مذاكرة', 'Copy last week’s plan':'انسخ خطة الأسبوع الماضي', 'studied this week':'ذاكرت هذا الأسبوع', 'blocks today':'فترات اليوم',
@@ -1533,6 +1546,7 @@
   // Phrases with a name or number: {} is the changing part
   if (L.TPL) Object.assign(L.TPL, {
     'Welcome{}':'مرحبًا{}',
+    'Connected. Your Gmail last checked in {}.':'متصل. آخر فحص من بريدك {}.', '{} read':'{} مقروءة',
     'Saved. Sign in next time with {} or your email.':'تم الحفظ. سجّل الدخول في المرة القادمة باسم {} أو ببريدك.',
     'Your shift is now: {}':'ورديتك الآن: {}',
     'You clocked in at {}, {} ago. If you finished earlier and forgot to press Off, set the time you stopped.':'بدأت ورديتك الساعة {} منذ {}. إن كنت انتهيت قبل ذلك ونسيت الضغط على إنهاء، حدّد وقت توقفك.',
