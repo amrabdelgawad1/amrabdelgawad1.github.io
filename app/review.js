@@ -122,6 +122,7 @@
       (u.note ? '<p class="rv-note">' + esc(u.note) + '</p>' : '') + media +
       '<details class="rv-score"' + (sc ? ' open' : '') + '><summary>50-point call scorecard' + (total != null ? ' · <b>' + total + ' of 50</b> · ' + esc(band(total)) : '') + '</summary>' + scoreRows +
         '<p class="rv-total" aria-live="polite">' + (total != null ? 'Total ' + total + ' of 50 · ' + esc(band(total)) : 'Score all 10 to see the total.') + (me ? ' Their own score: ' + u.self_score.total + ' of 50.' : '') + '</p>' +
+        (u.course === 'calls' && u.kind === 'recording' ? '<button type="button" class="btn small ghost a3-btn" data-a3="' + esc(u.id) + '">Suggest marks from a transcript</button>' : '') +
         (u.course === 'calls' ? '<label class="rv-vh" for="sn-' + esc(u.id) + '">Notes for ' + esc(who.split(' ')[0]) + '</label><textarea class="field rv-snote" id="sn-' + esc(u.id) + '" rows="3" maxlength="2000" placeholder="Notes for ' + esc(who.split(' ')[0]) + ': what to keep, what to change (saved with Approve or Send back)">' + esc((u.score && u.score.note) || '') + '</textarea>' : '') +
         '</details>' +
       '<ul class="rv-cms">' + cs + '</ul>' +

@@ -7163,3 +7163,50 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+
+// Plan A3 (free): suggested scorecard marks from a transcript (a3-suggest.js, Review center)
+(function(){
+  const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+    'Suggest marks from a transcript':'اقترح الدرجات من نص مكتوب للمكالمة',
+    'Opening and upfront-agreement phrases heard: {}':'عبارات الافتتاح والاتفاق المسبق المسموعة: {}',
+    'No upfront agreement heard (time, a few questions, what happens at the end)':'لم يُسمع اتفاق مسبق (الوقت، بعض الأسئلة، ما يحدث في النهاية)',
+    'Kinds of warm or understanding phrases: {}':'أنواع العبارات الودية أو المتفهّمة: {}',
+    'Few warm or understanding phrases':'عبارات ودية أو متفهّمة قليلة',
+    'Property topics covered (rooms, roof, systems, condition, occupancy): {}':'مواضيع العقار التي غُطّيت (الغرف، السقف، الأنظمة، الحالة، الإشغال): {}',
+    'Digging questions (why, how long, what happens if): {}':'أسئلة التعمّق (لماذا، منذ متى، ماذا يحدث لو): {}',
+    'No digging questions about why they would sell':'لا توجد أسئلة تعمّق عن سبب رغبتهم في البيع',
+    'Timeline':'الجدول الزمني',
+    'Money owed':'المبالغ المستحقة',
+    'Decision makers':'أصحاب القرار',
+    'Asked about timeline, money owed and decision makers':'سأل عن الجدول الزمني والمبالغ المستحقة وأصحاب القرار',
+    'Not asked yet: {}':'لم يُسأل بعد: {}',
+    'Timeline, money owed and decision makers not asked':'لم يُسأل عن الجدول الزمني والمبالغ المستحقة وأصحاب القرار',
+    'Asked for their number. Ways asked: {}':'سأل عن رقمهم. عدد طرق السؤال: {}',
+    'Never asked what number they need':'لم يسأل أبداً عن الرقم الذي يحتاجونه',
+    'Framing phrases (based on, as-is, no fees, close in): {}':'عبارات تأطير العرض (بناءً على، كما هو، بلا رسوم، الإغلاق خلال): {}',
+    'No offer framing heard. Fine if no offer was made on this call':'لم يُسمع تأطير للعرض. لا بأس إن لم يُقدَّم عرض في هذه المكالمة',
+    'Objections heard: {}. Kinds of answer (understand, what would, if we could)':'الاعتراضات المسموعة: {}. أنواع الردود (أتفهّم، ما الذي، لو استطعنا)',
+    'Objections heard: {}. Kinds of answer (understand, what would, if we could): {}':'الاعتراضات المسموعة: {}. أنواع الردود (أتفهّم، ما الذي، لو استطعنا): {}',
+    'No objection heard, so this is a middle mark. Set it yourself':'لم يُسمع اعتراض، لذا هذه درجة متوسطة. حدّدها بنفسك',
+    'Rep talk time: {}%. Questions asked':'وقت حديث المندوب: {}%. الأسئلة المطروحة',
+    'Rep talk time: {}%. Questions asked: {}':'وقت حديث المندوب: {}%. الأسئلة المطروحة: {}',
+    'No speaker labels, so talk time is unknown. Question marks: {}':'لا توجد أسماء للمتحدثين، لذا وقت الحديث غير معروف. علامات الاستفهام: {}',
+    'Next-step phrases (appointment, walkthrough, agreement, a set time): {}':'عبارات الخطوة التالية (موعد، معاينة، اتفاقية، وقت محدد): {}',
+    'No clear next step set':'لم تُحدَّد خطوة تالية واضحة',
+    'Loading your transcripts…':'جارٍ تحميل النصوص المكتوبة…',
+    'Suggested marks come from word rules, not AI. Check each one against the recording before you approve.':'الدرجات المقترحة تأتي من قواعد كلمات وليس من الذكاء الاصطناعي. راجع كل درجة مع التسجيل قبل الاعتماد.',
+    'From Transcripts':'من النصوص المكتوبة',
+    'Pick a transcript':'اختر نصاً مكتوباً',
+    'Or paste one':'أو الصق نصاً',
+    'Paste the transcript':'الصق النص المكتوب',
+    'Start lines with Rep: and Seller: to get talk time.':'ابدأ الأسطر بـ Rep: و Seller: لمعرفة وقت الحديث.',
+    'Suggest marks':'اقترح الدرجات',
+    'Reading the transcript…':'جارٍ قراءة النص المكتوب…',
+    'Pick a transcript or paste one with at least a few lines of the call.':'اختر نصاً مكتوباً أو الصق نصاً فيه بضعة أسطر من المكالمة على الأقل.',
+    'Suggested total: {} of 50':'المجموع المقترح: {} من 50',
+    'Rep: {}':'المندوب: {}',
+    'Use these marks':'استخدم هذه الدرجات',
+    'Marks filled in. Change any, then Approve or Send back to save':'تمّ ملء الدرجات. غيّر ما تريد، ثم اعتمد أو أعد للتصحيح للحفظ'
+  });
+})();
