@@ -12,7 +12,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
   const DUE = 31;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const age = d => Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 86400000);
+  const age = d => Math.max(0, Math.round((Date.parse(today() + 'T00:00:00Z') - Date.parse(d + 'T00:00:00Z')) / 86400000));
   const n = x => Number(x || 0).toLocaleString('en-US');
 
   // ---------- reading the file ----------
@@ -78,7 +78,7 @@
       const rows = codes === null ? '<p class="lg-note">Couldn’t load the registry area codes. Refresh to try again.</p>'
         : codes.length ? '<table class="l12-t"><thead><tr><th>Area code</th><th>Numbers</th><th>Downloaded</th><th></th></tr></thead><tbody>' + codes.map(c => {
             const a = age(c.file_date), due = a > DUE;
-            return '<tr><td><b>' + esc(c.area_code) + '</b></td><td>' + n(c.numbers) + '</td><td>' + esc(c.file_date) + ' <span class="p-pill' + (due ? ' is-no' : ' is-plain') + '">' + (due ? 'Due: ' + a + ' days old' : a + (a === 1 ? ' day' : ' days') + ' old') + '</span></td>' +
+            return '<tr><td><b>' + esc(c.area_code) + '</b></td><td>' + n(c.numbers) + '</td><td>' + esc(c.file_date) + ' <span class="p-pill' + (due ? ' is-no' : ' is-plain') + '">' + (due ? 'Due: ' + a + ' days old' : a === 0 ? 'Today' : a + (a === 1 ? ' day' : ' days') + ' old') + '</span></td>' +
               '<td><button type="button" class="p-btn is-ghost" data-l12rm="' + esc(c.area_code) + '">Remove</button></td></tr>';
           }).join('') + '</tbody></table>'
         : '<p class="lg-note">No registry file imported yet, so only your own list below is checked.</p>';
