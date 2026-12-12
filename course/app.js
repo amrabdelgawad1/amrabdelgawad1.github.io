@@ -421,6 +421,28 @@
     el.querySelector('i').style.width = v + '%'; el.querySelector('b').textContent = v + '%';
     el.setAttribute('aria-valuenow', v); el.setAttribute('title', 'Course progress: ' + v + '%');
   }
+  // Plan A4 (free lesson helper): paragraphs of the lessons this person can open, ranked by the words in a question (/course-find.js)
+  let findIdx = null, findKey = '';
+  function askFind(q){
+    if (!window.CourseFind) return [];
+    const open = S.modules.filter(m => m.open), key = open.map(m => m.id).join(',');
+    if (!findIdx || key !== findKey) {
+      const ps = [];
+      open.forEach(m => entries(m).forEach(e => {
+        if (e.it.type !== 'lesson') return;
+        const href = '#/m/' + m.id + '/l/' + e.it.id, title = 'Lesson ' + e.it.id + ' · ' + (e.it.shortTitle || heading(e.it));
+        let sub = '';
+        String(e.it.bodyMarkdown || '').split(/\n\s*\n/).forEach(block => {
+          const h = /^\s*#{1,6}\s+(.+)/.exec(block);
+          if (h && block.trim().split('\n').length === 1) { sub = h[1].replace(/[*_]/g, '').trim(); return; }
+          const text = (window.CourseIX ? CourseIX.plain(block) : block).replace(/[*_|#\\]|-{2,}/g, ' ').replace(/\s+/g, ' ').trim();
+          ps.push({ text, title, where:'Module ' + m.number + (sub ? ' · ' + sub : ''), href });
+        });
+      }));
+      findIdx = CourseFind.build(ps); findKey = key;
+    }
+    return CourseFind.search(findIdx, q, 3);
+  }
   // Search: lesson titles and text in the modules you can open
   function searchSetup(){
     const q = $('cpQ'), res = $('cpRes');
@@ -683,7 +705,7 @@
     if (window.AmrMediaFill) window.AmrMediaFill(db, $('lessonText'));   // pictures added in the course builder (R2)
     stateSheets(mod, it);
     // Round 29: questions under the lesson (E1), and this lesson saved as the learner's place in the course (I16)
-    if (window.LessonQA && user) LessonQA.mount($('qaBox'), { db, course:'acq', module:mod.id, item:it.id, title:'Lesson ' + it.id + ' · ' + heading(it), sub:'Module ' + mod.number, link:'/course/#/m/' + mod.id + '/l/' + it.id, owner:!!S.isAdmin, lang:'en' });
+    if (window.LessonQA && user) LessonQA.mount($('qaBox'), { db, course:'acq', module:mod.id, item:it.id, title:'Lesson ' + it.id + ' · ' + heading(it), sub:'Module ' + mod.number, link:'/course/#/m/' + mod.id + '/l/' + it.id, owner:!!S.isAdmin, lang:'en', find:askFind });
     if (S.isAdmin && window.CourseNarrate) CourseNarrate.lesson(db, mod, it, $('narrBox'));
   }
 
