@@ -115,6 +115,7 @@
         table(['Number', 'Why', 'Added by', 'When', ''], rows.map(x => '<tr><td class="lg-when">' + esc(fmt(x.phone)) + '</td><td>' + esc(REASON[x.reason] || x.reason) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') +
           '</td><td>' + esc(x.who) + '</td><td class="lg-when">' + esc(when(x.added_at)) + '</td><td><button type="button" class="p-btn is-ghost lg-rm" data-phone="' + esc(x.phone) + '">Remove</button></td></tr>'))
         : empty('No numbers yet. Reps add them from My hours while they call.'));
+      if (window.L12Registry) window.L12Registry.mount(box, db, window.TalentsApp && window.TalentsApp.toast);   // L12: National registry file import
     }
     else if (tab === 'buyers') {
       buyerRows = rows;

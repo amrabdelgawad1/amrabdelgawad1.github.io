@@ -7076,3 +7076,37 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+
+// Plan L12 (Dec 12 2026): National Do Not Call Registry import
+(function(){
+  'use strict';
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'That zip file looks damaged.':'يبدو أن ملف zip تالف.',
+    'This zip uses a packing method the browser can’t open. Unzip it and pick the text file.':'ملف zip هذا يستخدم طريقة ضغط لا يستطيع المتصفح فتحها. فك الضغط واختر الملف النصي.',
+    'Couldn’t load the registry area codes. Refresh to try again.':'تعذّر تحميل رموز المناطق في السجل. حدّث الصفحة وحاول مرة أخرى.',
+    'Area code':'رمز المنطقة',
+    'Downloaded':'تاريخ التنزيل',
+    'Due: {} days old':'مستحق: عمره {} يومًا',
+    '{} old':'عمره {}',
+    'No registry file imported yet, so only your own list below is checked.':'لم يُستورد ملف السجل بعد، لذا تُفحص قائمتك الخاصة أدناه فقط.',
+    'National Do Not Call Registry':'السجل الوطني لعدم الاتصال',
+    'Registry file (.zip, .txt or .csv)':'ملف السجل (.zip أو .txt أو .csv)',
+    'Downloaded on':'تاريخ التنزيل',
+    'Import':'استيراد',
+    'Pick the file you downloaded first.':'اختر الملف الذي نزّلته أولًا.',
+    'Set the day you downloaded it.':'حدّد يوم التنزيل.',
+    'Reading {}…':'جارٍ قراءة {}…',
+    'No .txt or .csv file inside that zip.':'لا يوجد ملف .txt أو .csv داخل ملف zip هذا.',
+    'No phone numbers found in that file.':'لم يُعثر على أرقام هواتف في هذا الملف.',
+    'Saving area code {}':'جارٍ حفظ رمز المنطقة {}',
+    '{} of {} exchanges…':'{} من {} مقسّمًا…',
+    'Imported {} numbers for area':'تم استيراد {} رقمًا لرمز المنطقة',
+    '{} lines weren’t phone numbers and were skipped.':'تم تخطي {} سطرًا لأنها ليست أرقام هواتف.',
+    'Registry file imported.':'تم استيراد ملف السجل.',
+    'Couldn’t import that file.':'تعذّر استيراد هذا الملف.',
+    '{} An area code that didn’t finish needs importing again.':'{} رمز المنطقة الذي لم يكتمل يحتاج إلى استيراد مرة أخرى.',
+    'Area code {} removed from the registry check.':'تمت إزالة رمز المنطقة {} من فحص السجل.'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
