@@ -430,7 +430,7 @@
       const ps = [];
       open.forEach(m => entries(m).forEach(e => {
         if (e.it.type !== 'lesson') return;
-        const href = '#/m/' + m.id + '/l/' + e.it.id, title = 'Lesson ' + e.it.id + ' · ' + (e.it.shortTitle || heading(e.it));
+        const href = '#/m/' + m.id + '/l/' + e.it.id, nm = e.it.shortTitle || heading(e.it), title = nm.indexOf(String(e.it.id)) === 0 ? 'Lesson ' + nm : 'Lesson ' + e.it.id + ' · ' + nm;
         let sub = '';
         String(e.it.bodyMarkdown || '').split(/\n\s*\n/).forEach(block => {
           const h = /^\s*#{1,6}\s+(.+)/.exec(block);
