@@ -95,7 +95,7 @@
     // Round 79 reading look (new look only): the frame gets its own copy of the text order the other courses use.
     // Round 80: the frame gets the same fonts as the other courses (Bricolage Grotesque headings, Inter text).
     const ft = doc.createElement('link'); ft.rel = 'stylesheet'; ft.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap'; doc.head.appendChild(ft);
-    const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=3'; doc.head.appendChild(rd);
+    const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=4'; doc.head.appendChild(rd);
     if (document.documentElement.classList.contains('look2')) doc.documentElement.classList.add('rd79');
     const f = document.createElement('iframe');
     f.className = 'ht-frame'; f.title = m.t; f.setAttribute('allow', 'clipboard-write');
@@ -103,7 +103,7 @@
     document.body.classList.add('in-lesson'); main.classList.add('is-lesson');
     where.textContent = 'Module ' + (C.plan.indexOf(m) + 1) + ' · ' + m.t;
     document.title = 'Module ' + (C.plan.indexOf(m) + 1) + ': ' + m.t + ' | High-Ticket Sales';
-    f.addEventListener('load', () => { try { if (document.documentElement.classList.contains('look2')) leads(f.contentDocument); } catch (e) {} });
+    f.addEventListener('load', () => { try { if (document.documentElement.classList.contains('look2')) { leads(f.contentDocument); shell(f.contentDocument); } } catch (e) {} });
     main.innerHTML = ''; main.appendChild(f);
     watchLook();
   }
@@ -136,13 +136,92 @@
       });
     });
   }
+  // Round 81: the module page gets the same lesson look as the other courses, inside its own layout (new look only).
+  //  - the lesson list on the left reads like the module rail: numbered steps, the one you are reading marked, and the
+  //    sections of that lesson listed under it (the module's own scroll spy still decides which lesson is current)
+  //  - a slim "Lesson 2 of 9" line with clickable segments above the lessons
+  //  - named Previous / Next cards at the end of every lesson, and the left and right arrow keys move between lessons
+  // Everything is built from the module's own lesson list and headings; nothing is added to its text or progress.
+  function shell(d){
+    if (!d || !d.body || d.body.hasAttribute('data-rd81')) return;
+    const nav = d.getElementById('nav'), mainEl = d.getElementById('main');
+    if (!nav || !mainEl) return;
+    d.body.setAttribute('data-rd81', '');
+    const mk = (tag, cls, txt) => { const e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const name = a => { const c = a.cloneNode(true); c.querySelectorAll('.check, .num').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+    const links = [...nav.querySelectorAll('li > a[href^="#"]')].filter(a => d.getElementById(a.getAttribute('href').slice(1)));
+    const lessons = links.filter(a => a.parentElement.hasAttribute('data-l'));
+    const go = a => { const t = a && d.getElementById(a.getAttribute('href').slice(1)); if (t) t.scrollIntoView({ behavior:'smooth', block:'start' }); };
+
+    // the step line
+    const step = mk('div', 'rd-step'), lab = mk('p', 'rd-step-lab'), segs = mk('div', 'rd-segs');
+    step.append(lab, segs);
+    lessons.forEach((a, i) => { const b = mk('button', 'rd-seg'); b.type = 'button'; b.title = 'Lesson ' + (i + 1) + ': ' + name(a); b.setAttribute('aria-label', b.title); b.addEventListener('click', () => go(a)); segs.appendChild(b); });
+    mainEl.insertBefore(step, mainEl.firstChild);
+    const tb = d.querySelector('.toolbar');
+    const top = () => { d.documentElement.style.setProperty('--rd-tb', ((tb && getComputedStyle(tb).position === 'sticky') ? tb.offsetHeight + 5 : 0) + 'px'); };
+    top(); d.defaultView.addEventListener('resize', top);
+
+    // named Previous / Next at the end of each lesson and practice block
+    links.forEach((a, i) => {
+      const card = d.getElementById(a.getAttribute('href').slice(1));
+      if (!card || !card.matches('article, section') || card.querySelector(':scope .rd-pn')) return;
+      const pn = mk('nav', 'rd-pn'); pn.setAttribute('aria-label', 'Lessons');
+      [[links[i - 1], 'Previous', 'prev'], [links[i + 1], 'Next', 'next']].forEach(([t, word, cls]) => {
+        if (!t) { pn.appendChild(mk('span', 'rd-pn-gap')); return; }
+        const l = mk('a', 'rd-pn-' + cls); l.href = t.getAttribute('href');
+        l.append(mk('small', '', word), mk('b', '', name(t)));
+        pn.appendChild(l);
+      });
+      (card.querySelector(':scope > .card-body') || card).appendChild(pn);
+    });
+
+    // the sections of the current lesson under it in the list
+    let secsFor = null;
+    function secs(li){
+      nav.querySelectorAll('.rd-secs').forEach(x => x.remove());
+      secsFor = li;
+      if (!li) return;
+      const card = d.getElementById(li.getAttribute('data-l')); if (!card) return;
+      const hs = [...card.querySelectorAll(':scope > .card-body > h3')]; if (hs.length < 2) return;
+      const ul = mk('ul', 'rd-secs');
+      hs.forEach((h, n) => {
+        if (!h.id) h.id = li.getAttribute('data-l') + '-s' + (n + 1);
+        const x = mk('a', '', h.textContent.replace(/\s+/g, ' ').trim()); x.href = '#' + h.id;
+        const item = mk('li'); item.appendChild(x); ul.appendChild(item);
+      });
+      li.appendChild(ul);
+    }
+
+    function sync(){
+      const act = nav.querySelector('li > a.active'), li = act && act.parentElement, i = lessons.indexOf(act);
+      lab.textContent = i >= 0 ? 'Lesson ' + (i + 1) + ' of ' + lessons.length : (act ? name(act) : lessons.length + ' lessons');
+      if (i >= 0) { const t = mk('span', '', name(act)); lab.append(' ', t); }
+      [...segs.children].forEach((b, n) => { b.classList.toggle('cur', n === i); b.classList.toggle('done', lessons[n].parentElement.classList.contains('done')); });
+      const lessonLi = li && li.hasAttribute('data-l') ? li : null;
+      if (lessonLi !== secsFor) secs(lessonLi);
+    }
+    new MutationObserver(sync).observe(nav, { subtree:true, attributes:true, attributeFilter:['class'] });
+    sync();
+
+    // the left and right arrow keys move between lessons, unless you are typing or using a control
+    d.addEventListener('keydown', e => {
+      if (!d.documentElement.classList.contains('rd79') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const t = e.target; if (t && t.closest && t.closest('input, textarea, select, button, [contenteditable], [role="slider"], [role="tablist"]')) return;
+      const act = nav.querySelector('li > a.active'), i = links.indexOf(act);
+      const n = links[(i < 0 ? -1 : i) + (e.key === 'ArrowRight' ? 1 : -1)];
+      if (n) { e.preventDefault(); go(n); }
+    });
+  }
+
   // Keeps the frame's reading look in step if the portal look changes while a module is open.
   let lookWatch = null;
   function watchLook(){
     if (lookWatch) return;
     lookWatch = new MutationObserver(() => {
       const fr = main.querySelector('iframe.ht-frame'), d = fr && fr.contentDocument;
-      if (d && d.documentElement) { d.documentElement.classList.toggle('rd79', document.documentElement.classList.contains('look2')); if (document.documentElement.classList.contains('look2')) leads(d); }
+      if (d && d.documentElement) { d.documentElement.classList.toggle('rd79', document.documentElement.classList.contains('look2')); if (document.documentElement.classList.contains('look2')) { leads(d); shell(d); } }
     });
     lookWatch.observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
   }
