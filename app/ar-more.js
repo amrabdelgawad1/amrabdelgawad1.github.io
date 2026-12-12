@@ -7254,3 +7254,70 @@
   };
   Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
 })();
+
+// Round AU1 (Dec 12 2026): Flagged for you (au1-flags.js), the assistant inbox on Admin, and its flag titles from the database
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {
+    'Flagged for you':'مُعلَّم لك',
+    'Sales':'المبيعات',
+    'Top':'الأهم',
+    'waiting 1 day':'ينتظر منذ يوم',
+    'Atlas checks every tab every 15 minutes and sends the top items to your phone at 9 AM and 5 PM.':'يفحص Atlas كل التبويبات كل 15 دقيقة ويرسل أهم البنود إلى هاتفك في 9 صباحًا و5 مساءً.',
+    'Nothing urgent. Ranked by how much it matters and how long it has waited.':'لا شيء عاجل. الترتيب حسب الأهمية ومدة الانتظار.',
+    '1 top item, ranked by how much it matters and how long it has waited.':'بند واحد مهم، والترتيب حسب الأهمية ومدة الانتظار.',
+    'Nothing is flagged right now.':'لا يوجد شيء مُعلَّم الآن.',
+    'Check again now':'افحص مرة أخرى الآن',
+    'Could not save that. Try again.':'تعذّر الحفظ. حاول مرة أخرى.',
+    'Hidden until something new comes in':'مخفي حتى يصل شيء جديد',
+    'I will show it again tomorrow':'سأعرضه مرة أخرى غدًا',
+    'Could not check right now':'تعذّر الفحص الآن',
+    'Checked every tab':'تم فحص كل التبويبات',
+    'Atlas: 1 thing needs you':'Atlas: شيء واحد يحتاجك'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    'waiting {}h':'ينتظر منذ {} ساعة',
+    'waiting {} days':'ينتظر منذ {} أيام',
+    '{} top items, ranked by how much they matter and how long they have waited.':'{} بنود مهمة، والترتيب حسب الأهمية ومدة الانتظار.',
+    'Atlas: {} top things need you':'Atlas: {} أمور مهمة تحتاجك',
+    '{} time-off request to decide':'{} طلب إجازة للبت فيه',
+    '{} time-off requests to decide':'{} طلبات إجازة للبت فيها',
+    '{} shift swap to approve':'{} تبديل وردية للموافقة',
+    '{} shift swaps to approve':'{} تبديلات ورديات للموافقة',
+    '{} missed-shift request to approve':'{} طلب وردية فائتة للموافقة',
+    '{} missed-shift requests to approve':'{} طلبات ورديات فائتة للموافقة',
+    '{} new applicant':'{} متقدم جديد',
+    '{} new applicants':'{} متقدمين جدد',
+    '{} sign-up request to decide':'{} طلب تسجيل للبت فيه',
+    '{} sign-up requests to decide':'{} طلبات تسجيل للبت فيها',
+    '{} course access ask':'{} طلب وصول لكورس',
+    '{} course access asks':'{} طلبات وصول لكورسات',
+    '{} new site message':'{} رسالة جديدة من الموقع',
+    '{} new site messages':'{} رسائل جديدة من الموقع',
+    '{} course purchase to look at':'{} عملية شراء كورس للمراجعة',
+    '{} course purchases to look at':'{} عمليات شراء كورسات للمراجعة',
+    '{} new cash buyer sign-up':'{} تسجيل مشترٍ نقدي جديد',
+    '{} new cash buyer sign-ups':'{} تسجيلات مشترين نقديين جدد',
+    '{} call or file to score':'{} مكالمة أو ملف للتقييم',
+    '{} calls or files to score':'{} مكالمات أو ملفات للتقييم',
+    '{} written drill to score':'{} تمرين مكتوب للتقييم',
+    '{} written drills to score':'{} تمارين مكتوبة للتقييم',
+    '{} lesson question to answer':'{} سؤال درس للإجابة',
+    '{} lesson questions to answer':'{} أسئلة دروس للإجابة',
+    '{} problem or idea not marked done':'{} مشكلة أو فكرة لم تُعلَّم كمنتهية',
+    '{} problems or ideas not marked done':'{} مشكلات أو أفكار لم تُعلَّم كمنتهية',
+    '{} automation draft to check':'{} مسودة أتمتة للمراجعة',
+    '{} automation drafts to check':'{} مسودات أتمتة للمراجعة',
+    '{} approved pay slip past pay day, not marked paid':'{} قسيمة راتب معتمدة تجاوزت يوم الدفع ولم تُعلَّم كمدفوعة',
+    '{} approved pay slips past pay day, not marked paid':'{} قسائم رواتب معتمدة تجاوزت يوم الدفع ولم تُعلَّم كمدفوعة',
+    '{} client invoice still a draft':'{} فاتورة عميل ما زالت مسودة',
+    '{} client invoices still drafts':'{} فواتير عملاء ما زالت مسودات',
+    '{} client invoice past its due date':'{} فاتورة عميل تجاوزت موعد استحقاقها',
+    '{} client invoices past their due date':'{} فواتير عملاء تجاوزت موعد استحقاقها',
+    '{} Arabic line waiting for a draft or your OK':'{} سطر عربي ينتظر مسودة أو موافقتك',
+    '{} Arabic lines waiting for a draft or your OK':'{} أسطر عربية تنتظر مسودة أو موافقتك'
+  });
+})();
