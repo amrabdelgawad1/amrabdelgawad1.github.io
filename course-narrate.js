@@ -1,4 +1,4 @@
-// Round 70 (Dec 2026): narration and video for one PART of the Dispositions, Psychology and Marketing courses.
+// Round 70 (Dec 2026): narration and video for one PART (English; Arabic narration is /course-narrate-ar.js and is left out here) of the Dispositions, Psychology and Marketing courses.
 // The part's approved video script (course_video_scripts) is what gets narrated: "Narrate this part in my voice" (owner only)
 // sends it to Voice Studio (voice_jobs). The PC narrates it and saves it in Cloudflare R2:
 //   course/content/<course>/narration/en/<module>/<part>.mp3 (+ .json)
@@ -50,7 +50,7 @@
       if (owner) {
         var sc = await db.from('course_video_scripts').select('version,script,status,source_hash').eq('module_id', smod).eq('item_id', o.partId).order('version', { ascending:false }).limit(10);
         var ok = ((sc.data || []).find(function (r) { return r.status === 'approved'; })) || null;
-        var jr = await db.from('voice_jobs').select('id,status,progress,message,created_at').eq('target->>course', o.course).eq('target->>module', o.moduleId).eq('target->>lesson', o.partId).order('created_at', { ascending:false }).limit(1);
+        var jr = await db.from('voice_jobs').select('id,status,progress,message,created_at').eq('target->>course', o.course).eq('target->>module', o.moduleId).eq('target->>lesson', o.partId).eq('target->>lang', 'en').order('created_at', { ascending:false }).limit(1);
         var j = (jr.data || [])[0] || null;
         var audio = (j && j.status === 'done') ? await M.url(key(o.course, o.moduleId, o.partId + '.mp3', 'narration'), true) : null;
         var staged = await M.url(key(o.course, o.moduleId, o.partId + '.mp4', 'video', true), true);

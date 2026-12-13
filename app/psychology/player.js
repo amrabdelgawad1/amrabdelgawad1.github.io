@@ -313,6 +313,11 @@ function renderItem(m, it) {
     var cn = document.createElement('div'), lv2 = document.getElementById('lvideo'); cn.style.margin = '14px 0';
     if (lv2) { lv2.after(cn); window.CourseNarrate.mount(cn, { db: V.db, course: 'psy', moduleId: m.id, partId: String(it.part), owner: OWNER && !asLearner, title: m.id + ' ' + it.part }); }
   }
+  // Dec 2026: the section's Arabic narration in Amr's voice, for everyone reading in Arabic, once the MP3 is in R2 (/course-narrate-ar.js)
+  if (it.type === 'section' && lang === 'ar' && has(it.html) && window.ArNarrate && V && V.db) {
+    var ab = document.createElement('div'), lv3 = document.getElementById('lvideo');
+    if (lv3) { lv3.after(ab); window.ArNarrate.listen(ab, { db: V.db, course: 'psy', module: m.id, lesson: it.id, lang: 'ar' }); }
+  }
   // Round 29: questions under each section (E1), and the section saved as this person's place in the course (I16)
   if (!isQ && window.LessonQA && V && V.db) {
     var qa = document.createElement('div'); (app.querySelector('.cp-lesson') || app).appendChild(qa);
