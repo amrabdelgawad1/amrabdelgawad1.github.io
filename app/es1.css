@@ -28,3 +28,12 @@
 #pView .es1-c4{border-color:#c98a06;background:rgba(201,138,6,.18);color:#6e4b00}
 #pView .es1-c5{border-color:#d0367a;background:rgba(208,54,122,.16);color:#80163f}
 @media (max-width:600px){#pView .es1-tools{position:static}}
+/* templates, fill-in boxes, order and reminders */
+#pView .es1-tpls{display:flex;flex-direction:column;gap:0}
+#pView .es1-tpl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--p-line,rgba(0,0,0,.08))}
+#pView .es1-tpl:first-child{border-top:0}
+#pView .es1-tpl-form{flex-basis:100%}
+#pView .es1-tpl-form:empty{display:none}
+#pView .es1-fillopt{display:flex;flex-wrap:wrap;gap:12px;align-items:end;flex-basis:100%}
+#pView .es1-fillopt label:first-child{min-width:260px;flex:1}
+#pView .es1-filled{margin-top:2px}

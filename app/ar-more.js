@@ -7661,6 +7661,62 @@
 "Add a name for person {}": "أضف اسمًا للشخص {}",
 "Check the email for {}.": "تحقق من البريد الإلكتروني لـ {}."
 }; Object.keys(t).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = t[k]; }); } })();
+  // Round ES1: E-sign templates, fill-in boxes, order and reminders
+  (function(){ const add = {
+"Text to fill in": "نص يُملأ",
+"Checkbox": "مربع اختيار",
+"No reminders": "بدون تذكير",
+"Every 2 days": "كل يومين",
+"Every 3 days": "كل 3 أيام",
+"Every 5 days": "كل 5 أيام",
+"Every 7 days": "كل 7 أيام",
+"Reminder emailed": "أُرسل تذكير بالبريد",
+"signed in order": "يُوقَّع بالترتيب",
+"Signed in order": "يُوقَّع بالترتيب",
+"Start from a template": "ابدأ من قالب",
+"Use": "استخدم",
+"Contracts already made from it stay as they are.": "العقود التي أُنشئت منه تبقى كما هي.",
+"Make the contract": "أنشئ العقد",
+"Couldn’t make it. Try again.": "تعذّر إنشاؤه. حاول مرة أخرى.",
+"3. Order and reminders": "3. الترتيب والتذكير",
+"Reminders to people who haven’t signed": "تذكير من لم يوقّع بعد",
+"Reminders go only to people whose link was emailed, at 3 PM your time, 3 at most.": "يذهب التذكير فقط لمن أُرسل له الرابط بالبريد، الساعة 3 مساءً بتوقيتك، 3 مرات كحد أقصى.",
+"4. Send": "4. الإرسال",
+"Save as template": "احفظه كقالب",
+"What it asks for (the signer sees this)": "ما الذي يطلبه (يراه الموقّع)",
+"Closing date": "تاريخ الإغلاق",
+"I agree to the inspection period": "أوافق على فترة الفحص",
+"They must fill it in": "يجب أن يملؤه",
+"Say what the box asks for first, above the pages.": "اكتب أولًا ما الذي يطلبه المربع، فوق الصفحات.",
+"Template name": "اسم القالب",
+"Save template": "احفظ القالب",
+"The document is still loading. Try again in a moment.": "المستند ما زال يُحمّل. حاول بعد لحظة.",
+"Couldn’t save the template. Try again.": "تعذّر حفظ القالب. حاول مرة أخرى.",
+"Template saved. Find it under New contract to sign.": "حُفظ القالب. تجده تحت \"عقد جديد للتوقيع\".",
+"Template deleted.": "حُذف القالب.",
+"Couldn’t save the order and reminders. Try again.": "تعذّر حفظ الترتيب والتذكير. حاول مرة أخرى.",
+"Sign in order: each person can sign only after the one before them, and gets their link by email then (once you email the first person)": "التوقيع بالترتيب: يوقّع كل شخص فقط بعد من قبله، ويصله رابطه بالبريد حينها (بعد أن ترسل البريد للشخص الأول)",
+"ticked": "مُعلَّم",
+"Text": "نص"
+};
+    Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+    if (L.TPL) { const t = {
+"{} · used {}": "{} · استُخدم {}",
+"Delete the template “{}”?": "حذف القالب \"{}\"؟",
+"{}: name": "{}: الاسم",
+"{}: email (optional)": "{}: البريد الإلكتروني (اختياري)",
+"Add a name for the {}.": "أضف اسمًا لـ {}.",
+"Filled in: {}": "ما مُلئ: {}",
+"Every {} days": "كل {} أيام",
+"Saves this document with its roles ({}": "يحفظ هذا المستند بأدواره ({}",
+"{}), boxes, order and note. Names and emails aren’t kept: you add them each time you use it.": "{})، ومربعاته وترتيبه وملاحظته. لا تُحفظ الأسماء ولا البريد: تضيفها في كل مرة تستخدمه.",
+"{} reminder": "{} تذكير",
+"{} reminders": "{} تذكيرات",
+"{} template": "{} قالب",
+"{} templates": "{} قوالب",
+"{} time": "{} مرة",
+"{} times": "{} مرات"
+}; Object.keys(t).forEach(k => { if (!(k in L.TPL)) L.TPL[k] = t[k]; }); } })();
   if (L.TPL) Object.assign(L.TPL, {
     '{} Arabic line the nightly translation could not do':'{} سطر عربي لم تتمكن الترجمة الليلية من ترجمته',
     '{} Arabic lines the nightly translation could not do':'{} أسطر عربية لم تتمكن الترجمة الليلية من ترجمتها'

@@ -16,7 +16,7 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sign.css?v=1">
+<link rel="stylesheet" href="sign.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -43,6 +43,10 @@
     </section>
 
     <form id="gForm" class="sign" novalidate>
+      <div id="gFill" class="fillin" hidden>
+        <h2>Fill in</h2>
+        <div id="gFillList"></div>
+      </div>
       <h2>Your signature</h2>
       <label>Your full name<input type="text" id="gName" autocomplete="name" maxlength="120" required></label>
 
@@ -82,6 +86,6 @@
   <p class="foot">This page is private to you. Please don't forward the link.</p>
 </div>
 <script src="/app/vendor/pdfjs/pdf.min.js?v=1"></script>
-<script src="sign.js?v=1"></script>
+<script src="sign.js?v=2"></script>
 </body>
 </html>

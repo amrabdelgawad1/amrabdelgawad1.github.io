@@ -48,3 +48,5 @@ canvas#cDraw{ touch-action:none; cursor:crosshair; }
 .decline{ margin-top:18px; font-size:14px; }
 .msg{ margin:12px 0 0; font-size:14.5px; } .msg.err{ color:var(--err); }
 .foot{ margin-top:28px; font-size:13px; color:var(--light); text-align:center; }
+.box.fill{ border-style:solid; } .box.fill.set{ background:rgba(255,255,255,.85); color:#14213D; font-weight:500; justify-content:flex-start; padding:0 4px; }
+.fillin{ margin-bottom:22px; padding-bottom:6px; border-bottom:1px solid var(--border); }

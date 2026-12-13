@@ -65,6 +65,12 @@
       case 'expired': return note('This link has expired', 'The time to sign "' + info.title + '" has passed. Ask the sender for a new link.');
       case 'declined': return note(info.me.status === 'declined' ? 'You declined to sign' : 'This document was declined', '"' + info.title + '" is no longer open for signing.' + ask);
       case 'signed': case 'completed': return showDone();
+      case 'turn': {
+        const before = (info.signers || []).filter(s => !s.done && !s.me).map(s => s.name).slice(0, 3);
+        const mine = (info.signers || []).findIndex(s => s.me);
+        const wait = (info.signers || []).slice(0, mine).filter(s => !s.done).map(s => s.name);
+        return note('It isn\'t your turn to sign yet', '"' + info.title + '" is signed in order. ' + (wait.length ? wait.join(' and ') : before.join(' and ')) + ' signs first. You\'ll get an email when it\'s your turn.' + ask);
+      }
     }
     await showOpen();
   }
@@ -77,6 +83,27 @@
     $('gWho').textContent = '';
     (info.signers || []).forEach(s => { const li = document.createElement('li'); li.textContent = s.name + ' (' + s.role + ')' + (s.me ? ', you' : ''); if (s.done) li.className = 'done'; if (s.me) li.classList.add('me'); $('gWho').append(li); });
     $('gName').value = info.me.name || '';
+    const fill = (info.fields || []).filter(f => f.mine && (f.kind === 'text' || f.kind === 'checkbox'));
+    $('gFillList').textContent = '';
+    fill.forEach((f, i) => {
+      const lab = document.createElement('label'), inp = document.createElement('input');
+      inp.dataset.fid = f.id;
+      const words = f.label || (f.kind === 'checkbox' ? 'Tick this box' : 'Box ' + (i + 1));
+      if (f.kind === 'checkbox') {
+        lab.className = 'check'; inp.type = 'checkbox';
+        const sp = document.createElement('span'); sp.textContent = words + (f.required ? '' : ' (optional)') + ' · page ' + f.page;
+        lab.append(inp, sp);
+      } else {
+        inp.type = 'text'; inp.maxLength = 500;
+        lab.append(document.createTextNode(words + ' · page ' + f.page));
+        if (!f.required) { const sm = document.createElement('small'); sm.textContent = ' (optional)'; lab.append(sm); }
+        lab.append(inp);
+      }
+      inp.addEventListener('input', () => showVal(f));
+      inp.addEventListener('change', () => showVal(f));
+      $('gFillList').append(lab);
+    });
+    $('gFill').hidden = !fill.length;
     $('gLoading').hidden = true; $('gOpen').hidden = false;
     drawTyped();
     try {
@@ -106,10 +133,28 @@
         d.className = 'box' + (f.mine ? '' : ' other');
         Object.assign(d.style, { left:f.x * 100 + '%', top:f.y * 100 + '%', width:f.w * 100 + '%', height:f.h * 100 + '%' });
         const who = (info.signers || []).find(s => s.id === f.signer);
-        d.textContent = f.mine ? ({ signature:'You sign here', initials:'Your initials', date:'Date', name:'Your name' })[f.kind] : (who ? who.name + ' signs here' : '');
+        d.textContent = f.mine ? (f.kind === 'text' || f.kind === 'checkbox' ? (f.label || 'Fill in below') : ({ signature:'You sign here', initials:'Your initials', date:'Date', name:'Your name' })[f.kind]) : (who ? who.name + (f.kind === 'text' || f.kind === 'checkbox' ? ' fills this in' : ' signs here') : '');
+        if (f.mine && (f.kind === 'text' || f.kind === 'checkbox')) { d.dataset.fid = f.id; d.classList.add('fill'); d.title = f.label || ''; }
         box.append(d);
       });
     }
+  }
+
+  function showVal(f){
+    const inp = document.querySelector('#gFillList input[data-fid="' + f.id + '"]');
+    document.querySelectorAll('.box[data-fid="' + f.id + '"]').forEach(d => {
+      const v = !inp ? '' : f.kind === 'checkbox' ? (inp.checked ? '✓' : '') : inp.value.trim();
+      d.textContent = v || f.label || 'Fill in below'; d.classList.toggle('set', !!v);
+    });
+  }
+  function values(){
+    const out = {}; let miss = null;
+    (info.fields || []).filter(f => f.mine && (f.kind === 'text' || f.kind === 'checkbox')).forEach(f => {
+      const inp = document.querySelector('#gFillList input[data-fid="' + f.id + '"]');
+      const v = !inp ? '' : f.kind === 'checkbox' ? (inp.checked ? 'true' : '') : inp.value.trim();
+      if (v) out[f.id] = v; else if (f.required && !miss) miss = inp;
+    });
+    return { out, miss };
   }
 
   // ---- signature pads ----
@@ -172,6 +217,8 @@
   $('gForm').addEventListener('submit', async e => {
     e.preventDefault(); err('');
     const typed = $('gName').value.trim();
+    const vals = values();
+    if (vals.miss) { err('Fill in every box marked for you first.'); return vals.miss.focus(); }
     if (typed.length < 2) { err('Type your full name.'); return $('gName').focus(); }
     if (!docSha) { err('The document hasn\'t loaded yet. Wait for it, or reload the page.'); return; }
     if (mode === 'draw' && !drawn) { err('Draw your signature in the box, or choose "Type it".'); return; }
@@ -180,7 +227,7 @@
     if (!$('gAgree').checked) { err('Tick the box to agree to sign electronically.'); return $('gAgree').focus(); }
     const go = $('gGo'); go.disabled = true; go.textContent = 'Signing…';
     try {
-      const r = await call('sign', { kind:mode === 'draw' ? 'drawn' : 'typed', png, typed, sha:docSha, consent:true });
+      const r = await call('sign', { kind:mode === 'draw' ? 'drawn' : 'typed', png, typed, sha:docSha, consent:true, values:vals.out });
       info.me.signed_at = new Date().toISOString();
       info.state = r.all_signed ? 'completed' : 'signed'; info.has_copy = !!r.has_copy;
       if (r.all_signed && !r.has_copy) return note('Thank you, everyone has signed', 'The signed copy is still being made. Open this link again in a few minutes to download it.');
