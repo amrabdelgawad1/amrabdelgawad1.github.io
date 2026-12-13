@@ -1,0 +1,36 @@
+// Portal job hunt sync (amrabdelgawad.site). Paste into a new project at script.google.com, save, pick "setup", press Run.
+// Every 15 minutes it reads your new Upwork and LinkedIn emails and sends their sender, subject, date and text to your
+// portal's Upwork and LinkedIn page. It only reads: it never sends, deletes, labels or changes any email.
+const PORTAL = '{{URL}}';
+const KEY = '{{KEY}}';
+const QUERY = 'from:(upwork.com OR linkedin.com)';
+
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('syncJobEmails').timeBased().everyMinutes(15).create();
+  PropertiesService.getScriptProperties().deleteProperty('since');
+  syncJobEmails(30); // the first run brings in the last 30 days
+}
+
+function syncJobEmails(days) {
+  const props = PropertiesService.getScriptProperties();
+  const since = +(props.getProperty('since') || 0);
+  const span = typeof days === 'number' ? days : 2;
+  let newest = since;
+  const out = [];
+  GmailApp.search(QUERY + ' newer_than:' + span + 'd', 0, 200).forEach(thread => {
+    thread.getMessages().forEach(m => {
+      const ts = m.getDate().getTime();
+      if (ts <= since) return;
+      out.push({ id: m.getId(), from: m.getFrom(), subject: m.getSubject(), date: m.getDate().toISOString(), text: m.getPlainBody().slice(0, 6000) });
+      if (ts > newest) newest = ts;
+    });
+  });
+  for (let i = 0; i < out.length; i += 25) {
+    const r = UrlFetchApp.fetch(PORTAL, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ key: KEY, emails: out.slice(i, i + 25) }) });
+    if (r.getResponseCode() !== 200) throw new Error('The portal said ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+  }
+  props.setProperty('since', String(newest));
+  Logger.log('Sent ' + out.length + ' email(s) to the portal.');
+}

@@ -82,13 +82,13 @@
   window.R62Sec = { level, draw };
 
   // ---------------------------------------------------------------- P4
-  const NAME = { course:'Acquisitions course', deals:'Deal CRM and calculators', learn:'Learning Hub', mkt:'Marketing course', psy:'Psychology course', dsp:'Dispositions course', own:'Own Deals course', hts:'High-Ticket Sales course', voice:'Amr Voice Studio', live:'Live now', requests:'Missed-shift requests', team:'Everyone’s hours', money:'Money' };
+  const NAME = { course:'Acquisitions course', deals:'Deal CRM and calculators', learn:'Learning Hub', mkt:'Marketing course', psy:'Psychology course', dsp:'Dispositions course', own:'Own Deals course', cold:'Cold Calling course', hts:'High-Ticket Sales course', voice:'Amr Voice Studio', live:'Live now', requests:'Missed-shift requests', team:'Everyone’s hours', money:'Money' };
   const ROLE = { agent:'Agent', manager:'Manager' };
 
   // The grid edits only the course and Voice Studio boxes, the same ones the person page ticks. Deal tools (sign-in code,
   // end date) and the manager areas (Live now, requests, everyone's hours) come with the role, so they stay on the person page.
   const ROLE_KEYS = { agent:['course', 'deals', 'learn'], manager:['course', 'deals', 'learn', 'live', 'requests', 'team'] };   // as portal_role_keys()
-  const TICKS = ['course', 'deals', 'mkt', 'psy', 'dsp', 'own', 'hts', 'voice'];
+  const TICKS = ['course', 'deals', 'mkt', 'psy', 'dsp', 'own', 'cold', 'hts', 'voice'];
   const keysOf = (role, access, notGiven) => { const out = new Set((ROLE_KEYS[role] || []).filter(k => !(notGiven || []).includes(k))); (access || []).forEach(k => out.add(k)); out.delete('money'); return out; };
   const firstName = n => String(n || '').trim().split(/\s+/)[0] || 'them';
 

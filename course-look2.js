@@ -8,6 +8,7 @@
      - the left and right arrow keys move between parts (right to left in Arabic), unless you are typing or using a widget
    It also draws the portal's own left menu, the same one as on the portal and the Learning Hub.
    Round 79: the sections of the part you are reading are listed under it in the rail, and the floating buttons sit above Previous / Next.
+   Round 80: list items written as "Short lead: the explanation" get a bold lead, as in the Psychology course.
    Links come only from the outline on this page or the portal's saved menu (site paths only); nothing from storage runs. */
 (function(){
   'use strict';
@@ -193,7 +194,40 @@
     footer(side, main, o);
   }
   var queued = false;
-  function soon(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; try { draw(); portal(); secs(); foot(); } catch (e) {} }); }
+  function soon(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; try { draw(); portal(); secs(); foot(); leads(); } catch (e) {} }); }
+
+  // ---------- Round 80: "Short lead: the explanation" list items get a bold lead, as in the Psychology course ----------
+  // Only when at least half the items in a list follow that pattern (or are already bold), so a list never looks half done.
+  // The text itself is not changed: the lead and its colon move into a <strong class="rd-lead">. Each list is looked at once.
+  var LISTS = '.cp-page > .cp-sec > ul, .cp-page > .cp-sec > ol, .cp-lesson .content > ul, .cp-lesson .content > ol, .lesson .prose > ul, .lesson .prose > ol, ' +
+    ':is(.cp-lesson, .lesson) :is(.ds-box, .cp-box, .box) > ul, :is(.cp-lesson, .lesson) :is(.ds-box, .cp-box, .box) > ol';
+  var LEAD = /^(\s*)([A-Za-z\u0600-\u06FF][^:.!?\n]{1,40}?):(\s+)(?=\S)/;
+  function leadOf(li){
+    var n = li.firstChild; while (n && n.nodeType === 3 && !n.nodeValue.trim()) n = n.nextSibling;
+    if (!n) return null;
+    if (n.nodeType === 1) return /^(STRONG|B)$/.test(n.tagName) ? 'done' : null;
+    if (n.nodeType !== 3) return null;
+    var m = LEAD.exec(n.nodeValue);
+    return m && m[2].trim().split(/\s+/).length <= 6 ? { node:n, m:m } : null;
+  }
+  function leads(){
+    if (!root.classList.contains('look2')) return;
+    [].forEach.call(document.querySelectorAll(LISTS), function(list){
+      if (list.hasAttribute('data-rdl')) return;
+      list.setAttribute('data-rdl', '');
+      var items = [].filter.call(list.children, function(x){ return x.tagName === 'LI'; });
+      if (items.length < 2) return;
+      var hits = items.map(leadOf);
+      if (hits.filter(Boolean).length * 2 < items.length) return;
+      hits.forEach(function(h){
+        if (!h || h === 'done') return;
+        var s = el('strong', 'rd-lead', h.m[2] + ':'), rest = h.node.nodeValue.slice(h.m[0].length);
+        h.node.nodeValue = h.m[1];
+        h.node.parentNode.insertBefore(s, h.node.nextSibling);
+        s.parentNode.insertBefore(document.createTextNode(' ' + rest), s.nextSibling);
+      });
+    });
+  }
 
   // ---------- Round 79: this part's sections under the current part in the rail, with the one you are reading marked ----------
   var SEC = '.cp-page > .cp-sec > h3, .lesson .prose > h2, .cp-lesson .content > h2', spy = null;

@@ -65,3 +65,8 @@
 .r21-dev li > div{ flex:1 1 240px; }
 .r21-dev small{ display:block; margin-top:3px; color:var(--muted, #6b7280); font-size:13px; }
 .r21-here{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:99px; background:var(--accent, #b4372a); color:#fff; font-size:12px; font-weight:700; }
+/* Job hunt email tracking (Dec 12 2026) */
+#pView .r21-msteps{ margin:10px 0 8px; padding-left:22px; line-height:1.6; }
+#pView .r21-msteps li{ margin:4px 0; }
+#pView .r21-script{ width:100%; box-sizing:border-box; margin:8px 0; font:12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space:pre; overflow:auto; direction:ltr; text-align:left; }
+#pView .r21-sub{ margin:16px 0 6px; font-size:14px; }

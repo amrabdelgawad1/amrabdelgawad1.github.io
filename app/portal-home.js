@@ -35,7 +35,8 @@
     { key:'mkt', name:'Marketing', short:'Marketing', href:'/app/course/', total:16, id:'mkt2' },
     { key:'psy', name:'Psychology and Therapy', short:'Psychology', href:'/app/psychology/', total:30, id:'psy' },
     { key:'dsp', name:'Real Estate Dispositions', short:'Dispositions', href:'/app/dispo/', total:10, id:'dsp1' },
-    { key:'own', name:'Wholesaling Your Own Deals', short:'Own Deals', href:'/app/own/', total:15, id:'own1' }
+    { key:'own', name:'Wholesaling Your Own Deals', short:'Own Deals', href:'/app/own/', total:15, id:'own1' },
+    { key:'cold', name:'The Cold Calling Playbook', short:'Cold Calling', href:'/app/cold/', total:8, id:'cold1' }
   ];
   let view = '', run = 0;
   const box = () => $('pViewBody');
@@ -268,7 +269,7 @@
       const r = await safe(db.from('learn_progress').select('data').eq('user_id', A().user.id).eq('course', c.id).maybeSingle());
       const d = r.data && r.data.data;
       let passed = 0;
-      if ((c.key === 'mkt' || c.key === 'dsp' || c.key === 'own') && d && d.m) passed = Object.values(d.m).filter(m => m && m.quiz && (m.quiz.best || 0) >= (c.key === 'dsp' || c.key === 'own' ? 85 : 80)).length;
+      if ((c.key === 'mkt' || c.key === 'dsp' || c.key === 'own' || c.key === 'cold') && d && d.m) passed = Object.values(d.m).filter(m => m && m.quiz && (m.quiz.best || 0) >= (c.key === 'dsp' || c.key === 'own' || c.key === 'cold' ? 85 : 80)).length;
       if (c.key === 'psy' && d && d.kv) { const ids = new Set(Object.keys(d.kv).map(k => (k.match(/^(?:exam|best):(m\d+)$|^done:(m\d+):exam$/) || []).slice(1).find(Boolean)).filter(Boolean));
         passed = [...ids].filter(id => d.kv['done:' + id + ':exam'] === '1' || Math.max(+d.kv['exam:' + id] || 0, +d.kv['best:' + id] || 0) >= 16).length; }
       return { course:c.short, href:c.href, kick:c.name + ' · Module ' + Math.min(passed + 1, c.total), title:passed ? plural(passed, 'module') + ' passed' : 'Start the course', pct:Math.round(passed / c.total * 100) };
@@ -461,6 +462,7 @@
       safe(db.from('members').select('active')), safe(db.rpc('visit_stats', { p_hours:168 })), safe(db.rpc('portal_calls_today')), safe(db.rpc('portal_announcement')), safe(db.rpc('portal_eod')), safe(db.from('deals').select('inspection_ends,closing_on').eq('stage', 'contract')), safe(db.from('commissions').select('amount').eq('status', 'owed')), safe(db.rpc('portal_gate1')), safe(db.rpc('portal_weekly_summary', { p_from:mondayIso() }))]);
     if (my !== run) return;
     const names = await nameMap(db), cc = await command(db, names);
+    const flagged = window.AU1Flags ? await window.AU1Flags.box(db).catch(() => '') : '';   // Round AU1: assistant inbox
     if (my !== run) return;
     const r = reqs || [], team = (mem.data || []).filter(x => x.active).length, dc = dealCounts();
     const payOwed = wk && wk.data ? Number(wk.data.owed_all) || 0 : null;   // same number as Numbers > Weekly summary, "pay owed (all time)"
@@ -471,6 +473,7 @@
     box().innerHTML = '<div class="p-wrap">' +
       hero('Admin', 'Overview', need ? plural(need, 'thing') + (need === 1 ? ' needs' : ' need') + ' you today' : 'Nothing needs you right now',
         '<div class="p-stats">' + stat(revs.length, 'to review', '#review') + stat(r.length, r.length === 1 ? 'shift request' : 'shift requests', '#requests') + stat(live == null ? '–' : live, 'clocked in now', '#live') + '</div>') +
+      flagged +
       '<section aria-labelledby="pvWaitA"><h2 class="p-h2" id="pvWaitA">Waiting for you</h2>' + waitingList(revs, r, names, cc.waits) + '</section>' +
       '<div id="r39Tl"></div><div id="r39Wk"></div>' +
       cc.html +
@@ -489,6 +492,7 @@
           row('Zoho Campaigns', muted('Open'), 'https://campaigns.zoho.com/', true)]) +
       '</div>' + gate1(g1.data) + callsToday(ct) + eodSection(eod.data) + annForm(ann.data) + '</div>';
     wireAnnForm(db);
+    if (window.AU1Flags) window.AU1Flags.wire(document.getElementById('au1Box'));
     wireEod(db, my);
     r39(db, my, { uid:T.user.id, owner:true, deals:true });   // round 39 (H2, H8)
     box().querySelectorAll('[data-open-bell]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); const b = document.querySelector('.p-bell'); if (b) { b.click(); b.focus(); } }));

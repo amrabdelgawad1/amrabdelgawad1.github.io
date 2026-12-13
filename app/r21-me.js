@@ -246,13 +246,44 @@
   V.jobhunt = { title:'Upwork and LinkedIn', sec:'owner', async open(el, ok){
     if (ownerOnly(el)) return;
     const body = PX.page(el, 'Me', 'Upwork and LinkedIn', 'Every proposal, application and outreach message, the Connects it cost, and what came back. This is only a log: nothing here sends anything on Upwork or LinkedIn.');
-    const S = { range:'30', plat:'', st:'', edit:null, adding:false };
-    let A = [];
+    const S = { range:'30', plat:'', st:'', edit:null, adding:false, pre:null, setup:false };
+    let A = [], M = null, ME = [], SCRIPT = '';
     async function load(){
-      const x = await safe(db().from('me_job_apps').select('*').order('sent_on', { ascending:false }).order('created_at', { ascending:false }).limit(2000));
+      const [x, m, me] = await Promise.all([safe(db().from('me_job_apps').select('*').order('sent_on', { ascending:false }).order('created_at', { ascending:false }).limit(2000)),
+        safe(db().rpc('me_jobmail_setup')), safe(db().from('me_job_emails').select('*').neq('result', 'ignored').order('received_at', { ascending:false }).limit(60))]);
       if (!ok()) return;
       if (x.error) { body.innerHTML = failed(x.error); return; }
-      A = x.data || []; draw();
+      A = x.data || []; M = m.error ? null : m.data; ME = me.error ? [] : (me.data || []); draw();
+    }
+    // Job hunt auto-tracking (Dec 12 2026): a Google Apps Script in Amr's Gmail sends new Upwork and LinkedIn emails to the
+    // job-mail edge function, which adds or updates entries here. This card shows the setup, the key and what came in.
+    const MRES = { added:'Added to the log', updated:'Updated an entry', review:'Needs a look', dismissed:'Dismissed', info:'Connects receipt' };
+    const when = d => d ? day(d) + ', ' + fmtTime(d) : '';
+    function mailCard(){
+      if (!M) return '';
+      const rev = ME.filter(e => e.result === 'review'), recent = ME.filter(e => e.result !== 'review' && e.result !== 'dismissed').slice(0, 12);
+      const head = M.last_seen ? 'Connected. Your Gmail last checked in ' + when(M.last_seen) + '.' : 'Not connected yet. Set it up once and new Upwork and LinkedIn emails fill this log on their own.';
+      const steps = '<ol class="r21-msteps">' +
+        '<li>Open script.google.com while signed in to the Gmail that gets your Upwork and LinkedIn emails, and start a new project.</li>' +
+        '<li>Delete what is in the editor, paste the script below, and save.</li>' +
+        '<li>Pick setup in the list of functions next to Run, then press Run. Google asks you to allow it to read your Gmail and connect to an outside service.</li>' +
+        '<li>That is all. It checks every 15 minutes, and the first run brings in the last 30 days.</li></ol>' +
+        '<p class="p-hint">The script only reads. It never sends, deletes or changes an email. It sends the sender, subject, date and text of Upwork and LinkedIn emails to this page, and nobody else can see them.</p>' +
+        '<textarea class="r21-script" readonly rows="8" aria-label="Gmail script">' + esc(SCRIPT || 'Loading…') + '</textarea>' +
+        '<div class="px-tools"><button type="button" class="p-btn" data-r21mcopy>Copy script</button><button type="button" class="p-btn is-ghost" data-r21mkey>New key</button><span class="p-hint" id="r21MMsg" role="status"></span></div>';
+      return card('Email tracking', M.last_seen ? plural(+M.emails || 0, 'email') + ' read' : '',
+        '<p>' + esc(head) + '</p>' +
+        '<div class="px-tools"><button type="button" class="p-btn' + (M.last_seen ? ' is-ghost' : '') + '" data-r21msetup>' + (S.setup ? 'Hide setup' : M.last_seen ? 'Show setup' : 'Set it up') + '</button></div>' +
+        (S.setup ? steps : '') +
+        (rev.length ? '<h4 class="r21-sub">Needs a look</h4>' + table(['Received', 'Platform', 'Email', ''], rev.map(e => tr([esc(when(e.received_at)), esc(e.platform),
+          esc(e.subject || '') + (e.snippet ? '<small class="r19-sub">' + esc(e.snippet.slice(0, 160)) + '</small>' : ''),
+          '<span class="r17-acts"><button type="button" class="p-btn is-ghost" data-r21madd="' + e.id + '">Add as entry</button><button type="button" class="p-btn is-ghost" data-r21mdis="' + e.id + '">Dismiss</button></span>']))) : '') +
+        (recent.length ? '<h4 class="r21-sub">Lately from your email</h4>' + table(['Received', 'Platform', 'Email', 'What happened'], recent.map(e => tr([esc(when(e.received_at)), esc(e.platform), esc(e.subject || ''), esc(MRES[e.result] || e.result)]))) : ''));
+    }
+    async function loadScript(){
+      if (SCRIPT || !M) return;
+      try { const r = await fetch('jobmail-script.txt?v=1', { cache:'no-store' }); const t = await r.text(); SCRIPT = t.replace('{{URL}}', (window.TRACKER_CONFIG || {}).supabaseUrl + '/functions/v1/job-mail').replace('{{KEY}}', M.key); } catch(e) { SCRIPT = ''; }
+      if (ok()) draw();
     }
     function inRange(a){
       const t = cairo();
@@ -276,20 +307,21 @@
           '<div class="px-tools"><button type="button" class="p-btn" data-r21jnew>+ Log a proposal or message</button></div></div>' +
         tiles([tile(num(all.sent), 'sent', ''), tile(num(all.con), 'Connects spent', all.sent ? (Math.round(all.con / all.sent * 10) / 10) + ' per proposal' : ''),
           tile(num(all.rep), 'replies', all.rate + ' reply rate'), tile(num(all.intv), 'interviews', ''), tile(num(all.won), 'wins', all.perWin != null ? all.perWin + ' Connects per win' : '', false)]) +
-        (S.adding ? card('Log one', '', jobForm(null)) : '') +
+        (S.adding ? card('Log one', '', jobForm(S.pre, true)) : '') +
         (follow.length ? card('Follow up today', plural(follow.length, 'one'), table(['Follow up', 'Platform', 'What', 'Client', 'Status', ''], follow.map(a => tr([esc(day(a.next_on)), esc(a.platform), titleCell(a), esc(a.client || ''), pill(JST[a.status], 'plain'), '<button type="button" class="p-btn is-ghost" data-r21jedit="' + a.id + '">Update</button>'])))) : '') +
+        mailCard() +
         (byPlat.length > 1 ? card('By platform', '', table(['Platform', 'Sent', 'Connects', 'Replies', 'Reply rate', 'Interviews', 'Wins'], byPlat.map(([p, s]) => tr([esc(p), num(s.sent), num(s.con), num(s.rep), esc(s.rate), num(s.intv), num(s.won)])))) : '') +
         card('Log', plural(shown.length, 'entry', 'entries'),
           '<div class="px-form r20-row">' + f('Platform', '<select id="r21JPlat">' + opt('', 'All', !S.plat) + ['Upwork', 'LinkedIn', 'Other'].map(p => opt(p, p, S.plat === p)).join('') + '</select>') +
             f('Status', '<select id="r21JSt">' + opt('', 'All', !S.st) + opt('open', 'Still open', S.st === 'open') + Object.keys(JST).map(k => opt(k, JST[k], S.st === k)).join('') + '</select>') + '</div>' +
           (shown.length ? '<div class="p-tablewrap"><table class="p-table px-table"><thead><tr>' + ['Sent', 'Platform', 'What', 'Client', 'Connects', 'Status', 'Follow up', ''].map(h => '<th scope="col">' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
-            shown.map(a => S.edit === a.id ? '<tr class="r19-detail"><td colspan="8">' + jobForm(a) + '</td></tr>' : '<tr><td>' + esc(day(a.sent_on)) + '</td><td>' + esc(a.platform) + '<small class="r19-sub">' + esc(JKIND[a.kind] || a.kind) + '</small></td><td>' + titleCell(a) + '</td><td>' + esc(a.client || '') + '</td><td>' + (a.connects != null ? num(a.connects) : '–') + '</td><td><select class="r21-inline" data-r21jst="' + a.id + '" aria-label="Status">' + Object.keys(JST).map(k => opt(k, JST[k], a.status === k)).join('') + '</select></td><td>' + (a.next_on ? esc(day(a.next_on)) : '–') + '</td><td><span class="r17-acts"><button type="button" class="p-btn is-ghost" data-r21jedit="' + a.id + '">Edit</button><button type="button" class="p-btn is-ghost" data-r21jdel="' + a.id + '">Delete</button></span></td></tr>').join('') +
+            shown.map(a => S.edit === a.id ? '<tr class="r19-detail"><td colspan="8">' + jobForm(a, false) + '</td></tr>' : '<tr><td>' + esc(day(a.sent_on)) + '</td><td>' + esc(a.platform) + '<small class="r19-sub">' + esc(JKIND[a.kind] || a.kind) + (a.source === 'email' ? ' · From email' : '') + '</small></td><td>' + titleCell(a) + '</td><td>' + esc(a.client || '') + '</td><td>' + (a.connects != null ? num(a.connects) : '–') + '</td><td><select class="r21-inline" data-r21jst="' + a.id + '" aria-label="Status">' + Object.keys(JST).map(k => opt(k, JST[k], a.status === k)).join('') + '</select></td><td>' + (a.next_on ? esc(day(a.next_on)) : '–') + '</td><td><span class="r17-acts"><button type="button" class="p-btn is-ghost" data-r21jedit="' + a.id + '">Edit</button><button type="button" class="p-btn is-ghost" data-r21jdel="' + a.id + '">Delete</button></span></td></tr>').join('') +
             '</tbody></table></div>' : empty(A.length ? 'Nothing matches.' : 'Nothing logged yet. Log each proposal when you send it, with the Connects it cost.')));
     }
     const titleCell = a => { const u = safeUrl(a.link); return (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + '</a>' : esc(a.title)) + (a.rate ? '<small class="r19-sub">' + esc(a.rate) + '</small>' : '') + (a.notes ? '<small class="r19-sub">' + esc(a.notes.split('\n')[0].slice(0, 120)) + '</small>' : ''); };
-    function jobForm(a){
+    function jobForm(a, isNew){
       const v = (k, d) => esc(a && a[k] != null ? a[k] : (d || ''));
-      return '<form class="px-form r20-row" data-r21jform="' + (a ? a.id : '') + '" novalidate>' +
+      return '<form class="px-form r20-row" data-r21jform="' + (a && !isNew ? a.id : '') + '" novalidate>' +
         f('Platform', '<select name="platform">' + ['Upwork', 'LinkedIn', 'Other'].map(p => opt(p, p, a ? a.platform === p : p === 'Upwork')).join('') + '</select>') +
         f('Type', '<select name="kind">' + Object.keys(JKIND).map(k => opt(k, JKIND[k], a ? a.kind === k : k === 'proposal')).join('') + '</select>') +
         f('Sent on', '<input type="date" name="sent_on" value="' + v('sent_on', cairo()) + '">') +
@@ -301,7 +333,7 @@
         f('Status', '<select name="status">' + Object.keys(JST).map(k => opt(k, JST[k], a ? a.status === k : k === 'sent')).join('') + '</select>') +
         f('Follow up on (optional)', '<input type="date" name="next_on" value="' + v('next_on') + '">') +
         f('Notes (optional)', '<textarea name="notes" rows="2" maxlength="2000">' + v('notes') + '</textarea>', 'px-wide') +
-        '<div class="px-tools px-wide"><button type="submit" class="p-btn">' + (a ? 'Save' : 'Log it') + '</button><button type="button" class="p-btn is-ghost" data-r21jx>Cancel</button><span class="p-hint" role="status"></span></div></form>';
+        '<div class="px-tools px-wide"><button type="submit" class="p-btn">' + (a && !isNew ? 'Save' : 'Log it') + '</button><button type="button" class="p-btn is-ghost" data-r21jx>Cancel</button><span class="p-hint" role="status"></span></div></form>';
     }
     await load();
     body.addEventListener('change', async e => {
@@ -312,8 +344,19 @@
       if (s) { const a = A.find(x => x.id === s.dataset.r21jst); a.status = s.value; const x = await safe(db().from('me_job_apps').update({ status:s.value, updated_at:new Date().toISOString() }).eq('id', a.id)); if (x.error) load(); else draw(); }
     });
     body.addEventListener('click', async e => {
-      if (e.target.closest('[data-r21jnew]')) { S.adding = true; S.edit = null; draw(); const i = body.querySelector('[data-r21jform=""] [name=title]'); if (i) i.focus(); return; }
-      if (e.target.closest('[data-r21jx]')) { S.adding = false; S.edit = null; draw(); return; }
+      if (e.target.closest('[data-r21msetup]')) { S.setup = !S.setup; draw(); if (S.setup) loadScript(); return; }
+      if (e.target.closest('[data-r21mcopy]')) { try { await navigator.clipboard.writeText(SCRIPT); say('r21MMsg', 'Copied. Paste it at script.google.com.'); } catch(er) { const ta = body.querySelector('.r21-script'); if (ta) { ta.select(); say('r21MMsg', 'Press Ctrl+C to copy.'); } } return; }
+      const nk = e.target.closest('[data-r21mkey]');
+      if (nk) { if (!sure(nk, 'Sure? The old script stops working', 'New key')) return; const x = await safe(db().rpc('me_jobmail_new_key')); if (x.error) { say('r21MMsg', errText(x, 'Couldn’t make a new key.')); return; } M = x.data; SCRIPT = ''; await loadScript(); say('r21MMsg', 'New key made. Paste the new script into your Google project.'); return; }
+      const md = e.target.closest('[data-r21mdis]');
+      if (md) { md.disabled = true; const x = await safe(db().from('me_job_emails').update({ result:'dismissed' }).eq('id', md.dataset.r21mdis)); if (!x.error) { const m = ME.find(r => r.id === md.dataset.r21mdis); if (m) m.result = 'dismissed'; } draw(); return; }
+      const ma = e.target.closest('[data-r21madd]');
+      if (ma) { const m = ME.find(r => r.id === ma.dataset.r21madd); if (!m) return; const d = new Date(m.received_at);
+        S.pre = { emailId:m.id, platform:m.platform === 'Other' ? 'Other' : m.platform, kind:m.platform === 'LinkedIn' ? 'message' : 'proposal', sent_on:isNaN(+d) ? cairo() : dayIn('Africa/Cairo', d),
+          title:m.title || m.client || m.subject || '', client:m.client || '', link:m.link || '', status:'replied', notes:'Email: ' + (m.subject || '') };
+        S.adding = true; S.edit = null; draw(); const fm = body.querySelector('[data-r21jform=""]'); if (fm) fm.scrollIntoView({ block:'center' }); return; }
+      if (e.target.closest('[data-r21jnew]')) { S.adding = true; S.pre = null; S.edit = null; draw(); const i = body.querySelector('[data-r21jform=""] [name=title]'); if (i) i.focus(); return; }
+      if (e.target.closest('[data-r21jx]')) { S.adding = false; S.pre = null; S.edit = null; draw(); return; }
       const ed = e.target.closest('[data-r21jedit]'); if (ed) { S.edit = ed.dataset.r21jedit; S.adding = false; if (S.st && S.st !== 'open') S.st = ''; draw(); const fm = body.querySelector('[data-r21jform="' + S.edit + '"]'); if (fm) fm.scrollIntoView({ block:'center' }); return; }
       const dl = e.target.closest('[data-r21jdel]'); if (dl) { const id = dl.dataset.r21jdel; undoDel(dl, 'Entry deleted.', () => safe(db().from('me_job_apps').delete().eq('id', id)), load); }
     });
@@ -326,9 +369,11 @@
         status:fm.status.value, next_on:fm.next_on.value || null, notes:fm.notes.value.trim() || null, updated_at:new Date().toISOString() };
       if (!row.title) { msg.textContent = 'Write the job or the person first.'; return; }
       if (row.link && !safeUrl(row.link)) { msg.textContent = 'The link should start with https://'; return; }
-      const x = id ? await safe(db().from('me_job_apps').update(row).eq('id', id)) : await safe(db().from('me_job_apps').insert(row));
+      const fromMail = !id && S.pre && S.pre.emailId;
+      const x = id ? await safe(db().from('me_job_apps').update(row).eq('id', id)) : fromMail ? await safe(db().from('me_job_apps').insert(row).select('id').single()) : await safe(db().from('me_job_apps').insert(row));
       if (x.error) { msg.textContent = errText(x, 'Couldn’t save it. Try again.'); return; }
-      S.adding = false; S.edit = null; load();
+      if (fromMail && x.data) await safe(db().from('me_job_emails').update({ result:'added', app_id:x.data.id }).eq('id', S.pre.emailId));
+      S.adding = false; S.pre = null; S.edit = null; load();
     });
   } };
 

@@ -276,6 +276,19 @@
     'Notes (optional)':'ملاحظات (اختياري)', 'Log it':'سجّله', 'Save':'احفظ', 'Write the job or the person first.':'اكتب الوظيفة أو الشخص أولاً.', 'The link should start with https://':'يجب أن يبدأ الرابط بـ https://',
     'Nothing logged yet. Log each proposal when you send it, with the Connects it cost.':'لم يُسجَّل شيء بعد. سجّل كل عرض عند إرساله، مع عدد الـ Connects.',
     'Last 30 days':'آخر 30 يوماً', 'Last 90 days':'آخر 90 يوماً', 'All time':'كل الوقت', 'This week':'هذا الأسبوع',
+    // Upwork and LinkedIn: email tracking (Dec 12 2026)
+    'Email tracking':'التتبع من البريد', 'Set it up':'جهّزه', 'Show setup':'اعرض خطوات التجهيز', 'Hide setup':'أخفِ خطوات التجهيز',
+    'Not connected yet. Set it up once and new Upwork and LinkedIn emails fill this log on their own.':'غير متصل بعد. جهّزه مرة واحدة وستملأ رسائل أب وورك ولينكدإن الجديدة هذا السجل تلقائياً.',
+    'Open script.google.com while signed in to the Gmail that gets your Upwork and LinkedIn emails, and start a new project.':'افتح script.google.com وأنت مسجّل الدخول بحساب Gmail الذي تصله رسائل أب وورك ولينكدإن، وابدأ مشروعاً جديداً.',
+    'Delete what is in the editor, paste the script below, and save.':'احذف ما في المحرّر، والصق السكربت أدناه، ثم احفظ.',
+    'Pick setup in the list of functions next to Run, then press Run. Google asks you to allow it to read your Gmail and connect to an outside service.':'اختر setup من قائمة الدوال بجوار Run، ثم اضغط Run. ستطلب منك Google السماح له بقراءة بريدك والاتصال بخدمة خارجية.',
+    'That is all. It checks every 15 minutes, and the first run brings in the last 30 days.':'هذا كل شيء. يفحص كل 15 دقيقة، وأول تشغيل يجلب آخر 30 يوماً.',
+    'The script only reads. It never sends, deletes or changes an email. It sends the sender, subject, date and text of Upwork and LinkedIn emails to this page, and nobody else can see them.':'السكربت يقرأ فقط. لا يرسل ولا يحذف ولا يغيّر أي رسالة. يرسل المرسِل والعنوان والتاريخ والنص لرسائل أب وورك ولينكدإن إلى هذه الصفحة، ولا يراها أحد غيرك.',
+    'Copy script':'انسخ السكربت', 'New key':'مفتاح جديد', 'Sure? The old script stops working':'متأكد؟ السكربت القديم سيتوقف', 'Couldn’t make a new key.':'تعذّر إنشاء مفتاح جديد.',
+    'New key made. Paste the new script into your Google project.':'تم إنشاء مفتاح جديد. الصق السكربت الجديد في مشروع Google.',
+    'Copied. Paste it at script.google.com.':'تم النسخ. الصقه في script.google.com.', 'Press Ctrl+C to copy.':'اضغط Ctrl+C للنسخ.',
+    'Added to the log':'أُضيف إلى السجل', 'Updated an entry':'حدّث إدخالاً', 'Dismissed':'تم التجاهل', 'Connects receipt':'إيصال Connects', 'Needs a look':'يحتاج نظرة',
+    'Add as entry':'أضفه كإدخال', 'Dismiss':'تجاهل', 'Lately from your email':'مؤخراً من بريدك', 'What happened':'ما حدث', 'From email':'من البريد', 'Received':'وصل',
     // Study planner
     'Plan your study blocks for the week, tick them when done, and see how close you are to each weekly target. Days and times follow Cairo time.':'خطّط فترات مذاكرتك للأسبوع، وعلّمها عند الانتهاء، وشاهد قربك من هدف كل أسبوع. الأيام والأوقات بتوقيت القاهرة.',
     '+ Add study blocks':'+ أضف فترات مذاكرة', 'Copy last week’s plan':'انسخ خطة الأسبوع الماضي', 'studied this week':'ذاكرت هذا الأسبوع', 'blocks today':'فترات اليوم',
@@ -926,6 +939,13 @@
     'Run your own wholesaling company from Egypt: set up legally, build the lead machine and the team, close deals and manage the money.':'شغّل شركة الـ wholesaling بتاعتك من مصر: أسّسها قانونياً، وابنِ ماكينة الـ leads والفريق، واقفل الصفقات، وأدِر الفلوس.',
     'Run your own wholesaling company from Egypt, from setup to a funded closing.':'شغّل شركة الـ wholesaling بتاعتك من مصر، من التأسيس لحد إقفال الصفقة.',
     'Wexley and Wexley Talent':'Wexley و Wexley Talent',
+    'Cold Calling course':'كورس الـ Cold Calling',
+    'Cold Calling':'الـ Cold Calling',
+    'The Cold Calling Playbook':'دليل الـ Cold Calling',
+    'Call motivated sellers the right way: openers, discovery, objections, a clean handoff, follow-up and your numbers.':'كلّم البائعين المتحمسين للبيع بالطريقة الصح: الافتتاحيات، والاستكشاف، والاعتراضات، والتسليم النظيف، والمتابعة، وأرقامك.',
+    'Call motivated sellers the right way, from the opener to a clean handoff.':'كلّم البائعين المتحمسين للبيع بالطريقة الصح، من الافتتاحية لحد التسليم النظيف.',
+    'All 8 modules open':'الـ 8 موديولات مفتوحة',
+    'Scripts you can read word for word':'سكريبتات تقدر تقراها كلمة بكلمة',
     'Acquisitions course':'كورس الاستحواذ',
     'Amr Voice Studio':'استوديو صوت عمرو',
     'The app isn’t set up yet. Run supabase/app-setup.sql.':'التطبيق غير مُعدّ بعد. شغّل supabase/app-setup.sql.',
@@ -1533,6 +1553,7 @@
   // Phrases with a name or number: {} is the changing part
   if (L.TPL) Object.assign(L.TPL, {
     'Welcome{}':'مرحبًا{}',
+    'Connected. Your Gmail last checked in {}.':'متصل. آخر فحص من بريدك {}.', '{} read':'{} مقروءة',
     'Saved. Sign in next time with {} or your email.':'تم الحفظ. سجّل الدخول في المرة القادمة باسم {} أو ببريدك.',
     'Your shift is now: {}':'ورديتك الآن: {}',
     'You clocked in at {}, {} ago. If you finished earlier and forgot to press Off, set the time you stopped.':'بدأت ورديتك الساعة {} منذ {}. إن كنت انتهيت قبل ذلك ونسيت الضغط على إنهاء، حدّد وقت توقفك.',
@@ -7220,5 +7241,132 @@
     'Rep: {}':'المندوب: {}',
     'Use these marks':'استخدم هذه الدرجات',
     'Marks filled in. Change any, then Approve or Send back to save':'تمّ ملء الدرجات. غيّر ما تريد، ثم اعتمد أو أعد للتصحيح للحفظ'
+  });
+})();
+
+// Plan C10: County market page (c10-market.js, Deals)
+(function(){
+  const L = window.AppLang; if (!L || !L.AR) return;
+  const add = {
+    'This file doesn’t look like a county market file. Use the Realtor.com county file or the Redfin county tracker.':'هذا الملف لا يبدو ملف سوق مقاطعات. استخدم ملف المقاطعات من Realtor.com أو متتبّع المقاطعات من Redfin.',
+    'This file is too big for the browser. Pick only your states, or use the current month file.':'هذا الملف أكبر من أن يقرأه المتصفح. اختر ولاياتك فقط، أو استخدم ملف الشهر الحالي.',
+    'County market':'سوق المقاطعات',
+    'Days on market, price per square foot and cash sale share by county, from free public data. Only you can see this page.':'أيام البقاء في السوق وسعر القدم المربعة ونسبة البيع النقدي لكل مقاطعة، من بيانات عامة مجانية. أنت وحدك ترى هذه الصفحة.',
+    'Could not load the market data: {}':'تعذّر تحميل بيانات السوق: {}',
+    'Download the free county file from Realtor.com research data (Inventory, County, the current month CSV) or the Redfin Data Center county market tracker, then import it here. The file is read on this device. The newest {} months are kept.':'نزّل ملف المقاطعات المجاني من بيانات أبحاث Realtor.com (المخزون، المقاطعة، ملف CSV للشهر الحالي) أو من متتبّع سوق المقاطعات في Redfin Data Center، ثم استورده هنا. يُقرأ الملف على هذا الجهاز. تُحفظ أحدث {} شهراً.',
+    'County file (.csv, .tsv or .tsv.gz)':'ملف المقاطعات (.csv أو .tsv أو .tsv.gz)',
+    'Only these states (optional, like FL, TX)':'هذه الولايات فقط (اختياري، مثل FL و TX)',
+    'Newest month: {}':'أحدث شهر: {}',
+    'imported {}':'استُورد {}',
+    'Counties':'المقاطعات',
+    'Days on market':'أيام البقاء في السوق',
+    'Price per sq ft':'سعر القدم المربعة',
+    'Median listing price':'متوسط سعر العرض',
+    'Active listings':'العروض النشطة',
+    'Cash sale share':'نسبة البيع النقدي',
+    'Cash sale share (%)':'نسبة البيع النقدي (%)',
+    'In your deals':'في صفقاتك',
+    'Showing 500 of {}. Pick a state or search to narrow it.':'يظهر 500 من {}. اختر ولاية أو ابحث لتضييق النتائج.',
+    'No county matches these filters.':'لا توجد مقاطعة تطابق هذه الفلاتر.',
+    'No market data yet. Import a county file above.':'لا توجد بيانات سوق بعد. استورد ملف مقاطعات بالأعلى.',
+    'Days on market and price per square foot come from listings in the file you import, not your own sales. Cash sale share is what you type in, from county records or a title company.':'أيام البقاء في السوق وسعر القدم المربعة مأخوذة من العروض في الملف الذي تستورده، وليس من مبيعاتك. نسبة البيع النقدي هي ما تكتبه أنت، من سجلات المقاطعة أو من شركة تسجيل الملكية.',
+    'Between 0 and 100':'بين 0 و 100',
+    'Could not save':'تعذّر الحفظ',
+    'Could not save: {}':'تعذّر الحفظ: {}',
+    'Pick the county file first.':'اختر ملف المقاطعات أولاً.',
+    'Reading the file…':'جارٍ قراءة الملف…',
+    'Reading the file… {}':'جارٍ قراءة الملف… {}',
+    'Saving {} of {}…':'جارٍ حفظ {} من {}…',
+    'No counties in those states were found in this file.':'لم يُعثر على مقاطعات في هذه الولايات داخل الملف.',
+    'No county rows were found in this file.':'لم يُعثر على صفوف مقاطعات في هذا الملف.',
+    'Imported {} county months, newest {}.':'استُورد {} شهراً من بيانات المقاطعات، أحدثها {}.',
+    'Find a county':'ابحث عن مقاطعة',
+    'Only counties in my open deals':'المقاطعات في صفقاتي المفتوحة فقط',
+    'Source':'المصدر',
+    'All states':'كل الولايات'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+})();
+
+// Round AU1 (Dec 12 2026): Flagged for you (au1-flags.js), the assistant inbox on Admin, and its flag titles from the database
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {
+    'Flagged for you':'مُعلَّم لك',
+    'Sales':'المبيعات',
+    'Top':'الأهم',
+    'waiting 1 day':'ينتظر منذ يوم',
+    'Atlas checks every tab every 15 minutes and sends the top items to your phone at 9 AM and 5 PM.':'يفحص Atlas كل التبويبات كل 15 دقيقة ويرسل أهم البنود إلى هاتفك في 9 صباحًا و5 مساءً.',
+    'Nothing urgent. Ranked by how much it matters and how long it has waited.':'لا شيء عاجل. الترتيب حسب الأهمية ومدة الانتظار.',
+    '1 top item, ranked by how much it matters and how long it has waited.':'بند واحد مهم، والترتيب حسب الأهمية ومدة الانتظار.',
+    'Nothing is flagged right now.':'لا يوجد شيء مُعلَّم الآن.',
+    'Check again now':'افحص مرة أخرى الآن',
+    'Could not save that. Try again.':'تعذّر الحفظ. حاول مرة أخرى.',
+    'Hidden until something new comes in':'مخفي حتى يصل شيء جديد',
+    'I will show it again tomorrow':'سأعرضه مرة أخرى غدًا',
+    'Could not check right now':'تعذّر الفحص الآن',
+    'Checked every tab':'تم فحص كل التبويبات',
+    'Atlas: 1 thing needs you':'Atlas: شيء واحد يحتاجك'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    'waiting {}h':'ينتظر منذ {} ساعة',
+    'waiting {} days':'ينتظر منذ {} أيام',
+    '{} top items, ranked by how much they matter and how long they have waited.':'{} بنود مهمة، والترتيب حسب الأهمية ومدة الانتظار.',
+    'Atlas: {} top things need you':'Atlas: {} أمور مهمة تحتاجك',
+    '{} time-off request to decide':'{} طلب إجازة للبت فيه',
+    '{} time-off requests to decide':'{} طلبات إجازة للبت فيها',
+    '{} shift swap to approve':'{} تبديل وردية للموافقة',
+    '{} shift swaps to approve':'{} تبديلات ورديات للموافقة',
+    '{} missed-shift request to approve':'{} طلب وردية فائتة للموافقة',
+    '{} missed-shift requests to approve':'{} طلبات ورديات فائتة للموافقة',
+    '{} new applicant':'{} متقدم جديد',
+    '{} new applicants':'{} متقدمين جدد',
+    '{} sign-up request to decide':'{} طلب تسجيل للبت فيه',
+    '{} sign-up requests to decide':'{} طلبات تسجيل للبت فيها',
+    '{} course access ask':'{} طلب وصول لكورس',
+    '{} course access asks':'{} طلبات وصول لكورسات',
+    '{} new site message':'{} رسالة جديدة من الموقع',
+    '{} new site messages':'{} رسائل جديدة من الموقع',
+    '{} course purchase to look at':'{} عملية شراء كورس للمراجعة',
+    '{} course purchases to look at':'{} عمليات شراء كورسات للمراجعة',
+    '{} new cash buyer sign-up':'{} تسجيل مشترٍ نقدي جديد',
+    '{} new cash buyer sign-ups':'{} تسجيلات مشترين نقديين جدد',
+    '{} call or file to score':'{} مكالمة أو ملف للتقييم',
+    '{} calls or files to score':'{} مكالمات أو ملفات للتقييم',
+    '{} written drill to score':'{} تمرين مكتوب للتقييم',
+    '{} written drills to score':'{} تمارين مكتوبة للتقييم',
+    '{} lesson question to answer':'{} سؤال درس للإجابة',
+    '{} lesson questions to answer':'{} أسئلة دروس للإجابة',
+    '{} problem or idea not marked done':'{} مشكلة أو فكرة لم تُعلَّم كمنتهية',
+    '{} problems or ideas not marked done':'{} مشكلات أو أفكار لم تُعلَّم كمنتهية',
+    '{} automation draft to check':'{} مسودة أتمتة للمراجعة',
+    '{} automation drafts to check':'{} مسودات أتمتة للمراجعة',
+    '{} approved pay slip past pay day, not marked paid':'{} قسيمة راتب معتمدة تجاوزت يوم الدفع ولم تُعلَّم كمدفوعة',
+    '{} approved pay slips past pay day, not marked paid':'{} قسائم رواتب معتمدة تجاوزت يوم الدفع ولم تُعلَّم كمدفوعة',
+    '{} client invoice still a draft':'{} فاتورة عميل ما زالت مسودة',
+    '{} client invoices still drafts':'{} فواتير عملاء ما زالت مسودات',
+    '{} client invoice past its due date':'{} فاتورة عميل تجاوزت موعد استحقاقها',
+    '{} client invoices past their due date':'{} فواتير عملاء تجاوزت موعد استحقاقها',
+    '{} Arabic line waiting for a draft or your OK':'{} سطر عربي ينتظر مسودة أو موافقتك',
+    '{} Arabic lines waiting for a draft or your OK':'{} أسطر عربية تنتظر مسودة أو موافقتك'
+  });
+})();
+
+// Round AU3 (Dec 12 2026): the Arabic queue is translated with AI and approved each night (cb6-arabic.js)
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {
+    'AI translated':'ترجمة بالذكاء الاصطناعي',
+    'Help articles and Acquisitions lessons, line by line. Every night, lines that still need Arabic are translated with AI and approved on their own. You can still edit and approve any line here.':'مقالات المساعدة ودروس الاستحواذ، سطرًا بسطر. كل ليلة تُترجم الأسطر التي لم تُترجم بعد بالذكاء الاصطناعي وتُعتمد تلقائيًا. ويمكنك تعديل أي سطر واعتماده هنا.'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    '{} Arabic line the nightly translation could not do':'{} سطر عربي لم تتمكن الترجمة الليلية من ترجمته',
+    '{} Arabic lines the nightly translation could not do':'{} أسطر عربية لم تتمكن الترجمة الليلية من ترجمتها'
   });
 })();

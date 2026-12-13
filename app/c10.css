@@ -1,0 +1,13 @@
+/* Plan C10: County market page */
+.c10-how{margin:0 0 .6rem}
+.c10-filter{flex-wrap:wrap;gap:.5rem;align-items:center}
+.c10-filter input[type=search]{min-width:12rem}
+.c10-tag{display:inline-block;font-size:.72rem;padding:.1rem .45rem;border-radius:999px;background:var(--accent-soft,rgba(234,88,12,.15));color:var(--accent,#ea580c);white-space:nowrap}
+.c10-d{font-size:.75rem;opacity:.8;white-space:nowrap}
+.c10-d.up{color:var(--warn,#d97706)}
+.c10-d.down{color:var(--ok,#16a34a)}
+.c10-cash{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap}
+.c10-cash input[type=number]{width:4.5rem}
+.c10-cash input[type=text]{width:8rem}
+.c10-foot{margin-top:.75rem}
+@media (max-width:640px){.c10-cash input[type=text]{width:100%}}

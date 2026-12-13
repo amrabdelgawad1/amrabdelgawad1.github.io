@@ -8,7 +8,9 @@
 //               for narration (V2) and a later Arabic lesson view; lessons themselves still show in English.
 //     Changed   when the English of an approved or drafted line changes, the line comes back as Changed.
 //     Export    approved lines of one module as a CSV file, for the narration script.
-// Database (migration cb6_arabic_queue): ar_queue (owner only), ar_queue_sync(), ar_queue_save().
+//     Nightly   (Round AU3) every night at 4 AM Cairo, portal-backups' arabic-auto.yml translates lines that still need
+//               Arabic with Workers AI and approves them on its own (Amr asked for no review). Those lines show "AI translated".
+// Database (migration cb6_arabic_queue): ar_queue (owner only), ar_queue_sync(), ar_queue_save(), ar_queue_auto_save().
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -98,7 +100,7 @@
     const s = STATUS[r.status] || [r.status, 'plain'];
     const big = r.field === 'body' || r.en.length > 160;
     return '<section class="p-card r35-item cb6-item" data-q="' + r.id + '">' +
-      '<div class="r35-top"><b>' + esc(r.label || r.ref) + '</b>' + PX.pill(s[0], s[1]) + (r.drafted === 'chrome' && r.status !== 'approved' ? PX.pill('Machine draft', 'plain') : '') + '</div>' +
+      '<div class="r35-top"><b>' + esc(r.label || r.ref) + '</b>' + PX.pill(s[0], s[1]) + (r.drafted === 'chrome' && r.status !== 'approved' ? PX.pill('Machine draft', 'plain') : '') + (r.drafted === 'ai' ? PX.pill('AI translated', 'plain') : '') + '</div>' +
       '<div class="cb6-pair"><div class="cb6-en" dir="ltr">' + esc(r.en).replace(/\n/g, '<br>') + '</div>' +
       '<textarea class="cb6-ar" dir="rtl" lang="ar" rows="' + (big ? 6 : 2) + '" aria-label="Arabic">' + esc(r.ar || '') + '</textarea></div>' +
       '<div class="r35-acts">' + (hasTr() ? '<button type="button" class="p-btn is-ghost" data-draft="' + r.id + '">Draft in this browser</button>' : '') +
@@ -167,7 +169,7 @@
   }
 
   V.arabicq = { title:'Arabic queue', sec:'owner', async open(el, ok){
-    const body = PX.page(el, 'Reviews', 'Arabic queue', 'Help articles and Acquisitions lessons, line by line, waiting for Arabic you approve. Drafts are made in this browser for free; nothing is published until you press Approve.');
+    const body = PX.page(el, 'Reviews', 'Arabic queue', 'Help articles and Acquisitions lessons, line by line. Every night, lines that still need Arabic are translated with AI and approved on their own. You can still edit and approve any line here.');
     const again = async () => {
       try { await load(); } catch (e) { if (ok()) body.innerHTML = failed(e); return; }
       if (!ok()) return;

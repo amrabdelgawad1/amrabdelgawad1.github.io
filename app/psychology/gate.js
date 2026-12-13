@@ -2,8 +2,9 @@
 // 1. Needs a signed-in session from /app (same Supabase sign-in as the rest of the app).
 // 2. Opens only for Amr, or an active team member with "Learning Hub" (learn) AND "Psychology course" (psy)
 //    switched on in /app > Invite and access (learn_can_open('psy') in the database).
-// 3. Downloads psy/content.json from the private bucket "course-content". The bucket itself refuses anyone
-//    without access, so the lessons never reach a browser that isn't allowed to see them.
+// 3. Downloads psy/content.json from Cloudflare R2 (course/content/psy/, since Dec 12 2026; before that the private Supabase
+//    bucket "course-content", still used if the file is not in R2). Both refuse anyone without access, so the lessons
+//    never reach a browser that isn't allowed to see them.
 // 4. Gives the player window.LH_STORE, so progress saves on the device at once and to the learn_progress table
 //    (course "psy"), and follows the person to other devices. Then loads player.js.
 (function(){
@@ -71,7 +72,7 @@
     // The shared top bar (portal-shell.js) around this course's own controls. "All courses" moves into the Apps menu.
     if (window.PortalShell) window.PortalShell.start({ db, header:document.querySelector('#cp .cp-top'), page:'learn', brand:document.querySelector('#cp .cp-brand'),
       hide:[document.getElementById('cpBack')], test:window.PSY_TEST ? { role:window.PSY_OWNER ? 'owner' : 'agent', keys:['learn', 'psy'] } : null });
-    const s = document.createElement('script'); s.src = 'player.js?v=16';
+    const s = document.createElement('script'); s.src = 'player.js?v=17';
     s.onerror = () => stop('loadFail');
     document.body.appendChild(s);
   }
@@ -96,7 +97,7 @@
       let own;
       [ok, f, own] = await Promise.all([
         db.rpc('learn_can_open', { p_course:C.access }),
-        db.storage.from('course-content').download(C.access + '/content.json').catch(e => ({ error:e })),
+        (window.AmrCourseFiles ? window.AmrCourseFiles(db) : db.storage.from('course-content')).download(C.access + '/content.json').catch(e => ({ error:e })),
         db.rpc('is_tracker_admin'),
         pull()
       ]);
