@@ -15,8 +15,8 @@
   const V = window.PortalViews = window.PortalViews || {};
   const db = () => T().db;
   const toast = t => { if (T().toast) T().toast(t); };
-  const COURSES = { acq:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy', dsp:'Real Estate Dispositions', hts:'High-Ticket Sales', own:'Wholesaling Your Own Deals', cold:'The Cold Calling Playbook' };
-  const KEY = { acq:'course', mkt:'mkt', psy:'psy', dsp:'dsp', hts:'hts', own:'own', cold:'cold' };
+  const COURSES = { acq:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy', dsp:'Real Estate Dispositions', hts:'High-Ticket Sales', own:'Wholesaling Your Own Deals', cold:'The Cold Calling Playbook', lead:'The Lead Management Playbook' };
+  const KEY = { acq:'course', mkt:'mkt', psy:'psy', dsp:'dsp', hts:'hts', own:'own', cold:'cold', lead:'lead' };
   const cairoToday = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); } catch(e) { return new Date().toISOString().slice(0, 10); } };
   const fmt = s => { if (!s) return '–'; try { return new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric', timeZone:'UTC' }); } catch(e) { return s; } };
   const addDays = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -173,7 +173,7 @@
     if (t.dataset.coaddrow) { const box = C.body.querySelector('.r66-due-rows'); box.insertAdjacentHTML('beforeend', dueRow('', '', box.children.length)); return; }
     if (t.dataset.cospread) {
       const c = C.list.find(x => x.id === C.sel), start = (c && c.starts_on) || cairoToday(), rows = [...C.body.querySelectorAll('.r66-due-row')];
-      const firstMod = c && c.course === 'psy' ? 0 : 1, total = { acq:15, mkt:16, psy:30, dsp:10, hts:10, own:15, cold:8 }[c.course] || 10, box = C.body.querySelector('.r66-due-rows');
+      const firstMod = c && c.course === 'psy' ? 0 : 1, total = { acq:15, mkt:16, psy:30, dsp:10, hts:10, own:15, cold:8, lead:6 }[c.course] || 10, box = C.body.querySelector('.r66-due-rows');
       box.innerHTML = Array.from({ length:total }, (_, i) => dueRow(firstMod + i, addDays(start, 7 * (i + 1)), i)).join('');
       return toast('Filled one module a week from ' + fmt(start) + '. Check, then save.');
     }
