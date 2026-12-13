@@ -20,7 +20,8 @@
     psy:{ name:'Psychology and Therapy', sub:'Foundations, therapy models, crisis skills, ethics and coaching practice.', href:'/app/psychology/', key:'psy' },
     dsp:{ name:'Dispositions Playbook', sub:'From the signed contract to a funded closing.', href:'/app/dispo/', key:'dsp' },
     own:{ name:'Wholesaling Your Own Deals', sub:'Run your own wholesaling company from Egypt, from setup to a funded closing.', href:'/app/own/', key:'own' },
-    cold:{ name:'The Cold Calling Playbook', sub:'Call motivated sellers the right way, from the opener to a clean handoff.', href:'/app/cold/', key:'cold' }
+    cold:{ name:'The Cold Calling Playbook', sub:'Call motivated sellers the right way, from the opener to a clean handoff.', href:'/app/cold/', key:'cold' },
+    lead:{ name:'The Lead Management Playbook', sub:'Work every lead from the first call to a booked offer and a clean pipeline.', href:'/app/lead/', key:'lead' }
   };
 
   // ---------- course content, kept on this device until it changes ----------
@@ -70,7 +71,7 @@
     return r.data === true;
   }
   async function progress(course){
-    const r = await safe(db().from('learn_progress').select('data').eq('user_id', uid()).eq('course', course === 'mkt' ? 'mkt2' : course === 'dsp' ? 'dsp1' : course === 'own' ? 'own1' : course === 'cold' ? 'cold1' : course).maybeSingle());
+    const r = await safe(db().from('learn_progress').select('data').eq('user_id', uid()).eq('course', course === 'mkt' ? 'mkt2' : course === 'dsp' ? 'dsp1' : course === 'own' ? 'own1' : course === 'cold' ? 'cold1' : course === 'lead' ? 'lead1' : course).maybeSingle());
     return (r.data && r.data.data) || {};
   }
 
@@ -119,6 +120,12 @@
         groups = C.stages || null;
         mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
           return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/cold/#/' + m.id }; });
+      } else if (id === 'lead') {
+        await loadScript('/app/lead/course.js?v=1');
+        const C = window.LEAD_COURSE || {}, p = (await progress('lead')).m || {};
+        groups = C.stages || null;
+        mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
+          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/lead/#/' + m.id }; });
       } else {
         const [k, pr] = await Promise.all([content('psy'), progress('psy')]);
         const kv = pr.kv || {};
