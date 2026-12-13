@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Round ES1 (Dec 13 2026): the signing page for contracts Amr sends from the portal's E-sign page (/app/#esign).
+     The link carries the signer's own token after #t= (the part after # never reaches a server log). Everything goes
+     through the "esign" edge function, which records the signer's IP and browser. No account, no cookies.
+     CONSENT WORDING BELOW: DRAFT, NOT YET REVIEWED BY AMR'S ATTORNEY (version es1-2026-12-13, saved with each signature). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://vepqjjophogryvbkfgcu.supabase.co">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Review and sign</title>
+<script src="/tracker/config.js?v=4"></script>
+<script src="/error-report.js?v=1"></script>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sign.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <p class="top" id="gFrom" aria-live="polite">&nbsp;</p>
+
+  <div class="note" id="gNote" hidden tabindex="-1">
+    <h1 id="gNoteH"></h1>
+    <p class="lede" id="gNoteP"></p>
+    <p id="gNoteAct"></p>
+  </div>
+
+  <div id="gLoading" class="note"><p class="lede">Opening the document…</p></div>
+
+  <div id="gOpen" hidden>
+    <p class="eyebrow">Please review and sign</p>
+    <h1 id="gTitle"></h1>
+    <p class="lede" id="gLede"></p>
+    <p class="msgbox" id="gMsg" hidden></p>
+    <ol class="who" id="gWho" aria-label="Who signs"></ol>
+
+    <section class="doc" aria-label="The document">
+      <div class="doc-bar"><span id="gPages"></span><button type="button" class="link" id="gSave">Save a copy of this document</button></div>
+      <div id="gDoc"></div>
+    </section>
+
+    <form id="gForm" class="sign" novalidate>
+      <h2>Your signature</h2>
+      <label>Your full name<input type="text" id="gName" autocomplete="name" maxlength="120" required></label>
+
+      <div class="tabs" role="tablist" aria-label="How to sign">
+        <button type="button" role="tab" id="tType" aria-selected="true" aria-controls="pType">Type it</button>
+        <button type="button" role="tab" id="tDraw" aria-selected="false" aria-controls="pDraw">Draw it</button>
+      </div>
+      <div id="pType" role="tabpanel" aria-labelledby="tType">
+        <canvas id="cType" width="900" height="200" aria-label="Your typed signature"></canvas>
+      </div>
+      <div id="pDraw" role="tabpanel" aria-labelledby="tDraw" hidden>
+        <canvas id="cDraw" width="900" height="260" aria-label="Draw your signature here with your finger or mouse"></canvas>
+        <p class="hint"><span>Sign with your finger or mouse.</span> <button type="button" class="link" id="gClear">Clear</button></p>
+      </div>
+
+      <div class="consent">
+        <p><b>Signing electronically</b></p>
+        <ul>
+          <li>You agree to receive and sign this document electronically, and that your electronic signature counts the same as signing on paper.</li>
+          <li>You can ask for a paper copy, or choose to sign on paper instead, by contacting the sender before you sign. There is no fee for this.</li>
+          <li>To read and keep this document you need a device that can open PDF files. You can save a copy at any time with the link above.</li>
+          <li>When you sign, the date, time, your IP address and your browser are recorded with your signature.</li>
+        </ul>
+        <label class="check"><input type="checkbox" id="gAgree"><span>I have read the document and I agree to sign it electronically.</span></label>
+      </div>
+
+      <p><button class="btn" type="submit" id="gGo">Sign the document</button></p>
+      <p class="msg err" id="gErr" role="alert" hidden></p>
+      <p class="decline"><button type="button" class="link" id="gNo">I don't want to sign this</button></p>
+      <div id="gDecline" hidden>
+        <label>Tell the sender why <small>(optional)</small><textarea id="gWhy" maxlength="500"></textarea></label>
+        <p><button type="button" class="btn ghost" id="gNoGo">Decline to sign</button> <button type="button" class="link" id="gNoBack">Go back</button></p>
+      </div>
+    </form>
+  </div>
+
+  <p class="foot">This page is private to you. Please don't forward the link.</p>
+</div>
+<script src="/app/vendor/pdfjs/pdf.min.js?v=1"></script>
+<script src="sign.js?v=1"></script>
+</body>
+</html>
