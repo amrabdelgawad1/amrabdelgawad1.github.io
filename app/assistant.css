@@ -341,3 +341,27 @@ body.as-full .p-crumbs{display:none}
 .as-stage.is-drop .as-comp{border-color:var(--acc);box-shadow:0 0 0 3px var(--on)}
 .as-stage:not([data-view=talk]) :is(.as-att,.as-xwrap){display:none!important}
 @media (max-width:900px){.as-xmenu{width:min(250px,80vw)}.as-fchip > span{max-width:140px}}
+
+/* Round A21: pinned chats, portal action cards, reminders */
+.as-pini{display:inline-flex;vertical-align:-2px;margin-right:5px;color:var(--acc)}
+.as-pini svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.as-act{border-color:var(--acc)}
+.as-act .as-sch em{margin-left:auto;font-style:normal;letter-spacing:.04em;text-transform:none;color:var(--mut)}
+.as-actrows{display:grid;gap:6px}
+.as-actrows .as-row span:last-child{color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.as-actrows select{min-width:0;flex:1;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:var(--rs);padding:6px 9px;font-size:13.5px}
+.as-act.is-done{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-color:var(--ok)}
+.as-act.is-done svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--ok);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.as-act.is-off{display:block;border-color:var(--line2);color:var(--mut)}
+.as-act.is-bad{border-color:var(--line2)}
+.as-rems{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;color:var(--ink2)}
+.as-rems li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}
+.as-rems li span{color:var(--ink);overflow-wrap:anywhere}
+.as-rems li small{grid-column:1;font:500 11.5px/1.3 var(--mono);color:var(--mut)}
+.as-rems li button{grid-column:2;grid-row:1 / span 2;align-self:center}
+.as-rems li.is-due small{color:var(--acc)}
+.as-rems li.as-none{display:block;color:var(--mut)}
+/* the row's buttons take no room until the row is hovered, open or focused, so titles show in full */
+.as-clist .as-del{display:none}
+.as-clist li:hover .as-del,.as-clist li.is-on .as-del,.as-clist li:focus-within .as-del,.as-clist .as-del[data-sure="1"]{display:block;opacity:1}
+.as-open{min-width:0}
