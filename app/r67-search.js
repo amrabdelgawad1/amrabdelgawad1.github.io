@@ -182,5 +182,5 @@
     await scan();
   }
 
-  window.R67 = { search, openFile, panel, indexFile, extOf };
+  window.R67 = { search, openFile, panel, indexFile, extOf, pdfText, docxText, tidy };   // pdfText, docxText and tidy also read files for Atlas (Round A21)
 })();
