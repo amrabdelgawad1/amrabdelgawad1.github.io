@@ -12,6 +12,9 @@
 //   comes back as a card with Save or Skip; nothing is kept without his Save. Asks he repeats get an offer to make an
 //   intent. Saving and editing go through the Worker (POST /memory, /intent) so each gets its meaning vector.
 //   Tables: assistant_memories, assistant_intents, assistant_asks, assistant_messages.meta (migration assistant_a2_memory_intents).
+// Round A20 (Dec 13 2026): Settings view. Answer length, language, memory cards and match strength go to the Worker
+//   with every question; start private, units warning and look apply here. One owner-only row in assistant_settings,
+//   with a copy in this browser so the page still follows them if the database can't be reached.
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -36,10 +39,24 @@
     look:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z"/></svg>',
     mem:'<svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h0V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h0V4z"/></svg>',
     bolt:'<svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>',
+    gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   };
   const SEND = '<svg class="s1" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg class="s2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 
   const SUGS = ['Write a short Slack update for the team', 'Draft a follow-up email to a land seller', 'Give me 5 cold call openers for land sellers', 'Explain this simply in Arabic'];
+  const SET_KEY = 'as-settings';
+  const SET_DEF = { answer_length:'normal', lang:'auto', memory_cards:true, memory_match:'normal', start_private:false, units_warn:8000, look:'holo' };
+  const SET_OPTS = {
+    answer_length:[['short', 'Short'], ['normal', 'Normal'], ['detailed', 'Detailed']],
+    lang:[['auto', 'Follow what I write'], ['en', 'English'], ['ar', 'Arabic']],
+    memory_cards:[[true, 'On'], [false, 'Off']],
+    memory_match:[['loose', 'Loose'], ['normal', 'Normal'], ['strict', 'Strict']],
+    start_private:[[false, 'Off'], [true, 'On']],
+    units_warn:[[5000, '5,000'], [7000, '7,000'], [8000, '8,000'], [9000, '9,000']],
+    look:[['holo', 'Holo Glass'], ['stealth', 'Stealth Jarvis']],
+  };
+  const cleanSet = o => { const r = { ...SET_DEF }; for (const k in SET_DEF) if (o && SET_OPTS[k].some(x => x[0] === o[k])) r[k] = o[k]; return r; };
+  const localSet = () => { try { return cleanSet(JSON.parse(localStorage.getItem(SET_KEY) || 'null') || { look:getLook() }); } catch (_) { return cleanSet({ look:getLook() }); } };
   const SOON = ['Your portal data', 'Web search', 'Sales and marketing skills', 'Chat folders and the agent team', 'Atlas voice'];
   const KINDS = [['rule', 'Rules', 'Rule'], ['fact', 'Facts', 'Fact'], ['preference', 'Preferences', 'Preference'], ['person', 'People', 'Person']];
   const kindSel = (id, v) => '<select class="as-sel"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + esc(tr('Kind')) + '">' + KINDS.map(k => '<option value="' + k[0] + '"' + (k[0] === v ? ' selected' : '') + '>' + esc(tr(k[2])) + '</option>').join('') + '</select>';
@@ -90,7 +107,7 @@
         '<span class="as-logo" aria-hidden="true" translate="no">A</span>' +
         ni('talk', 'talk', 'Talk', ' aria-pressed="true"') + ni('chats', 'chats', 'Chats', ' aria-expanded="false"') +
         ni('mem', 'mem', 'Memory', ' aria-pressed="false"') + ni('intents', 'bolt', 'Intents', ' aria-pressed="false"') +
-        ni('new', 'plus', 'New', '', 'as-low') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look') +
+        ni('new', 'plus', 'New', '', 'as-low') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look', '', 'as-low') + ni('set', 'gear', 'Settings', ' aria-pressed="false"') +
       '</nav>' +
       '<button type="button" class="as-scrim" data-act="chats" aria-label="Close chats" tabindex="-1"></button>' +
       '<aside class="as-chats" aria-label="Chats"><div class="as-chats-h"><h3>Chats</h3><button type="button" class="as-btn" data-act="new">' + ICON.plus.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + esc(tr('New chat')) + '</button></div>' +
@@ -107,6 +124,7 @@
           '<div class="as-tele r">Cairo<b id="asTeleTime" translate="no"></b></div>' +
           '<div class="as-tele bl">Free units left<b id="asTeleUnits" translate="no"></b></div></div>' +
         '<div class="as-msgs" id="asMsgs" aria-live="polite"></div>' +
+        '<p class="as-warnl" id="asWarn" hidden><span></span><button type="button" data-act="nowarn">OK</button></p>' +
         '<p class="as-priv" id="asPrivNote" hidden>Private chat: nothing here is saved. It’s gone when you leave this page.</p>' +
         '<div class="as-sugs" id="asSugs">' + SUGS.map(s => '<button type="button" data-s="' + esc(s) + '">' + esc(tr(s)) + '</button>').join('') + '</div>' +
         '<form class="as-comp" id="asForm" autocomplete="off"><label class="sr-only" for="asAsk">Ask the assistant</label>' +
@@ -135,7 +153,7 @@
     // Static labels above go through the page's Arabic pass; tr() covers the parts drawn later.
     const q = s => el.querySelector(s);
     const stage = q('.as-stage'), msgsEl = q('#asMsgs'), ask = q('#asAsk'), send = q('#asSend'), chatsEl = q('#asChats');
-    const S = { chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'', view:'talk', mem:null, intents:null, editMem:null, editInt:null, intForm:null, forget:null };
+    const S = { set:localSet(), setDb:false, chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'', view:'talk', mem:null, intents:null, editMem:null, editInt:null, intForm:null, forget:null };
     const panel = q('#asPanel');
 
     // ---------- fill the page under the top bar ----------
@@ -166,7 +184,12 @@
       const used = Math.round(S.units), left = Math.max(0, LIMIT - used);
       q('#asUnits').textContent = num(used) + ' / ' + num(LIMIT);
       q('#asUnitsBar').style.width = Math.min(100, S.units / LIMIT * 100) + '%';
-      q('#asMeter').classList.toggle('is-warn', S.units >= LIMIT * 0.8);
+      const warn = S.units >= S.set.units_warn;
+      q('#asMeter').classList.toggle('is-warn', warn); q('#asUnitsPill').classList.toggle('is-warn', warn);
+      const wl = q('#asWarn'), dayKey = 'as-warned-' + new Date().toISOString().slice(0, 10);
+      let seen = false; try { seen = localStorage.getItem(dayKey) === String(S.set.units_warn); } catch (_) {}
+      wl.hidden = !warn || seen || S.units >= LIMIT - 150;
+      if (!wl.hidden) wl.querySelector('span').textContent = tr('You’ve used {} of today’s 10,000 free units.').replace('{}', num(used));
       q('#asUnitsPill').textContent = num(left) + ' ' + tr('free units left');
       q('#asTeleUnits').textContent = num(left) + ' / ' + num(LIMIT);
     };
@@ -183,7 +206,7 @@
       else h.innerHTML = S.priv ? esc(tr('Private chat')) : greetHtml();
     };
     const setBusy = b => { S.busy = b; send.classList.toggle('is-stop', b); send.setAttribute('aria-label', tr(b ? 'Stop' : 'Send')); };
-    const setLook = look => { stage.dataset.look = look; try { localStorage.setItem(LOOK_KEY, look); } catch (_) {} };
+    const setLook = (look, save) => { stage.dataset.look = look; try { localStorage.setItem(LOOK_KEY, look); } catch (_) {} if (save) saveSet({ look }); };
     const showChats = on => { stage.classList.toggle('show-chats', on); q('.as-ni[data-act=chats]').setAttribute('aria-expanded', on ? 'true' : 'false'); };
 
     // ---------- drawing ----------
@@ -273,6 +296,7 @@
     }
     function newChat(){
       if (S.busy) return;
+      if (S.set.start_private && !S.priv) { S.priv = true; privUi(); }
       S.chatId = null; S.msgs = []; S.title = ''; drawChats(); drawMsgs(); showChats(false); ask.focus();
     }
     function privUi(){
@@ -323,7 +347,7 @@
         const tk = await token();
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
         S.ctl = new AbortController();
-        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv }) });
+        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match } }) });
         saving = saveUser(text);   // saving runs alongside the answer, so it never slows the first word
         const res = await req;
         if (!res.ok || !res.body) {
@@ -406,14 +430,14 @@
     function setView(v){
       if (S.busy && v !== 'talk') return;
       S.view = v; stage.dataset.view = v;
-      ['talk', 'mem', 'intents'].forEach(a => { const b = q('.as-ni[data-act=' + a + ']'); if (b) b.setAttribute('aria-pressed', a === v ? 'true' : 'false'); });
+      ['talk', 'mem', 'intents', 'set'].forEach(a => { const b = q('.as-ni[data-act=' + a + ']'); if (b) b.setAttribute('aria-pressed', a === v ? 'true' : 'false'); });
       showChats(false);
       if (v === 'talk') { panel.innerHTML = ''; setTitle(); ask.focus(); return; }
-      q('#asTitle').textContent = tr(v === 'mem' ? 'Memory' : 'Intents');
+      q('#asTitle').textContent = tr(v === 'mem' ? 'Memory' : v === 'set' ? 'Settings' : 'Intents');
       drawPanel();
     }
     function drawPanel(){
-      if (S.view === 'mem') drawMem(); else if (S.view === 'intents') drawIntents();
+      if (S.view === 'mem') drawMem(); else if (S.view === 'intents') drawIntents(); else if (S.view === 'set') drawSet();
     }
     const loadingHtml = () => S.loadErr ? '<p class="as-none">' + esc(tr('Couldn’t load your memory. Try again in a minute.')) + '</p>' : '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
     function toastHtml(){
@@ -465,6 +489,45 @@
         '<button type="button" data-itog="' + x.id + '">' + esc(tr(x.enabled ? 'Turn off' : 'Turn on')) + '</button><button type="button" data-idel="' + x.id + '">' + esc(tr('Delete')) + '</button></div></li>').join('') + '</ul>'
         : (S.intForm ? '' : '<p class="as-none">' + esc(tr('No intents yet. Make one for something you ask often, like your daily Slack update.')) + '</p>')) + toastHtml();
     }
+    // ---------- settings ----------
+    async function loadSet(){
+      const r = await safe(db().from('assistant_settings').select('answer_length,lang,memory_cards,memory_match,start_private,units_warn,look').limit(1));
+      if (!ok() || r.error) return;
+      S.setDb = true;
+      if (r.data && r.data[0]) { S.set = cleanSet(r.data[0]); keepLocal(); applySet(); }
+    }
+    const keepLocal = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S.set)); } catch (_) {} };
+    function applySet(){
+      if (stage.dataset.look !== S.set.look) setLook(S.set.look);
+      showUnits(S.units);
+      if (S.view === 'set') drawSet();
+    }
+    async function saveSet(patch){
+      S.set = cleanSet({ ...S.set, ...patch }); keepLocal(); applySet();
+      S.setNote = 'saving'; if (S.view === 'set') drawSetNote();
+      const r = await safe(db().from('assistant_settings').upsert({ id:true, ...S.set }));
+      if (!ok()) return;
+      S.setDb = !r.error; S.setNote = r.error ? 'local' : 'saved';
+      if (S.view === 'set') drawSetNote();
+    }
+    function drawSetNote(){
+      const n = q('#asSetNote'); if (!n) return;
+      n.textContent = S.setNote === 'saving' ? tr('Saving…') : S.setNote === 'saved' ? tr('Saved. It applies on all your devices.') : S.setNote === 'local' ? tr('Saved in this browser only for now. Your other devices will get it once the settings table is live.') : '';
+    }
+    function setRow(key, label, help){
+      return '<div class="as-srow"><div class="as-sl"><b>' + esc(tr(label)) + '</b>' + (help ? '<small>' + esc(tr(help)) + '</small>' : '') + '</div>' +
+        '<div class="as-seg" role="group" aria-label="' + esc(tr(label)) + '">' + SET_OPTS[key].map(o => '<button type="button" data-set="' + key + '" data-v="' + esc(String(o[0])) + '" aria-pressed="' + (S.set[key] === o[0] ? 'true' : 'false') + '">' + esc(tr(o[1])) + '</button>').join('') + '</div></div>';
+    }
+    function drawSet(){
+      panel.innerHTML = '<div class="as-ph"><p>' + esc(tr('How Atlas answers and behaves. Changes save as you tap.')) + '</p><p class="as-snote" id="asSetNote" role="status"></p></div>' +
+        '<section class="as-sgrp"><h3>' + esc(tr('Answers')) + '</h3>' + setRow('answer_length', 'Answer length') + setRow('lang', 'Language', 'Which language Atlas answers in.') + '</section>' +
+        '<section class="as-sgrp"><h3>' + esc(tr('Memory')) + '</h3>' + setRow('memory_cards', 'Save or Skip cards', 'Offer to save when you say “Remember that…”.') +
+          setRow('memory_match', 'Memory match', 'Loose uses more memories; Strict uses only close matches.') + '</section>' +
+        '<section class="as-sgrp"><h3>' + esc(tr('Chats')) + '</h3>' + setRow('start_private', 'Start new chats as private', 'Private chats are never saved.') + '</section>' +
+        '<section class="as-sgrp"><h3>' + esc(tr('Free units')) + '</h3>' + setRow('units_warn', 'Warn me at', 'Out of 10,000 free units a day.') + '</section>' +
+        '<section class="as-sgrp"><h3>' + esc(tr('Look')) + '</h3>' + setRow('look', 'Look') + '</section>';
+      drawSetNote();
+    }
     // Forget and Delete wait 6 seconds so Undo can bring the item back
     function finishForget(){
       const f = S.forget; if (!f) return;
@@ -511,6 +574,12 @@
     panel.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b) return;
       const d = b.dataset;
+      if (d.set) {
+        const opt = SET_OPTS[d.set].find(o => String(o[0]) === d.v); if (!opt) return;
+        saveSet({ [d.set]:opt[0] }); drawSet();
+        if (d.set === 'start_private' && opt[0] && !S.msgs.length && !S.priv) { S.priv = true; privUi(); }
+        return;
+      }
       if (d.undo) { const f = S.forget; if (f) { clearTimeout(f.timer); S.forget = null; drawPanel(); } }
       else if (d.medit) { S.editMem = d.medit; drawMem(); const t = panel.querySelector('.is-edit textarea'); if (t) t.focus(); }
       else if (d.mcancel) { S.editMem = null; drawMem(); }
@@ -559,7 +628,9 @@
       else if (act === 'talk') setView('talk');
       else if (act === 'mem') setView(S.view === 'mem' ? 'talk' : 'mem');
       else if (act === 'intents') setView(S.view === 'intents' ? 'talk' : 'intents');
-      else if (act === 'look') setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo');
+      else if (act === 'set') setView(S.view === 'set' ? 'talk' : 'set');
+      else if (act === 'nowarn') { try { localStorage.setItem('as-warned-' + new Date().toISOString().slice(0, 10), String(S.set.units_warn)); } catch (_) {} q('#asWarn').hidden = true; }
+      else if (act === 'look') setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo', true);
       else if (act === 'priv') {
         if (S.busy) return;
         S.priv = !S.priv; privUi(); if (S.view !== 'talk') setView('talk');
@@ -607,8 +678,9 @@
     window.addEventListener('hashchange', onHash);
     const clockTick = setInterval(() => { if (!ok()) { clearInterval(clockTick); return; } clocks(); }, 30000);
 
+    if (S.set.start_private) { S.priv = true; privUi(); }
     showUnits(0); clocks(); drawMsgs(); drawChats();
-    await Promise.all([loadChats(), loadUnits(), loadMemory()]);
+    await Promise.all([loadChats(), loadUnits(), loadMemory(), loadSet()]);
     if (ok() && window.matchMedia('(min-width:901px)').matches) ask.focus();
   } };
 })();
