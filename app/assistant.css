@@ -361,3 +361,7 @@ body.as-full .p-crumbs{display:none}
 .as-rems li button{grid-column:2;grid-row:1 / span 2;align-self:center}
 .as-rems li.is-due small{color:var(--acc)}
 .as-rems li.as-none{display:block;color:var(--mut)}
+/* the row's buttons take no room until the row is hovered, open or focused, so titles show in full */
+.as-clist .as-del{display:none}
+.as-clist li:hover .as-del,.as-clist li.is-on .as-del,.as-clist li:focus-within .as-del,.as-clist .as-del[data-sure="1"]{display:block;opacity:1}
+.as-open{min-width:0}
