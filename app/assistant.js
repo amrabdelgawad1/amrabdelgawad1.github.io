@@ -15,12 +15,18 @@
 // Round A20 (Dec 13 2026): Settings view. Answer length, language, memory cards and match strength go to the Worker
 //   with every question; start private, units warning and look apply here. One owner-only row in assistant_settings,
 //   with a copy in this browser so the page still follows them if the database can't be reached.
+// Round A21 (Dec 13 2026): search all chats, rename, pin, files and photos, export to Word or Google Docs, reminders
+//   and portal actions. Atlas can propose one change (a task, a reminder, a block on the day plan or a client note) as an
+//   atlas-action code block; the page checks it, shows it as a card, and only Amr's Confirm writes it, as him, under the
+//   portal's own owner-only rules. Each Confirm or Dismiss is logged in assistant_actions. Reminders ring the portal bell
+//   from assistant_reminders (cron assistant-reminders, every 5 minutes).
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
   const { T, esc, safe, isOwner, fmtDay, fmtTime, num } = PX;
   const V = window.PortalViews = window.PortalViews || {};
   const db = () => T().db;
+  const uid = () => (T().user || {}).id;
   const API = 'https://amr-assistant.amrabdelgawad423.workers.dev';
   const LIMIT = 10000, TZ = 'Africa/Cairo', LOOK_KEY = 'as-look';
   const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
@@ -43,6 +49,9 @@
   };
   ICON.clip = '<svg viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7.1"/></svg>';
   ICON.out = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 9l5-5 5 5M5 15v4h14v-4"/></svg>';
+  ICON.pin = '<svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>';
+  ICON.check = '<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>';
+  ICON.bell = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
   const SEND = '<svg class="s1" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg class="s2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 
   const SUGS = ['Write a short Slack update for the team', 'Draft a follow-up email to a land seller', 'Give me 5 cold call openers for land sellers', 'Explain this simply in Arabic'];
@@ -158,6 +167,7 @@
         '<div class="as-card"><div class="as-ch">Time</div>' +
           '<div class="as-row"><span class="t">Cairo</span><span id="asCairo" translate="no"></span></div>' +
           '<div class="as-row"><span class="t">New York</span><span id="asNy" translate="no"></span></div></div>' +
+        '<div class="as-card" id="asRemCard"><div class="as-ch">Reminders</div><ul class="as-rems" id="asRems"><li class="as-none">–</li></ul></div>' +
         '<div class="as-card"><div class="as-ch">Coming next</div><ul class="as-soon">' + SOON.map(s => '<li>' + esc(tr(s)) + '</li>').join('') + '</ul></div>' +
       '</aside></section>';
     // Static labels above go through the page's Arabic pass; tr() covers the parts drawn later.
@@ -225,7 +235,8 @@
       chatsEl.innerHTML = S.chats.map(c => c.id === S.renaming
         ? '<li class="is-ren"><form class="as-renf" data-renf="' + c.id + '"><label class="sr-only" for="asRen">' + esc(tr('Chat name')) + '</label><input id="asRen" maxlength="80" value="' + esc(c.title) + '">' +
           '<button type="submit" class="as-btn">' + esc(tr('Save')) + '</button><button type="button" class="as-link" data-rencancel="1">' + esc(tr('Cancel')) + '</button></form></li>'
-        : '<li' + (c.id === S.chatId ? ' class="is-on"' : '') + '><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
+        : '<li class="' + (c.id === S.chatId ? 'is-on' : '') + (c.pinned ? ' is-pin' : '') + '"><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + (c.pinned ? '<i class="as-pini" aria-label="' + esc(tr('Pinned')) + '">' + ICON.pin + '</i>' : '') + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
+        (S.pins ? '<button type="button" class="as-del as-ren" data-pin="' + c.id + '" aria-pressed="' + (c.pinned ? 'true' : 'false') + '" aria-label="' + esc(tr(c.pinned ? 'Unpin this chat' : 'Pin this chat to the top')) + '">' + esc(tr(c.pinned ? 'Unpin' : 'Pin')) + '</button>' : '') +
         '<button type="button" class="as-del as-ren" data-ren="' + c.id + '" aria-label="' + esc(tr('Rename this chat')) + '">' + esc(tr('Rename')) + '</button>' +
         '<button type="button" class="as-del" data-del="' + c.id + '" aria-label="' + esc(tr('Delete this chat')) + '">' + esc(tr('Delete')) + '</button></li>').join('');
     }
@@ -234,7 +245,7 @@
         (m.files && m.files.length ? '<div class="as-mfiles">' + m.files.map(f => '<span class="as-fchip is-' + (f.kind === 'image' ? 'img' : 'doc') + '" translate="no">' + esc(f.name) + '</span>').join('') + '</div>' : '') +
         '<div class="as-bub" translate="no">' + esc(m.content) + '</div></div>';
       if (m.role === 'error') return '<div class="as-m as-ai as-err"><span class="as-who">Atlas</span><div class="as-bub">' + esc(m.content) + '</div></div>';
-      const body = m.live && !m.content ? '<span class="as-dots" aria-label="' + esc(tr('Thinking…')) + '"><i></i><i></i><i></i></span>' : md(m.content) + (m.live ? '<span class="as-cur"></span>' : '');
+      const body = m.live && !m.content ? '<span class="as-dots" aria-label="' + esc(tr('Thinking…')) + '"><i></i><i></i><i></i></span>' : md(splitAct(m.content).text) + (m.live ? '<span class="as-cur"></span>' : '');
       const bits = [];
       if (m.model) bits.push('<span translate="no">' + esc(modelName(m.model)) + '</span>');
       if (m.first) bits.push('<span>' + esc(secs(m.first)) + ' ' + esc(tr('to first word')) + '</span>');
@@ -243,7 +254,7 @@
       if (m.used && m.used.length) bits.push('<button type="button" class="as-used" data-used="' + i + '" aria-expanded="' + (m.showUsed ? 'true' : 'false') + '">' + esc(m.used.length === 1 ? tr('Used 1 memory') : tr('Used {} memories').replace('{}', m.used.length)) + '</button>');
       const meta = m.live || !m.content ? '' : '<div class="as-meta">' + bits.join('') + '<button type="button" data-copy="' + i + '">' + esc(tr('Copy')) + '</button></div>';
       const usedList = m.showUsed && m.used && m.used.length ? '<ul class="as-usedl">' + m.used.map(u => '<li translate="no">' + esc(u.text) + '</li>').join('') + '</ul>' : '';
-      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' + intentHtml(m) + '<div class="as-bub" translate="no">' + body + '</div>' + meta + usedList + suggestHtml(m, i) + repeatHtml(m, i) + '</div>';
+      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' + intentHtml(m) + '<div class="as-bub" translate="no">' + body + '</div>' + meta + usedList + actHtml(m, i) + suggestHtml(m, i) + repeatHtml(m, i) + '</div>';
     }
     // the routine Atlas is following, ticking each step as its heading streams in
     function intentHtml(m){
@@ -281,7 +292,7 @@
       const last = msgsEl.lastElementChild, bub = last && last.querySelector('.as-bub');
       if (!bub) { drawMsgs(); return; }
       const near = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 90;
-      bub.innerHTML = md(m.content) + '<span class="as-cur"></span>';
+      bub.innerHTML = md(splitAct(m.content).text) + '<span class="as-cur"></span>';
       if (m.intent) { const ic = last.querySelector('.as-icard'); if (ic) ic.outerHTML = intentHtml(m); }
       if (near) msgsEl.scrollTop = msgsEl.scrollHeight;
     }
@@ -429,13 +440,149 @@
     }
     const showX = on => { const m = q('#asXMenu'); m.hidden = !on; q('[data-act=export]').setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) { const p = m.querySelector('.as-xok'); if (p) p.remove(); } };
 
+
+    // ---------- Round A21: portal actions. Atlas only proposes; nothing is written until Amr presses Confirm ----------
+    const ACT_KINDS = { task:'Add a task', reminder:'Set a reminder', block:'Add to your day plan', client_note:'Add a client note' };
+    const FENCE = String.fromCharCode(96).repeat(3);   // three backticks, spelled out so the page's text checks read this file right
+    const ACT_START = new RegExp(FENCE + '\\s*atlas-action', 'i'), ACT_TAIL = new RegExp(FENCE + '\\s*([a-z-]+)$', 'i');
+    const BY_ATLAS = 'Added by Atlas.';   // saved with the row, in English like the rest of his portal data
+    const BLOCK_KINDS = ['work', 'study', 'gym', 'personal', 'calls', 'rest'];
+    const ACT_LINK = { task:'#tasks', reminder:'', block:'#dayplan', client_note:'#clients' };
+    // the answer's text without the action block (a half-written block is hidden while it streams in)
+    function splitAct(text){
+      const s = String(text || ''), k = s.search(ACT_START);
+      if (k < 0) { const tail = ACT_TAIL.exec(s); return { text:tail && 'atlas-action'.startsWith(tail[1].toLowerCase()) ? s.slice(0, tail.index).trimEnd() : s, raw:null }; }
+      const head = s.slice(k), nl = head.indexOf('\n'), rest = nl >= 0 ? head.slice(nl + 1) : '', end = rest.indexOf(FENCE);
+      return { text:s.slice(0, k).trimEnd(), raw:end >= 0 ? rest.slice(0, end) : null };
+    }
+    const isDay = v => /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+    const isHm = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+    const str = (v, max) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, max) : '';
+    // Cairo wall-clock time to the exact moment (Egypt moves its clocks in summer, so the offset is looked up)
+    function cairoAt(day, hm){
+      const [y, mo, d] = day.split('-').map(Number), [h, mi] = hm.split(':').map(Number);
+      const want = Date.UTC(y, mo - 1, d, h, mi);
+      let t = want - 2 * 3600000;
+      for (let k = 0; k < 2; k++) {
+        const p = {}; new Intl.DateTimeFormat('en-US', { timeZone:TZ, year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', hourCycle:'h23' }).formatToParts(new Date(t)).forEach(x => { p[x.type] = +x.value; });
+        t += want - Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute);
+      }
+      return new Date(t);
+    }
+    // checks what Atlas proposed; anything odd becomes a plain note instead of a card that could write it
+    function readAct(raw){
+      let o; try { o = JSON.parse(String(raw).trim()); } catch (_) { return { bad:tr('Atlas tried to suggest a change but it came out garbled. Ask again.') }; }
+      if (!o || typeof o !== 'object' || !ACT_KINDS[o.kind]) return { bad:tr('Atlas suggested a kind of change it can’t make.') };
+      const a = { kind:o.kind };
+      if (o.kind === 'task') {
+        a.title = str(o.title, 300); if (!a.title) return { bad:tr('The task had no title. Ask again with what to call it.') };
+        a.notes = str(o.notes, 2000) || null;
+        a.due = isDay(str(o.due, 10)) ? str(o.due, 10) : null;
+        a.priority = ['low', 'normal', 'high'].includes(o.priority) ? o.priority : 'normal';
+      } else if (o.kind === 'reminder') {
+        a.text = str(o.text, 300);
+        const at = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)/.exec(str(o.at, 25));
+        if (!a.text || !at || !isDay(at[1]) || !isHm(at[2])) return { bad:tr('The reminder needs what and when. Ask again with a day and time.') };
+        a.day = at[1]; a.hm = at[2]; a.when = cairoAt(a.day, a.hm).toISOString();
+        if (Date.parse(a.when) < Date.now() - 60000) return { bad:tr('That reminder time has already passed. Ask again with a later time.') };
+      } else if (o.kind === 'block') {
+        a.title = str(o.title, 160); a.day = str(o.day, 10); a.start = str(o.start, 5); a.end = str(o.end, 5);
+        if (!a.title || !isDay(a.day) || !isHm(a.start) || !isHm(a.end) || a.start === a.end) return { bad:tr('The day plan block needs a title, a day and start and end times. Ask again.') };
+        a.bkind = BLOCK_KINDS.includes(o.type) ? o.type : 'work';
+      } else {
+        a.client = str(o.client, 120); a.note = str(o.note, 3000);
+        if (!a.client || !a.note) return { bad:tr('The client note needs the client and the note. Ask again.') };
+      }
+      return a;
+    }
+    const longDay = day => new Intl.DateTimeFormat(lang() === 'ar' ? 'ar-EG' : 'en-US', { timeZone:'UTC', weekday:'long', month:'short', day:'numeric' }).format(new Date(day + 'T12:00:00Z'));
+    const hm12 = hm => { const [h, mi] = hm.split(':').map(Number); return (h % 12 || 12) + ':' + String(mi).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
+    const nyAt = iso => new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', hour:'numeric', minute:'2-digit' }).format(new Date(iso));
+    function actRows(a, x){
+      const row = (k, v) => v ? '<div class="as-row"><span class="t">' + esc(tr(k)) + '</span><span translate="no">' + esc(v) + '</span></div>' : '';
+      if (a.kind === 'task') return row('Task', a.title) + row('Due', a.due ? longDay(a.due) : tr('No date')) + row('Priority', tr(a.priority[0].toUpperCase() + a.priority.slice(1))) + row('Notes', a.notes);
+      if (a.kind === 'reminder') return row('Remind me', a.text) + row('When', longDay(a.day) + ' · ' + hm12(a.hm) + ' ' + tr('Cairo')) + row('New York', nyAt(a.when));
+      if (a.kind === 'block') return row('Block', a.title) + row('Day', longDay(a.day)) + row('Time', hm12(a.start) + ' to ' + hm12(a.end) + ' ' + tr('Cairo')) + row('Type', tr(a.bkind[0].toUpperCase() + a.bkind.slice(1)));
+      const m = x.matches;
+      const who = !m ? '<div class="as-row"><span class="t">' + esc(tr('Client')) + '</span><span>' + esc(tr('Finding…')) + '</span></div>'
+        : m.length === 1 ? row('Client', m[0].name)
+        : m.length ? '<div class="as-row"><label class="t" for="asActCo">' + esc(tr('Client')) + '</label><select id="asActCo" data-actco="1">' + m.map(c => '<option value="' + c.id + '"' + (+x.pick === c.id ? ' selected' : '') + ' translate="no">' + esc(c.name) + '</option>').join('') + '</select></div>'
+        : '<div class="as-row"><span class="t">' + esc(tr('Client')) + '</span><span>' + esc(tr('No client named “{}” in your portal.').replace('{}', a.client)) + '</span></div>';
+      return who + row('Note', a.note);
+    }
+    function actHtml(m, i){
+      if (m.live || !m.content) return '';
+      const raw = splitAct(m.content).raw; if (raw == null) return '';
+      if (!m.act) { const a = readAct(raw); m.act = a.bad ? { bad:a.bad } : { a, state:'ask' }; if (a.kind === 'client_note') findClient(m); }
+      const x = m.act;
+      if (x.bad) return '<div class="as-scard as-act is-bad"><p>' + esc(x.bad) + '</p></div>';
+      const a = x.a, title = tr(ACT_KINDS[a.kind]);
+      if (x.state === 'done') return '<div class="as-scard as-act is-done">' + ICON.check + '<span>' + esc(tr({ task:'Task added.', reminder:'Reminder set. The portal bell will ring at that time.', block:'Added to your day plan.', client_note:'Client note added.' }[a.kind])) + '</span>' +
+        (ACT_LINK[a.kind] ? ' <a class="as-link" href="' + ACT_LINK[a.kind] + '">' + esc(tr('Open')) + '</a>' : '') + '</div>';
+      if (x.state === 'dismissed') return '<div class="as-scard as-act is-off">' + esc(tr('Dismissed. Nothing was changed.')) + '</div>';
+      const can = a.kind !== 'client_note' || (x.matches && x.matches.length);
+      return '<div class="as-scard as-act" data-actbox="' + i + '"><div class="as-sch">' + (a.kind === 'reminder' ? ICON.bell : ICON.bolt) + '<span>' + esc(title) + '</span><em>' + esc(tr('Waits for your Confirm')) + '</em></div>' +
+        '<div class="as-actrows">' + actRows(a, x) + '</div>' +
+        '<div class="as-addrow"><button type="button" class="as-go" data-actok="' + i + '"' + (!can || x.state === 'running' ? ' disabled' : '') + '>' + esc(tr(x.state === 'running' ? 'Saving…' : 'Confirm')) + '</button>' +
+        '<button type="button" class="as-btn" data-actno="' + i + '"' + (x.state === 'running' ? ' disabled' : '') + '>' + esc(tr('Dismiss')) + '</button></div>' +
+        (x.err ? '<p class="as-ferr">' + esc(x.err) + '</p>' : '') + '</div>';
+    }
+    async function findClient(m){
+      const words = m.act.a.client.replace(/[\\%_]/g, c => String.fromCharCode(92) + c);
+      const r = await safe(db().from('companies').select('id,name').ilike('name', '%' + words + '%').order('name').limit(8));
+      if (!ok() || !m.act) return;
+      m.act.matches = r.error ? [] : (r.data || []);
+      if (m.act.matches.length) m.act.pick = m.act.matches[0].id;
+      redrawKeep();
+    }
+    const redrawKeep = () => { const top = msgsEl.scrollTop; drawMsgs(); msgsEl.scrollTop = top; };
+    async function logAct(m, status, result){
+      await safe(db().from('assistant_actions').insert({ message_id:m.id || null, kind:m.act.a.kind, payload:m.act.a, status, result:result || null }));
+    }
+    async function runAct(m){
+      const x = m.act, a = x.a; if (!x || x.state === 'running' || x.state === 'done') return;
+      x.state = 'running'; x.err = ''; redrawKeep();
+      let r;
+      if (a.kind === 'task') r = await safe(db().from('portal_tasks').insert({ title:a.title, notes:[a.notes, BY_ATLAS].filter(Boolean).join('\n\n'), due_on:a.due, priority:a.priority, status:'todo', assigned_to:uid(), created_by:uid() }).select('id').single());
+      else if (a.kind === 'reminder') r = await safe(db().from('assistant_reminders').insert({ text:a.text, due_at:a.when, chat_id:S.priv ? null : S.chatId }).select('id').single());
+      else if (a.kind === 'block') r = await safe(db().from('me_day_blocks').insert({ day:a.day, starts:a.start, ends:a.end, title:a.title, kind:a.bkind, note:BY_ATLAS }).select('id').single());
+      else {
+        const co = (x.matches || []).find(c => c.id === +x.pick); if (!co) { x.state = 'ask'; x.err = tr('Pick the client first.'); redrawKeep(); return; }
+        r = await safe(db().from('client_touches').insert({ company_id:co.id, channel:'other', note:a.note, at:new Date().toISOString() }).select('id').single());
+      }
+      if (!ok()) return;
+      if (r.error) { x.state = 'ask'; x.err = tr('Couldn’t save it. Nothing was changed. Try again in a minute.'); redrawKeep(); logAct(m, 'failed', { error:String(r.error.message || r.error).slice(0, 200) }); return; }
+      x.state = 'done'; redrawKeep();
+      logAct(m, 'done', { id:r.data && r.data.id });
+      if (a.kind === 'reminder') loadRems();
+    }
+
+    // ---------- Round A21: reminders (side panel; the portal bell rings for them) ----------
+    async function loadRems(){
+      const r = await safe(db().from('assistant_reminders').select('id,text,due_at').is('done_at', null).order('due_at').limit(6));
+      if (!ok()) return;
+      S.rems = r.error ? null : (r.data || []); drawRems();
+    }
+    function drawRems(){
+      const box = q('#asRems'); if (!box) return;
+      if (S.rems == null) { box.innerHTML = '<li class="as-none">' + esc(tr('Reminders show here.')) + '</li>'; return; }
+      if (!S.rems.length) { box.innerHTML = '<li class="as-none">' + esc(tr('No reminders. Ask Atlas to remind you of something.')) + '</li>'; return; }
+      const now = Date.now();
+      box.innerHTML = S.rems.map(x => '<li class="' + (Date.parse(x.due_at) <= now ? 'is-due' : '') + '"><span translate="no">' + esc(x.text) + '</span><small>' +
+        esc((sameCairoDay(x.due_at, new Date()) ? tr('Today') : new Intl.DateTimeFormat(lang() === 'ar' ? 'ar-EG' : 'en-US', { timeZone:TZ, weekday:'short', month:'short', day:'numeric' }).format(new Date(x.due_at))) + ' · ' + tm(x.due_at)) + '</small>' +
+        '<button type="button" class="as-link" data-remdone="' + x.id + '">' + esc(tr('Done')) + '</button></li>').join('');
+    }
+
     // ---------- loading ----------
     async function loadChats(){
-      const r = await safe(db().from('assistant_chats').select('id,title,updated_at').eq('private', false).order('updated_at', { ascending:false }).limit(60));
+      let r = await safe(db().from('assistant_chats').select('id,title,updated_at,pinned').eq('private', false).order('pinned', { ascending:false }).order('updated_at', { ascending:false }).limit(60));
+      S.pins = !r.error;
+      if (r.error) r = await safe(db().from('assistant_chats').select('id,title,updated_at').eq('private', false).order('updated_at', { ascending:false }).limit(60));
       if (!ok()) return;
       if (r.error) { chatsEl.innerHTML = '<li class="as-none">' + esc(tr('Couldn’t load your chats. Try again in a minute.')) + '</li>'; return; }
-      S.chats = r.data || []; drawChats();
+      S.chats = r.data || []; sortChats(); drawChats();
     }
+    const sortChats = () => S.chats.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.updated_at).localeCompare(String(a.updated_at)));
     async function loadUnits(){
       const r = await safe(db().rpc('assistant_usage_today'));
       if (!ok() || r.error || !r.data) return;
@@ -451,10 +598,18 @@
       S.chatId = id; S.priv = false; S.title = c.title; privUi(); drawChats(); showChats(false);
       S.msgs = []; drawMsgs(); stage.classList.add('has-msgs'); q('#asTitle').textContent = c.title;
       msgsEl.innerHTML = '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
-      const r = await safe(db().from('assistant_messages').select('role,content,model,ms,meta,created_at').eq('chat_id', id).order('created_at').limit(300));
+      const r = await safe(db().from('assistant_messages').select('id,role,content,model,ms,meta,created_at').eq('chat_id', id).order('created_at').limit(300));
       if (!ok() || S.chatId !== id) return;
       if (r.error) { S.msgs = [{ role:'error', content:tr('Couldn’t load this chat. Try again in a minute.') }]; drawMsgs(); return; }
-      S.msgs = (r.data || []).map(m => ({ role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent, files:m.meta && m.meta.files }));
+      S.msgs = (r.data || []).map(m => ({ id:m.id, role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent, files:m.meta && m.meta.files }));
+      // a proposal that was already confirmed or dismissed shows how it ended, not a fresh Confirm button
+      const asked = S.msgs.filter(m => m.role === 'assistant' && splitAct(m.content).raw != null).map(m => m.id);
+      if (asked.length) {
+        const ar = await safe(db().from('assistant_actions').select('message_id,status').in('message_id', asked.slice(-60)));
+        if (!ok() || S.chatId !== id) return;
+        const st = {}; (ar.data || []).forEach(x => { if (x.status !== 'failed') st[x.message_id] = x.status; });
+        S.msgs.forEach(m => { if (st[m.id]) { const a = readAct(splitAct(m.content).raw); if (!a.bad) m.act = { a, state:st[m.id] }; } });
+      }
       drawMsgs(); ask.focus();
     }
     function newChat(){
@@ -483,9 +638,10 @@
       const meta = {};
       if (m.used && m.used.length) meta.used = m.used;
       if (m.intent) meta.intent = { id:m.intent.id, name:m.intent.name, steps:m.intent.steps };
-      await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null, meta:Object.keys(meta).length ? meta : null }));
+      const r = await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null, meta:Object.keys(meta).length ? meta : null }).select('id').single());
+      if (r && r.data) m.id = r.data.id;
       const c = S.chats.find(x => x.id === chatId);
-      if (c) { c.updated_at = new Date().toISOString(); S.chats.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))); if (ok()) drawChats(); }
+      if (c) { c.updated_at = new Date().toISOString(); sortChats(); if (ok()) drawChats(); }
     }
 
     // ---------- asking ----------
@@ -518,7 +674,7 @@
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
         S.ctl = new AbortController();
         const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match },
-          files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url) }) });
+          files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url), actions:true }) });
         saving = saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word
         const res = await req;
         if (!res.ok || !res.body) {
@@ -564,7 +720,7 @@
           if (ans.used && ans.used.length && S.mem) { const ids = new Set(ans.used.map(u => u.id)); S.mem.forEach(x => { if (ids.has(x.id)) x.uses = (x.uses || 0) + 1; }); }
         }
         await saving;
-        if (S.msgs.includes(ans)) saveAnswer(ans, S.chatId);
+        if (S.msgs.includes(ans)) ans.saving = saveAnswer(ans, S.chatId);
       }
     }
     const stop = () => { if (S.ctl) S.ctl.abort(); };
@@ -830,10 +986,24 @@
       const sk = e.target.closest('[data-skip]'); if (sk) { const m = S.msgs[+sk.dataset.skip]; if (m && m.suggest) { m.suggest.state = 'skipped'; drawMsgs(); } return; }
       const nr = e.target.closest('[data-norep]'); if (nr) { const m = S.msgs[+nr.dataset.norep]; if (m && m.repeat) { m.repeat.state = 'off'; drawMsgs(); } return; }
       const mk = e.target.closest('[data-mkint]'); if (mk) { const m = S.msgs[+mk.dataset.mkint]; if (m && m.repeat) { m.repeat.state = 'off'; S.intForm = { says:m.repeat.says.slice(0, 300) }; setView('intents'); const t = q('#asIName'); if (t) t.focus(); } return; }
+      const ao = e.target.closest('[data-actok]'); if (ao) { const m = S.msgs[+ao.dataset.actok]; if (m && m.act && m.act.a) Promise.resolve(m.saving).then(() => runAct(m)); return; }
+      const an = e.target.closest('[data-actno]'); if (an) { const m = S.msgs[+an.dataset.actno]; if (m && m.act && m.act.a && m.act.state === 'ask') { m.act.state = 'dismissed'; redrawKeep(); Promise.resolve(m.saving).then(() => logAct(m, 'dismissed')); } return; }
       const b = e.target.closest('[data-copy]'); if (!b) return;
       const m = S.msgs[+b.dataset.copy]; if (!m) return;
       const done = () => { b.textContent = tr('Copied'); setTimeout(() => { if (b.isConnected) b.textContent = tr('Copy'); }, 1600); };
       if (navigator.clipboard) navigator.clipboard.writeText(m.content).then(done, () => {});
+    });
+    msgsEl.addEventListener('change', e => {
+      const sel = e.target.closest('[data-actco]'); if (!sel) return;
+      const box = sel.closest('[data-actbox]'), m = box && S.msgs[+box.dataset.actbox]; if (m && m.act) m.act.pick = +sel.value;
+    });
+    q('#asRems').addEventListener('click', async e => {
+      const b = e.target.closest('[data-remdone]'); if (!b) return;
+      b.disabled = true;
+      const r = await safe(db().from('assistant_reminders').update({ done_at:new Date().toISOString() }).eq('id', b.dataset.remdone));
+      if (!ok()) return;
+      if (r.error) { b.disabled = false; return; }
+      S.rems = (S.rems || []).filter(x => x.id !== b.dataset.remdone); drawRems();
     });
     q('#asFile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; ask.focus(); });
     q('#asAtt').addEventListener('click', e => {
@@ -867,6 +1037,14 @@
     chatsEl.addEventListener('keydown', e => { if (e.key === 'Escape' && S.renaming) { S.renaming = null; drawChats(); } });
     chatsEl.addEventListener('click', async e => {
       if (e.target.closest('[data-rencancel]')) { S.renaming = null; drawChats(); return; }
+      const pn = e.target.closest('[data-pin]'); if (pn) {
+        const c = S.chats.find(x => x.id === pn.dataset.pin); if (!c) return;
+        pn.disabled = true;
+        const r = await safe(db().from('assistant_chats').update({ pinned:!c.pinned }).eq('id', c.id));
+        if (!ok()) return;
+        if (!r.error) { c.pinned = !c.pinned; sortChats(); }
+        drawChats(); return;
+      }
       const rn = e.target.closest('[data-ren]'); if (rn) { S.renaming = rn.dataset.ren; drawChats(); const i = q('#asRen'); if (i) { i.focus(); i.select(); } return; }
       const o = e.target.closest('[data-id]'); if (o) { if (S.view !== 'talk') setView('talk'); openChat(o.dataset.id); return; }
       const d = e.target.closest('[data-del]'); if (!d || S.busy) return;
@@ -883,11 +1061,11 @@
     const onHash = () => setTimeout(() => { if (!ok()) leave(); }, 0);
     const tick = setInterval(() => { if (!ok()) leave(); else fit(); }, 1000);
     window.addEventListener('hashchange', onHash);
-    const clockTick = setInterval(() => { if (!ok()) { clearInterval(clockTick); return; } clocks(); }, 30000);
+    const clockTick = setInterval(() => { if (!ok()) { clearInterval(clockTick); return; } clocks(); drawRems(); }, 30000);
 
     if (S.set.start_private) { S.priv = true; privUi(); }
     showUnits(0); clocks(); drawMsgs(); drawChats();
-    await Promise.all([loadChats(), loadUnits(), loadMemory(), loadSet()]);
+    await Promise.all([loadChats(), loadUnits(), loadMemory(), loadSet(), loadRems()]);
     if (ok() && window.matchMedia('(min-width:901px)').matches) ask.focus();
   } };
 })();
