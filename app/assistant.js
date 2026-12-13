@@ -7,6 +7,11 @@
 // Database: assistant_chats, assistant_messages (owner only), assistant_usage_today() (migration assistant_a1_chats_usage).
 // Private chats are never saved: they live only on this page until you leave it.
 // Class names stay under as-*: the portal's global .me class is the round avatar and hid Amr's own messages in v1.
+// Round A2 (Dec 13 2026): Memory and Intents views. The Worker recalls his rules, the closest saved memories and a
+//   matching intent for each question (assistant_context), and tells the page which ones it used. "Remember that..."
+//   comes back as a card with Save or Skip; nothing is kept without his Save. Asks he repeats get an offer to make an
+//   intent. Saving and editing go through the Worker (POST /memory, /intent) so each gets its meaning vector.
+//   Tables: assistant_memories, assistant_intents, assistant_asks, assistant_messages.meta (migration assistant_a2_memory_intents).
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -29,11 +34,18 @@
     plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     look:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z"/></svg>',
+    mem:'<svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h0V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h0V4z"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>',
   };
   const SEND = '<svg class="s1" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg class="s2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 
   const SUGS = ['Write a short Slack update for the team', 'Draft a follow-up email to a land seller', 'Give me 5 cold call openers for land sellers', 'Explain this simply in Arabic'];
-  const SOON = ['Memory that learns your rules', 'Your portal data', 'Web search', 'Sales and marketing skills', 'Atlas voice'];
+  const SOON = ['Your portal data', 'Web search', 'Sales and marketing skills', 'Chat folders and the agent team', 'Atlas voice'];
+  const KINDS = [['rule', 'Rules', 'Rule'], ['fact', 'Facts', 'Fact'], ['preference', 'Preferences', 'Preference'], ['person', 'People', 'Person']];
+  const kindSel = (id, v) => '<select class="as-sel"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + esc(tr('Kind')) + '">' + KINDS.map(k => '<option value="' + k[0] + '"' + (k[0] === v ? ' selected' : '') + '>' + esc(tr(k[2])) + '</option>').join('') + '</select>';
+  const STEP_RE = /^\s*#{1,4}\s*(?:\*\*)?\s*(?:Step|الخطوة)\s*(\d+)/gim;
+  const stepsReached = txt => { let n = 0, m; STEP_RE.lastIndex = 0; while ((m = STEP_RE.exec(String(txt || '')))) n = Math.max(n, +m[1]); return n; };
+  const timesLab = n => (n === 1 ? tr('Used once') : tr('Used {} times').replace('{}', num(n)));
   const MODELS = { '@cf/meta/llama-4-scout-17b-16e-instruct':'Llama 4 Scout', '@cf/mistralai/mistral-small-3.1-24b-instruct':'Mistral Small 3.1', '@cf/google/gemma-4-26b-a4b-it':'Gemma 4 26B', '@cf/zai-org/glm-4.7-flash':'GLM 4.7 Flash' };
   const modelName = id => MODELS[id] || (/\s/.test(String(id || '')) ? String(id) : String(id || '').split('/').pop());
 
@@ -72,12 +84,13 @@
 
   V.assistant = { title:'Assistant', sec:'owner', async open(el, ok){
     if (!isOwner()) { el.innerHTML = '<div class="p-wrap px"><p class="p-card p-empty">This page is only for Amr.</p></div>'; return; }
-    const ni = (act, icon, label, extra) => '<button type="button" class="as-ni" data-act="' + act + '"' + (extra || '') + '>' + ICON[icon] + '<span>' + esc(tr(label)) + '</span></button>';
-    el.innerHTML = '<section class="as-stage" aria-label="Assistant" data-look="' + getLook() + '" data-st="ready">' +
+    const ni = (act, icon, label, extra, cls) => '<button type="button" class="as-ni' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (extra || '') + '>' + ICON[icon] + '<span>' + esc(tr(label)) + '</span></button>';
+    el.innerHTML = '<section class="as-stage" aria-label="Assistant" data-look="' + getLook() + '" data-st="ready" data-view="talk">' +
       '<nav class="as-rail" aria-label="Assistant">' +
         '<span class="as-logo" aria-hidden="true" translate="no">A</span>' +
         ni('talk', 'talk', 'Talk', ' aria-pressed="true"') + ni('chats', 'chats', 'Chats', ' aria-expanded="false"') +
-        ni('new', 'plus', 'New') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look') +
+        ni('mem', 'mem', 'Memory', ' aria-pressed="false"') + ni('intents', 'bolt', 'Intents', ' aria-pressed="false"') +
+        ni('new', 'plus', 'New', '', 'as-low') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look') +
       '</nav>' +
       '<button type="button" class="as-scrim" data-act="chats" aria-label="Close chats" tabindex="-1"></button>' +
       '<aside class="as-chats" aria-label="Chats"><div class="as-chats-h"><h3>Chats</h3><button type="button" class="as-btn" data-act="new">' + ICON.plus.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + esc(tr('New chat')) + '</button></div>' +
@@ -87,6 +100,7 @@
           '<div class="as-pills"><span class="as-pill" id="asBrain"><i></i><span>Quick brain ready</span></span>' +
           '<span class="as-pill" id="asUnitsPill" translate="no"></span>' +
           '<span class="as-pill is-priv" id="asPrivPill" hidden>Private chat</span></div></div>' +
+        '<div class="as-panel" id="asPanel"></div>' +
         '<div class="as-coreband"><div class="as-core"><div class="as-reactor">' + REACTOR + '<div class="as-face"><div class="as-head"><i></i><i></i></div></div></div>' +
           '<div class="as-listen"><span class="as-wave"><i></i><i></i><i></i><i></i><i></i></span><span id="asSt">Ready</span></div></div>' +
           '<div class="as-tele l">Brain<b id="asTeleBrain" translate="no">Llama 4 Scout</b></div>' +
@@ -108,6 +122,11 @@
           '<div class="as-row"><span class="t">Quick</span><span translate="no">Llama 4 Scout</span></div>' +
           '<div class="as-row"><span class="t">Backup</span><span translate="no">Mistral Small 3.1</span></div>' +
           '<div class="as-row"><span class="t">Speed</span><span id="asSpeed">Starts writing in under 1 s</span></div></div>' +
+        '<div class="as-card"><div class="as-ch">Memory</div>' +
+          '<div class="as-row"><span class="t">Rules</span><span id="asRuleN">–</span></div>' +
+          '<div class="as-row"><span class="t">Memories</span><span id="asMemN">–</span></div>' +
+          '<div class="as-row"><span class="t">Intents</span><span id="asIntN">–</span></div>' +
+          '<button type="button" class="as-btn" data-act="mem">Open memory</button></div>' +
         '<div class="as-card"><div class="as-ch">Time</div>' +
           '<div class="as-row"><span class="t">Cairo</span><span id="asCairo" translate="no"></span></div>' +
           '<div class="as-row"><span class="t">New York</span><span id="asNy" translate="no"></span></div></div>' +
@@ -116,7 +135,8 @@
     // Static labels above go through the page's Arabic pass; tr() covers the parts drawn later.
     const q = s => el.querySelector(s);
     const stage = q('.as-stage'), msgsEl = q('#asMsgs'), ask = q('#asAsk'), send = q('#asSend'), chatsEl = q('#asChats');
-    const S = { chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'' };
+    const S = { chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'', view:'talk', mem:null, intents:null, editMem:null, editInt:null, intForm:null, forget:null };
+    const panel = q('#asPanel');
 
     // ---------- fill the page under the top bar ----------
     document.body.classList.add('as-full');
@@ -155,7 +175,7 @@
       q('#asCairo').textContent = fmtTime(now, TZ); q('#asTeleTime').textContent = fmtTime(now, TZ);
       q('#asNy').textContent = fmtTime(now, 'America/New_York');
       q('#asLab').textContent = 'Atlas · ' + dayLab();
-      if (!S.msgs.length && !S.priv) q('#asTitle').innerHTML = greetHtml();
+      if (!S.msgs.length && !S.priv && S.view === 'talk') q('#asTitle').innerHTML = greetHtml();
     };
     const setTitle = () => {
       const h = q('#asTitle');
@@ -181,8 +201,33 @@
       if (m.first) bits.push('<span>' + esc(secs(m.first)) + ' ' + esc(tr('to first word')) + '</span>');
       else if (m.ms) bits.push('<span>' + esc(secs(m.ms)) + '</span>');
       if (m.model) bits.push('<span>' + esc(tr('Free')) + '</span>');
+      if (m.used && m.used.length) bits.push('<button type="button" class="as-used" data-used="' + i + '" aria-expanded="' + (m.showUsed ? 'true' : 'false') + '">' + esc(m.used.length === 1 ? tr('Used 1 memory') : tr('Used {} memories').replace('{}', m.used.length)) + '</button>');
       const meta = m.live || !m.content ? '' : '<div class="as-meta">' + bits.join('') + '<button type="button" data-copy="' + i + '">' + esc(tr('Copy')) + '</button></div>';
-      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span><div class="as-bub" translate="no">' + body + '</div>' + meta + '</div>';
+      const usedList = m.showUsed && m.used && m.used.length ? '<ul class="as-usedl">' + m.used.map(u => '<li translate="no">' + esc(u.text) + '</li>').join('') + '</ul>' : '';
+      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' + intentHtml(m) + '<div class="as-bub" translate="no">' + body + '</div>' + meta + usedList + suggestHtml(m, i) + repeatHtml(m, i) + '</div>';
+    }
+    // the routine Atlas is following, ticking each step as its heading streams in
+    function intentHtml(m){
+      const it = m.intent; if (!it || !Array.isArray(it.steps) || !it.steps.length) return '';
+      const n = stepsReached(m.content), all = !m.live && n >= it.steps.length;
+      return '<div class="as-icard"><div class="as-ich">' + ICON.bolt + '<span>' + esc(tr('Running intent')) + '</span><b translate="no">' + esc(it.name) + '</b></div><ol>' +
+        it.steps.map((st, k) => '<li class="' + (all || k + 1 < n || (!m.live && k + 1 <= n) ? 'is-done' : k + 1 === n && m.live ? 'is-now' : '') + '" translate="no">' + esc(st) + '</li>').join('') + '</ol></div>';
+    }
+    function suggestHtml(m, i){
+      const g = m.suggest; if (!g || m.live) return '';
+      if (g.state === 'saved') return '<div class="as-scard is-done">' + esc(tr('Saved to memory.')) + ' <button type="button" class="as-link" data-act="mem">' + esc(tr('Open memory')) + '</button></div>';
+      if (g.state === 'skipped') return '';
+      return '<form class="as-scard" data-sug="' + i + '"><div class="as-sch">' + ICON.mem + '<span>' + esc(tr('Save this to memory?')) + '</span></div>' +
+        '<textarea rows="2" maxlength="600" aria-label="' + esc(tr('Memory text')) + '" translate="no">' + esc(g.text) + '</textarea>' +
+        '<div class="as-addrow">' + kindSel('', g.kind) + '<button type="submit" class="as-go"' + (g.state === 'saving' ? ' disabled' : '') + '>' + esc(tr(g.state === 'saving' ? 'Saving…' : 'Save')) + '</button>' +
+        '<button type="button" class="as-btn" data-skip="' + i + '">' + esc(tr('Skip')) + '</button></div>' +
+        (g.state === 'error' ? '<p class="as-ferr">' + esc(tr('Couldn’t save it. Try again in a minute.')) + '</p>' : '') + '</form>';
+    }
+    function repeatHtml(m, i){
+      const r = m.repeat; if (!r || m.live || r.state === 'off') return '';
+      return '<div class="as-scard"><div class="as-sch">' + ICON.bolt + '<span>' + esc(tr('You’ve asked something like this {} times.').replace('{}', r.n)) + '</span></div>' +
+        '<p>' + esc(tr('Make it an intent so Atlas does it the same way each time?')) + '</p>' +
+        '<div class="as-addrow"><button type="button" class="as-go" data-mkint="' + i + '">' + esc(tr('Make it an intent')) + '</button><button type="button" class="as-btn" data-norep="' + i + '">' + esc(tr('Not now')) + '</button></div></div>';
     }
     function drawMsgs(){
       const has = S.msgs.length > 0;
@@ -197,6 +242,7 @@
       if (!bub) { drawMsgs(); return; }
       const near = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 90;
       bub.innerHTML = md(m.content) + '<span class="as-cur"></span>';
+      if (m.intent) { const ic = last.querySelector('.as-icard'); if (ic) ic.outerHTML = intentHtml(m); }
       if (near) msgsEl.scrollTop = msgsEl.scrollHeight;
     }
 
@@ -219,10 +265,10 @@
       S.chatId = id; S.priv = false; S.title = c.title; privUi(); drawChats(); showChats(false);
       S.msgs = []; drawMsgs(); stage.classList.add('has-msgs'); q('#asTitle').textContent = c.title;
       msgsEl.innerHTML = '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
-      const r = await safe(db().from('assistant_messages').select('role,content,model,ms,created_at').eq('chat_id', id).order('created_at').limit(300));
+      const r = await safe(db().from('assistant_messages').select('role,content,model,ms,meta,created_at').eq('chat_id', id).order('created_at').limit(300));
       if (!ok() || S.chatId !== id) return;
       if (r.error) { S.msgs = [{ role:'error', content:tr('Couldn’t load this chat. Try again in a minute.') }]; drawMsgs(); return; }
-      S.msgs = (r.data || []).map(m => ({ role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at }));
+      S.msgs = (r.data || []).map(m => ({ role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent }));
       drawMsgs(); ask.focus();
     }
     function newChat(){
@@ -247,7 +293,10 @@
     }
     async function saveAnswer(m, chatId){
       if (S.priv || !chatId || !m.content) return;
-      await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null }));
+      const meta = {};
+      if (m.used && m.used.length) meta.used = m.used;
+      if (m.intent) meta.intent = { id:m.intent.id, name:m.intent.name, steps:m.intent.steps };
+      await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null, meta:Object.keys(meta).length ? meta : null }));
       const c = S.chats.find(x => x.id === chatId);
       if (c) { c.updated_at = new Date().toISOString(); S.chats.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))); if (ok()) drawChats(); }
     }
@@ -274,7 +323,7 @@
         const tk = await token();
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
         S.ctl = new AbortController();
-        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang() }) });
+        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv }) });
         saving = saveUser(text);   // saving runs alongside the answer, so it never slows the first word
         const res = await req;
         if (!res.ok || !res.body) {
@@ -298,6 +347,9 @@
               if (!ans.first) { ans.first = Math.max(1, Math.round(performance.now() - t0)); setState('talking', 'Writing…'); }
               ans.content += j.t; if (ok()) updateLive(ans);
             }
+            else if (j.ctx) { ans.used = (j.ctx.memories || []).slice(0, 8); if (j.ctx.intent) { ans.intent = j.ctx.intent; if (ok()) drawMsgs(); } }
+            else if (j.suggest) ans.suggest = { text:String(j.suggest.text || ''), kind:j.suggest.kind || 'fact', state:'ask' };
+            else if (j.repeat) ans.repeat = { n:+j.repeat.n || 3, says:text };
             else if (j.done) { ans.model = j.model; ans.ms = j.ms; ans.tin = j.in; ans.tout = j.out; if (j.today != null) showUnits(j.today); }
             else if (j.err) { if (!ans.content) fail(j.err); }
           }
@@ -314,12 +366,176 @@
           if (ans.first) q('#asSpeed').textContent = secs(ans.first) + ' ' + tr('to first word');
           if (ans.model) q('#asTeleBrain').textContent = modelName(ans.model);
           drawMsgs();
+          if (ans.used && ans.used.length && S.mem) { const ids = new Set(ans.used.map(u => u.id)); S.mem.forEach(x => { if (ids.has(x.id)) x.uses = (x.uses || 0) + 1; }); }
         }
         await saving;
         if (S.msgs.includes(ans)) saveAnswer(ans, S.chatId);
       }
     }
     const stop = () => { if (S.ctl) S.ctl.abort(); };
+
+    // ---------- Worker calls for saving (each memory or intent gets its meaning vector there) ----------
+    async function api(path, body){
+      const tk = await token();
+      if (!tk) throw new Error(tr('Your sign-in ended. Sign in again with your authenticator code.'));
+      const r = await fetch(API + path, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify(body || {}) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 400 && j.error ? String(j.error).replace(/^bad:\s*/, '') : tr('Couldn’t save it. Try again in a minute.'));
+      return j;
+    }
+
+    // ---------- memory and intents ----------
+    async function loadMemory(){
+      const [m, it] = await Promise.all([
+        safe(db().from('assistant_memories').select('id,text,kind,source,uses,last_used,has_vec,created_at').eq('status', 'saved').order('created_at').limit(400)),
+        safe(db().from('assistant_intents').select('id,name,says,meaning,steps,skill,enabled,runs,last_run,has_vec,created_at').order('created_at').limit(100)),
+      ]);
+      if (!ok()) return;
+      S.mem = m.error ? null : (m.data || []); S.intents = it.error ? null : (it.data || []);
+      S.loadErr = !!(m.error || it.error);
+      counts(); if (S.view !== 'talk') drawPanel();
+      // the seeded rules came without meaning vectors; the Worker fills any that are missing
+      if ((S.mem || []).some(x => !x.has_vec) || (S.intents || []).some(x => !x.has_vec)) api('/embed-missing').then(() => { (S.mem || []).forEach(x => { x.has_vec = true; }); (S.intents || []).forEach(x => { x.has_vec = true; }); }).catch(() => {});
+    }
+    function counts(){
+      const mem = S.mem || [], rules = mem.filter(x => x.kind === 'rule').length;
+      q('#asRuleN').textContent = S.mem ? num(rules) : '–';
+      q('#asMemN').textContent = S.mem ? num(mem.length - rules) : '–';
+      q('#asIntN').textContent = S.intents ? num(S.intents.length) : '–';
+    }
+    function setView(v){
+      if (S.busy && v !== 'talk') return;
+      S.view = v; stage.dataset.view = v;
+      ['talk', 'mem', 'intents'].forEach(a => { const b = q('.as-ni[data-act=' + a + ']'); if (b) b.setAttribute('aria-pressed', a === v ? 'true' : 'false'); });
+      showChats(false);
+      if (v === 'talk') { panel.innerHTML = ''; setTitle(); ask.focus(); return; }
+      q('#asTitle').textContent = tr(v === 'mem' ? 'Memory' : 'Intents');
+      drawPanel();
+    }
+    function drawPanel(){
+      if (S.view === 'mem') drawMem(); else if (S.view === 'intents') drawIntents();
+    }
+    const loadingHtml = () => S.loadErr ? '<p class="as-none">' + esc(tr('Couldn’t load your memory. Try again in a minute.')) + '</p>' : '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
+    function toastHtml(){
+      if (!S.forget) return '';
+      return '<div class="as-toast" role="status"><span>' + esc(tr(S.forget.what === 'intent' ? 'Intent deleted.' : 'Forgotten.')) + '</span><button type="button" data-undo="1">' + esc(tr('Undo')) + '</button></div>';
+    }
+    function drawMem(){
+      const head = '<div class="as-ph"><p>' + esc(tr('What Atlas keeps about you. Every answer follows your rules and uses the memories closest to the question.')) + '</p></div>' +
+        '<form class="as-add" id="asMemForm"><textarea id="asMemText" rows="2" maxlength="600" placeholder="' + esc(tr('Something Atlas should remember, like “Call me Kyle at work.”')) + '"></textarea>' +
+        '<div class="as-addrow">' + kindSel('asMemKind', 'fact') + '<button type="submit" class="as-go">' + esc(tr('Save')) + '</button></div><p class="as-ferr" id="asMemErr" hidden></p></form>';
+      if (!S.mem) { panel.innerHTML = head + loadingHtml(); return; }
+      const gone = S.forget && S.forget.what === 'memory' ? S.forget.id : null;
+      const list = S.mem.filter(x => x.id !== gone);
+      const groups = KINDS.map(k => {
+        const items = list.filter(x => x.kind === k[0]); if (!items.length) return '';
+        return '<section class="as-grp"><h3>' + esc(tr(k[1])) + ' <span>' + items.length + '</span></h3><ul>' + items.map(memItem).join('') + '</ul></section>';
+      }).join('');
+      panel.innerHTML = head + (groups || '<p class="as-none">' + esc(tr('Nothing saved yet. Add something above, or tell Atlas “Remember that…” in a chat.')) + '</p>') + toastHtml();
+    }
+    function memItem(x){
+      if (S.editMem === x.id) return '<li class="as-it is-edit"><form data-memsave="' + x.id + '"><textarea rows="2" maxlength="600" aria-label="' + esc(tr('Memory text')) + '" translate="no">' + esc(x.text) + '</textarea>' +
+        '<div class="as-addrow">' + kindSel('', x.kind) + '<button type="submit" class="as-go">' + esc(tr('Save')) + '</button><button type="button" class="as-btn" data-mcancel="1">' + esc(tr('Cancel')) + '</button></div><p class="as-ferr" hidden></p></form></li>';
+      const bits = [x.uses ? timesLab(x.uses) : tr('Not used yet')];
+      if (x.source === 'seed') bits.push(tr('From your earlier rules')); else if (x.source === 'chat') bits.push(tr('Saved from a chat'));
+      return '<li class="as-it"><p translate="no">' + esc(x.text) + '</p><div class="as-itm"><span>' + bits.map(esc).join(' · ') + '</span>' +
+        '<button type="button" data-medit="' + x.id + '">' + esc(tr('Edit')) + '</button><button type="button" data-mforget="' + x.id + '">' + esc(tr('Forget')) + '</button></div></li>';
+    }
+    function intentForm(f){
+      return '<form class="as-add as-iform" id="asIntForm">' +
+        '<label>' + esc(tr('Name')) + '<input id="asIName" maxlength="80" value="' + esc(f.name || '') + '" placeholder="' + esc(tr('Daily Slack update')) + '"></label>' +
+        '<label>' + esc(tr('When you say')) + '<input id="asISays" maxlength="300" value="' + esc(f.says || '') + '" placeholder="' + esc(tr('Write my Slack update for today')) + '"></label>' +
+        '<label>' + esc(tr('What it means (optional)')) + '<input id="asIMean" maxlength="600" value="' + esc(f.meaning || '') + '" placeholder="' + esc(tr('A short team update in my Slack style')) + '"></label>' +
+        '<label>' + esc(tr('Steps, one per line (up to 6)')) + '<textarea id="asISteps" rows="4" maxlength="1800" placeholder="' + esc(tr('Ask me what I finished today, then write it as a short list')) + '">' + esc((f.steps || []).join('\n')) + '</textarea></label>' +
+        '<div class="as-addrow"><button type="submit" class="as-go">' + esc(tr('Save intent')) + '</button><button type="button" class="as-btn" data-icancel="1">' + esc(tr('Cancel')) + '</button></div><p class="as-ferr" id="asIntErr" hidden></p></form>';
+    }
+    function drawIntents(){
+      const head = '<div class="as-ph"><p>' + esc(tr('Routines Atlas runs the same way each time. Say something close to “When you say” and it follows the steps.')) + '</p>' +
+        (S.intForm ? '' : '<button type="button" class="as-btn" data-inew="1">' + ICON.plus.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + esc(tr('New intent')) + '</button>') + '</div>' +
+        (S.intForm ? intentForm(S.intForm) : '');
+      if (!S.intents) { panel.innerHTML = head + loadingHtml(); return; }
+      const gone = S.forget && S.forget.what === 'intent' ? S.forget.id : null;
+      const list = S.intents.filter(x => x.id !== gone);
+      panel.innerHTML = head + (list.length ? '<ul class="as-ilist">' + list.map(x => '<li class="as-it' + (x.enabled ? '' : ' is-off') + '">' +
+        '<div class="as-ih"><b translate="no">' + esc(x.name) + '</b><span class="as-tag">' + esc(tr(x.enabled ? 'On' : 'Off')) + '</span></div>' +
+        '<p class="as-says"><span>' + esc(tr('When you say')) + '</span> <q translate="no">' + esc(x.says) + '</q></p>' +
+        '<ol translate="no">' + (x.steps || []).map(st => '<li>' + esc(st) + '</li>').join('') + '</ol>' +
+        '<div class="as-itm"><span>' + esc(x.runs ? (x.runs === 1 ? tr('Ran once') : tr('Ran {} times').replace('{}', num(x.runs))) : tr('Not run yet')) + '</span>' +
+        '<button type="button" data-irun="' + x.id + '"' + (x.enabled ? '' : ' disabled') + '>' + esc(tr('Run')) + '</button><button type="button" data-iedit="' + x.id + '">' + esc(tr('Edit')) + '</button>' +
+        '<button type="button" data-itog="' + x.id + '">' + esc(tr(x.enabled ? 'Turn off' : 'Turn on')) + '</button><button type="button" data-idel="' + x.id + '">' + esc(tr('Delete')) + '</button></div></li>').join('') + '</ul>'
+        : (S.intForm ? '' : '<p class="as-none">' + esc(tr('No intents yet. Make one for something you ask often, like your daily Slack update.')) + '</p>')) + toastHtml();
+    }
+    // Forget and Delete wait 6 seconds so Undo can bring the item back
+    function finishForget(){
+      const f = S.forget; if (!f) return;
+      S.forget = null; clearTimeout(f.timer);
+      safe(db().from(f.what === 'intent' ? 'assistant_intents' : 'assistant_memories').delete().eq('id', f.id)).then(r => {
+        if (r && r.error) { if (f.what === 'intent') S.intents && S.intents.push(f.row); else S.mem && S.mem.push(f.row); }
+        else if (f.what === 'intent') S.intents = (S.intents || []).filter(x => x.id !== f.id); else S.mem = (S.mem || []).filter(x => x.id !== f.id);
+        if (ok()) { counts(); drawPanel(); }
+      });
+    }
+    function startForget(what, id){
+      finishForget();
+      const row = ((what === 'intent' ? S.intents : S.mem) || []).find(x => x.id === id); if (!row) return;
+      S.forget = { what, id, row, timer:setTimeout(finishForget, 6000) };
+      drawPanel();
+    }
+    panel.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target, btn = f.querySelector('button[type=submit]'), errEl = f.querySelector('.as-ferr');
+      const showErr = msg => { if (errEl) { errEl.textContent = msg; errEl.hidden = false; } if (btn) btn.disabled = false; };
+      if (btn) btn.disabled = true;
+      try {
+        if (f.id === 'asMemForm') {
+          const text = q('#asMemText').value.trim(); if (!text) { showErr(tr('Write what Atlas should remember first.')); return; }
+          const row = await api('/memory', { text, kind:q('#asMemKind').value });
+          if (row && row.id) { (S.mem = S.mem || []).push(row); counts(); }
+          if (ok()) drawMem();
+        } else if (f.dataset.memsave) {
+          const id = f.dataset.memsave, text = f.querySelector('textarea').value.trim(); if (!text) { showErr(tr('Write what Atlas should remember first.')); return; }
+          const row = await api('/memory', { id, text, kind:f.querySelector('select').value });
+          const x = (S.mem || []).find(y => y.id === id); if (x && row) Object.assign(x, row, { has_vec:true });
+          S.editMem = null; counts(); if (ok()) drawMem();
+        } else if (f.id === 'asIntForm') {
+          const steps = q('#asISteps').value.split('\n').map(t => t.trim()).filter(Boolean);
+          if (steps.length > 6) { showErr(tr('Keep it to 6 steps or fewer.')); return; }
+          const body = { id:S.intForm && S.intForm.id, name:q('#asIName').value.trim(), says:q('#asISays').value.trim(), meaning:q('#asIMean').value.trim(), steps, enabled:S.intForm && S.intForm.enabled === false ? false : true };
+          if (!body.name || !body.says || !steps.length) { showErr(tr('An intent needs a name, what you say, and at least one step.')); return; }
+          const row = await api('/intent', body);
+          if (row && row.id) { const list = S.intents = S.intents || []; const k = list.findIndex(y => y.id === row.id); if (k >= 0) list[k] = Object.assign(list[k], row, { has_vec:true }); else list.push(row); }
+          S.intForm = null; counts(); if (ok()) drawIntents();
+        }
+      } catch (err) { showErr(String(err && err.message || tr('Couldn’t save it. Try again in a minute.'))); }
+    });
+    panel.addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const d = b.dataset;
+      if (d.undo) { const f = S.forget; if (f) { clearTimeout(f.timer); S.forget = null; drawPanel(); } }
+      else if (d.medit) { S.editMem = d.medit; drawMem(); const t = panel.querySelector('.is-edit textarea'); if (t) t.focus(); }
+      else if (d.mcancel) { S.editMem = null; drawMem(); }
+      else if (d.mforget) startForget('memory', d.mforget);
+      else if (d.inew) { S.intForm = {}; drawIntents(); const t = q('#asIName'); if (t) t.focus(); }
+      else if (d.icancel) { S.intForm = null; drawIntents(); }
+      else if (d.iedit) { const x = (S.intents || []).find(y => y.id === d.iedit); if (x) { S.intForm = { ...x }; drawIntents(); panel.scrollTop = 0; } }
+      else if (d.idel) {
+        if (d.sure !== '1') { d.sure = '1'; b.textContent = tr('Sure?'); setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = tr('Delete'); } }, 4000); return; }
+        startForget('intent', d.idel);
+      }
+      else if (d.itog) {
+        const x = (S.intents || []).find(y => y.id === d.itog); if (!x) return;
+        b.disabled = true;
+        const r = await safe(db().from('assistant_intents').update({ enabled:!x.enabled }).eq('id', x.id));
+        if (!r.error) x.enabled = !x.enabled;
+        if (ok()) drawIntents();
+      }
+      else if (d.irun) {
+        const x = (S.intents || []).find(y => y.id === d.irun); if (!x) return;
+        if (S.priv) { S.priv = false; privUi(); }
+        S.chatId = null; S.msgs = []; S.title = ''; drawChats(); drawMsgs();
+        setView('talk'); go(x.says);
+      }
+    });
 
     // ---------- events ----------
     const grow = () => { ask.style.height = 'auto'; ask.style.height = Math.min(220, ask.scrollHeight) + 'px'; };
@@ -338,25 +554,43 @@
     stage.addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const act = b.dataset.act;
-      if (act === 'new') newChat();
-      else if (act === 'chats') showChats(!stage.classList.contains('show-chats'));
-      else if (act === 'talk') { showChats(false); ask.focus(); }
+      if (act === 'new') { setView('talk'); newChat(); }
+      else if (act === 'chats') { if (S.view !== 'talk') setView('talk'); showChats(!stage.classList.contains('show-chats')); }
+      else if (act === 'talk') setView('talk');
+      else if (act === 'mem') setView(S.view === 'mem' ? 'talk' : 'mem');
+      else if (act === 'intents') setView(S.view === 'intents' ? 'talk' : 'intents');
       else if (act === 'look') setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo');
       else if (act === 'priv') {
         if (S.busy) return;
-        S.priv = !S.priv; privUi();
+        S.priv = !S.priv; privUi(); if (S.view !== 'talk') setView('talk');
         if (S.priv || S.chatId) { S.chatId = null; S.msgs = []; S.title = ''; drawChats(); drawMsgs(); }
         ask.focus();
       }
     });
+    msgsEl.addEventListener('submit', async e => {
+      const f = e.target.closest('[data-sug]'); if (!f) return;
+      e.preventDefault();
+      const m = S.msgs[+f.dataset.sug]; if (!m || !m.suggest) return;
+      const text = f.querySelector('textarea').value.trim(); if (!text) return;
+      m.suggest.text = text; m.suggest.kind = f.querySelector('select').value; m.suggest.state = 'saving'; drawMsgs();
+      try {
+        const row = await api('/memory', { text, kind:m.suggest.kind, source:'chat', chat_id:S.chatId || undefined });
+        m.suggest.state = 'saved'; if (row && row.id && S.mem) S.mem.push(row); counts();
+      } catch (_) { m.suggest.state = 'error'; }
+      if (ok()) drawMsgs();
+    });
     msgsEl.addEventListener('click', e => {
+      const u = e.target.closest('[data-used]'); if (u) { const m = S.msgs[+u.dataset.used]; if (m) { m.showUsed = !m.showUsed; const top = msgsEl.scrollTop; drawMsgs(); msgsEl.scrollTop = top; } return; }
+      const sk = e.target.closest('[data-skip]'); if (sk) { const m = S.msgs[+sk.dataset.skip]; if (m && m.suggest) { m.suggest.state = 'skipped'; drawMsgs(); } return; }
+      const nr = e.target.closest('[data-norep]'); if (nr) { const m = S.msgs[+nr.dataset.norep]; if (m && m.repeat) { m.repeat.state = 'off'; drawMsgs(); } return; }
+      const mk = e.target.closest('[data-mkint]'); if (mk) { const m = S.msgs[+mk.dataset.mkint]; if (m && m.repeat) { m.repeat.state = 'off'; S.intForm = { says:m.repeat.says.slice(0, 300) }; setView('intents'); const t = q('#asIName'); if (t) t.focus(); } return; }
       const b = e.target.closest('[data-copy]'); if (!b) return;
       const m = S.msgs[+b.dataset.copy]; if (!m) return;
       const done = () => { b.textContent = tr('Copied'); setTimeout(() => { if (b.isConnected) b.textContent = tr('Copy'); }, 1600); };
       if (navigator.clipboard) navigator.clipboard.writeText(m.content).then(done, () => {});
     });
     chatsEl.addEventListener('click', async e => {
-      const o = e.target.closest('[data-id]'); if (o) { openChat(o.dataset.id); return; }
+      const o = e.target.closest('[data-id]'); if (o) { if (S.view !== 'talk') setView('talk'); openChat(o.dataset.id); return; }
       const d = e.target.closest('[data-del]'); if (!d || S.busy) return;
       if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = tr('Sure?'); setTimeout(() => { if (d.isConnected) { d.dataset.sure = ''; d.textContent = tr('Delete'); } }, 4000); return; }
       d.disabled = true;
@@ -367,14 +601,14 @@
       if (S.chatId === id) newChat(); else drawChats();
     });
     // Leaving the page stops an answer that is still coming and gives the page its normal scrolling back
-    const leave = () => { stop(); clearInterval(tick); window.removeEventListener('resize', fit); window.removeEventListener('hashchange', onHash); if (ro) ro.disconnect(); document.body.classList.remove('as-full'); };
+    const leave = () => { finishForget(); stop(); clearInterval(tick); window.removeEventListener('resize', fit); window.removeEventListener('hashchange', onHash); if (ro) ro.disconnect(); document.body.classList.remove('as-full'); };
     const onHash = () => setTimeout(() => { if (!ok()) leave(); }, 0);
     const tick = setInterval(() => { if (!ok()) leave(); else fit(); }, 1000);
     window.addEventListener('hashchange', onHash);
     const clockTick = setInterval(() => { if (!ok()) { clearInterval(clockTick); return; } clocks(); }, 30000);
 
     showUnits(0); clocks(); drawMsgs(); drawChats();
-    await Promise.all([loadChats(), loadUnits()]);
+    await Promise.all([loadChats(), loadUnits(), loadMemory()]);
     if (ok() && window.matchMedia('(min-width:901px)').matches) ask.focus();
   } };
 })();
