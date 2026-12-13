@@ -256,7 +256,7 @@
   async function loadJobs(){ const r = await sel('assistant_jobs', 'id,goal,status,steps,result,brain,schedule,created_at,finished_at', 'created_at', 25); X.jobs = r.error ? [] : r.data || []; redraw(); }
   function hubJobs(){
     if (!X.jobs) loadJobs();
-    const tools = (X.status && X.status.tools) || Object.keys(TOOL_NAMES);
+    const tools = (X.status && X.status.tools && X.status.tools.length) ? X.status.tools : Object.keys(TOOL_NAMES);
     const j = X.job;
     const liveBox = j ? '<div class="am-jobl"><div class="am-reph"><b>' + e(t(j.done ? (j.status === 'done' ? 'Job finished' : 'Job ended: ') + (j.status === 'done' ? '' : t(j.status || '')) : 'Working on it…')) + '</b>' +
       (!j.done ? b('data-x-jobstop="1"', 'Stop', 'as-btn am-red') : '') + '</div>' +

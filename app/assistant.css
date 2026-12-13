@@ -511,3 +511,8 @@ body.as-full .p-crumbs{display:none}
 .am-skh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .am-skh b{font-size:14px;color:var(--ink)}
 @media (max-width:600px){.am-frow{grid-template-columns:minmax(0,1fr) auto}.am-frow > button:last-child{grid-column:2}.am-log > li{grid-template-columns:minmax(0,1fr)}.am-grid{grid-template-columns:minmax(0,1fr)}.am-stats{grid-template-columns:minmax(0,1fr)}}
+/* chat row actions go on their own line so the title stays readable */
+.as-clist li{flex-wrap:wrap}
+.as-clist li .as-open{flex:1 1 100%;min-width:0}
+.as-clist li:hover .as-del,.as-clist li.is-on .as-del,.as-clist li:focus-within .as-del{padding:0 10px 8px;min-height:24px}
+.as-clist li:hover .as-open,.as-clist li.is-on .as-open,.as-clist li:focus-within .as-open{padding-bottom:4px}
