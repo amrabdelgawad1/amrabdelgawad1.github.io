@@ -41,6 +41,8 @@
     bolt:'<svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>',
     gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   };
+  ICON.clip = '<svg viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7.1"/></svg>';
+  ICON.out = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 9l5-5 5 5M5 15v4h14v-4"/></svg>';
   const SEND = '<svg class="s1" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg class="s2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 
   const SUGS = ['Write a short Slack update for the team', 'Draft a follow-up email to a land seller', 'Give me 5 cold call openers for land sellers', 'Explain this simply in Arabic'];
@@ -111,9 +113,14 @@
       '</nav>' +
       '<button type="button" class="as-scrim" data-act="chats" aria-label="Close chats" tabindex="-1"></button>' +
       '<aside class="as-chats" aria-label="Chats"><div class="as-chats-h"><h3>Chats</h3><button type="button" class="as-btn" data-act="new">' + ICON.plus.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + esc(tr('New chat')) + '</button></div>' +
+        '<div class="as-cfind"><label class="sr-only" for="asCFind">Search all chats</label><input id="asCFind" type="search" maxlength="80" placeholder="Search all chats" autocomplete="off"></div>' +
+        '<ul class="as-clist" id="asFound" hidden></ul>' +
         '<ul class="as-clist" id="asChats"></ul></aside>' +
       '<div class="as-center">' +
         '<div class="as-top"><div class="as-hello"><span class="as-lab" id="asLab"></span><h1 id="asTitle"></h1></div>' +
+          '<div class="as-xwrap" id="asXWrap" hidden><button type="button" class="as-btn as-xbtn" data-act="export" aria-expanded="false">' + ICON.out.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + '<span>Export</span></button>' +
+            '<div class="as-xmenu" id="asXMenu" hidden><button type="button" data-act="xword">Word file</button><button type="button" data-act="xgdoc">Google Doc</button>' +
+            '<p>Google Doc opens a new doc and copies this chat, so you only paste it (Ctrl+V).</p></div></div>' +
           '<div class="as-pills"><span class="as-pill" id="asBrain"><i></i><span>Quick brain ready</span></span>' +
           '<span class="as-pill" id="asUnitsPill" translate="no"></span>' +
           '<span class="as-pill is-priv" id="asPrivPill" hidden>Private chat</span></div></div>' +
@@ -127,7 +134,10 @@
         '<p class="as-warnl" id="asWarn" hidden><span></span><button type="button" data-act="nowarn">OK</button></p>' +
         '<p class="as-priv" id="asPrivNote" hidden>Private chat: nothing here is saved. It’s gone when you leave this page.</p>' +
         '<div class="as-sugs" id="asSugs">' + SUGS.map(s => '<button type="button" data-s="' + esc(s) + '">' + esc(tr(s)) + '</button>').join('') + '</div>' +
+        '<div class="as-att" id="asAtt" hidden></div>' +
         '<form class="as-comp" id="asForm" autocomplete="off"><label class="sr-only" for="asAsk">Ask the assistant</label>' +
+          '<button type="button" class="as-clip" data-act="attach" aria-label="Attach a file or photo">' + ICON.clip + '</button>' +
+          '<input type="file" id="asFile" hidden multiple accept=".pdf,.docx,.txt,.md,.csv,image/jpeg,image/png,image/webp,image/heic">' +
           '<textarea id="asAsk" rows="1" placeholder="Ask Atlas anything…"></textarea>' +
           '<button type="submit" class="as-send" id="asSend" aria-label="Send">' + SEND + '</button></form>' +
         '<p class="as-hint">Enter sends. Shift and Enter adds a new line. Esc stops the answer.</p>' +
@@ -153,7 +163,7 @@
     // Static labels above go through the page's Arabic pass; tr() covers the parts drawn later.
     const q = s => el.querySelector(s);
     const stage = q('.as-stage'), msgsEl = q('#asMsgs'), ask = q('#asAsk'), send = q('#asSend'), chatsEl = q('#asChats');
-    const S = { set:localSet(), setDb:false, chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'', view:'talk', mem:null, intents:null, editMem:null, editInt:null, intForm:null, forget:null };
+    const S = { set:localSet(), setDb:false, chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'', view:'talk', mem:null, intents:null, editMem:null, editInt:null, intForm:null, forget:null, att:[], carry:[], findSeq:0 };
     const panel = q('#asPanel');
 
     // ---------- fill the page under the top bar ----------
@@ -212,11 +222,17 @@
     // ---------- drawing ----------
     function drawChats(){
       if (!S.chats.length) { chatsEl.innerHTML = '<li class="as-none">' + esc(tr('Your saved chats show here.')) + '</li>'; return; }
-      chatsEl.innerHTML = S.chats.map(c => '<li' + (c.id === S.chatId ? ' class="is-on"' : '') + '><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
+      chatsEl.innerHTML = S.chats.map(c => c.id === S.renaming
+        ? '<li class="is-ren"><form class="as-renf" data-renf="' + c.id + '"><label class="sr-only" for="asRen">' + esc(tr('Chat name')) + '</label><input id="asRen" maxlength="80" value="' + esc(c.title) + '">' +
+          '<button type="submit" class="as-btn">' + esc(tr('Save')) + '</button><button type="button" class="as-link" data-rencancel="1">' + esc(tr('Cancel')) + '</button></form></li>'
+        : '<li' + (c.id === S.chatId ? ' class="is-on"' : '') + '><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
+        '<button type="button" class="as-del as-ren" data-ren="' + c.id + '" aria-label="' + esc(tr('Rename this chat')) + '">' + esc(tr('Rename')) + '</button>' +
         '<button type="button" class="as-del" data-del="' + c.id + '" aria-label="' + esc(tr('Delete this chat')) + '">' + esc(tr('Delete')) + '</button></li>').join('');
     }
     function msgHtml(m, i){
-      if (m.role === 'user') return '<div class="as-m as-mine"><span class="as-who">' + esc(tr('You')) + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span><div class="as-bub" translate="no">' + esc(m.content) + '</div></div>';
+      if (m.role === 'user') return '<div class="as-m as-mine"><span class="as-who">' + esc(tr('You')) + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' +
+        (m.files && m.files.length ? '<div class="as-mfiles">' + m.files.map(f => '<span class="as-fchip is-' + (f.kind === 'image' ? 'img' : 'doc') + '" translate="no">' + esc(f.name) + '</span>').join('') + '</div>' : '') +
+        '<div class="as-bub" translate="no">' + esc(m.content) + '</div></div>';
       if (m.role === 'error') return '<div class="as-m as-ai as-err"><span class="as-who">Atlas</span><div class="as-bub">' + esc(m.content) + '</div></div>';
       const body = m.live && !m.content ? '<span class="as-dots" aria-label="' + esc(tr('Thinking…')) + '"><i></i><i></i><i></i></span>' : md(m.content) + (m.live ? '<span class="as-cur"></span>' : '');
       const bits = [];
@@ -257,6 +273,7 @@
       stage.classList.toggle('has-msgs', has);
       q('#asSugs').hidden = has;
       msgsEl.innerHTML = has ? S.msgs.map(msgHtml).join('') : '';
+      q('#asXWrap').hidden = !S.msgs.some(m => m.role === 'assistant' && m.content); if (q('#asXWrap').hidden) showX(false);
       if (has) msgsEl.scrollTop = msgsEl.scrollHeight;
       setTitle();
     }
@@ -268,6 +285,149 @@
       if (m.intent) { const ic = last.querySelector('.as-icard'); if (ic) ic.outerHTML = intentHtml(m); }
       if (near) msgsEl.scrollTop = msgsEl.scrollHeight;
     }
+
+    // ---------- Round A21: files and photos ----------
+    const MAX_FILE = 15 * 1048576, MAX_TEXT = 30000, IMG_SIDE = 1280;
+    const kb = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+    function drawAtt(){
+      const box = q('#asAtt'), list = S.att.length ? S.att : S.carry, carry = !S.att.length && S.carry.length > 0;
+      box.hidden = !list.length && !S.attMsg;
+      box.innerHTML = (carry ? '<span class="as-attl">' + esc(tr('Still using:')) + '</span>' : '') +
+        list.map((a, i) => '<span class="as-fchip is-' + (a.kind === 'image' ? 'img' : 'doc') + (a.status === 'error' ? ' is-bad' : '') + '">' +
+          (a.thumb ? '<img src="' + a.thumb + '" alt="">' : '') + '<span translate="no">' + esc(a.name) + '</span>' +
+          '<small>' + esc(a.status === 'reading' ? tr('Reading…') : a.status === 'error' ? a.note : a.note || '') + '</small>' +
+          '<button type="button" data-unatt="' + i + '" aria-label="' + esc(tr('Remove')) + ' ' + esc(a.name) + '">×</button></span>').join('') +
+        (S.attMsg ? '<span class="as-attl is-msg">' + esc(S.attMsg) + '</span>' : '');
+    }
+    const attNote = msg => { S.attMsg = msg; drawAtt(); clearTimeout(S.attT); S.attT = setTimeout(() => { S.attMsg = ''; if (ok()) drawAtt(); }, 5000); };
+    const kindOf = f => { if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)) return 'image'; const m = /\.(pdf|docx|txt|md|csv)$/i.exec(f.name || ''); return m ? m[1].toLowerCase() : ''; };
+    async function shrink(file){
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, IMG_SIDE / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close();
+      let url = c.toDataURL('image/jpeg', .85);
+      if (url.length > 1400000) url = c.toDataURL('image/jpeg', .6);
+      const t = document.createElement('canvas'), tk = 64 / Math.max(c.width, c.height); t.width = Math.round(c.width * tk); t.height = Math.round(c.height * tk);
+      t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+      return { url, thumb:t.toDataURL('image/jpeg', .7) };
+    }
+    async function readOne(a, file){
+      try {
+        if (a.kind === 'image') { const r = await shrink(file); a.url = r.url; a.thumb = r.thumb; a.note = kb(file.size); }
+        else {
+          const R = window.R67;
+          let text = a.kind === 'pdf' ? (R && R.pdfText ? (await R.pdfText(file)).text : null)
+            : a.kind === 'docx' ? (R && R.docxText ? (await R.docxText(file)).text : null) : await file.text();
+          if (text == null) throw new Error(tr('This file can’t be read here.'));
+          text = R && R.tidy ? R.tidy(text) : String(text).trim();
+          if (text.length < 20) throw new Error(tr('No text found. If it’s a scan, send a photo of the page instead.'));
+          a.cut = text.length > MAX_TEXT; a.text = text.slice(0, MAX_TEXT);
+          a.note = a.cut ? tr('First part only') : kb(file.size);
+        }
+        a.status = 'ready';
+      } catch (e) {
+        a.status = 'error';
+        a.note = a.kind === 'image' ? tr('This photo can’t be read here. Try a JPG or PNG.') : String(e && e.message || tr('This file can’t be read here.'));
+      }
+      if (ok()) drawAtt();
+    }
+    function addFiles(list){
+      if (S.busy) return;
+      S.carry = [];
+      for (const file of Array.from(list || [])) {
+        const kind = kindOf(file);
+        if (!kind) { attNote(tr('Atlas reads PDF, Word, text files and photos.')); continue; }
+        if (S.att.length >= 3) { attNote(tr('Up to 3 files at a time.')); break; }
+        if (kind === 'image' && S.att.filter(a => a.kind === 'image').length >= 2) { attNote(tr('Up to 2 photos at a time.')); continue; }
+        if (file.size > MAX_FILE) { attNote(tr('That file is over 15 MB.')); continue; }
+        const a = { name:String(file.name || 'file').slice(0, 120), kind, status:'reading' };
+        S.att.push(a); readOne(a, file);
+      }
+      drawAtt();
+    }
+
+    // ---------- Round A21: search all chats ----------
+    const likeSafe = t => t.replace(/[\\%_]/g, m => '\\' + m);
+    function snip(text, word){
+      const t = String(text || '').replace(/\s+/g, ' '), i = t.toLowerCase().indexOf(word.toLowerCase());
+      if (i < 0) return esc(t.slice(0, 110));
+      const a = Math.max(0, i - 50), b = Math.min(t.length, i + word.length + 60);
+      return (a ? '…' : '') + esc(t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + word.length)) + '</mark>' + esc(t.slice(i + word.length, b)) + (b < t.length ? '…' : '');
+    }
+    async function findChats(raw){
+      const word = raw.trim(), box = q('#asFound'), seq = ++S.findSeq;
+      if (word.length < 2) { S.found = null; box.hidden = true; chatsEl.hidden = false; return; }
+      box.hidden = false; chatsEl.hidden = true;
+      box.innerHTML = '<li class="as-none">' + esc(tr('Searching…')) + '</li>';
+      const pat = '%' + likeSafe(word) + '%';
+      const [tr1, tr2] = await Promise.all([
+        safe(db().from('assistant_chats').select('id,title,updated_at').eq('private', false).ilike('title', pat).order('updated_at', { ascending:false }).limit(20)),
+        safe(db().from('assistant_messages').select('chat_id,content,created_at').ilike('content', pat).order('created_at', { ascending:false }).limit(60)),
+      ]);
+      if (!ok() || seq !== S.findSeq) return;
+      if (tr1.error && tr2.error) { box.innerHTML = '<li class="as-none">' + esc(tr('Couldn’t search just now. Try again in a minute.')) + '</li>'; return; }
+      const hits = new Map();
+      for (const c of tr1.data || []) hits.set(c.id, { id:c.id, title:c.title, updated_at:c.updated_at, html:'' });
+      for (const m of tr2.data || []) {
+        const h = hits.get(m.chat_id);
+        if (h && h.html) continue;
+        if (h) h.html = snip(m.content, word);
+        else hits.set(m.chat_id, { id:m.chat_id, title:null, updated_at:m.created_at, html:snip(m.content, word) });
+      }
+      const need = [...hits.values()].filter(h => !h.title).map(h => h.id);
+      for (const h of hits.values()) if (!h.title) { const c = S.chats.find(x => x.id === h.id); if (c) h.title = c.title; }
+      const still = need.filter(id => !hits.get(id).title);
+      if (still.length) {
+        const r = await safe(db().from('assistant_chats').select('id,title,updated_at').in('id', still.slice(0, 60)));
+        if (!ok() || seq !== S.findSeq) return;
+        for (const c of (r && r.data) || []) { const h = hits.get(c.id); if (h) h.title = c.title; }
+      }
+      S.found = [...hits.values()].filter(h => h.title).slice(0, 30);
+      box.innerHTML = S.found.length ? S.found.map(h => '<li><button type="button" class="as-open as-hit" data-id="' + h.id + '"><span translate="no">' + esc(h.title) + '</span>' +
+        (h.html ? '<small class="as-snip" translate="no">' + h.html + '</small>' : '<small>' + esc(ago(h.updated_at)) + '</small>') + '</button></li>').join('')
+        : '<li class="as-none">' + esc(tr('No chats mention that.')) + '</li>';
+    }
+
+    // ---------- Round A21: export a chat ----------
+    const plainMd = t => String(t || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,4}\s*/gm, '').replace(/`([^`]+)`/g, '$1');
+    const chatName = () => (S.title || tr('Atlas chat')).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'Atlas chat';
+    function exportText(){
+      const lines = [chatName(), tr('Atlas chat') + ' · ' + fmtDay(new Date()), ''];
+      for (const m of S.msgs) {
+        if (m.role !== 'user' && m.role !== 'assistant') continue;
+        lines.push((m.role === 'user' ? tr('You') : 'Atlas') + (m.at ? ' · ' + tm(m.at) : '') + (m.files && m.files.length ? ' · ' + m.files.map(f => f.name).join(', ') : ''));
+        lines.push(plainMd(m.content), '');
+      }
+      return lines.join('\n');
+    }
+    function exportHtml(){
+      return '<h1>' + esc(chatName()) + '</h1>' + S.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m.content).map(m =>
+        '<p><b>' + esc(m.role === 'user' ? tr('You') : 'Atlas') + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</b></p>' + (m.role === 'user' ? '<p>' + esc(m.content).replace(/\n/g, '<br>') + '</p>' : md(m.content))).join('');
+    }
+    async function exportWord(){
+      if (!window.DocxFill) throw new Error('word');
+      const blob = await window.DocxFill.fill(window.DocxFill.fromText(exportText().replace(/\{/g, '{\u200b')), () => null);
+      const a = document.createElement('a'), url = URL.createObjectURL(blob);
+      a.href = url; a.download = chatName() + '.docx'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    // Copies the chat (with its formatting) first, then opens a new Google Doc, so he only pastes
+    async function exportGdoc(){
+      const html = exportHtml(), text = exportText();
+      try {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/html':new Blob([html], { type:'text/html' }), 'text/plain':new Blob([text], { type:'text/plain' }) })]);
+        else await navigator.clipboard.writeText(text);
+      } catch (_) { return false; }
+      window.open('https://docs.new', '_blank', 'noopener');
+      return true;
+    }
+    function xNote(msg){
+      const m = q('#asXMenu'); let p = m.querySelector('.as-xok');
+      if (!p) { p = document.createElement('p'); p.className = 'as-xok'; m.appendChild(p); }
+      p.textContent = msg;
+    }
+    const showX = on => { const m = q('#asXMenu'); m.hidden = !on; q('[data-act=export]').setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) { const p = m.querySelector('.as-xok'); if (p) p.remove(); } };
 
     // ---------- loading ----------
     async function loadChats(){
@@ -284,20 +444,23 @@
     }
     async function openChat(id){
       if (S.busy) return;
-      const c = S.chats.find(x => x.id === id); if (!c) return;
+      let c = S.chats.find(x => x.id === id);
+      if (!c && S.found) { const f = S.found.find(x => x.id === id); if (f) { c = { id, title:f.title, updated_at:f.updated_at }; S.chats.push(c); } }
+      if (!c) return;
+      S.carry = []; drawAtt();
       S.chatId = id; S.priv = false; S.title = c.title; privUi(); drawChats(); showChats(false);
       S.msgs = []; drawMsgs(); stage.classList.add('has-msgs'); q('#asTitle').textContent = c.title;
       msgsEl.innerHTML = '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
       const r = await safe(db().from('assistant_messages').select('role,content,model,ms,meta,created_at').eq('chat_id', id).order('created_at').limit(300));
       if (!ok() || S.chatId !== id) return;
       if (r.error) { S.msgs = [{ role:'error', content:tr('Couldn’t load this chat. Try again in a minute.') }]; drawMsgs(); return; }
-      S.msgs = (r.data || []).map(m => ({ role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent }));
+      S.msgs = (r.data || []).map(m => ({ role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent, files:m.meta && m.meta.files }));
       drawMsgs(); ask.focus();
     }
     function newChat(){
       if (S.busy) return;
       if (S.set.start_private && !S.priv) { S.priv = true; privUi(); }
-      S.chatId = null; S.msgs = []; S.title = ''; drawChats(); drawMsgs(); showChats(false); ask.focus();
+      S.chatId = null; S.msgs = []; S.title = ''; S.carry = []; drawAtt(); drawChats(); drawMsgs(); showChats(false); ask.focus();
     }
     function privUi(){
       q('.as-ni[data-act=priv]').setAttribute('aria-pressed', S.priv ? 'true' : 'false');
@@ -305,7 +468,7 @@
     }
 
     // ---------- saving (never for private chats) ----------
-    async function saveUser(text){
+    async function saveUser(text, files){
       if (S.priv) return;
       if (!S.chatId) {
         const title = text.replace(/\s+/g, ' ').trim().slice(0, 60) || 'New chat';
@@ -313,7 +476,7 @@
         if (r.error || !r.data) return;
         S.chatId = r.data.id; S.chats.unshift(r.data); drawChats();
       }
-      await safe(db().from('assistant_messages').insert({ chat_id:S.chatId, role:'user', content:text.slice(0, 40000) }));
+      await safe(db().from('assistant_messages').insert({ chat_id:S.chatId, role:'user', content:text.slice(0, 40000), meta:files && files.length ? { files } : null }));
     }
     async function saveAnswer(m, chatId){
       if (S.priv || !chatId || !m.content) return;
@@ -332,10 +495,17 @@
     }
     async function go(text){
       text = String(text || '').trim();
-      if (!text || S.busy) return;
+      if (S.busy) return;
+      if (S.att.some(a => a.status === 'reading')) { attNote(tr('Still reading your file. Send again in a moment.')); return; }
+      const att = (S.att.length ? S.att : S.carry).filter(a => a.status === 'ready');
+      if (!text && !S.att.length) return;
+      if (!text) text = tr(att.some(a => a.kind !== 'image') ? 'Summarize this file.' : 'What does this photo show?');
+      const files = att.map(a => ({ name:a.name, kind:a.kind }));
+      if (S.att.length) { S.carry = S.att.filter(a => a.status === 'ready'); S.att = []; }
+      drawAtt();
       ask.value = ''; grow();
       if (!S.msgs.length) S.title = text.replace(/\s+/g, ' ').slice(0, 60);
-      S.msgs.push({ role:'user', content:text, at:new Date().toISOString() });
+      S.msgs.push({ role:'user', content:text, at:new Date().toISOString(), files:files.length ? files : undefined });
       const ans = { role:'assistant', content:'', live:true, at:new Date().toISOString() };
       S.msgs.push(ans); drawMsgs();
       setBusy(true); setState('thinking', 'Thinking…');
@@ -347,8 +517,9 @@
         const tk = await token();
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
         S.ctl = new AbortController();
-        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match } }) });
-        saving = saveUser(text);   // saving runs alongside the answer, so it never slows the first word
+        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match },
+          files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url) }) });
+        saving = saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word
         const res = await req;
         if (!res.ok || !res.body) {
           const j = await res.json().catch(() => ({}));
@@ -630,6 +801,10 @@
       else if (act === 'intents') setView(S.view === 'intents' ? 'talk' : 'intents');
       else if (act === 'set') setView(S.view === 'set' ? 'talk' : 'set');
       else if (act === 'nowarn') { try { localStorage.setItem('as-warned-' + new Date().toISOString().slice(0, 10), String(S.set.units_warn)); } catch (_) {} q('#asWarn').hidden = true; }
+      else if (act === 'attach') { if (!S.busy) q('#asFile').click(); }
+      else if (act === 'export') showX(q('#asXMenu').hidden);
+      else if (act === 'xword') { exportWord().then(() => xNote(tr('Word file downloaded. It opens in Word or Google Docs.')), () => xNote(tr('Couldn’t make the Word file. Try again.'))); }
+      else if (act === 'xgdoc') { exportGdoc().then(okc => xNote(tr(okc ? 'Copied. Paste it into the new Google Doc with Ctrl+V.' : 'Couldn’t copy the chat. Use Word file instead.'))); }
       else if (act === 'look') setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo', true);
       else if (act === 'priv') {
         if (S.busy) return;
@@ -660,7 +835,39 @@
       const done = () => { b.textContent = tr('Copied'); setTimeout(() => { if (b.isConnected) b.textContent = tr('Copy'); }, 1600); };
       if (navigator.clipboard) navigator.clipboard.writeText(m.content).then(done, () => {});
     });
+    q('#asFile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; ask.focus(); });
+    q('#asAtt').addEventListener('click', e => {
+      const b = e.target.closest('[data-unatt]'); if (!b) return;
+      const list = S.att.length ? S.att : S.carry; list.splice(+b.dataset.unatt, 1); drawAtt();
+    });
+    ask.addEventListener('paste', e => {
+      const fs = Array.from((e.clipboardData && e.clipboardData.files) || []).filter(f => /^image\//.test(f.type));
+      if (fs.length) { e.preventDefault(); addFiles(fs); }
+    });
+    const center = q('.as-center');
+    center.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); stage.classList.add('is-drop'); } });
+    center.addEventListener('dragleave', e => { if (!center.contains(e.relatedTarget)) stage.classList.remove('is-drop'); });
+    center.addEventListener('drop', e => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); stage.classList.remove('is-drop'); addFiles(e.dataTransfer.files); });
+    let findT = 0;
+    q('#asCFind').addEventListener('input', e => { clearTimeout(findT); const v = e.target.value; findT = setTimeout(() => findChats(v), 300); });
+    q('#asCFind').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; findChats(''); } });
+    q('#asFound').addEventListener('click', e => { const o = e.target.closest('[data-id]'); if (o) { if (S.view !== 'talk') setView('talk'); openChat(o.dataset.id); } });
+    chatsEl.addEventListener('submit', async e => {
+      const f = e.target.closest('[data-renf]'); if (!f) return;
+      e.preventDefault();
+      const id = f.dataset.renf, title = f.querySelector('input').value.replace(/\s+/g, ' ').trim().slice(0, 80);
+      const c = S.chats.find(x => x.id === id); if (!c) return;
+      if (!title || title === c.title) { S.renaming = null; drawChats(); return; }
+      f.querySelector('button[type=submit]').disabled = true;
+      const r = await safe(db().from('assistant_chats').update({ title }).eq('id', id));
+      if (!ok()) return;
+      if (!r.error) { c.title = title; if (S.chatId === id) { S.title = title; setTitle(); } }
+      S.renaming = null; drawChats();
+    });
+    chatsEl.addEventListener('keydown', e => { if (e.key === 'Escape' && S.renaming) { S.renaming = null; drawChats(); } });
     chatsEl.addEventListener('click', async e => {
+      if (e.target.closest('[data-rencancel]')) { S.renaming = null; drawChats(); return; }
+      const rn = e.target.closest('[data-ren]'); if (rn) { S.renaming = rn.dataset.ren; drawChats(); const i = q('#asRen'); if (i) { i.focus(); i.select(); } return; }
       const o = e.target.closest('[data-id]'); if (o) { if (S.view !== 'talk') setView('talk'); openChat(o.dataset.id); return; }
       const d = e.target.closest('[data-del]'); if (!d || S.busy) return;
       if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = tr('Sure?'); setTimeout(() => { if (d.isConnected) { d.dataset.sure = ''; d.textContent = tr('Delete'); } }, 4000); return; }
