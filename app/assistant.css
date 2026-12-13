@@ -274,3 +274,25 @@ body.as-full .p-crumbs{display:none}
 .as-used{border:1px solid var(--line2)!important;color:var(--acc)!important}
 .as-usedl{margin:0;padding:8px 12px 8px 28px;border-radius:var(--rs);border:1px dashed var(--line2);font-size:13px;line-height:1.5;color:var(--ink2)}
 @media (max-width:600px){.as-iform label{font-size:10.5px}.as-stage:not([data-view=talk]) .as-hello h1{font-size:calc(var(--hsize) - 4px)}}
+
+/* ---------- Round A20: Settings ---------- */
+.as-snote{margin:0;font-size:12.5px;color:var(--ok);min-height:1em}
+.as-sgrp{display:grid;gap:0;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);overflow:hidden}
+.as-sgrp h3{margin:0;padding:12px 16px 4px;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.as-srow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line)}
+.as-sgrp h3 + .as-srow{border-top:0}
+.as-sl{display:grid;gap:3px;min-width:180px;flex:1 1 220px}
+.as-sl b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.as-sl small{font-size:12.5px;line-height:1.4;color:var(--mut)}
+.as-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:99px;border:1px solid var(--line2);background:var(--panel2)}
+.as-stage[data-look=stealth] .as-seg{border-radius:9px}
+.as-seg button{min-height:32px;padding:0 13px;border:0;border-radius:99px;background:none;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+.as-stage[data-look=stealth] .as-seg button{border-radius:7px}
+.as-seg button:hover{color:var(--ink)}
+.as-seg button[aria-pressed=true]{background:var(--go-bg);color:var(--go-ink);box-shadow:var(--go-sh)}
+.as-pill.is-warn{color:var(--warn);border-color:var(--warn)}
+.as-warnl{display:flex;gap:12px;align-items:center;justify-content:center;margin:0 0 10px;padding:8px 14px;border-radius:var(--rs);border:1px solid var(--warn);color:var(--warn);font-size:13px}
+.as-warnl[hidden]{display:none}
+.as-warnl button{border:1px solid var(--warn);background:none;color:var(--warn);border-radius:8px;padding:2px 10px;font-weight:700;font-size:12.5px;cursor:pointer}
+.as-stage:not([data-view=talk]) .as-warnl{display:none}
+@media (max-width:600px){.as-seg{width:100%}.as-seg button{flex:1;padding:0 8px}}
