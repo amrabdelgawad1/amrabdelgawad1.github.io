@@ -241,6 +241,13 @@
       ${foot(m, String(i + 1))}</div>`;
   }
 
+  // The part as one piece of HTML for narration: title, sections, the case box, the B2B box and the key terms (no questions).
+  function arPartHtml(p){
+    const box = (h, b) => b ? `<h3>${esc(h)}</h3>${b}` : '';
+    return `<h2>${esc(p.t)}</h2>` + p.s.map(x => `<h3>${esc(x.h)}</h3>${x.b || ''}`).join('') + box(t('caseBox'), p.ex) + box(t('b2bBox'), p.b2b) +
+      ((p.terms || []).length ? `<h3>${esc(t('terms'))}</h3><dl>` + p.terms.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('') + '</dl>' : '');
+  }
+
   // ---------- type-and-check ----------
   // Folding makes spellings that mean the same match: أ إ آ ٱ → ا, ة → ه, ى → ي, ؤ → و, ئ → ي, no vowel marks or tatweel,
   // Arabic numerals → 0-9. The same folding is used by the course search.
@@ -447,6 +454,19 @@
     if (window.CourseNarrate && /^(dsp|mkt)$/.test(C.access || 'mkt') && m && /^\d+$/.test(k || '') && m.parts[+k - 1] && db && isOpen(m)) {
       const nb = document.createElement('div'); nb.style.margin = '18px 0'; (main.querySelector('.cp-wrap') || main).insertBefore(nb, (main.querySelector('.cp-wrap') || main).firstChild.nextSibling);
       window.CourseNarrate.mount(nb, { db, course:C.access || 'mkt', moduleId:m.id, partId:((C.access || 'mkt') === 'dsp' ? 'l' : 'p') + k, owner:owner && !asLearner, title:m.n + '.' + k + ' ' + loc(m).parts[+k - 1].t });
+    }
+    // Dec 2026: Arabic narration in Amr's voice for this part (/course-narrate-ar.js). Everyone reading in Arabic gets the player once the
+    // MP3 is in R2; the owner can send the part, or the whole module, to Voice Studio.
+    if (window.ArNarrate && PL === 'ar' && m && hasAr(m) && /^\d+$/.test(k || '') && m.parts[+k - 1] && db && isOpen(m)) {
+      const wrap = main.querySelector('.cp-wrap') || main, page = main.querySelector('.cp-lesson') || wrap.firstChild;
+      const ab = document.createElement('div'); page.parentNode.insertBefore(ab, page);
+      const base = { db, course:C.access || 'mkt', module:m.id }, pre = base.course === 'dsp' ? 'l' : 'p';
+      window.ArNarrate.listen(ab, Object.assign({ lesson:pre + k, lang:'ar' }, base));
+      if (owner && !asLearner) {
+        const ob = document.createElement('div'); ab.after(ob);
+        const parts = loc(m).parts.map((p, j) => ({ lesson:pre + (j + 1), title:m.n + '.' + (j + 1) + ' ' + p.t, html:arPartHtml(p) }));
+        window.ArNarrate.owner(ob, Object.assign({ lesson:pre + k, html:parts[+k - 1].html, title:parts[+k - 1].title, all:parts, titlePrefix:C.title || 'Marketing' }, base));
+      }
     }
     window.scrollTo(0, same ? y : 0); Pen.mount(pageKey());
     document.title = (m ? t('module', m.n) + ' · ' : '') + t('docTitle');
