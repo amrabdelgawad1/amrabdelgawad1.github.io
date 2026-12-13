@@ -1,10 +1,12 @@
-// Portal AI assistant "Atlas", Round A1 of the assistant build plan (Dec 12 2026). Amr only: #assistant
-//   Talk view: robot Atlas, status, today's free units, saved chats, streamed answers.
+// Portal AI assistant "Atlas", Round A1 of the assistant build plan (Dec 12 2026), redesigned the same night. Amr only: #assistant
+//   Full-page talk view under the top bar: chats on the left, Atlas's Holo core and the conversation in the middle,
+//   free units, brain and clocks on the right. Two looks (Holo Glass, Stealth Jarvis), kept in this browser.
 //   Answers come from the amr-assistant Cloudflare Worker (portal-backups repo, cloudflare/assistant), which checks
 //   on every call that the token is Amr's (is_tracker_admin) and runs the Quick brain on Workers AI's free daily units.
 //   Nothing here sends, posts or changes anything outside this page: it only asks and saves the chat.
 // Database: assistant_chats, assistant_messages (owner only), assistant_usage_today() (migration assistant_a1_chats_usage).
 // Private chats are never saved: they live only on this page until you leave it.
+// Class names stay under as-*: the portal's global .me class is the round avatar and hid Amr's own messages in v1.
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -12,26 +14,28 @@
   const V = window.PortalViews = window.PortalViews || {};
   const db = () => T().db;
   const API = 'https://amr-assistant.amrabdelgawad423.workers.dev';
-  const LIMIT = 10000;
+  const LIMIT = 10000, TZ = 'Africa/Cairo', LOOK_KEY = 'as-look';
   const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
   const tr = s => (lang() === 'ar' && window.AppLang && window.AppLang.AR && window.AppLang.AR[s]) || s;
 
-  // The robot from preview version 8 (eyes, mouth bars, antenna tip and chest light animate by data-st / data-talk)
-  const ROBOT = '<svg viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="asRh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A352F"/><stop offset="1" stop-color="#171411"/></linearGradient><linearGradient id="asRb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C2823"/><stop offset="1" stop-color="#121010"/></linearGradient></defs>' +
-    '<path d="M120 46V28" stroke="#4A443C" stroke-width="4" stroke-linecap="round"/><circle class="tip" cx="120" cy="22" r="7"/>' +
-    '<path d="M58 232c4-34 30-54 62-54s58 20 62 54z" fill="url(#asRb)" stroke="rgba(255,255,255,.08)"/><circle class="chest" cx="120" cy="208" r="6"/>' +
-    '<rect x="106" y="156" width="28" height="24" rx="6" fill="#1E1B17"/>' +
-    '<rect x="34" y="84" width="18" height="46" rx="9" fill="#2A2621"/><rect x="188" y="84" width="18" height="46" rx="9" fill="#2A2621"/>' +
-    '<rect x="48" y="44" width="144" height="118" rx="42" fill="url(#asRh)" stroke="rgba(255,255,255,.10)"/>' +
-    '<rect x="64" y="66" width="112" height="72" rx="28" fill="#060505" stroke="rgba(242,117,61,.25)"/>' +
-    '<g class="eyes"><rect class="eye" x="88" y="82" width="20" height="26" rx="10"/><rect class="eye" x="132" y="82" width="20" height="26" rx="10"/></g>' +
-    '<g class="mouth">' + [100, 106, 112, 118, 124, 130, 136].map(x => '<rect class="bar" x="' + x + '" y="120" width="4" height="4" rx="2"/>').join('') + '</g>' +
-    '<path d="M74 58c12-8 26-11 46-11" stroke="rgba(255,255,255,.16)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  const REACTOR = '<svg viewBox="0 0 240 240" aria-hidden="true">' +
+    '<g class="spin"><circle cx="120" cy="120" r="112" fill="none" class="a" stroke-width="1" stroke-dasharray="2 7" opacity=".55"/></g>' +
+    '<g class="spin r"><circle cx="120" cy="120" r="96" fill="none" class="b" stroke-width="1.5" stroke-dasharray="60 22" opacity=".75"/></g>' +
+    '<g class="spin f"><circle cx="120" cy="120" r="80" fill="none" class="a" stroke-width="2" stroke-linecap="round" stroke-dasharray="120 383"/><circle class="dot" cx="200" cy="120" r="4"/></g>' +
+    '<circle cx="120" cy="120" r="66" fill="none" class="a" stroke-width="1" opacity=".25"/></svg>';
+  const ICON = {
+    talk:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    chats:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+    plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    look:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z"/></svg>',
+  };
+  const SEND = '<svg class="s1" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg class="s2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 
   const SUGS = ['Write a short Slack update for the team', 'Draft a follow-up email to a land seller', 'Give me 5 cold call openers for land sellers', 'Explain this simply in Arabic'];
-  const MODELS = { '@cf/google/gemma-4-26b-a4b-it':'Gemma 4 26B', '@cf/zai-org/glm-4.7-flash':'GLM 4.7 Flash' };
-  const YOU = 'You', ATLAS = 'Atlas';
-  const modelName = id => MODELS[id] || String(id || '').split('/').pop();
+  const SOON = ['Memory that learns your rules', 'Your portal data', 'Web search', 'Sales and marketing skills', 'Atlas voice'];
+  const MODELS = { '@cf/meta/llama-4-scout-17b-16e-instruct':'Llama 4 Scout', '@cf/mistralai/mistral-small-3.1-24b-instruct':'Mistral Small 3.1', '@cf/google/gemma-4-26b-a4b-it':'Gemma 4 26B', '@cf/zai-org/glm-4.7-flash':'GLM 4.7 Flash' };
+  const modelName = id => MODELS[id] || (/\s/.test(String(id || '')) ? String(id) : String(id || '').split('/').pop());
 
   // Small, safe Markdown: everything is escaped first, then bold, italics, code, headings and lists
   function inline(s){
@@ -56,81 +60,145 @@
     }).join('');
   }
 
-  const cairoHour = () => +new Intl.DateTimeFormat('en-US', { timeZone:'Africa/Cairo', hour:'numeric', hourCycle:'h23' }).format(new Date()) % 24;
-  const greet = () => { const h = cairoHour(); return h >= 5 && h < 12 ? 'Good morning, Amr.' : h >= 12 && h < 17 ? 'Good afternoon, Amr.' : 'Good evening, Amr.'; };
-  const ago = d => { const t = new Date(d), today = new Date(); return t.toDateString() === today.toDateString() ? fmtTime(t) : fmtDay(t); };
+  const hourIn = tz => +new Intl.DateTimeFormat('en-US', { timeZone:tz, hour:'numeric', hourCycle:'h23' }).format(new Date()) % 24;
+  const greet = () => { const h = hourIn(TZ); return h >= 5 && h < 12 ? 'Good morning, Amr.' : h >= 12 && h < 17 ? 'Good afternoon, Amr.' : 'Good evening, Amr.'; };
+  const greetHtml = () => esc(tr(greet())).replace(/Amr|عمرو/, m => '<em>' + m + '</em>');
+  const tm = d => fmtTime(new Date(d), TZ);
+  const sameCairoDay = (a, b) => new Date(a).toLocaleDateString('en-CA', { timeZone:TZ }) === new Date(b).toLocaleDateString('en-CA', { timeZone:TZ });
+  const ago = d => (sameCairoDay(d, new Date()) ? tm(d) : fmtDay(new Date(d)));
+  const dayLab = () => new Intl.DateTimeFormat(lang() === 'ar' ? 'ar-EG' : 'en-US', { timeZone:TZ, weekday:'short', month:'short', day:'numeric' }).format(new Date());
+  const secs = ms => (ms / 1000).toFixed(1) + ' s';
+  const getLook = () => { try { return localStorage.getItem(LOOK_KEY) === 'stealth' ? 'stealth' : 'holo'; } catch (_) { return 'holo'; } };
 
   V.assistant = { title:'Assistant', sec:'owner', async open(el, ok){
     if (!isOwner()) { el.innerHTML = '<div class="p-wrap px"><p class="p-card p-empty">This page is only for Amr.</p></div>'; return; }
-    el.innerHTML = '<div class="p-wrap px as-wrap"><section class="as-stage" aria-label="Assistant">' +
-      '<div class="as-bar"><span class="as-name">Atlas <small>Your portal assistant</small></span>' +
-        '<span class="as-chip" id="asBrain"><i></i><span>Quick brain ready</span></span>' +
-        '<button type="button" class="as-chip" id="asPriv" aria-pressed="false">Private chat</button>' +
-        '<button type="button" class="as-chip" id="asNew">New chat</button></div>' +
-      '<div class="as-grid"><aside class="as-left">' +
-        '<div class="as-core"><div class="as-robot" id="asRobot" data-st="ready">' + ROBOT + '</div><p class="as-st" id="asSt"><b>Ready</b></p></div>' +
-        '<div class="as-hello"><h1>' + esc(greet()) + '</h1><p>Ask anything, or paste text and tell it what to do. It writes drafts for you to copy. It can’t send, post or change anything.</p></div>' +
-        '<div class="as-meter" id="asMeter"><div class="mt"><span>Free units today</span><b id="asUnits">–</b></div><div class="mb"><i id="asUnitsBar"></i></div><small>Resets at 2:00 AM Cairo time</small></div>' +
-        '<div class="as-chats"><h3>Chats</h3><ul class="as-clist" id="asChats"></ul></div>' +
-      '</aside><div class="as-convo">' +
-        '<div class="as-head"><h2 id="asTitle" translate="no">New chat</h2></div>' +
-        '<div class="as-priv" id="asPrivNote" hidden>Private chat: nothing here is saved. It’s gone when you leave this page.</div>' +
+    const ni = (act, icon, label, extra) => '<button type="button" class="as-ni" data-act="' + act + '"' + (extra || '') + '>' + ICON[icon] + '<span>' + esc(tr(label)) + '</span></button>';
+    el.innerHTML = '<section class="as-stage" aria-label="Assistant" data-look="' + getLook() + '" data-st="ready">' +
+      '<nav class="as-rail" aria-label="Assistant">' +
+        '<span class="as-logo" aria-hidden="true" translate="no">A</span>' +
+        ni('talk', 'talk', 'Talk', ' aria-pressed="true"') + ni('chats', 'chats', 'Chats', ' aria-expanded="false"') +
+        ni('new', 'plus', 'New') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look') +
+      '</nav>' +
+      '<button type="button" class="as-scrim" data-act="chats" aria-label="Close chats" tabindex="-1"></button>' +
+      '<aside class="as-chats" aria-label="Chats"><div class="as-chats-h"><h3>Chats</h3><button type="button" class="as-btn" data-act="new">' + ICON.plus.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + esc(tr('New chat')) + '</button></div>' +
+        '<ul class="as-clist" id="asChats"></ul></aside>' +
+      '<div class="as-center">' +
+        '<div class="as-top"><div class="as-hello"><span class="as-lab" id="asLab"></span><h1 id="asTitle"></h1></div>' +
+          '<div class="as-pills"><span class="as-pill" id="asBrain"><i></i><span>Quick brain ready</span></span>' +
+          '<span class="as-pill" id="asUnitsPill" translate="no"></span>' +
+          '<span class="as-pill is-priv" id="asPrivPill" hidden>Private chat</span></div></div>' +
+        '<div class="as-coreband"><div class="as-core"><div class="as-reactor">' + REACTOR + '<div class="as-face"><div class="as-head"><i></i><i></i></div></div></div>' +
+          '<div class="as-listen"><span class="as-wave"><i></i><i></i><i></i><i></i><i></i></span><span id="asSt">Ready</span></div></div>' +
+          '<div class="as-tele l">Brain<b id="asTeleBrain" translate="no">Llama 4 Scout</b></div>' +
+          '<div class="as-tele r">Cairo<b id="asTeleTime" translate="no"></b></div>' +
+          '<div class="as-tele bl">Free units left<b id="asTeleUnits" translate="no"></b></div></div>' +
         '<div class="as-msgs" id="asMsgs" aria-live="polite"></div>' +
-        '<form class="as-comp" id="asForm" autocomplete="off"><div class="as-sugs" id="asSugs">' + SUGS.map(s => '<button type="button" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' +
-          '<div class="as-row"><label class="sr-only" for="asAsk">Ask the assistant</label><textarea id="asAsk" rows="1" placeholder="Ask anything…"></textarea>' +
-          '<button type="submit" class="as-send" id="asSend">Send</button></div>' +
-          '<p class="as-hint">Enter sends. Shift and Enter adds a new line. Esc stops the answer.</p></form>' +
-      '</div></div></section></div>';
+        '<p class="as-priv" id="asPrivNote" hidden>Private chat: nothing here is saved. It’s gone when you leave this page.</p>' +
+        '<div class="as-sugs" id="asSugs">' + SUGS.map(s => '<button type="button" data-s="' + esc(s) + '">' + esc(tr(s)) + '</button>').join('') + '</div>' +
+        '<form class="as-comp" id="asForm" autocomplete="off"><label class="sr-only" for="asAsk">Ask the assistant</label>' +
+          '<textarea id="asAsk" rows="1" placeholder="Ask Atlas anything…"></textarea>' +
+          '<button type="submit" class="as-send" id="asSend" aria-label="Send">' + SEND + '</button></form>' +
+        '<p class="as-hint">Enter sends. Shift and Enter adds a new line. Esc stops the answer.</p>' +
+      '</div>' +
+      '<aside class="as-side" aria-label="Status">' +
+        '<div class="as-card" id="asMeter"><div class="as-ch">Free units today<em>Free</em></div>' +
+          '<div class="as-mtr"><div><span>Used</span><b id="asUnits" translate="no">–</b></div><div class="as-meter"><i id="asUnitsBar"></i></div></div>' +
+          '<small>Resets at 2:00 AM Cairo time</small></div>' +
+        '<div class="as-card"><div class="as-ch">Brain</div>' +
+          '<div class="as-row"><span class="t">Quick</span><span translate="no">Llama 4 Scout</span></div>' +
+          '<div class="as-row"><span class="t">Backup</span><span translate="no">Mistral Small 3.1</span></div>' +
+          '<div class="as-row"><span class="t">Speed</span><span id="asSpeed">Starts writing in under 1 s</span></div></div>' +
+        '<div class="as-card"><div class="as-ch">Time</div>' +
+          '<div class="as-row"><span class="t">Cairo</span><span id="asCairo" translate="no"></span></div>' +
+          '<div class="as-row"><span class="t">New York</span><span id="asNy" translate="no"></span></div></div>' +
+        '<div class="as-card"><div class="as-ch">Coming next</div><ul class="as-soon">' + SOON.map(s => '<li>' + esc(tr(s)) + '</li>').join('') + '</ul></div>' +
+      '</aside></section>';
+    // Static labels above go through the page's Arabic pass; tr() covers the parts drawn later.
     const q = s => el.querySelector(s);
-    const robot = q('#asRobot'), st = q('#asSt'), msgsEl = q('#asMsgs'), ask = q('#asAsk'), send = q('#asSend'), chatsEl = q('#asChats');
-    const S = { chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0 };
+    const stage = q('.as-stage'), msgsEl = q('#asMsgs'), ask = q('#asAsk'), send = q('#asSend'), chatsEl = q('#asChats');
+    const S = { chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'' };
 
+    // ---------- fill the page under the top bar ----------
+    document.body.classList.add('as-full');
+    try { window.scrollTo(0, 0); } catch (_) {}
+    function fit(){
+      const bar = document.querySelector('header.app-bar'), pv = document.getElementById('pView') || el, tabs = document.querySelector('.p-tabs');
+      const top = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
+      const left = Math.max(0, Math.round(pv.getBoundingClientRect().left));
+      let bottom = 0;
+      if (tabs) { const cs = getComputedStyle(tabs); if (cs.display !== 'none' && cs.visibility !== 'hidden' && cs.position === 'fixed') bottom = Math.round(tabs.getBoundingClientRect().height); }
+      stage.style.top = top + 'px'; stage.style.left = left + 'px'; stage.style.bottom = bottom + 'px';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    const ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+    if (ro) { const bar = document.querySelector('header.app-bar'); if (bar) ro.observe(bar); ro.observe(document.body); }
+
+    // ---------- small pieces of state on screen ----------
     const setState = (s, text) => {
-      robot.dataset.st = s === 'talking' ? 'ready' : s;
-      if (s === 'talking') robot.setAttribute('data-talk', ''); else robot.removeAttribute('data-talk');
-      st.innerHTML = '<b>' + esc(tr(text)) + '</b>';
+      stage.dataset.st = s;
+      q('#asSt').textContent = tr(text);
       const chip = q('#asBrain'); chip.classList.toggle('is-busy', s === 'thinking' || s === 'talking'); chip.classList.toggle('is-off', s === 'asleep');
       chip.querySelector('span').textContent = tr(s === 'asleep' ? 'Quick brain resting' : s === 'ready' ? 'Quick brain ready' : 'Quick brain working');
     };
     const showUnits = n => {
       S.units = Math.max(0, +n || 0);
-      q('#asUnits').textContent = num(Math.round(S.units)) + ' / ' + num(LIMIT);
+      const used = Math.round(S.units), left = Math.max(0, LIMIT - used);
+      q('#asUnits').textContent = num(used) + ' / ' + num(LIMIT);
       q('#asUnitsBar').style.width = Math.min(100, S.units / LIMIT * 100) + '%';
       q('#asMeter').classList.toggle('is-warn', S.units >= LIMIT * 0.8);
+      q('#asUnitsPill').textContent = num(left) + ' ' + tr('free units left');
+      q('#asTeleUnits').textContent = num(left) + ' / ' + num(LIMIT);
     };
+    const clocks = () => {
+      const now = new Date();
+      q('#asCairo').textContent = fmtTime(now, TZ); q('#asTeleTime').textContent = fmtTime(now, TZ);
+      q('#asNy').textContent = fmtTime(now, 'America/New_York');
+      q('#asLab').textContent = 'Atlas · ' + dayLab();
+      if (!S.msgs.length && !S.priv) q('#asTitle').innerHTML = greetHtml();
+    };
+    const setTitle = () => {
+      const h = q('#asTitle');
+      if (S.msgs.length) h.textContent = S.title || tr(S.priv ? 'Private chat' : 'New chat');
+      else h.innerHTML = S.priv ? esc(tr('Private chat')) : greetHtml();
+    };
+    const setBusy = b => { S.busy = b; send.classList.toggle('is-stop', b); send.setAttribute('aria-label', tr(b ? 'Stop' : 'Send')); };
+    const setLook = look => { stage.dataset.look = look; try { localStorage.setItem(LOOK_KEY, look); } catch (_) {} };
+    const showChats = on => { stage.classList.toggle('show-chats', on); q('.as-ni[data-act=chats]').setAttribute('aria-expanded', on ? 'true' : 'false'); };
 
     // ---------- drawing ----------
     function drawChats(){
-      if (!S.chats.length) { chatsEl.innerHTML = '<li class="as-none">Your saved chats show here.</li>'; return; }
+      if (!S.chats.length) { chatsEl.innerHTML = '<li class="as-none">' + esc(tr('Your saved chats show here.')) + '</li>'; return; }
       chatsEl.innerHTML = S.chats.map(c => '<li' + (c.id === S.chatId ? ' class="is-on"' : '') + '><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
-        '<button type="button" class="as-del" data-del="' + c.id + '" aria-label="Delete this chat">Delete</button></li>').join('');
+        '<button type="button" class="as-del" data-del="' + c.id + '" aria-label="' + esc(tr('Delete this chat')) + '">' + esc(tr('Delete')) + '</button></li>').join('');
     }
     function msgHtml(m, i){
-      if (m.role === 'user') return '<div class="as-m me"><span class="who">' + YOU + (m.at ? ' · ' + esc(fmtTime(m.at)) : '') + '</span><div class="bub" translate="no">' + esc(m.content) + '</div></div>';
-      if (m.role === 'error') return '<div class="as-m ai err"><span class="who">Atlas</span><div class="bub">' + esc(m.content) + '</div></div>';
-      const meta = m.model ? '<div class="as-tier"><b>Quick brain</b><span>' + esc(modelName(m.model)) + (m.ms ? ' · ' + (m.ms / 1000).toFixed(1) + ' s' : '') + '</span><span>' + esc(tr('Free')) + '</span></div>' : '';
-      return '<div class="as-m ai"><span class="who">' + ATLAS + (m.at ? ' · ' + esc(fmtTime(m.at)) : '') + '</span>' + meta +
-        '<div class="bub" translate="no">' + md(m.content) + (m.live ? '<span class="as-cur"></span>' : '') + '</div>' +
-        (m.live || !m.content ? '' : '<div class="as-acts"><button type="button" data-copy="' + i + '">Copy</button></div>') + '</div>';
+      if (m.role === 'user') return '<div class="as-m as-mine"><span class="as-who">' + esc(tr('You')) + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span><div class="as-bub" translate="no">' + esc(m.content) + '</div></div>';
+      if (m.role === 'error') return '<div class="as-m as-ai as-err"><span class="as-who">Atlas</span><div class="as-bub">' + esc(m.content) + '</div></div>';
+      const body = m.live && !m.content ? '<span class="as-dots" aria-label="' + esc(tr('Thinking…')) + '"><i></i><i></i><i></i></span>' : md(m.content) + (m.live ? '<span class="as-cur"></span>' : '');
+      const bits = [];
+      if (m.model) bits.push('<span translate="no">' + esc(modelName(m.model)) + '</span>');
+      if (m.first) bits.push('<span>' + esc(secs(m.first)) + ' ' + esc(tr('to first word')) + '</span>');
+      else if (m.ms) bits.push('<span>' + esc(secs(m.ms)) + '</span>');
+      if (m.model) bits.push('<span>' + esc(tr('Free')) + '</span>');
+      const meta = m.live || !m.content ? '' : '<div class="as-meta">' + bits.join('') + '<button type="button" data-copy="' + i + '">' + esc(tr('Copy')) + '</button></div>';
+      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span><div class="as-bub" translate="no">' + body + '</div>' + meta + '</div>';
     }
     function drawMsgs(){
-      q('#asSugs').hidden = S.msgs.length > 0;
-      if (!S.msgs.length) {
-        msgsEl.innerHTML = '<div class="as-empty"><b>What can I help with?</b>Pick an idea below or type your own. Answers use the free Quick brain. Web search, your portal data and memory come in the next rounds.</div>';
-        return;
-      }
-      msgsEl.innerHTML = S.msgs.map(msgHtml).join('');
-      msgsEl.scrollTop = msgsEl.scrollHeight;
+      const has = S.msgs.length > 0;
+      stage.classList.toggle('has-msgs', has);
+      q('#asSugs').hidden = has;
+      msgsEl.innerHTML = has ? S.msgs.map(msgHtml).join('') : '';
+      if (has) msgsEl.scrollTop = msgsEl.scrollHeight;
+      setTitle();
     }
     function updateLive(m){
-      const last = msgsEl.lastElementChild, bub = last && last.querySelector('.bub');
+      const last = msgsEl.lastElementChild, bub = last && last.querySelector('.as-bub');
       if (!bub) { drawMsgs(); return; }
-      const near = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 80;
+      const near = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 90;
       bub.innerHTML = md(m.content) + '<span class="as-cur"></span>';
       if (near) msgsEl.scrollTop = msgsEl.scrollHeight;
     }
-    const setTitle = t => { q('#asTitle').textContent = t || tr('New chat'); };
-    const setBusy = b => { S.busy = b; send.textContent = tr(b ? 'Stop' : 'Send'); send.classList.toggle('is-stop', b); };
 
     // ---------- loading ----------
     async function loadChats(){
@@ -148,7 +216,8 @@
     async function openChat(id){
       if (S.busy) return;
       const c = S.chats.find(x => x.id === id); if (!c) return;
-      S.chatId = id; S.priv = false; privUi(); setTitle(c.title); drawChats();
+      S.chatId = id; S.priv = false; S.title = c.title; privUi(); drawChats(); showChats(false);
+      S.msgs = []; drawMsgs(); stage.classList.add('has-msgs'); q('#asTitle').textContent = c.title;
       msgsEl.innerHTML = '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
       const r = await safe(db().from('assistant_messages').select('role,content,model,ms,created_at').eq('chat_id', id).order('created_at').limit(300));
       if (!ok() || S.chatId !== id) return;
@@ -158,9 +227,12 @@
     }
     function newChat(){
       if (S.busy) return;
-      S.chatId = null; S.msgs = []; setTitle(''); drawChats(); drawMsgs(); ask.focus();
+      S.chatId = null; S.msgs = []; S.title = ''; drawChats(); drawMsgs(); showChats(false); ask.focus();
     }
-    function privUi(){ q('#asPriv').setAttribute('aria-pressed', S.priv ? 'true' : 'false'); q('#asPrivNote').hidden = !S.priv; }
+    function privUi(){
+      q('.as-ni[data-act=priv]').setAttribute('aria-pressed', S.priv ? 'true' : 'false');
+      q('#asPrivNote').hidden = !S.priv; q('#asPrivPill').hidden = !S.priv;
+    }
 
     // ---------- saving (never for private chats) ----------
     async function saveUser(text){
@@ -169,7 +241,7 @@
         const title = text.replace(/\s+/g, ' ').trim().slice(0, 60) || 'New chat';
         const r = await safe(db().from('assistant_chats').insert({ title, private:false }).select('id,title,updated_at').single());
         if (r.error || !r.data) return;
-        S.chatId = r.data.id; S.chats.unshift(r.data); setTitle(r.data.title); drawChats();
+        S.chatId = r.data.id; S.chats.unshift(r.data); drawChats();
       }
       await safe(db().from('assistant_messages').insert({ chat_id:S.chatId, role:'user', content:text.slice(0, 40000) }));
     }
@@ -189,18 +261,22 @@
       text = String(text || '').trim();
       if (!text || S.busy) return;
       ask.value = ''; grow();
+      if (!S.msgs.length) S.title = text.replace(/\s+/g, ' ').slice(0, 60);
       S.msgs.push({ role:'user', content:text, at:new Date().toISOString() });
       const ans = { role:'assistant', content:'', live:true, at:new Date().toISOString() };
       S.msgs.push(ans); drawMsgs();
       setBusy(true); setState('thinking', 'Thinking…');
+      const t0 = performance.now();
       const history = S.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m !== ans && m.content).slice(-24).map(m => ({ role:m.role, content:m.content }));
-      const saving = saveUser(text);
       const fail = msg => { const i = S.msgs.indexOf(ans); if (i >= 0) S.msgs[i] = { role:'error', content:tr(msg) }; };
+      let saving = Promise.resolve();
       try {
         const tk = await token();
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
         S.ctl = new AbortController();
-        const res = await fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang() }) });
+        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang() }) });
+        saving = saveUser(text);   // saving runs alongside the answer, so it never slows the first word
+        const res = await req;
         if (!res.ok || !res.body) {
           const j = await res.json().catch(() => ({}));
           if (res.status === 429) { fail(j.message || 'Today’s free units are used up. The Quick brain starts again at 2:00 AM Cairo time.'); setState('asleep', 'Resting until 2:00 AM Cairo'); showUnits(LIMIT); return; }
@@ -208,7 +284,7 @@
           fail('The assistant couldn’t answer just now. Try again in a minute.'); return;
         }
         const reader = res.body.getReader(), dec = new TextDecoder();
-        let buf = '', first = true;
+        let buf = '';
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
@@ -218,7 +294,10 @@
             const evt = buf.slice(0, k); buf = buf.slice(k + 2);
             const line = evt.split('\n').find(l => l.startsWith('data:')); if (!line) continue;
             let j; try { j = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
-            if (j.t) { if (first) { first = false; setState('talking', 'Writing…'); } ans.content += j.t; if (ok()) updateLive(ans); }
+            if (j.t) {
+              if (!ans.first) { ans.first = Math.max(1, Math.round(performance.now() - t0)); setState('talking', 'Writing…'); }
+              ans.content += j.t; if (ok()) updateLive(ans);
+            }
             else if (j.done) { ans.model = j.model; ans.ms = j.ms; ans.tin = j.in; ans.tout = j.out; if (j.today != null) showUnits(j.today); }
             else if (j.err) { if (!ans.content) fail(j.err); }
           }
@@ -229,10 +308,13 @@
         else fail('The assistant can’t be reached right now. Check your connection and try again.');
       } finally {
         S.ctl = null; ans.live = false;
-        if (!ok()) return;
-        setBusy(false);
-        if (robot.dataset.st !== 'asleep') setState('ready', 'Ready');
-        drawMsgs();
+        if (ok()) {
+          setBusy(false);
+          if (stage.dataset.st !== 'asleep') setState('ready', 'Ready');
+          if (ans.first) q('#asSpeed').textContent = secs(ans.first) + ' ' + tr('to first word');
+          if (ans.model) q('#asTeleBrain').textContent = modelName(ans.model);
+          drawMsgs();
+        }
         await saving;
         if (S.msgs.includes(ans)) saveAnswer(ans, S.chatId);
       }
@@ -247,13 +329,25 @@
       else if (e.key === 'Escape' && S.busy) { e.preventDefault(); stop(); }
     });
     q('#asForm').addEventListener('submit', e => { e.preventDefault(); if (S.busy) stop(); else go(ask.value); });
-    q('#asSugs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { ask.value = b.dataset.s + (/Arabic$/.test(b.dataset.s) ? ': ' : ''); grow(); ask.focus(); if (!/Arabic$/.test(b.dataset.s)) go(ask.value); } });
-    q('#asNew').addEventListener('click', newChat);
-    q('#asPriv').addEventListener('click', () => {
-      if (S.busy) return;
-      S.priv = !S.priv; privUi();
-      if (S.priv || S.chatId) { S.chatId = null; S.msgs = []; setTitle(S.priv ? tr('Private chat') : ''); drawChats(); drawMsgs(); }
-      ask.focus();
+    q('#asSugs').addEventListener('click', e => {
+      const b = e.target.closest('[data-s]'); if (!b) return;
+      const s = tr(b.dataset.s), arabic = /Arabic$/.test(b.dataset.s);
+      ask.value = s + (arabic ? ': ' : ''); grow(); ask.focus();
+      if (!arabic) go(ask.value);
+    });
+    stage.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const act = b.dataset.act;
+      if (act === 'new') newChat();
+      else if (act === 'chats') showChats(!stage.classList.contains('show-chats'));
+      else if (act === 'talk') { showChats(false); ask.focus(); }
+      else if (act === 'look') setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo');
+      else if (act === 'priv') {
+        if (S.busy) return;
+        S.priv = !S.priv; privUi();
+        if (S.priv || S.chatId) { S.chatId = null; S.msgs = []; S.title = ''; drawChats(); drawMsgs(); }
+        ask.focus();
+      }
     });
     msgsEl.addEventListener('click', e => {
       const b = e.target.closest('[data-copy]'); if (!b) return;
@@ -272,10 +366,14 @@
       S.chats = S.chats.filter(c => c.id !== id);
       if (S.chatId === id) newChat(); else drawChats();
     });
-    // Leaving the page stops an answer that is still coming
-    const watch = setInterval(() => { if (!ok()) { stop(); clearInterval(watch); } }, 1000);
+    // Leaving the page stops an answer that is still coming and gives the page its normal scrolling back
+    const leave = () => { stop(); clearInterval(tick); window.removeEventListener('resize', fit); window.removeEventListener('hashchange', onHash); if (ro) ro.disconnect(); document.body.classList.remove('as-full'); };
+    const onHash = () => setTimeout(() => { if (!ok()) leave(); }, 0);
+    const tick = setInterval(() => { if (!ok()) leave(); else fit(); }, 1000);
+    window.addEventListener('hashchange', onHash);
+    const clockTick = setInterval(() => { if (!ok()) { clearInterval(clockTick); return; } clocks(); }, 30000);
 
-    showUnits(0); drawMsgs(); drawChats();
+    showUnits(0); clocks(); drawMsgs(); drawChats();
     await Promise.all([loadChats(), loadUnits()]);
     if (ok() && window.matchMedia('(min-width:901px)').matches) ask.focus();
   } };
