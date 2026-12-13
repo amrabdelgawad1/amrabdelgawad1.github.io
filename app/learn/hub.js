@@ -7,7 +7,7 @@
 (function(){
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  const MKT = window.COURSE || {}, PSY = window.PSY_COURSE || {}, DSP = window.DSP_COURSE || {}, HTS = window.HTS_COURSE || {}, OWN = window.OWN_COURSE || {};
+  const MKT = window.COURSE || {}, PSY = window.PSY_COURSE || {}, DSP = window.DSP_COURSE || {}, HTS = window.HTS_COURSE || {}, OWN = window.OWN_COURSE || {}, COLD = window.COLD_COURSE || {};
 
   // Only the public facts live here (titles, blurbs, module counts). Lessons stay in the private storage bucket.
   const COURSES = [
@@ -28,7 +28,10 @@
       tags:['Module 1 open', 'Coaching, SaaS and services'] },
     { id:'own', key:OWN.access || 'own', team:OWN.team !== false, letter:'O', title:'Wholesaling Your Own Deals', href:OWN.path || '/app/own/', modules:(OWN.plan || []).length || 15,
       sub:'Run your own wholesaling company from Egypt: set up legally, build the lead machine and the team, close deals and manage the money.',
-      tags:['Module 1 open', 'Wexley and Wexley Talent'] }
+      tags:['Module 1 open', 'Wexley and Wexley Talent'] },
+    { id:'cold', key:COLD.access || 'cold', team:COLD.team !== false, letter:'C', title:'The Cold Calling Playbook', href:COLD.path || '/app/cold/', modules:(COLD.plan || []).length || 8,
+      sub:'Call motivated sellers the right way: openers, discovery, objections, a clean handoff, follow-up and your numbers.',
+      tags:['All 8 modules open', 'Scripts you can read word for word'] }
   ];
 
   let db = null, uid = null, owner = false, asLearner = false;
@@ -62,7 +65,7 @@
   async function loadProgress(){
     if (window.HUB_TEST) { Object.assign(prog, window.HUB_TEST.prog || {}); return; }
     const jobs = [];
-    if (open.mkt || open.psy || open.dsp || open.own) jobs.push(db.from('learn_progress').select('course,data').eq('user_id', uid).in('course', [MKT.id || 'mkt2', PSY.id || 'psy', DSP.id || 'dsp1', OWN.id || 'own1']).then(({ data }) => {
+    if (open.mkt || open.psy || open.dsp || open.own || open.cold) jobs.push(db.from('learn_progress').select('course,data').eq('user_id', uid).in('course', [MKT.id || 'mkt2', PSY.id || 'psy', DSP.id || 'dsp1', OWN.id || 'own1', COLD.id || 'cold1']).then(({ data }) => {
       const row = id => ((data || []).find(r => r.course === id) || {}).data;
       // The device copy wins when it's newer (it saves first, the table a moment later)
       const pick = (a, b) => (b && (b.at || 0) > ((a && a.at) || 0)) ? b : a;
@@ -70,6 +73,7 @@
       if (open.psy) prog.psy = { done:psyDone(pick(row(PSY.id || 'psy'), local('lh-psy-sync:' + uid))), total:COURSES[2].modules };
       if (open.dsp) { const d = pick(row(DSP.id || 'dsp1'), local('cp1:' + uid + ':' + (DSP.id || 'dsp1'))); prog.dsp = { done:d && d.m ? Object.values(d.m).filter(m => ((m.quiz || {}).best || 0) >= (DSP.pass || 85)).length : 0, total:COURSES[3].modules }; }
       if (open.own) { const d = pick(row(OWN.id || 'own1'), local('cp1:' + uid + ':' + (OWN.id || 'own1'))); prog.own = { done:d && d.m ? Object.values(d.m).filter(m => ((m.quiz || {}).best || 0) >= (OWN.pass || 85)).length : 0, total:(COURSES.find(c => c.id === 'own') || {}).modules || 15 }; }
+      if (open.cold) { const d = pick(row(COLD.id || 'cold1'), local('cp1:' + uid + ':' + (COLD.id || 'cold1'))); prog.cold = { done:d && d.m ? Object.values(d.m).filter(m => ((m.quiz || {}).best || 0) >= (COLD.pass || 85)).length : 0, total:(COURSES.find(c => c.id === 'cold') || {}).modules || 8 }; }
     }, () => {}));
     if (open.acq) jobs.push(db.rpc('course_state', { p_content:false }).then(({ data, error }) => {
       if (!error && data) prog.acq = { done:acqDone(data), total:data.totalModules || (data.modules || []).length };
@@ -107,7 +111,8 @@
   };
   EMBLEM.hts = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 146H192" stroke="#8C84D8" stroke-width="2" stroke-dasharray="6 5"/><path d="M40 132V96M70 132V78M100 132V58M130 132V40" stroke="#8B7DFF" stroke-width="14"/><path d="M34 84L72 60L100 70L150 30" stroke="#2DD4BF" stroke-width="4"/><path d="M136 28H152V44" stroke="#2DD4BF" stroke-width="4"/><g transform="rotate(-14 160 100)"><path d="M136 86H178L188 100L178 114H136Z" fill="#F59E0B" stroke="#1C1640" stroke-width="3"/><circle cx="146" cy="100" r="4" fill="#1C1640"/><text x="166" y="106" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="16" fill="#1C1640" stroke="none">$$$</text></g></svg>';
   EMBLEM.own = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#E8B86A" stroke-width="2" stroke-dasharray="6 5"/><rect x="52" y="86" width="96" height="56" rx="4" fill="#B8701A" stroke="#111" stroke-width="4"/><polygon points="44,88 100,40 156,88" fill="#FFF7E8" stroke="#111" stroke-width="4" stroke-linejoin="round"/><rect x="88" y="106" width="24" height="36" fill="#111"/><circle cx="156" cy="34" r="14" fill="#FFD400" stroke="#111" stroke-width="4"/></svg>';
-  const CODE = { acq:'ACQ', psy:'PSY · EN / ع', mkt:'MKT', dsp:'DSP', hts:'HTS', own:'OWN' };
+  EMBLEM.cold = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#5B9BE0" stroke-width="2" stroke-dasharray="6 5"/><path d="M58 52c8-8 18-6 22 2l8 16c3 6 1 12-4 15l-7 5c6 13 16 23 29 29l5-7c3-5 9-7 15-4l16 8c8 4 10 14 2 22l-8 8c-8 8-30 4-55-21S42 68 50 60z" fill="#5B9BE0" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cx="156" cy="34" r="14" fill="#2BB673" stroke="#111" stroke-width="4"/><path d="M128 20a32 32 0 0 1 14-4M170 48a32 32 0 0 1 4 14" stroke="#F2F7FD" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
+  const CODE = { acq:'ACQ', psy:'PSY · EN / ع', mkt:'MKT', dsp:'DSP', hts:'HTS', own:'OWN', cold:'CALL' };
   function art(c, locked, mods){
     return `<span class="lh-art lh-cv lh-cv-${c.id}${locked ? ' is-locked' : ''}" aria-hidden="true">
       <span class="lh-cv-bar"></span>${c.id === 'mkt' ? '<span class="lh-cv-dots"></span>' : '<span class="lh-cv-disc"></span>'}${EMBLEM[c.id] || ''}
@@ -121,7 +126,7 @@
   // Round 29 (E2): "Request access" sends Amr the same bell alert as before (request_course_access, once a day per course;
   // it also shows on his command center under Waiting for you). The card then shows when this person last asked
   // (my_course_requests). Nothing here changes who can open what: Amr still switches courses on in Invite and access.
-  const LABEL = { course:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy', dsp:'Real Estate Dispositions', hts:'High-Ticket Sales', own:'Wholesaling Your Own Deals' };
+  const LABEL = { course:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy', dsp:'Real Estate Dispositions', hts:'High-Ticket Sales', own:'Wholesaling Your Own Deals', cold:'The Cold Calling Playbook' };
   const labelOf = key => LABEL[key] || key.replace(/_/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
   const asked = {};   // label -> last time this person asked
   const fmtWhen = at => { if (window.PortalUI && window.PortalUI.when) return window.PortalUI.when(at, { zone:false });
@@ -277,7 +282,7 @@
     // The shared top bar (portal-shell.js): Apps menu and the person's name. "Back to app" moves into the Apps menu.
     if (window.PortalShell) window.PortalShell.start({ db, header:document.querySelector('.cp-top'), page:'learn', brand:document.querySelector('.cp-brand'),
       hide:[document.querySelector('.lh-back')],
-      test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : [], open.own ? ['learn', 'own'] : [], open.hts ? ['learn', 'hts'] : []) } : null });
+      test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : [], open.own ? ['learn', 'own'] : [], open.cold ? ['learn', 'cold'] : [], open.hts ? ['learn', 'hts'] : []) } : null });
     draw();                                         // show the cards at once, then fill in progress
     loadReview();
     await Promise.all([loadProgress(), owner ? loadOwner() : null, loadResume(), loadAsked(), typeof HUB.load === 'function' ? Promise.resolve(HUB.load()).catch(e => console.warn('hub load', e)) : null]).catch(() => {});
