@@ -465,6 +465,22 @@
     "Mistral Small 3.1",
     "Atlas · {}",
     "Atlas{}",
-    "Added by Atlas."
+    "Added by Atlas.",
+    "/start {}",
+    "as-btn am-red",
+    "daily 09:00",
+    "every 6 hours",
+    "weekdays 15:00",
+    "weekdays 20:00",
+    "weekly mon 10:00",
+    "Claude",
+    "Gemini",
+    "Groq",
+    "Google AI Studio",
+    "Haiku",
+    "Opus",
+    "Sonnet",
+    "Slack",
+    "Telegram"
   ]
 }
