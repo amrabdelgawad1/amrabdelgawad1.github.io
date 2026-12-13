@@ -458,6 +458,12 @@
     "Atlas",
     "Gemma 4 26B",
     "GLM 4.7 Flash",
-    "').replace(/\\*\\*([^* ]+)\\*\\*/g, '"
+    "').replace(/\\*\\*([^* ]+)\\*\\*/g, '",
+    "PDFLib",
+    "%PDF",
+    "es1People:{}",
+    "es1-box es1-c{}",
+    "{} (signed).pdf",
+    "{}Date"
   ]
 }
