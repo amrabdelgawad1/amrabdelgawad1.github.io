@@ -1,0 +1,28 @@
+:root{color-scheme:dark;--bg:#070b14;--card:#0f1726;--line:#1f2b40;--text:#e8eef8;--muted:#8fa0ba;--accent:#5ad1ff;--ok:#5be3a0;--warn:#ffb85a}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+header small{margin-left:auto;color:var(--muted);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#bff0ff,var(--accent) 60%,transparent 70%);box-shadow:0 0 10px var(--accent)}
+section{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+#main{padding-bottom:6px}
+#log{list-style:none;margin:0;padding:0;overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px}
+#log li{padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word}
+#log li.me{align-self:flex-end;background:#13314a;border-color:#1d4a6d;max-width:85%}
+#log li.note{background:none;border:none;color:var(--muted);font-size:12px;padding:0 2px}
+.step{border:1px solid var(--warn);border-radius:10px;padding:10px;background:#1d1608}
+.step p{margin:0 0 8px}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.bar span{flex:1}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{background:none;border:1px solid var(--line);color:var(--muted);font-size:12px;padding:4px 8px}
+form{display:flex;gap:6px}
+input,textarea{flex:1;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;resize:none}
+button{background:var(--accent);color:#04202c;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
+button.skip{background:none;color:var(--muted);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button.link{background:none;color:var(--muted);padding:0;font-weight:400;text-decoration:underline}
+footer{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.msg{color:var(--warn);min-height:1em;margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

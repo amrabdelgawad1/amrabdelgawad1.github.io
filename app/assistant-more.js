@@ -395,6 +395,11 @@
     if (!X.devices) { loadDevices(); return empty('Loading…'); }
     const code = X.newCode ? '<div class="am-jobl"><p>' + e(t('Paste this code into the Atlas side panel in Chrome. It shows only once.')) + '</p><p class="am-code"><b translate="no">' + e(X.newCode) + '</b> ' + b('data-x-copycode="1"', 'Copy', 'as-link') + '</p></div>' : '';
     return '<p class="am-hint">' + e(t('The Atlas side panel in Chrome reads the page you are on and can suggest one step at a time on sites you allow. You press Allow for each step. It never works on bank, payment or password pages.')) + '</p>' +
+      '<details class="as-grp am-setup"><summary>' + e(t('Set up the side panel')) + '</summary><ol>' +
+        '<li><a href="atlas-chrome.zip" download>' + e(t('Download the Atlas side panel')) + '</a> ' + e(t('and unzip it.')) + '</li>' +
+        '<li>' + e(t('In Chrome, open chrome://extensions and turn on Developer mode.')) + '</li>' +
+        '<li>' + e(t('Press Load unpacked and pick the unzipped atlas-chrome folder.')) + '</li>' +
+        '<li>' + e(t('Pin Atlas, press it to open the panel, then paste a link code from below.')) + '</li></ol></details>' +
       '<form class="as-add as-iform" data-x-devform="1"><label>' + e(t('Name')) + '<input name="name" maxlength="60" value="Chrome"></label>' +
       '<label>' + e(t('Sites it may act on, with spaces or commas')) + '<input name="allow" maxlength="800" placeholder="upwork.com docs.google.com"></label>' +
       '<div class="as-addrow"><button type="submit" class="as-go">' + e(t('Make a link code')) + '</button></div></form>' + code +
