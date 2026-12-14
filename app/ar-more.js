@@ -8142,3 +8142,19 @@
     'Open in the House calculator':'افتح في حاسبة المنازل'
   })) if (!(k in L.AR)) L.AR[k] = v;
 })();
+
+// Round RP2 (Dec 14 2026): roleplay scores saved by the server, and roleplay for Cold Calling and Lead Management learners
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  for (const [k, v] of Object.entries({
+    'AI roleplay is for people with Deal tools or the Acquisitions, Cold Calling or Lead Management course. Ask Amr to turn one on.':'التدريب مع البائع بالذكاء الاصطناعي متاح لمن لديهم أدوات الصفقات أو دورة الاستحواذ أو دورة الاتصال البارد أو دورة إدارة العملاء المحتملين. اطلب من عمرو تفعيل أحدها.',
+    'The AI coach scores on the same 10 parts as Call scoring. The system saved this score, so it counts as your practice grade.':'يقيّمك المدرب الآلي على الأجزاء العشرة نفسها في تقييم المكالمات. حفظ النظام هذه الدرجة، لذلك تُحسب درجةً لتدريبك.',
+    'The AI coach scores on the same 10 parts as Call scoring. This call was saved before scores were locked, so it doesn’t count as a grade.':'يقيّمك المدرب الآلي على الأجزاء العشرة نفسها في تقييم المكالمات. حُفظت هذه المكالمة قبل قفل الدرجات، لذلك لا تُحسب درجة.',
+    'Picked for the module you just finished':'اخترناه للوحدة التي أنهيتها للتو',
+    'That practice seller isn’t available right now. Pick another one below.':'هذا البائع غير متاح للتدريب الآن. اختر بائعًا آخر بالأسفل.',
+    'The call didn’t start. Go back and start it again.':'لم تبدأ المكالمة. ارجع وابدأها من جديد.',
+    'This call wasn’t saved, so it can’t be scored. Start a new one.':'لم تُحفظ هذه المكالمة، لذلك لا يمكن تقييمها. ابدأ مكالمة جديدة.'
+  })) if (!(k in L.AR)) L.AR[k] = v;
+})();

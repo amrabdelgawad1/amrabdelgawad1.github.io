@@ -711,6 +711,7 @@
     : sec === 'progress' ? role === 'owner' || (role === 'member' && !!me && me.role === 'manager')
     : sec === 'scoring' ? role === 'owner' || (role === 'member' && access.includes('deals'))
     : sec === 'practice' ? role === 'owner' || (role === 'member' && (access.includes('deals') || access.includes('course')))   // round 29 (E8): practice calls
+    : sec === 'roleplay' ? role === 'owner' || (role === 'member' && ['deals', 'course', 'cold', 'lead'].some(k => access.includes(k)))   // RP2: AI roleplay, also Cold Calling and Lead Management learners
     : sec === 'teamview' ? role === 'owner' || (role === 'member' && !!me && me.role === 'manager' && access.includes('team'))
     : sec === 'everyone' ? role === 'owner' || role === 'member'
     : sec === 'member' ? role === 'member'
