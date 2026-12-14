@@ -831,7 +831,8 @@
     const list = (r.list || []).slice().sort((a, b) => (a.status === 'past') - (b.status === 'past') || (a.name < b.name ? -1 : 1));
     if (!list.length) { body.innerHTML = empty('No clients yet.'); return; }
     const hid = +hashParts()[1];
-    const S = { co:list.some(c => c.id === hid) ? hid : list[0].id, week:addDays(mondayOf(nyDay()), -7) };
+    const hw = hashParts()[2];   // AU4: '#clientreport/<client>/<week>' opens the Friday draft for that week
+    const S = { co:list.some(c => c.id === hid) ? hid : list[0].id, week:/^\d{4}-\d{2}-\d{2}$/.test(hw || '') ? mondayOf(hw) : addDays(mondayOf(nyDay()), -7) };
     async function load(){
       const from = S.week, to = addDays(S.week, 6);
       body.innerHTML = '<div class="px-tools px-noprint"><select id="p20rCo" aria-label="Client">' + list.map(c => opt(c.id, c.name + (c.status === 'past' ? ' (past)' : ''), c.id === S.co)).join('') + '</select>' +
@@ -844,7 +845,7 @@
       const text = saved && saved.body ? saved.body : draftText(d, nextDefault);
       $('p20rBody').innerHTML =
         tiles([tile(t.hours + ' h', 'calling'), tile(num(t.dials), 'dials'), tile(num(t.conversations), 'conversations'), tile(num(t.appointments), 'appointments set')]) +
-        card('Draft', saved ? 'saved ' + esc(when(saved.updated_at)) : 'not saved yet',
+        card('Draft', saved ? (saved.auto_at && saved.updated_at === saved.auto_at ? 'drafted for you ' + esc(when(saved.auto_at)) + ', not checked yet' : 'saved ' + esc(when(saved.updated_at))) : 'not saved yet',
           f('What’s next (one line each)', '<textarea id="p20rNext" rows="3" maxlength="2000">' + esc(nextDefault) + '</textarea>') +
           '<div class="px-tools"><button type="button" class="p-btn is-ghost" id="p20rRe">Rebuild the draft from the numbers</button></div>' +
           f('The message', '<textarea id="p20rText" class="p20-report" rows="18" maxlength="8000">' + esc(text) + '</textarea>') +

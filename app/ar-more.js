@@ -8463,3 +8463,29 @@
     "not":"ليس"
   })) if (!(k in L.AR)) L.AR[k] = v;
 })();
+
+// Round AU4 (Dec 14 2026): new "Flagged for you" items from the scheduled jobs
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  if (L.TPL) Object.assign(L.TPL, {
+    '{} weekly client report drafted for you to check':'{} تقرير أسبوعي لعميل جاهز كمسودة لتراجعه',
+    '{} weekly client reports drafted for you to check':'{} تقارير أسبوعية لعملاء جاهزة كمسودات لتراجعها',
+    '{} payroll preview ready to check before you approve':'{} معاينة رواتب جاهزة لتراجعها قبل الاعتماد',
+    '{} payroll previews ready to check before you approve':'{} معاينات رواتب جاهزة لتراجعها قبل الاعتماد',
+    '{} learner ready for a course certificate':'{} متعلم جاهز لشهادة الكورس',
+    '{} learners ready for a course certificate':'{} متعلمين جاهزين لشهادة الكورس',
+    '{} subscription renewal logged in Cash, waiting for you to mark it paid':'{} تجديد اشتراك مسجّل في Cash، ينتظر أن تعلّمه مدفوعًا',
+    '{} subscription renewals logged in Cash, waiting for you to mark them paid':'{} تجديدات اشتراكات مسجّلة في Cash، تنتظر أن تعلّمها مدفوعة',
+    '{} weekly agent summary ready for you to send':'{} ملخص أسبوعي لموظف جاهز لترسله',
+    '{} weekly agent summaries ready for you to send':'{} ملخصات أسبوعية للموظفين جاهزة لترسلها',
+    'Roleplay last week: {} calls by {} reps, average {} of 50. Not practiced: {}':'تدريب المكالمات الأسبوع الماضي: {} مكالمات من {} موظفين، المتوسط {} من 50. لم يتدرّب: {}',
+    'Roleplay last week: {} calls by {} reps, average {} of 50':'تدريب المكالمات الأسبوع الماضي: {} مكالمات من {} موظفين، المتوسط {} من 50',
+    'Roleplay last week: no practice calls. Not practiced: {}':'تدريب المكالمات الأسبوع الماضي: لا مكالمات تدريب. لم يتدرّب: {}',
+    'drafted for you {}, not checked yet':'جُهّزت لك {}، لم تُراجع بعد'
+  });
+  Object.entries({
+    'Roleplay last week: no practice calls':'تدريب المكالمات الأسبوع الماضي: لا مكالمات تدريب'
+  }).forEach(([k, v]) => { if (!(k in L.AR)) L.AR[k] = v; });
+})();
