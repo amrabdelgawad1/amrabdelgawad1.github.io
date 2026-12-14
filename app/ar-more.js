@@ -7311,6 +7311,7 @@
     'Atlas is stopped. Agents, jobs and briefings are paused.':'أطلس متوقف. الوكلاء والمهام والملخصات متوقفة مؤقتًا.',
     'Atlas is stopped. Press Resume to turn it back on.':'أطلس متوقف. اضغط استئناف لتشغيله من جديد.',
     'Atlas rings your bell once a day when you pass 80%. Units reset at 2:00 AM Cairo time.':'يرن أطلس جرسك مرة في اليوم عندما تتجاوز 80%. تتجدد الوحدات الساعة 2:00 صباحًا بتوقيت القاهرة.',
+    'The role-play coach uses the same free units, so this count can read low while the real total is used up. When they run out, Atlas answers with Google AI Studio and finds your memories by words until the reset.':'مدرب لعب الأدوار يستخدم نفس الوحدات المجانية، لذلك قد يظهر هذا العدد أقل بينما الإجمالي الحقيقي نفد. عندما تنفد، يجيب أطلس عبر Google AI Studio ويجد ذكرياتك بالكلمات حتى التجديد.',
     'Atlas writes a short briefing at 3:30 PM, 8:30 PM and 12:45 AM Cairo time, rings your portal bell and sends it to Telegram outside quiet hours.':'يكتب أطلس ملخصًا قصيرًا الساعة 3:30 مساءً و8:30 مساءً و12:45 صباحًا بتوقيت القاهرة، ويرن جرس البوابة ويرسله إلى تيليجرام خارج ساعات الهدوء.',
     'Auto':'تلقائي',
     'Auto uses it for research, long or skill questions':'يستخدمه الوضع التلقائي للبحث والأسئلة الطويلة أو أسئلة المهارات',
