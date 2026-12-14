@@ -1,0 +1,48 @@
+/* Round RP1: AI roleplay (#roleplay). Uses the portal's colors so every look and mood carries over. */
+#pView .rp-grid{ display:grid; gap:14px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items:start; margin-bottom:16px; }
+#pView .rp-limit{ margin:8px 0 0; }
+#pView .rp-hist{ display:grid; gap:8px; margin-top:8px; }
+#pView .rp-hrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:52px; padding:10px 12px; border:1px solid var(--p-line); border-radius:10px; background:var(--p-card); color:var(--p-ink); text-align:start; font:inherit; cursor:pointer; }
+#pView .rp-hrow:hover{ border-color:var(--p-line2); background:var(--p-soft); }
+#pView .rp-hrow > span:first-child{ display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+#pView .rp-hrow small{ color:var(--p-muted); font-size:12.5px; }
+#pView .rp-total{ flex:none; font:800 20px/1 var(--p-display, inherit); }
+#pView .rp-total small{ font-size:12px; color:var(--p-muted); font-weight:600; }
+#pView .rp-total.is-ok{ color:#15803D; } #pView .rp-total.is-no{ color:#B91C1C; }
+#pView .rp-used{ margin:10px 0; font-size:14px; }
+#pView .rp-set{ display:grid; gap:10px; max-width:420px; }
+#pView .rp-log{ display:grid; gap:10px; max-height:min(55vh, 520px); overflow-y:auto; padding:12px; margin:10px 0; border:1px solid var(--p-line); border-radius:12px; background:var(--p-soft); }
+#pView .rp-tr .rp-log{ max-height:none; }
+#pView .rp-line{ max-width:85%; padding:9px 12px; border-radius:12px; background:var(--p-card); border:1px solid var(--p-line); }
+#pView .rp-line b{ display:block; font-size:12px; color:var(--p-muted); margin-bottom:2px; }
+#pView .rp-line p{ margin:0; font-size:15px; line-height:1.45; overflow-wrap:anywhere; }
+#pView .rp-line.is-rep{ justify-self:end; background:var(--p-accent-soft); border-color:transparent; }
+#pView .rp-line.is-typing p{ letter-spacing:2px; color:var(--p-muted); }
+#pView .rp-ended{ margin:4px 0 10px; font-weight:700; color:var(--p-ink2); }
+#pView .rp-say{ display:grid; gap:8px; }
+#pView .rp-say textarea{ width:100%; min-height:64px; resize:vertical; font:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--p-line2); border-radius:10px; background:var(--p-card); color:var(--p-ink); box-sizing:border-box; }
+#pView .rp-btns, #pView .rp-acts{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+#pView .rp-acts{ margin-top:12px; }
+#pView .rp-chk{ display:flex; align-items:center; gap:8px; min-height:44px; margin-inline-end:auto; font-size:14px; }
+#pView .rp-chk input{ width:20px; height:20px; }
+#pView #rpMic[aria-pressed="true"]{ border-color:var(--p-accent); color:var(--p-accent); }
+#pView .rp-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#pView .rp-score{ display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 10px; margin:6px 0 10px; }
+#pView .rp-score b{ font:800 44px/1 var(--p-display, inherit); color:var(--p-ink); }
+#pView .rp-score span{ color:var(--p-muted); font-weight:600; }
+#pView .rp-score em{ font-style:normal; font-weight:700; color:var(--p-accent); }
+#pView .rp-sum{ margin:0 0 12px; color:var(--p-ink2); }
+#pView .rp-parts{ list-style:none; margin:0 0 14px; padding:0; display:grid; gap:6px; }
+#pView .rp-parts li{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:9px 12px; border:1px solid var(--p-line); border-radius:10px; }
+#pView .rp-pn{ display:grid; gap:2px; min-width:0; }
+#pView .rp-pn small{ color:var(--p-ink2); font-size:13.5px; overflow-wrap:anywhere; }
+#pView .rp-mark{ flex:none; font-weight:800; padding:2px 10px; border-radius:999px; background:var(--p-soft); }
+#pView .rp-mark.is-ok{ color:#15803D; } #pView .rp-mark.is-no{ color:#B91C1C; }
+#pView .rp-result h3{ margin:14px 0 6px; font:800 16px/1.3 var(--p-body, inherit); }
+#pView .rp-ul{ margin:0 0 8px; padding-inline-start:20px; }
+#pView .rp-ul li{ margin-bottom:4px; }
+#pView .rp-next{ margin:10px 0; padding:10px 12px; border-radius:10px; background:var(--p-accent-soft); }
+#pView .rp-tr summary{ min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:700; color:var(--p-accent); }
+html[data-theme="dark"] #pView .rp-total.is-ok, html[data-theme="dark"] #pView .rp-mark.is-ok{ color:#4ADE80; }
+html[data-theme="dark"] #pView .rp-total.is-no, html[data-theme="dark"] #pView .rp-mark.is-no{ color:#F87171; }
+@media (max-width:560px){ #pView .rp-line{ max-width:94%; } #pView .rp-score b{ font-size:38px; } }

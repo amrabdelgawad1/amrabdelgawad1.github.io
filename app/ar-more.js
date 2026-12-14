@@ -7950,3 +7950,76 @@
     '{} Arabic lines the nightly translation could not do':'{} أسطر عربية لم تتمكن الترجمة الليلية من ترجمتها'
   });
 })();
+
+// Round RP1 (Dec 13 2026): AI roleplay (rp1-roleplay.js)
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  const add = {
+    'AI roleplay':'تدريب مع بائع بالذكاء الاصطناعي',
+    'AI roleplay is for people with Deal tools or the Acquisitions course. Ask Amr to turn one on.':'التدريب مع البائع بالذكاء الاصطناعي متاح لمن لديهم أدوات الصفقات أو دورة الاستحواذ. اطلب من عمرو تفعيل أحدهما.',
+    'Add practice scenarios in Call scoring first.':'أضف سيناريوهات التدريب في تقييم المكالمات أولًا.',
+    'Allow the microphone for this site to talk by voice.':'اسمح لهذا الموقع باستخدام الميكروفون لتتحدث بصوتك.',
+    'Amr hasn’t added practice scenarios yet.':'لم يضف عمرو سيناريوهات تدريب بعد.',
+    'Back to practice':'العودة إلى التدريب',
+    'Call an AI seller and get scored right away.':'اتصل ببائع بالذكاء الاصطناعي واحصل على تقييمك فورًا.',
+    'Call an AI seller, then get scored on the 10 parts of a good call.':'اتصل ببائع بالذكاء الاصطناعي، ثم احصل على تقييم في الأجزاء العشرة للمكالمة الجيدة.',
+    'Call ended':'انتهت المكالمة',
+    'Call this seller again':'اتصل بهذا البائع مرة أخرى',
+    'Couldn’t open that call. Try again.':'تعذّر فتح هذه المكالمة. حاول مرة أخرى.',
+    'Couldn’t reach the practice service. Check your connection and try again.':'تعذّر الوصول إلى خدمة التدريب. تحقق من اتصالك وحاول مرة أخرى.',
+    'Couldn’t save the limits. Try again.':'تعذّر حفظ الحدود. حاول مرة أخرى.',
+    'Daily share of free units for practice':'الحصة اليومية من الوحدات المجانية للتدريب',
+    'Delete this call':'حذف هذه المكالمة',
+    'Delete this practice call? This can’t be undone.':'حذف مكالمة التدريب هذه؟ لا يمكن التراجع عن ذلك.',
+    'End call':'إنهاء المكالمة',
+    'Fix next time':'حسّنه في المرة القادمة',
+    'Leave this call? It won’t be scored or saved.':'مغادرة هذه المكالمة؟ لن تُقيَّم ولن تُحفظ.',
+    'Leave without scoring':'المغادرة دون تقييم',
+    'Limits saved.':'تم حفظ الحدود.',
+    'Listening… tap to stop':'أستمع… اضغط للإيقاف',
+    'My practice calls':'مكالماتي التدريبية',
+    'Next drill':'التمرين التالي',
+    'No one on the team has practiced with the AI seller yet.':'لم يتدرب أحد من الفريق مع البائع بالذكاء الاصطناعي بعد.',
+    'No practice calls yet. Your scored calls show here.':'لا توجد مكالمات تدريبية بعد. ستظهر هنا مكالماتك المقيَّمة.',
+    'No scenarios yet':'لا توجد سيناريوهات بعد',
+    'Pick a seller to call':'اختر بائعًا لتتصل به',
+    'Practice':'التدريب',
+    'Practice call':'مكالمة تدريبية',
+    'practice call':'مكالمة تدريبية',
+    'Practice call deleted.':'تم حذف المكالمة التدريبية.',
+    'Practice is resting for today. It starts again at 2:00 AM Cairo time.':'التدريب متوقف لبقية اليوم. يبدأ من جديد الساعة 2:00 صباحًا بتوقيت القاهرة.',
+    'Practice limits':'حدود التدريب',
+    'Read the call':'اقرأ المكالمة',
+    'Save limits':'حفظ الحدود',
+    'Scored calls a day for each person':'عدد المكالمات المقيَّمة يوميًا لكل شخص',
+    'Scoring…':'جارٍ التقييم…',
+    'Sign in again to practice.':'سجّل الدخول مرة أخرى لتتدرب.',
+    'Start the call':'ابدأ المكالمة',
+    'Team practice':'تدريب الفريق',
+    'The AI coach scores on the same 10 parts as Call scoring. It’s practice feedback, not a grade from Amr.':'يقيّم المدرب بالذكاء الاصطناعي على نفس الأجزاء العشرة في تقييم المكالمات. هذه ملاحظات تدريبية، وليست درجة من عمرو.',
+    'The AI plays the seller. It knows things you don’t, so ask good questions.':'يلعب الذكاء الاصطناعي دور البائع. يعرف أشياء لا تعرفها، فاطرح أسئلة جيدة.',
+    'The AI runs on Cloudflare’s free daily units, shared with Atlas and the Arabic translation. A practice call uses about 70 to 300 units. Practice stops for the day when it reaches its share, and starts again at 2:00 AM Cairo time.':'يعمل الذكاء الاصطناعي على وحدات Cloudflare اليومية المجانية، المشتركة مع أطلس والترجمة العربية. تستهلك المكالمة التدريبية نحو 70 إلى 300 وحدة. يتوقف التدريب لبقية اليوم عند بلوغ حصته، ويبدأ من جديد الساعة 2:00 صباحًا بتوقيت القاهرة.',
+    'The seller agreed to a next step':'وافق البائع على خطوة تالية',
+    'The seller hung up':'أنهى البائع المكالمة',
+    'Type your lines, or press Talk and say them.':'اكتب ما تقوله، أو اضغط تحدّث وقُله بصوتك.',
+    'Type your lines.':'اكتب ما تقوله.',
+    'Use 0 to 9,500 units and 0 to 100 calls.':'استخدم من 0 إلى 9,500 وحدة ومن 0 إلى 100 مكالمة.',
+    'What you say':'ما تقوله',
+    'When you’re done, press End call, then Score it.':'عند الانتهاء، اضغط إنهاء المكالمة، ثم قيّمها.',
+    'You ended the call':'أنهيت المكالمة',
+    'of 50':'من 50'
+  };
+  Object.keys(add).forEach(k => { if (!(k in L.AR)) L.AR[k] = add[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    'Free AI units left for practice today: {} of {}.':'الوحدات المجانية المتبقية للتدريب اليوم: {} من {}.',
+    'Scored practice calls today: {} of {}.':'المكالمات التدريبية المقيَّمة اليوم: {} من {}.',
+    'Used today: {} of {} units':'المستخدم اليوم: {} من {} وحدة',
+    '{}, average {} of 50':'{}، بمتوسط {} من 50',
+    '{} practice call':'{} مكالمة تدريبية',
+    '{} practice calls':'{} مكالمات تدريبية',
+    '{} scenario':'{} سيناريو',
+    '{} scenarios':'{} سيناريوهات'
+  });
+})();
