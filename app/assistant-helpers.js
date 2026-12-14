@@ -84,6 +84,7 @@
     let extra = '';
     if (open) {
       if (d.helper === 'deal' && safeUrl(data.link, 'amrabdelgawad.site')) extra += '<p class="am-code"><a href="' + e(safeUrl(data.link, 'amrabdelgawad.site')) + '" target="_blank" rel="noopener">' + e(t(data.type === 'land' ? 'Open in the Land calculator' : 'Open in the House calculator')) + '</a></p>';
+      if (d.helper === 'upwork' && data.partial) extra += '<p class="am-need">' + e(t('Upwork didn’t open the full post, so this is from its search summary. Read the job before you send it.')) + '</p>';
       if (d.helper === 'upwork' && safeUrl(data.job_url, 'www.upwork.com')) extra += '<p class="am-code"><a href="' + e(safeUrl(data.job_url, 'www.upwork.com')) + '" target="_blank" rel="noopener noreferrer">' + e(t('Open the job on Upwork')) + '</a>' + (data.rate ? ' · ' + e(t('Suggested rate')) + ' $' + e(data.rate) + '/hr' : '') + '</p>';
     }
     return '<li><div class="am-reph"><b translate="no">' + e(d.title) + '</b><span>' + e(t(LAB[d.helper] || d.helper)) + ' · ' + e(when(d.created_at)) + (d.status === 'used' ? ' · ' + e(t('used')) : '') + (d.source === 'schedule' ? ' · ' + e(t('scheduled')) : '') + '</span></div>' +
@@ -174,7 +175,7 @@
       return (r.note ? '<p class="am-hint">' + e(t(r.note)) + '</p>' : '') + (list.length ? '' : '<p class="am-hint">' + e(t('No new matching jobs this time.')) + '</p>') +
         list.map((d, i) => { const u = safeUrl(d.job_url, 'www.upwork.com'); return '<div class="am-card"><div class="am-reph"><b translate="no">' + e(d.title) + '</b>' + copyBtn('up:' + i) + '</div>' +
           '<small class="am-hint">' + e(d.words) + ' ' + e(t('words')) + (d.rate ? ' · ' + e(t('Suggested rate')) + ' $' + e(d.rate) + '/hr' : '') + (d.flagged && d.flagged.length ? ' · ' + e(t('Check these words:')) + ' ' + e(d.flagged.join(', ')) : '') + '</small>' +
-          pre(d.body) + (u ? '<p class="am-code"><a href="' + e(u) + '" target="_blank" rel="noopener noreferrer">' + e(t('Open the job on Upwork')) + '</a></p>' : '') + '</div>'; }).join('');
+          (d.partial ? '<p class="am-need">' + e(t('Upwork didn’t open the full post, so this is from its search summary. Read the job before you send it.')) + '</p>' : '') + pre(d.body) + (u ? '<p class="am-code"><a href="' + e(u) + '" target="_blank" rel="noopener noreferrer">' + e(t('Open the job on Upwork')) + '</a></p>' : '') + '</div>'; }).join('');
     },
     lesson:r => {
       const L = r.lesson || {};
