@@ -57,6 +57,7 @@
   ICON.bell = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
   ICON.team = '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="15" r="2.5"/><circle cx="19" cy="15" r="2.5"/><path d="M12 10v4M7 14l3-2M17 14l-3-2M9 21a3 3 0 0 1 6 0"/></svg>';
   ICON.grid = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
+  ICON.brief = '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2M4 12h16"/></svg>';
   ICON.stop = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>';
   ICON.mic = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   ICON.spk = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
@@ -134,7 +135,7 @@
         '<span class="as-logo" aria-hidden="true" translate="no">A</span>' +
         ni('talk', 'talk', 'Talk', ' aria-pressed="true"') + ni('chats', 'chats', 'Chats', ' aria-expanded="false"') +
         ni('mem', 'mem', 'Memory', ' aria-pressed="false"') + ni('intents', 'bolt', 'Intents', ' aria-pressed="false"') +
-        ni('team', 'team', 'Team', ' aria-pressed="false"') + ni('hub', 'grid', 'Tools', ' aria-pressed="false"') +
+        ni('team', 'team', 'Team', ' aria-pressed="false"') + ni('helpers', 'brief', 'Helpers', ' aria-pressed="false"') + ni('hub', 'grid', 'Tools', ' aria-pressed="false"') +
         ni('new', 'plus', 'New', '', 'as-low') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look', '', 'as-low') + ni('set', 'gear', 'Settings', ' aria-pressed="false"') + ni('stopall', 'stop', 'Stop', '', 'as-stopni') +
       '</nav>' +
       '<button type="button" class="as-scrim" data-act="chats" aria-label="Close chats" tabindex="-1"></button>' +
@@ -838,15 +839,16 @@
     function setView(v){
       if (S.busy && v !== 'talk') return;
       S.view = v; stage.dataset.view = v;
-      ['talk', 'mem', 'intents', 'set', 'team', 'hub'].forEach(a => { const b = q('.as-ni[data-act=' + a + ']'); if (b) b.setAttribute('aria-pressed', a === v ? 'true' : 'false'); });
+      ['talk', 'mem', 'intents', 'set', 'team', 'helpers', 'hub'].forEach(a => { const b = q('.as-ni[data-act=' + a + ']'); if (b) b.setAttribute('aria-pressed', a === v ? 'true' : 'false'); });
       showChats(false);
       if (v === 'talk') { panel.innerHTML = ''; setTitle(); ask.focus(); return; }
-      q('#asTitle').textContent = (v === 'team' || v === 'hub') && window.AtlasMore ? window.AtlasMore.title(v) : tr(v === 'mem' ? 'Memory' : v === 'set' ? 'Settings' : 'Intents');
+      q('#asTitle').textContent = v === 'helpers' && window.AtlasHelpers ? window.AtlasHelpers.title() : (v === 'team' || v === 'hub') && window.AtlasMore ? window.AtlasMore.title(v) : tr(v === 'mem' ? 'Memory' : v === 'set' ? 'Settings' : 'Intents');
       drawPanel();
     }
     function drawPanel(){
       if (S.view === 'mem') drawMem(); else if (S.view === 'intents') drawIntents(); else if (S.view === 'set') drawSet();
       else if ((S.view === 'team' || S.view === 'hub') && window.AtlasMore) window.AtlasMore.draw(S.view);
+      else if (S.view === 'helpers' && window.AtlasHelpers) window.AtlasHelpers.draw();
     }
     const loadingHtml = () => S.loadErr ? '<p class="as-none">' + esc(tr('Couldn’t load your memory. Try again in a minute.')) + '</p>' : '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
     function toastHtml(){
@@ -1040,6 +1042,7 @@
       else if (act === 'set') setView(S.view === 'set' ? 'talk' : 'set');
       else if (act === 'team') setView(S.view === 'team' ? 'talk' : 'team');
       else if (act === 'hub') setView(S.view === 'hub' ? 'talk' : 'hub');
+      else if (act === 'helpers') setView(S.view === 'helpers' ? 'talk' : 'helpers');
       else if (act === 'noagent') { setAgent(null); ask.placeholder = tr('Ask Atlas anything…'); if (S.msgs.length) newChat(); }
       else if (act === 'mic') toggleMic(b);
       else if (act === 'resume') stopAll(false);
@@ -1256,6 +1259,7 @@
     }
     if (window.AtlasMore) window.AtlasMore.init({ panel, S, API, token, tr, esc, num, fmtTime, fmtDay, safe, db, md, ok, lang, model:modelName, setView, startChat, openChat:id => { setView('talk'); openChat(id); }, speak:txt => speak(txt),
       reloadChats:loadChats, onStatus:st => { drawConn(st); showStopped(!!(st && st.stopped)); }, onFolders:fs => { S.folders = fs; drawChats(); }, onAgents:() => {}, onVoice:row => { S.voiceAll = !!(row && row.voice_all); } });
+    if (window.AtlasHelpers) window.AtlasHelpers.init({ panel, S, API, token, tr, esc, num, fmtTime, fmtDay, safe, db, md, ok, lang, reloadRems:loadRems });
     safe(db().from('assistant_settings').select('voice_all').eq('id', true).maybeSingle()).then(r => { if (r && r.data) S.voiceAll = !!r.data.voice_all; });
     try { const bs = localStorage.getItem('as-brain'); if (['auto', 'quick', 'deep', 'claude'].includes(bs)) { S.brain = bs; q('#asBrainSel').value = bs; } } catch (_) {}
 

@@ -519,3 +519,10 @@ body.as-full .p-crumbs{display:none}
 .am-setup summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .am-setup ol{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:4px;font-size:13px;color:var(--ink2)}
 .am-setup a{color:var(--acc)}
+/* Helpers view (Dec 14 2026) */
+.ah-pre{white-space:pre-wrap;padding:10px 12px;border-radius:var(--rs);background:var(--panel2);font-size:13.5px;line-height:1.55;color:var(--ink2);overflow-wrap:anywhere;max-height:60vh;overflow-y:auto}
+.ah-confirm{display:grid;gap:6px;background:var(--panel)}
+.ah-confirm b{color:var(--ink)}
+.am-jobl .am-card{gap:6px}
+.as-iform input[type=file]{font-size:13px;color:var(--ink2)}
+@media (max-width:420px){.as-ni span{font-size:9.5px}}
