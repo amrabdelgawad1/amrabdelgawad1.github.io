@@ -516,3 +516,6 @@ body.as-full .p-crumbs{display:none}
 .as-clist li .as-open{flex:1 1 100%;min-width:0}
 .as-clist li:hover .as-del,.as-clist li.is-on .as-del,.as-clist li:focus-within .as-del{padding:0 10px 8px;min-height:24px}
 .as-clist li:hover .as-open,.as-clist li.is-on .as-open,.as-clist li:focus-within .as-open{padding-bottom:4px}
+.am-setup summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.am-setup ol{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:4px;font-size:13px;color:var(--ink2)}
+.am-setup a{color:var(--acc)}
