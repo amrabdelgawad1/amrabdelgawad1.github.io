@@ -86,8 +86,15 @@
     gmail_search:'Reading Gmail', calendar:'Reading your calendar', drive_search:'Searching Drive', slack_search:'Searching Slack' };
   const modelName = id => MODELS[id] || (/\s/.test(String(id || '')) ? String(id) : String(id || '').split('/').pop());
 
+  // Links (Dec 14 2026): only https. A link into his portal opens the record here; anything else opens in a new tab.
+  const MD_LINK = /\[([^\]\n]{1,120})\]\((https:\/\/[^\s()<>"]{4,400})\)/g;
+  const mdLink = (m, t, u) => {
+    const p = u.match(/^https:\/\/amrabdelgawad\.site\/app\/(#[A-Za-z0-9\/_-]*)$/);
+    return p ? '<a class="as-link" href="' + p[1] + '">' + t + '</a>' : '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>';
+  };
   // Small, safe Markdown: everything is escaped first, then bold, italics, code, headings and lists
   function inline(s){
+    s = s.replace(MD_LINK, mdLink);
     return s.replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>');
   }
   function md(src){
