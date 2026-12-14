@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Atlas side panel",
+  "version": "1.0.0",
+  "description": "Ask Atlas, your portal assistant, about the page you are on. It suggests one step at a time and you press Allow.",
+  "minimum_chrome_version": "116",
+  "action": { "default_title": "Open Atlas" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel.html" },
+  "permissions": ["sidePanel", "storage", "scripting", "activeTab", "tabs"],
+  "host_permissions": ["https://amr-assistant.amrabdelgawad423.workers.dev/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "icons": { "128": "icon.png" }
+}
