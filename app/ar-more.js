@@ -8158,3 +8158,52 @@
     'This call wasn’t saved, so it can’t be scored. Start a new one.':'لم تُحفظ هذه المكالمة، لذلك لا يمكن تقييمها. ابدأ مكالمة جديدة.'
   })) if (!(k in L.AR)) L.AR[k] = v;
 })();
+
+// Round CT1 (Dec 14 2026): Course certificates page (Cold Calling and Lead Management).
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+    'Course certificates':'شهادات الكورسات',
+    'Certificates for The Cold Calling Playbook and The Lead Management Playbook. A learner is ready when every module checkpoint is passed at 85% or more and every skill drill is submitted. You issue each one by hand.':'شهادات كورس المكالمات الباردة وكورس إدارة العملاء المحتملين. يصبح المتعلّم جاهزًا عندما ينجح في كل اختبار وحدة بنسبة 85% أو أكثر ويسلّم كل تمرين مهارة. أنت تصدر كل شهادة بنفسك.',
+    'Something went wrong.':'حدث خطأ ما.',
+    'Revoked':'ملغاة',
+    'Renewal due':'حان التجديد',
+    'Current':'سارية',
+    'Acquisitions certificates':'شهادات الاستحواذ',
+    'Ready to certify':'جاهزون للشهادة',
+    'Name on the certificate':'الاسم على الشهادة',
+    'Issue certificate':'أصدر الشهادة',
+    'Nobody is ready yet. People show here once every checkpoint is passed and every skill drill is submitted.':'لا أحد جاهز بعد. يظهر الشخص هنا بعد أن ينجح في كل اختبار وحدة ويسلّم كل تمرين مهارة.',
+    'Certificates issued':'الشهادات الصادرة',
+    'Code':'الرمز',
+    'Valid until':'سارية حتى',
+    'Open check page':'افتح صفحة التحقق',
+    'Renew for a year':'جدّد لمدة سنة',
+    'Revoke':'ألغِ',
+    'No certificates issued yet.':'لم تصدر أي شهادة بعد.',
+    'Not certified yet':'لم يحصلوا على الشهادة بعد',
+    'Checkpoints passed':'اختبارات الوحدات الناجحة',
+    'Skill drills submitted':'تمارين المهارة المسلّمة',
+    'Everyone who can open this course is certified or ready.':'كل من يمكنه فتح هذا الكورس حاصل على الشهادة أو جاهز لها.',
+    'Type the name to print on the certificate.':'اكتب الاسم الذي سيُطبع على الشهادة.',
+    'Issue this certificate?':'أصدر هذه الشهادة؟',
+    'Revoke this certificate?':'تلغي هذه الشهادة؟',
+    'Reason (only you see it)':'السبب (يظهر لك فقط)',
+    'Optional':'اختياري',
+    'Certificate revoked.':'تم إلغاء الشهادة.'
+  });
+  if (L.TPL) Object.assign(L.TPL, {
+    'Renewed {}':'جُدّدت {}',
+    'Renew shows once the learner passes the Module {} checkpoint again (85% or more) after the last issue or renewal.':'يظهر زر التجديد بعد أن ينجح المتعلّم في اختبار الوحدة {} مرة أخرى (85% أو أكثر) بعد آخر إصدار أو تجديد.',
+    'Nobody can open {} yet. Turn on the course switch for people in Invite and access.':'لا أحد يمكنه فتح {} بعد. شغّل مفتاح الكورس للأشخاص من الدعوة والصلاحيات.',
+    '{} gets a certificate for {}, valid for one year. Anyone with the code can check it on the public check page.':'سيحصل {} على شهادة {} صالحة لمدة سنة. يمكن لأي شخص معه الرمز التحقق منها في صفحة التحقق العامة.',
+    'The check page will show code {} as revoked and hide the name. This can’t be undone. You can issue a new one later.':'ستعرض صفحة التحقق الرمز {} كملغى وتخفي الاسم. لا يمكن التراجع عن هذا. يمكنك إصدار شهادة جديدة لاحقًا.',
+    'Not issued: {}':'لم تصدر: {}',
+    'Certificate issued: {}':'صدرت الشهادة: {}',
+    'Not renewed: {}':'لم تُجدّد: {}',
+    'Renewed. Now valid until {}.':'تم التجديد. سارية الآن حتى {}.',
+    'Not revoked: {}':'لم تُلغَ: {}'
+  });
+})();

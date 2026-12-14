@@ -5,7 +5,23 @@
   // which returns no name for revoked certificates.
   var cfg = window.TRACKER_CONFIG || {}, URL_ = cfg.supabaseUrl, KEY = cfg.supabaseKey;
   var $ = function(id){ return document.getElementById(id); };
-  var CODE_RE = /^ACQ-[0-9A-F]{5}-[0-9A-F]{5}$/;
+  var CODE_RE = /^(ACQ|COLD|LEAD)-[0-9A-F]{5}-[0-9A-F]{5}$/;
+  // One entry per course. The code's first part says which course it is.
+  var COURSES = {
+    ACQ:{ title:'The Acquisitions Playbook', short:'Acquisitions Playbook',
+      lead:'has completed the full course, passed every checkpoint and the final exam, and was scored on recorded calls against the course standard in',
+      renew:'It is renewed with one new scored call and the Lesson 20.5 quiz.',
+      fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential, and it never replaces a real estate license where a state requires one. Certificates are valid for one year and are renewed with a new scored call and the yearly law update.' },
+    COLD:{ title:'The Cold Calling Playbook', short:'Cold Calling Playbook',
+      lead:'has completed every module, passed every module checkpoint at 85% or more, and submitted every skill drill in',
+      renew:'It is renewed by passing the Module 8 checkpoint again at 85% or more.',
+      fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential. Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' },
+    LEAD:{ title:'The Lead Management Playbook', short:'Lead Management Playbook',
+      lead:'has completed every module, passed every module checkpoint at 85% or more, and submitted every skill drill in',
+      renew:'It is renewed by passing the Module 6 checkpoint again at 85% or more.',
+      fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential. Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' }
+  };
+  var courseOf = function(code){ return COURSES[String(code || '').split('-')[0]] || COURSES.ACQ; };
 
   function fmt(d){
     if (!d) return '';
@@ -25,13 +41,16 @@
     $('fValid').textContent = fmt(c.valid_until);
     $('fRenewed').textContent = c.renewed_on ? fmt(c.renewed_on) : 'Not yet';
     $('fCode').textContent = c.code;
-    document.title = (c.name ? c.name + ' · ' : '') + 'Acquisitions Playbook certificate';
+    var k = courseOf(c.code);
+    $('brandCourse').textContent = k.short; $('certCourse').textContent = k.title;
+    $('certLead').textContent = k.lead; $('certFine').textContent = k.fine;
+    document.title = (c.name ? c.name + ' · ' : '') + k.short + ' certificate';
   }
 
   function check(code){
     $('cert').hidden = true; $('actions').hidden = true;
     if (!URL_ || !KEY) { status('err', 'Couldn’t check right now', 'The checker isn’t connected. Try again later.'); return; }
-    if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0: ACQ, then two groups of five letters and numbers.'); return; }
+    if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course (ACQ, COLD or LEAD), then two groups of five letters and numbers.'); return; }
     status('warn', 'Checking…', '');
     fetch(URL_ + '/rest/v1/rpc/certificate_check', {
       method:'POST',
@@ -46,7 +65,7 @@
         show(c);
         if (c.status === 'renewal_due') {
           $('fValidLabel').textContent = 'Expired';
-          status('warn', 'Renewal due', 'This certificate was valid until ' + fmt(c.valid_until) + '. It is renewed with one new scored call and the Lesson 20.5 quiz.');
+          status('warn', 'Renewal due', 'This certificate was valid until ' + fmt(c.valid_until) + '. ' + courseOf(c.code).renew);
         } else {
           $('fValidLabel').textContent = 'Valid until';
           status('ok', 'Valid certificate', 'Issued to ' + c.name + ' and current until ' + fmt(c.valid_until) + '.');

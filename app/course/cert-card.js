@@ -1,0 +1,57 @@
+// Round CT1 (Dec 14 2026): the certificate card on the course home page of The Cold Calling Playbook (/app/cold/)
+// and The Lead Management Playbook (/app/lead/). Loaded only on those two pages, after player.js.
+// With a certificate: its code, dates and a link to the public check page. Without one: what is still needed
+// (every module checkpoint at 85% or more and every skill drill), counted from the learner's saved progress.
+// Amr issues the certificate by hand from the portal (Learning › Course certificates).
+(function(){
+  'use strict';
+  const COURSE = /\/app\/lead\//.test(location.pathname) ? 'lead' : /\/app\/cold\//.test(location.pathname) ? 'cold' : null;
+  if (!COURSE) return;
+  const CFG = { cold:{ prog:'cold1', mods:8, title:'The Cold Calling Playbook' }, lead:{ prog:'lead1', mods:6, title:'The Lead Management Playbook' } }[COURSE];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+  const fmt = s => { if (!s) return ''; try { return new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric', timeZone:'UTC' }); } catch(e) { return s; } };
+  let busy = false;
+
+  async function fill(box){
+    const L = window.LH_DB; if (!L || !L.db || !L.uid) { box.remove(); return; }
+    const [mine, prog] = await Promise.all([
+      L.db.rpc('course_cert_mine', { p_course:COURSE }).then(r => r, () => ({})),
+      L.db.from('learn_progress').select('data').eq('user_id', L.uid).eq('course', CFG.prog).maybeSingle().then(r => r, () => ({}))
+    ]);
+    const c = mine && !mine.error && (mine.data || [])[0];
+    if (c) {
+      box.innerHTML = '<span class="cp-kick">Your certificate</span><h2>You’re certified</h2>' +
+        '<p class="cp-sub">' + esc(CFG.title) + ' · code <b>' + esc(c.code) + '</b> · ' + (c.due ? 'renewal was due ' + esc(fmt(c.valid_until)) + '. Pass the Module ' + CFG.mods + ' checkpoint again (85% or more) and Amr can renew it.' : 'valid until ' + esc(fmt(c.valid_until)) + '.') + '</p>' +
+        '<div class="row"><a class="btn" href="/cert/?c=' + encodeURIComponent(c.code) + '" target="_blank" rel="noopener">View your certificate</a></div>';
+      return;
+    }
+    const m = (prog && prog.data && prog.data.data && prog.data.data.m) || {};
+    let cp = 0, dr = 0;
+    for (let i = 1; i <= CFG.mods; i++) {
+      const x = m['m' + String(i).padStart(2, '0')] || {};
+      if (+((x.quiz || {}).best || 0) >= 85) cp++;
+      const d = (x.asg || {}).done; if (d === true || d === 'true') dr++;
+    }
+    const all = cp === CFG.mods && dr === CFG.mods;
+    box.innerHTML = '<span class="cp-kick">Certificate</span><h2>' + (all ? 'You’ve met every requirement' : 'Earn your certificate') + '</h2>' +
+      '<p class="cp-sub">' + (all ? 'Amr will review your work and issue your certificate. You’ll get a notice when it’s ready.' :
+        'Pass every module checkpoint at 85% or more and submit every module’s skill drill. Amr then reviews your work and issues the certificate, valid for one year.') + '</p>' +
+      '<p class="cp-meta"><span><b>' + cp + '</b> of ' + CFG.mods + ' checkpoints passed</span><span><b>' + dr + '</b> of ' + CFG.mods + ' skill drills submitted</span></p>';
+  }
+
+  function place(){
+    const main = document.getElementById('cpMain'); if (!main || busy) return;
+    const hero = main.querySelector('.cp-hero');
+    if (!hero || main.querySelector('.ct1-cert')) return;
+    const box = document.createElement('section'); box.className = 'cp-card ct1-cert'; box.setAttribute('aria-live', 'polite');
+    hero.insertAdjacentElement('afterend', box);
+    busy = true; fill(box).catch(() => box.remove()).finally(() => { busy = false; });
+  }
+
+  function start(){
+    const main = document.getElementById('cpMain'); if (!main) return;
+    new MutationObserver(place).observe(main, { childList:true });
+    place();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
