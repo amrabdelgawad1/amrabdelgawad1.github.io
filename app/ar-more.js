@@ -8037,6 +8037,8 @@
   const L = window.AppLang;
   if (!L || !L.AR) return;
   for (const [k, v] of Object.entries({
+    'Called 40 Williston leads, 2 hot. Huddle with Amina on GHL. Onboarded Awab…':'اتصلت بـ 40 عميلاً من Williston، اثنان مهتمان. اجتماع مع Amina على GHL. أدخلت Awab…',
+    'Linda Moore, 5 acres in Polk County TX, wants 40k, inherited, wants out in 60 days. Comps: 4 ac sold 30k 3 months ago, 6 ac 45k…':'Linda Moore، 5 فدان في Polk County بتكساس، تريد 40 ألفاً، ورثتها، وتريد البيع خلال 60 يوماً. مقارنات: 4 فدان بيعت بـ 30 ألفاً قبل 3 أشهر، 6 فدان بـ 45 ألفاً…',
     'Helpers':'المساعدون',
     'Drafts aren’t saved yet: the drafts table still needs your OK. Each helper still works; copy what you need.':'المسودات لا تُحفظ بعد: جدول المسودات ينتظر موافقتك. كل مساعد يعمل؛ انسخ ما تحتاجه.',
     'Saved in Drafts.':'حُفظت في المسودات.',
