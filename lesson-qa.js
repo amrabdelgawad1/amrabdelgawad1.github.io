@@ -36,11 +36,35 @@
     deleted:['Question deleted.', 'حُذف السؤال.'], takenBack:['Question taken back.', 'سُحب السؤال.'],
     loadFail:['Couldn’t load the questions. Reload to try again.', 'تعذّر تحميل الأسئلة. أعد التحميل للمحاولة.'],
     findH:['These parts of the course may already answer it', 'قد تجيب هذه الأجزاء من الكورس عن سؤالك'],
+    tutorH:['Ask Atlas about this lesson', 'اسأل أطلس عن هذا الدرس'],
+    tutorNote:['Atlas answers from this lesson only. Amr can read these questions and answers.', 'يجيب أطلس من هذا الدرس فقط. يستطيع عمرو قراءة هذه الأسئلة والإجابات.'],
+    tutorPh:['What do you want explained?', 'ماذا تريد أن يُشرح لك؟'], tutorBtn:['Ask Atlas', 'اسأل أطلس'], tutorBusy:['Thinking…', 'يفكّر…'],
+    tutorLeft:['questions left today', 'أسئلة متبقية اليوم'], tutorFail:['Atlas couldn’t answer just now. Ask Amr below.', 'لم يستطع أطلس الإجابة الآن. اسأل عمرو بالأسفل.'],
     findNote:['Found by matching your words in the lessons you can open. If none of them helps, send your question to Amr.', 'وجدناها بمطابقة كلماتك في الدروس المتاحة لك. إذا لم يساعدك أي منها، أرسل سؤالك إلى عمرو.']
   };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const para = s => esc(s).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
-  let me = null;
+  let me = null, tutorSt = null;
+  const TUTOR = 'https://amr-assistant.amrabdelgawad423.workers.dev/tutor';
+  async function tokenOf(db){ try { const { data } = await db.auth.getSession(); return data && data.session ? data.session.access_token : null; } catch (e) { return null; } }
+  // the Atlas tutor shows only when Amr turned it on for students (fails closed: any error keeps it hidden)
+  function tutorStatus(db){
+    if (!tutorSt) tutorSt = (async () => {
+      const tk = await tokenOf(db); if (!tk) return false;
+      const r = await fetch(TUTOR, { method:'POST', headers:{ Authorization:'Bearer ' + tk, 'Content-Type':'application/json' }, body:JSON.stringify({ status:true }) });
+      const j = r.ok ? await r.json() : {}; return j.ask === true;
+    })().catch(() => false);
+    return tutorSt;
+  }
+  // the lesson as the learner sees it: the text around the questions box, not the box itself
+  function lessonText(box){
+    let el = box.parentElement, txt = '';
+    for (let i = 0; el && i < 3 && txt.length < 200; i++, el = el.parentElement) {
+      const c = el.cloneNode(true); c.querySelectorAll('.lqa, script, style, nav, button, form').forEach(x => x.remove());
+      txt = (c.innerText || c.textContent || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    return txt.slice(0, 12000);
+  }
   async function myId(db){
     if (me) return me;
     try { const { data } = await db.auth.getSession(); me = data && data.session ? data.session.user.id : null; } catch (e) {}
@@ -59,6 +83,30 @@
     if (o.title) db.rpc('learn_place_save', { p_course:o.course, p_module:String(o.module), p_item:String(o.item || ''), p_title:o.title, p_sub:o.sub || '', p_href:o.link || location.pathname + location.hash }).then(() => {}, () => {});
     const uid = await myId(db);
     let rows = [], names = {}, editing = null;
+    const tut = { on:false, q:'', a:'', left:null, err:'', busy:false };
+    function tutorHtml(){
+      if (owner || !tut.on) return '';
+      return '<div class="lqa-tutor"><h3 class="lqa-h">' + esc(w('tutorH')) + '</h3><p class="lqa-note">' + esc(w('tutorNote')) + '</p>' +
+        '<div class="lqa-row"><input class="lqa-in" data-tutor-in maxlength="1200" placeholder="' + esc(w('tutorPh')) + '" aria-label="' + esc(w('tutorPh')) + '" value="' + esc(tut.q) + '"' + (tut.busy ? ' disabled' : '') + '>' +
+        '<button type="button" class="lqa-btn" data-tutor-go' + (tut.busy ? ' disabled' : '') + '>' + esc(w(tut.busy ? 'tutorBusy' : 'tutorBtn')) + '</button></div>' +
+        (tut.err ? '<p class="lqa-note">' + esc(tut.err) + '</p>' : '') +
+        (tut.a ? '<div class="lqa-ans"><span class="lqa-k">Atlas' + (tut.left != null ? ' · ' + tut.left + ' ' + esc(w('tutorLeft')) : '') + '</span><p>' + para(tut.a) + '</p></div>' : '') + '</div>';
+    }
+    async function askTutor(){
+      const inEl = box.querySelector('[data-tutor-in]'); const q = (inEl && inEl.value || '').trim();
+      if (q.length < 4) { tut.err = w('tooShort'); draw(); return; }
+      tut.q = q; tut.busy = true; tut.err = ''; tut.a = ''; draw();
+      try {
+        const tk = await tokenOf(db);
+        const r = await fetch(TUTOR, { method:'POST', headers:{ Authorization:'Bearer ' + tk, 'Content-Type':'application/json' },
+          body:JSON.stringify({ course:o.course, module:String(o.module), item:String(o.item || ''), title:o.title || '', lesson:lessonText(box), question:q }) });
+        const j = await r.json().catch(() => ({}));
+        if (j.off) { tut.on = false; }
+        else if (!r.ok) tut.err = j.error || w('tutorFail');
+        else { tut.a = j.answer || ''; tut.left = typeof j.left === 'number' ? j.left : null; tut.q = ''; }
+      } catch (e) { tut.err = w('tutorFail'); }
+      tut.busy = false; draw();
+    }
 
     async function load(){
       const r = await db.from('lesson_questions').select('id,asker,body,answer,answered_at,hidden,created_at')
@@ -90,7 +138,7 @@
       box.innerHTML = '<section class="lqa" aria-labelledby="lqaH"><h2 class="lqa-h" id="lqaH">' + esc(w('head')) + (list.length ? ' <span class="lqa-count">' + list.length + '</span>' : '') + '</h2>' +
         '<p class="lqa-note">' + esc(w(owner ? 'noteOwner' : 'note')) + '</p>' +
         (list.length ? '<ul class="lqa-list">' + list.map(item).join('') + '</ul>' : '<p class="lqa-empty">' + esc(w('none')) + '</p>') +
-        (owner ? '' : '<form class="lqa-form" novalidate><textarea class="lqa-in" rows="3" maxlength="2000" placeholder="' + esc(w('ph')) + '" aria-label="' + esc(w('ph')) + '"></textarea>' +
+        tutorHtml() + (owner ? '' : '<form class="lqa-form" novalidate><textarea class="lqa-in" rows="3" maxlength="2000" placeholder="' + esc(w('ph')) + '" aria-label="' + esc(w('ph')) + '"></textarea>' +
           (typeof o.find === 'function' ? '<div class="lqa-find" aria-live="polite" hidden></div>' : '') +
           '<div class="lqa-row"><button type="submit" class="lqa-btn">' + esc(w('ask')) + '</button><span class="lqa-msg" role="status" aria-live="polite"></span></div></form>') +
         '</section>';
@@ -101,6 +149,7 @@
 
     box.onclick = async e => {
       const b = e.target.closest('button'); if (!b || b.type === 'submit') return;
+      if (b.hasAttribute('data-tutor-go')) return askTutor();
       const id = +(b.dataset.edit || b.dataset.save || b.dataset.hide || b.dataset.del || b.dataset.back || 0);
       try {
         if (b.dataset.edit) { editing = id; draw(); }
@@ -145,6 +194,7 @@
       } catch (err) { btn.disabled = false; btn.textContent = w('ask'); msg.textContent = (err && err.message && !/permission|42501/i.test(err.message)) ? err.message : w('failed'); }
     };
     if (await load()) draw();
+    if (!owner && await tutorStatus(db)) { tut.on = true; draw(); }
   }
   window.LessonQA = { mount };
 })();
