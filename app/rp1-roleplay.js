@@ -1,5 +1,6 @@
 // Round RP1 (Dec 13 2026): AI roleplay. A rep practices an acquisition call against an AI seller and gets scored.
-//   #roleplay  Practice section (Deal tools or the Acquisitions course, and Amr). Opened by portal-home.js in #pView.
+//   #roleplay  'roleplay' section (Deal tools, the Acquisitions, Cold Calling or Lead Management course, and Amr). Opened by portal-home.js.
+//   #roleplay/ID opens the page on one scenario (the "Practice this" button at the end of each Cold Calling and Lead Management module).
 //   Rep:   pick one of Amr's practice scenarios (roleplay_scenarios, the same ones as #scoring), talk to the AI seller
 //          by typing or, where the browser allows it, by voice (Web Speech API, free, nothing leaves but the text),
 //          press End call, then Score it. The AI coach scores the call on the same 10 parts and 50 points as Call
@@ -7,9 +8,10 @@
 //   Amr:   every rep's practice calls with the transcript and scorecard, and the daily limits.
 // Worker: amr-roleplay (portal-backups/cloudflare/roleplay), Cloudflare Workers AI free units. The seller's hidden
 //   motivation never comes to the page. Each call is checked with the person's own sign-in token.
-// Database (rp1_ai_roleplay): roleplay_sessions, roleplay_usage, roleplay_settings and roleplay_status(),
-//   roleplay_save(), roleplay_settings_set(). Saves go through roleplay_save with the rep's own token, so a rep with
-//   the know-how could change their own practice score; this is practice, not a grade.
+// Database (rp1_ai_roleplay, rp2_server_scores): roleplay_sessions, roleplay_usage, roleplay_settings, roleplay_status(),
+//   roleplay_list(), roleplay_settings_set(). Round RP2 (Dec 14 2026): the Worker keeps the call's transcript on the server
+//   (roleplay_calls) and saves the score with the Supabase secret key. The page only sends the rep's next line and a call id,
+//   so a rep can't write or change a transcript or a score: practice scores count as a grade.
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -27,7 +29,7 @@
   const clock = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const canSpeak = !!window.speechSynthesis;
-  const S = { scen:[], st:null, cur:null, lines:[], busy:false, ended:'', started:0, units:0, voice:false, rec:null, listening:false, result:null, tick:null, body:null };
+  const S = { scen:[], st:null, cur:null, callId:null, focus:null, lines:[], busy:false, ended:'', started:0, units:0, voice:false, rec:null, listening:false, result:null, tick:null, body:null };
 
   async function token(){
     const r = await safe(db().auth.getSession());
@@ -68,7 +70,7 @@
   // ---------- pages ----------
   function scenCard(x){
     const lv = LEVEL[x.level] || ['', ''];
-    return '<article class="p-card sc-card rp-scen"><div class="sc-head">' + pill(x.kind === 'house' ? 'House' : 'Land', 'plain') + (lv[0] ? pill(lv[0], lv[1]) : '') + '</div>' +
+    return '<article class="p-card sc-card rp-scen' + (S.focus && String(S.focus) === String(x.id) ? ' is-focus" id="rpFocus' : '') + '"><div class="sc-head">' + pill(x.kind === 'house' ? 'House' : 'Land', 'plain') + (lv[0] ? pill(lv[0], lv[1]) : '') + '</div>' +
       '<h3>' + esc(x.title) + '</h3>' +
       (x.seller ? '<p><b>Who you’re calling:</b> ' + esc(x.seller) + '</p>' : '') + (x.know ? '<p><b>What you know:</b> ' + esc(x.know) + '</p>' : '') +
       (x.goal ? '<p><b>A good call ends with:</b> ' + esc(x.goal) + '</p>' : '') +
@@ -89,9 +91,11 @@
       (isOwner() ? teamCard(team) + settingsCard() : '') +
       card('Pick a seller to call', plural(S.scen.length, 'scenario'),
         '<p class="p-hint">' + ['The AI plays the seller. It knows things you don’t, so ask good questions.', Rec ? 'Type your lines, or press Talk and say them.' : 'Type your lines.', 'When you’re done, press End call, then Score it.'].map(t => '<span>' + t + '</span>').join(' ') + '</p>' + limitsLine()) +
-      (S.scen.length ? '<div class="sc-grid rp-grid">' + S.scen.map(scenCard).join('') + '</div>' : card('No scenarios yet', '', empty(isOwner() ? 'Add practice scenarios in Call scoring first.' : 'Amr hasn’t added practice scenarios yet.'))) +
+      (S.scen.length ? '<div class="sc-grid rp-grid">' + focusFirst(S.scen).map(scenCard).join('') + '</div>' : card('No scenarios yet', '', empty(isOwner() ? 'Add practice scenarios in Call scoring first.' : 'Amr hasn’t added practice scenarios yet.'))) +
       card('My practice calls', mine.length ? plural(mine.length, 'call') : '', mine.length ? histList(mine) : empty('No practice calls yet. Your scored calls show here.'));
   }
+  // the scenario a course module pointed to (#roleplay/ID) goes first, marked
+  const focusFirst = list => { const f = list.find(x => String(x.id) === String(S.focus)); return f ? [f].concat(list.filter(x => x !== f)) : list; };
   const histRow = (x, who) => '<button type="button" class="rp-hrow" data-rpopen="' + x.id + '"><span><b>' + esc(x.scenario_title || 'Practice call') + '</b>' +
     '<small>' + (who ? esc(x.who || '') + ' · ' : '') + esc(when(x.created_at)) + ' · ' + plural(x.turns || 0, 'line') + (x.voice ? ' · Voice' : '') + '</small></span>' +
     '<span class="rp-total' + ((+x.total || 0) >= 38 ? ' is-ok' : (+x.total || 0) < 30 ? ' is-no' : '') + '">' + (x.total || 0) + '<small>/50</small></span></button>';
@@ -133,11 +137,13 @@
     (S.busy ? '<div class="rp-line is-seller is-typing"><b>Seller</b><p>…</p></div>' : '');
   const redrawLog = () => { const l = document.getElementById('rpLog'); if (l) { l.innerHTML = lines(); l.scrollTop = l.scrollHeight; } const b = document.getElementById('rpSend'); if (b) b.disabled = S.busy; };
 
-  async function seller(){
+  // The server keeps the call: the first turn starts it (the seller picks up), later turns send only the rep's new line.
+  async function seller(text){
     S.busy = true; redrawLog();
-    const r = await call('/turn', { scenario_id:S.cur.id, transcript:S.lines });
+    const r = await call('/turn', S.callId ? { call_id:S.callId, text, voice:S.voice } : { scenario_id:S.cur.id, voice:S.voice });
     S.busy = false;
-    if (r.error) { redrawLog(); toast(r.error); if (r.code === 'limit' || r.code === 'mine') { S.ended = S.ended || 'rep'; drawCall(); } return; }
+    if (r.call_id && !S.callId && !r.error) S.callId = r.call_id;
+    if (r.error) { redrawLog(); toast(r.error); if (r.code === 'limit' || r.code === 'mine' || r.code === 'gone' || r.code === 'ended') { S.ended = S.ended || 'rep'; drawCall(); } return; }
     S.units += +r.units || 0;
     if (S.st && r.today != null) S.st.units = r.today;
     S.lines.push({ r:'seller', t:r.text }); say(r.text);
@@ -146,20 +152,22 @@
   async function send(){
     const inp = document.getElementById('rpIn'); const t = inp ? inp.value.trim() : '';
     if (!t || S.busy || S.ended) return;
-    inp.value = ''; S.lines.push({ r:'rep', t:t.slice(0, 600) }); await seller();
+    if (!S.callId) { toast('The call didn’t start. Go back and start it again.'); return; }
+    inp.value = ''; S.lines.push({ r:'rep', t:t.slice(0, 600) }); await seller(t.slice(0, 600));
   }
   async function start(id){
     const sc = S.scen.find(x => String(x.id) === String(id)); if (!sc) return;
-    Object.assign(S, { cur:sc, lines:[], ended:'', units:0, started:Date.now(), result:null });
+    Object.assign(S, { cur:sc, callId:null, lines:[], ended:'', units:0, started:Date.now(), result:null });
     clearInterval(S.tick); S.tick = setInterval(() => { const c = document.getElementById('rpClock'); if (c && !S.ended) c.textContent = clock((Date.now() - S.started) / 1000); else if (!c) clearInterval(S.tick); }, 1000);
     drawCall(); await seller();   // the seller picks up first
   }
   async function score(){
     const b = document.getElementById('rpScore'); if (b) { b.disabled = true; b.textContent = 'Scoring…'; }
-    const r = await call('/score', { scenario_id:S.cur.id, transcript:S.lines, seconds:Math.round((Date.now() - S.started) / 1000), voice:S.voice, ended_by:S.ended || 'rep', units:Math.round(S.units) });
+    if (!S.callId) { toast('This call wasn’t saved, so it can’t be scored. Start a new one.'); return; }
+    const r = await call('/score', { call_id:S.callId, voice:S.voice });
     if (r.error) { toast(r.error); if (b) { b.disabled = false; b.textContent = 'Score it'; } return; }
-    clearInterval(S.tick);
-    drawResult({ id:r.id, total:r.total, marks:r.marks, notes:r.notes, scenario_title:S.cur.title, transcript:S.lines, created_at:new Date().toISOString(), fresh:true });
+    clearInterval(S.tick); S.callId = null;
+    drawResult({ id:r.id, total:r.total, marks:r.marks, notes:r.notes, scenario_title:S.cur.title, transcript:r.transcript || S.lines, created_at:new Date().toISOString(), fresh:true, server:true });
     refreshStatus();
   }
 
@@ -176,7 +184,7 @@
         ((n.fix || []).length ? '<h3>Fix next time</h3><ul class="rp-ul">' + n.fix.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '') +
         (n.next ? '<p class="rp-next"><b>Next drill:</b> ' + esc(n.next) + '</p>' : '') +
         '<details class="rp-tr"><summary>Read the call</summary><div class="rp-log">' + (x.transcript || []).map(l => '<div class="rp-line is-' + (l.r === 'rep' ? 'rep' : 'seller') + '"><b>' + (l.r === 'rep' ? (isOwner() && !x.fresh && x.who ? esc(x.who) : 'You') : 'Seller') + '</b><p>' + esc(l.t) + '</p></div>').join('') + '</div></details>' +
-        '<p class="p-hint">The AI coach scores on the same 10 parts as Call scoring. It’s practice feedback, not a grade from Amr.</p>' +
+        '<p class="p-hint">' + (x.server ? 'The AI coach scores on the same 10 parts as Call scoring. The system saved this score, so it counts as your practice grade.' : 'The AI coach scores on the same 10 parts as Call scoring. This call was saved before scores were locked, so it doesn’t count as a grade.') + '</p>' +
         '<div class="rp-acts">' + (x.scenario_id || (S.cur && x.fresh) ? '<button type="button" class="p-btn" data-rpstart="' + (x.scenario_id || S.cur.id) + '">Call this seller again</button>' : '') +
         '<button type="button" class="p-btn is-ghost" id="rpBack">Back to practice</button>' +
         (isOwner() && !x.fresh ? '<button type="button" class="p-btn is-ghost" data-rpdel="' + x.id + '">Delete this call</button>' : '') + '</div></section>';
@@ -223,16 +231,20 @@
   }
 
   V.roleplay = {
-    title:'AI roleplay', sec:'practice',
+    title:'AI roleplay', sec:'roleplay',
     async open(el){
       const body = S.body = PX.page(el, 'Practice', 'AI roleplay', 'Call an AI seller, then get scored on the 10 parts of a good call.');
-      clearInterval(S.tick); S.cur = null;
-      const [st, sc] = await Promise.all([refreshStatus(), safe(db().from('roleplay_scenarios').select('id,title,kind,level,seller,know,goal,active').eq('active', true).order('created_at'))]);
+      clearInterval(S.tick); S.cur = null; S.callId = null;
+      S.focus = (location.hash.match(/^#roleplay\/(\d+)/) || [])[1] || null;
+      const [st, sc] = await Promise.all([refreshStatus(), safe(db().rpc('roleplay_list'))]);
       if (st.error || sc.error) { body.innerHTML = failed(st.error || sc.error); return; }
-      if (S.st && !S.st.can) { body.innerHTML = card('Not open for you yet', '', empty('AI roleplay is for people with Deal tools or the Acquisitions course. Ask Amr to turn one on.')); return; }
-      S.scen = sc.data || [];
+      if (S.st && !S.st.can) { body.innerHTML = card('Not open for you yet', '', empty('AI roleplay is for people with Deal tools or the Acquisitions, Cold Calling or Lead Management course. Ask Amr to turn one on.')); return; }
+      S.scen = Array.isArray(sc.data) ? sc.data : [];
       if (!el.dataset.rpWired) { wire(el); el.dataset.rpWired = '1'; }
-      drawPick();
+      await drawPick();
+      const f = document.getElementById('rpFocus');
+      if (f) { f.insertAdjacentHTML('afterbegin', '<p class="rp-focus-note">Picked for the module you just finished</p>'); f.scrollIntoView({ block:'center' }); }
+      else if (S.focus) toast('That practice seller isn’t available right now. Pick another one below.');
     }
   };
 })();

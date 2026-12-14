@@ -46,3 +46,7 @@
 html[data-theme="dark"] #pView .rp-total.is-ok, html[data-theme="dark"] #pView .rp-mark.is-ok{ color:#4ADE80; }
 html[data-theme="dark"] #pView .rp-total.is-no, html[data-theme="dark"] #pView .rp-mark.is-no{ color:#F87171; }
 @media (max-width:560px){ #pView .rp-line{ max-width:94%; } #pView .rp-score b{ font-size:38px; } }
+
+/* Round RP2: the scenario a course module pointed to (#roleplay/ID) */
+#pView .rp-scen.is-focus{ border-color:var(--p-accent, #2D6CB5); box-shadow:0 0 0 2px var(--p-accent-soft, rgba(45,108,181,.18)); }
+#pView .rp-focus-note{ margin:0 0 6px; font-size:12.5px; font-weight:600; color:var(--p-accent, #2D6CB5); }
