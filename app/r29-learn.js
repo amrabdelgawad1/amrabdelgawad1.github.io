@@ -13,7 +13,11 @@
   const { T, $, esc, safe, card, empty, failed, say } = PX;
   const V = window.PortalViews = window.PortalViews || {};
   const db = () => T().db;
-  const COURSE = { acq:'Acquisitions', mkt:'Marketing', psy:'Psychology' };
+  const COURSE = { acq:'Acquisitions', mkt:'Marketing', psy:'Psychology', cold:'Cold Calling', lead:'Lead Management', dsp:'Dispositions', own:'Own Deals' };
+  // Round AU6: an AI draft (from the every-3-hours job) waits in the answer box until Amr checks and saves it.
+  // A draft starting "[Check] " means the lesson may not cover the question.
+  const draftOf = q => !q.answer && q.ai_draft ? String(q.ai_draft) : '';
+  const unsure = d => /^\[Check\]\s*/.test(d);
   const when = at => window.PortalUI ? window.PortalUI.when(at, { zone:false }) : new Date(at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
   const para = s => esc(s).replace(/\n/g, '<br>');
 
@@ -41,17 +45,18 @@
     if (editing) { const t = body.querySelector('[data-ans="' + editing + '"]'); if (t) t.focus(); }
   }
   function item(q, hot){
-    const ed = editing === q.id || (!q.answer && !q.hidden && editing == null && hot);
+    const ed = editing === q.id || (!q.answer && !q.hidden && editing == null && hot), dr = draftOf(q);
     return '<section class="p-card r29-q' + (hot ? ' is-hot' : '') + (q.hidden ? ' is-hidden' : '') + '" data-q="' + q.id + '">' +
       '<div class="r29-q-top"><span class="p-pill is-plain">' + esc(COURSE[q.course] || q.course) + '</span>' +
         (q.lesson_link ? '<a href="' + esc(q.lesson_link) + '">' + esc(q.lesson_title || 'Open the lesson') + '</a>' : '<span>' + esc(q.lesson_title || '') + '</span>') +
-        (q.hidden ? '<span class="p-pill is-no">Hidden</span>' : q.answer ? '<span class="p-pill is-ok">Answered</span>' : '<span class="p-pill">Waiting</span>') + '</div>' +
+        (q.hidden ? '<span class="p-pill is-no">Hidden</span>' : q.answer ? '<span class="p-pill is-ok">Answered</span>' : '<span class="p-pill">Waiting</span>' + (dr && !ed ? ' <span class="p-pill is-plain">AI draft ready</span>' : '')) + '</div>' +
       '<p class="r29-q-who"><b>' + esc(q.asker_name || 'A learner') + '</b> · ' + esc(when(q.created_at)) + '</p>' +
       '<p class="r29-q-body">' + para(q.body) + '</p>' +
-      (ed ? '<label class="r29-vh" for="ans' + q.id + '">Your answer</label><textarea class="r29-in" id="ans' + q.id + '" data-ans="' + q.id + '" rows="4" maxlength="4000" placeholder="Write your answer. Learners see it under this lesson.">' + esc(q.answer || '') + '</textarea>' +
+      (ed ? (dr ? '<p class="r29-q-who"><span class="p-pill is-plain">AI draft</span> ' + (unsure(dr) ? 'The lesson may not cover this, so check it closely before you save.' : 'Check and edit it before you save. Learners see nothing until you do.') + '</p>' : '') +
+          '<label class="r29-vh" for="ans' + q.id + '">Your answer</label><textarea class="r29-in" id="ans' + q.id + '" data-ans="' + q.id + '" rows="' + (dr ? 6 : 4) + '" maxlength="4000" placeholder="Write your answer. Learners see it under this lesson.">' + esc(q.answer || dr.replace(/^\[Check\]\s*/, '')) + '</textarea>' +
           '<div class="r29-acts"><button type="button" class="p-btn" data-save="' + q.id + '">Save answer</button>' + (q.answer ? '<button type="button" class="p-btn is-ghost" data-cancel>Cancel</button>' : '') + '</div>'
         : q.answer ? '<div class="r29-ans"><span>Your answer' + (q.answered_at ? ' · ' + esc(when(q.answered_at)) : '') + '</span><p>' + para(q.answer) + '</p></div>' : '') +
-      '<div class="r29-acts">' + (ed ? '' : '<button type="button" class="p-btn is-ghost" data-edit="' + q.id + '">' + (q.answer ? 'Edit answer' : 'Answer') + '</button>') +
+      '<div class="r29-acts">' + (ed ? '' : '<button type="button" class="p-btn is-ghost" data-edit="' + q.id + '">' + (q.answer ? 'Edit answer' : dr ? 'Check the draft' : 'Answer') + '</button>') +
         '<button type="button" class="p-btn is-ghost" data-hide="' + q.id + '" data-to="' + !q.hidden + '">' + (q.hidden ? 'Show again' : 'Hide') + '</button>' +
         '<button type="button" class="p-btn is-ghost r29-no" data-del="' + q.id + '">Delete</button></div></section>';
   }

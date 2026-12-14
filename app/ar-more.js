@@ -8489,3 +8489,16 @@
     'Roleplay last week: no practice calls':'تدريب المكالمات الأسبوع الماضي: لا مكالمات تدريب'
   }).forEach(([k, v]) => { if (!(k in L.AR)) L.AR[k] = v; });
 })();
+
+// Round AU6 (Dec 14 2026): AI drafts for lesson questions
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.entries({
+    'AI draft':'مسودة بالذكاء الاصطناعي', 'AI draft ready':'مسودة جاهزة', 'Check the draft':'راجع المسودة',
+    'Check and edit it before you save. Learners see nothing until you do.':'راجعها وعدّلها قبل الحفظ. لن يرى المتعلمون شيئًا حتى تحفظ.',
+    'The lesson may not cover this, so check it closely before you save.':'قد لا يغطي الدرس هذا السؤال، فراجعها جيدًا قبل الحفظ.',
+    'Cold Calling':'المكالمات الباردة', 'Lead Management':'إدارة العملاء المحتملين', 'Dispositions':'التصريف', 'Own Deals':'صفقاتك الخاصة'
+  }).forEach(([k, v]) => { if (!(k in L.AR)) L.AR[k] = v; });
+})();
