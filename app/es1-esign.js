@@ -163,7 +163,7 @@
         if (box.innerHTML) { box.innerHTML = ''; return; }
         box.innerHTML = '<form class="px-form" novalidate>' + f('Title the signers see', '<input type="text" data-tt maxlength="160" value="' + esc(t.name) + '">', 'px-wide') +
           f('Deal (only you see this, optional)', '<input type="text" data-td maxlength="160" placeholder="Property address or deal name">', 'px-wide') +
-          (t.roles || []).map((r, i) => f(r + ': name', '<input type="text" data-tn="' + i + '" maxlength="120" value="' + esc(/^(buyer|assignee|company)$/i.test(r) && brand ? brand : '') + '">') +
+          (t.roles || []).map((r, i) => f(r + ': name', '<input type="text" data-tn="' + i + '" maxlength="120" value="' + esc(/^(buyer|assignor|company)$/i.test(r) && brand ? brand : '') + '">') +
             f(r + ': email (optional)', '<input type="email" data-te="' + i + '" maxlength="160">')).join('') +
           '<div class="wk-row px-wide"><button class="p-btn" type="submit">Make the contract</button></div><p class="p-empty px-wide" role="status"></p></form>';
         const form = box.querySelector('form'), say = m => { form.querySelector('[role=status]').textContent = m; };
@@ -189,7 +189,7 @@
         let bytes, pages, fields = [], roles = [], name;
         if (draft) {
           m('Making the PDF…');
-          const r = await textToPdf(title, draft.text); bytes = r.bytes; pages = r.pages; fields = r.fields; roles = r.roles; name = fileSafe(title) + '.pdf';
+          const r = await textToPdf(title, String(draft.text).replace(/^STARTING TEMPLATE, NOT LEGAL ADVICE\.[^\n]*\n+/, ''));   // that note is for Amr, not the signer bytes = r.bytes; pages = r.pages; fields = r.fields; roles = r.roles; name = fileSafe(title) + '.pdf';
         } else {
           const file = $('esFile').files && $('esFile').files[0];
           if (!file) throw new Error('Pick a PDF file.');
@@ -205,7 +205,7 @@
         if (c.error) throw new Error(errText(c, 'Couldn’t save it. Try again.'));
         const id = c.data;
         // People from the signature lines (the seller's name from the form), in the order they appear
-        const people = (roles.length ? roles : ['Seller']).map(role => ({ role, name:/^seller$/i.test(role) && draft && draft.seller ? draft.seller : (/^(buyer|assignee|company)$/i.test(role) && brand ? brand : ''), email:/^seller$/i.test(role) && draft && draft.email ? draft.email : '' }));
+        const people = (roles.length ? roles : ['Seller']).map(role => ({ role, name:/^seller$/i.test(role) && draft && draft.seller ? draft.seller : (/^(buyer|assignor|company)$/i.test(role) && brand ? brand : ''), email:/^seller$/i.test(role) && draft && draft.email ? draft.email : '' }));
         if (people.every(p => p.name)) {
           const ix = r => people.findIndex(p => p.role === r);
           const s = await safe(db().rpc('esign_setup', { p_id:id, p_signers:people, p_fields:fields.map(x => ({ signer:ix(x.role), kind:x.kind, page:x.page, x:x.x, y:x.y, w:x.w, h:x.h })) }));
