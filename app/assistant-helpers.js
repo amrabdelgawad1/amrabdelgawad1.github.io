@@ -10,7 +10,8 @@
   const TABS = [['terracore', 'Reports'], ['deal', 'Deal'], ['call', 'Call review'], ['money', 'Money'], ['upwork', 'Upwork'], ['lesson', 'Lesson'],
     ['webinar', 'Webinar'], ['script', 'Script'], ['voice', 'Voice'], ['drafts', 'Drafts'], ['hset', 'Settings']];
   const LAB = { terracore:'TerraCore report', deal:'Deal', call:'Call review', money:'Money check', upwork:'Upwork proposal', lesson:'Lesson', webinar:'Webinar report', script:'Script', voice:'Voice' };
-  const H = { tab:'terracore', out:{}, busy:{}, err:{}, drafts:null, missing:false, settings:null, open:null, confirm:null, note:'' };
+  const X = () => window.AtlasHelpers2 || null;
+  const H = { tab:'deal', out:{}, busy:{}, err:{}, drafts:null, missing:false, settings:null, open:null, confirm:null, note:'' };
   const e = s => C.esc(s), t = s => C.tr(s);
   const b = (attrs, label, cls) => '<button type="button" class="' + (cls || 'as-btn') + '" ' + attrs + '>' + e(t(label)) + '</button>';
   const failNote = msg => '<p class="as-ferr">' + e(msg) + '</p>';
@@ -37,6 +38,9 @@
     C = ctx;
     C.panel.addEventListener('click', onClick);
     C.panel.addEventListener('submit', onSubmit);
+    const onInput = ev => { if (live() && X() && ev.target.dataset && Object.keys(ev.target.dataset).some(k => /^hx/.test(k))) X().input(ev.target); };
+    C.panel.addEventListener('input', onInput); C.panel.addEventListener('change', onInput);
+    if (X()) X().init({ C, H, call, run, redraw, draw, loadDrafts, hint, pre, field, area, go, b, failNote, resultBox, recent, confirmBox, copyBtn, when, tomorrowAt, cairoToIso, save, fileName });
   };
   M.title = () => t('Helpers');
   M.draw = draw;
@@ -56,9 +60,14 @@
   function draw(){
     if (H.drafts == null) { H.drafts = []; H.drafts.loading = true; loadDrafts(); }
     if (!H.settings) { H.settings = {}; loadSettings(); }
-    const tabs = '<div class="am-tabs" role="tablist">' + TABS.map(x => '<button type="button" role="tab" data-h-tab="' + x[0] + '" aria-selected="' + (H.tab === x[0]) + '">' + e(t(x[1])) + '</button>').join('') + '</div>';
+    let tabs;
+    if (X()) {
+      const g = X().GROUPS.find(x => x[0] === X().groupOf(H.tab));
+      tabs = '<div class="am-tabs" role="tablist">' + X().GROUPS.map(x => '<button type="button" role="tab" data-h-tab="' + x[2][0][0] + '" aria-selected="' + (g[0] === x[0]) + '">' + e(t(x[1])) + '</button>').join('') + '</div>' +
+        (g[2].length > 1 ? '<div class="am-tabs ah-sub" role="tablist">' + g[2].map(x => '<button type="button" role="tab" data-h-tab="' + x[0] + '" aria-selected="' + (H.tab === x[0]) + '">' + e(t(x[1])) + '</button>').join('') + '</div>' : '');
+    } else tabs = '<div class="am-tabs" role="tablist">' + TABS.map(x => '<button type="button" role="tab" data-h-tab="' + x[0] + '" aria-selected="' + (H.tab === x[0]) + '">' + e(t(x[1])) + '</button>').join('') + '</div>';
     let body;
-    try { body = (VIEWS[H.tab] || VIEWS.terracore)(); } catch (er) { body = failNote(String(er && er.message || er)); }
+    try { body = (VIEWS[H.tab] || (X() && X().views[H.tab]) || VIEWS.deal)(); } catch (er) { body = failNote(String(er && er.message || er)); }
     const keep = C.panel.scrollTop;
     C.panel.innerHTML = tabs + '<div class="am-body">' + (H.missing ? '<p class="am-need">' + e(t('Drafts aren’t saved yet: the drafts table still needs your OK. Each helper still works; copy what you need.')) + '</p>' : '') +
       (H.note ? '<p class="am-out" role="status">' + e(H.note) + '</p>' : '') + body + '</div>';
@@ -71,7 +80,8 @@
     const r = H.out[id];
     if (H.err[id]) return failNote(H.err[id]);
     if (!r) return '';
-    return '<div class="am-jobl">' + (EXTRA[id] ? EXTRA[id](r) : '<div class="am-reph"><b translate="no">' + e(r.title || '') + '</b>' + copyBtn('out:' + id) + '</div>' + pre(r.body || '')) +
+    const ex = EXTRA[id] || (X() && X().extra[id]);
+    return '<div class="am-jobl">' + (ex ? ex(r) : '<div class="am-reph"><b translate="no">' + e(r.title || '') + '</b>' + copyBtn('out:' + id) + '</div>' + pre(r.body || '')) +
       (r.id ? '<small class="am-hint">' + e(t('Saved in Drafts.')) + '</small>' : '') + '</div>';
   }
   function recent(helper, n){
@@ -87,12 +97,12 @@
       if (d.helper === 'upwork' && data.partial) extra += '<p class="am-need">' + e(t('Upwork didn’t open the full post, so this is from its search summary. Read the job before you send it.')) + '</p>';
       if (d.helper === 'upwork' && safeUrl(data.job_url, 'www.upwork.com')) extra += '<p class="am-code"><a href="' + e(safeUrl(data.job_url, 'www.upwork.com')) + '" target="_blank" rel="noopener noreferrer">' + e(t('Open the job on Upwork')) + '</a>' + (data.rate ? ' · ' + e(t('Suggested rate')) + ' $' + e(data.rate) + '/hr' : '') + '</p>';
     }
-    return '<li><div class="am-reph"><b translate="no">' + e(d.title) + '</b><span>' + e(t(LAB[d.helper] || d.helper)) + ' · ' + e(when(d.created_at)) + (d.status === 'used' ? ' · ' + e(t('used')) : '') + (d.source === 'schedule' ? ' · ' + e(t('scheduled')) : '') + '</span></div>' +
+    return '<li><div class="am-reph"><b translate="no">' + e(d.title) + '</b><span>' + e(t(LAB[d.helper] || (X() && X().LAB[d.helper]) || d.helper)) + ' · ' + e(when(d.created_at)) + (d.status === 'used' ? ' · ' + e(t('used')) : '') + (d.source === 'schedule' ? ' · ' + e(t('scheduled')) : '') + '</span></div>' +
       (open ? pre(d.body) + extra : '') +
       '<div class="as-itm">' + b('data-h-open="' + d.id + '"', open ? 'Hide' : 'Show', 'as-link') + copyBtn('draft:' + d.id) +
       (d.helper === 'webinar' && data.xml ? b('data-h-word="' + d.id + '"', 'Download Word', 'as-link') : '') +
       (d.helper === 'lesson' && data.lesson ? b('data-h-json="' + d.id + '"', 'Download .json', 'as-link') + b('data-h-narrate="' + d.id + '"', 'Send to Voice Studio', 'as-link') : '') +
-      (d.status !== 'used' ? b('data-h-mark="used:' + d.id + '"', 'Mark used', 'as-link') : '') + b('data-h-mark="dismissed:' + d.id + '"', 'Dismiss', 'as-link') + '</div>' +
+      (X() ? X().draftExtra(d) : '') + (d.status !== 'used' ? b('data-h-mark="used:' + d.id + '"', 'Mark used', 'as-link') : '') + b('data-h-mark="dismissed:' + d.id + '"', 'Dismiss', 'as-link') + '</div>' +
       (H.confirm && H.confirm.draft === d.id ? confirmBox() : '') + '</li>';
   }
   function confirmBox(){
@@ -147,7 +157,7 @@
         field('About you, for Upwork proposals', '<textarea name="about" rows="5" maxlength="2000">' + e(s.about || '') + '</textarea>') +
         field('Rate for cold calling jobs (USD/hr)', '<input class="am-in" type="number" name="rate_cold" min="0" max="499" step="0.5" value="' + e(s.rate_cold == null ? '' : s.rate_cold) + '">') +
         field('Rate for acquisitions jobs (USD/hr)', '<input class="am-in" type="number" name="rate_acq" min="0" max="499" step="0.5" value="' + e(s.rate_acq == null ? '' : s.rate_acq) + '">') +
-        go('Save settings', 'hset') + '</form>';
+        (X() ? X().settingsHtml(s) : '') + go('Save settings', 'hset') + '</form>';
     },
   };
 
@@ -248,7 +258,7 @@
     if (id === 'followup') {
       const text = val('text'), at = cairoToIso(val('when'));
       if (!text || !at) { H.note = t('Write the reminder and pick a time first.'); redraw(); return; }
-      H.confirm = { kind:'reminder', head:'Add this reminder?', lines:[text, C.fmtDay(at) + ' ' + C.fmtTime(new Date(at), 'Africa/Cairo')], text, at };
+      H.confirm = { kind:'reminder', head:'Add this reminder?', lines:[text, C.fmtDay(at) + ' ' + C.fmtTime(new Date(at), 'Africa/Cairo')], text, at, from:val('from') || 'deal helper' };
       redraw(); return;
     }
     if (id === 'voice') {
@@ -263,10 +273,13 @@
         const body = { scout_on:!!fd.get('scout_on'), money_on:!!fd.get('money_on'), scout_time:val('scout_time'), staff:val('staff').split(/[\n,]+/).map(s => s.trim()).filter(Boolean), about:val('about') };
         if (val('rate_cold') !== '') body.rate_cold = +val('rate_cold');
         if (val('rate_acq') !== '') body.rate_acq = +val('rate_acq');
+        if (X()) X().settingsBody(fd, val, body);
         H.settings = (await call('/helpers/settings', body)).settings || H.settings; H.note = t('Settings saved.');
       } catch (er) { H.setErr = er.message; }
       H.busy.hset = false; redraw();
+      return;
     }
+    if (X()) await X().submit(id, fd, val);
   }
   async function confirmNow(){
     const c = H.confirm; if (!c || c.busy) return;
@@ -275,15 +288,16 @@
       if (c.kind === 'reminder') {
         const r = await C.safe(C.db().from('assistant_reminders').insert({ text:c.text, due_at:c.at }).select('id').single());
         if (r.error) throw new Error(t('Couldn’t save it. Nothing was changed. Try again in a minute.'));
-        await C.safe(C.db().from('assistant_actions').insert({ kind:'reminder', payload:{ text:c.text, when:c.at, from:'deal helper' }, status:'done', result:{ id:r.data && r.data.id } }));
+        await C.safe(C.db().from('assistant_actions').insert({ kind:'reminder', payload:{ text:c.text, when:c.at, from:c.from || 'deal helper' }, status:'done', result:{ id:r.data && r.data.id } }));
         H.note = t('Reminder added. The portal bell rings at that time.');
         if (C.reloadRems) C.reloadRems();
-      } else {
+        if (X()) X().afterReminder();
+      } else if (c.kind === 'voice') {
         const input = c.draft ? { draft_id:c.draft, confirmed:true } : { title:c.title, text:c.text, confirmed:true };
         H.out.voice = await call('/helper', { id:'voice', input });
         H.note = t('Queued in Voice Studio. Open Voice Studio to follow it.');
         loadDrafts();
-      }
+      } else if (X()) await X().confirm(c);
       H.confirm = null;
     } catch (er) { if (H.confirm) { H.confirm.busy = false; H.confirm.err = er.message; } }
     redraw();
@@ -294,7 +308,7 @@
     if (k === 'up') { const r = H.out.upwork; return r && r.drafts && r.drafts[+v] ? r.drafts[+v].body : ''; }
     if (k === 'draft') { const d = (H.drafts || []).find(x => x.id === v); return d ? d.body : ''; }
     if (k === 'lesson') { const r = H.out.lesson; return r && r.lesson ? JSON.stringify(r.lesson, null, 2) : ''; }
-    return '';
+    return X() ? X().textFor(key) : '';
   }
   function save(blob, name){
     const a = document.createElement('a'), url = URL.createObjectURL(blob);
@@ -315,10 +329,11 @@
     if (!live()) return;
     const el = ev.target.closest('button'); if (!el) return;
     const d = el.dataset;
-    const keys = Object.keys(d).filter(k => /^h[A-Z]/.test(k)); if (!keys.length) return;
+    const keys = Object.keys(d).filter(k => /^h[A-Zx]/.test(k)); if (!keys.length) return;
     const k = keys[0], v = d[k];
     try {
-      if (k === 'hTab') { H.tab = v; H.note = ''; H.confirm = null; C.panel.scrollTop = 0; draw(); }
+      if (/^hx/.test(k)) { if (X()) await X().click(k, v, el); }
+      else if (k === 'hTab') { if (X()) X().leave(); H.tab = v; H.note = ''; H.confirm = null; C.panel.scrollTop = 0; draw(); }
       else if (k === 'hOpen') { H.open = H.open === v ? null : v; draw(); const x = (H.drafts || []).find(y => y.id === v); if (x && x.status === 'new' && H.open) { x.status = 'seen'; call('/helpers/draft', { id:v, status:'seen' }).catch(() => {}); } }
       else if (k === 'hCopy') {
         const txt = textFor(v); if (!txt) return;

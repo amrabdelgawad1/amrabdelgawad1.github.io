@@ -526,3 +526,13 @@ body.as-full .p-crumbs{display:none}
 .am-jobl .am-card{gap:6px}
 .as-iform input[type=file]{font-size:13px;color:var(--ink2)}
 @media (max-width:420px){.as-ni span{font-size:9.5px}}
+/* Helpers part 2 (Dec 14 2026) */
+.am-tabs.ah-sub{margin-top:-4px;opacity:.95}
+.am-tabs.ah-sub button{font-size:12.5px}
+.ah-edit{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:var(--rs);border:1px solid var(--line, rgba(127,127,127,.3));background:var(--panel2);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5}
+.ah-terms{border:1px solid var(--line, rgba(127,127,127,.3));border-radius:var(--rs);padding:8px 10px;display:grid;gap:6px}
+.ah-terms legend{font-size:12.5px;color:var(--ink2);padding:0 4px}
+.ah-call{max-height:46vh;overflow-y:auto}
+.ah-call li{padding:6px 0}
+.ah-call .ah-me b{color:var(--acc, var(--ink))}
+.ah-call .ah-them b{color:var(--ink2)}
