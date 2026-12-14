@@ -41,7 +41,7 @@
     ['Check the state', 'Open the state’s sheet here. Make sure it is a title-company state, see which disclosures the seller must sign, and whether a wholesaling law applies.'],
     ['Pull the details', 'From the county site or the tax bill: owner names on title, parcel number and legal description. If the names don’t match the person you spoke to, stop and find out why before you send anything.'],
     ['Fill the agreement', 'Pick “Cash purchase agreement” (or “Seller finance” if they are carrying the note), fill the boxes, and add the wholesaling disclosure addendum. Read it once top to bottom.'],
-    ['Send it to sign', 'Save as PDF and send it through an e-sign app (free plans work for a few a month) or by email for a printed signature. Stay on the phone while they open it if you can.'],
+    ['Send it to sign', 'Amr sends it from the portal’s E-sign page: the seller gets a private link, reads it and signs by typing or drawing, with no account. Stay on the phone while they open it if you can.'],
     ['Open title', 'Send the signed agreement to the title company the same day. Ask for the title commitment and the wire or check details for earnest money.'],
     ['Deposit earnest money', 'Send it within the days in the agreement and keep the receipt. Put the inspection deadline and closing date in the Deal CRM.'],
     ['Find the end buyer', 'Use “Buyers who fit” in the Deal CRM. When a buyer commits, fill the Assignment of contract and collect their deposit before you tell anyone else it is sold.'],
@@ -279,6 +279,7 @@
         '</form>' + '<div id="r5StateNote">' + stateNote() + '</div><div id="r5FileNote">' + fileNote() + '</div>' +
         '<p class="tp-note">What you type stays on this device only, so the next contract starts with it. Nothing is saved to the database.</p>' +
         '<div class="wk-row">' + (fl ? '<button class="p-btn" type="button" id="r5Docx">Download the filled Word file</button>' : '<button class="p-btn" type="button" id="r5Print">Print or save as PDF</button>') +
+          (PX.isOwner() && window.ES1 ? (fl ? '<a class="p-btn is-ghost" href="#esign/new">Send a PDF for e-sign</a>' : '<button class="p-btn is-ghost" type="button" id="r5Esign">Send for e-sign</button>') : '') +
         '<button class="p-btn is-ghost" type="button" id="r5Clear">Clear the boxes</button></div><p class="p-empty" id="r5Msg" role="status"></p>') +
         card('Preview', esc(t.title), preview());
     };
@@ -294,6 +295,10 @@
     });
     body.addEventListener('click', async e => {
       if (e.target.id === 'r5Clear') { vals = { today:today() }; try { localStorage.removeItem(SAVED); } catch (er) {} draw(); }
+      if (e.target.id === 'r5Esign' && window.ES1) {   // Round ES1: the filled text becomes a PDF on the E-sign page
+        window.ES1.fromFill({ title:t.title + (vals.property_address ? ', ' + vals.property_address : ''), template:t.title, text:render(), seller:vals.seller_name || '', deal:vals.property_address || '' });
+        return;
+      }
       if (e.target.id === 'r5Print') {
         const w = window.open('', '_blank'); if (!w) { say('r5Msg', 'Your browser blocked the print window. Allow pop-ups for this site and try again.'); return; }
         w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(t.title) + '</title><style>body{font:14px/1.6 Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;color:#111}pre{white-space:pre-wrap;font:inherit}</style></head><body><pre>' + esc(render()) + '</pre></body></html>');
