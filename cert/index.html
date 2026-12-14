@@ -6,15 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; img-src 'self' data:; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Certificate check · Acquisitions Playbook</title>
-<meta name="description" content="Check that a rep’s Acquisitions Playbook certificate is real and current. Type the code from the certificate.">
+<title>Certificate check · Amr Abdelgawad courses</title>
+<meta name="description" content="Check that a rep’s course certificate (Acquisitions, Cold Calling or Lead Management Playbook) is real and current. Type the code from the certificate.">
 <script src="/error-report.js?v=1"></script>
 <link rel="canonical" href="https://amrabdelgawad.site/cert/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Amr Abdelgawad">
 <meta property="og:url" content="https://amrabdelgawad.site/cert/">
-<meta property="og:title" content="Certificate check · Acquisitions Playbook">
-<meta property="og:description" content="Check that a rep’s Acquisitions Playbook certificate is real and current.">
+<meta property="og:title" content="Certificate check · Amr Abdelgawad courses">
+<meta property="og:description" content="Check that a rep’s course certificate is real and current.">
 <meta property="og:image" content="https://amrabdelgawad.site/assets/share-card.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -34,6 +34,7 @@
   .top{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; }
   .brand{ font-weight:700; letter-spacing:.02em; color:var(--ink); text-decoration:none; }
   .brand span{ color:var(--orange-text); }
+  .brand #brandCourse{ color:inherit; }
   .muted{ color:var(--muted); }
   .status{ display:flex; gap:12px; align-items:flex-start; border-radius:12px; padding:14px 16px; margin-bottom:18px; border:1px solid transparent; }
   .status b{ display:block; font-size:16px; }
@@ -90,7 +91,7 @@
 <body>
 <main>
   <div class="top">
-    <a class="brand" href="/">Amr Abdelgawad <span>·</span> Acquisitions Playbook</a>
+    <a class="brand" href="/">Amr Abdelgawad <span>·</span> <span id="brandCourse">Course certificates</span></a>
     <span class="muted" id="checked"></span>
   </div>
 
@@ -99,8 +100,8 @@
   <article class="cert" id="cert" hidden aria-labelledby="certName">
     <p class="kicker">Certificate of completion</p>
     <h1 id="certName"></h1>
-    <p class="lead">has completed the full course, passed every checkpoint and the final exam, and was scored on recorded calls against the course standard in</p>
-    <p class="course">The Acquisitions Playbook</p>
+    <p class="lead" id="certLead">has completed the full course, passed every checkpoint and the final exam, and was scored on recorded calls against the course standard in</p>
+    <p class="course" id="certCourse">The Acquisitions Playbook</p>
     <dl class="facts">
       <div><dt>Issued</dt><dd id="fIssued"></dd></div>
       <div><dt id="fValidLabel">Valid until</dt><dd id="fValid"></dd></div>
@@ -110,7 +111,7 @@
       <div class="who"><b>Amr Abdelgawad</b><span class="muted">Course author and reviewer</span></div>
       <div class="code">Certificate code<b id="fCode"></b>Check it at amrabdelgawad.site/cert</div>
     </div>
-    <p class="fine">A course certificate from Amr Abdelgawad. It isn't a state license or an accredited credential, and it never replaces a real estate license where a state requires one. Certificates are valid for one year and are renewed with a new scored call and the yearly law update.</p>
+    <p class="fine" id="certFine">A course certificate from Amr Abdelgawad. It isn't a state license or an accredited credential, and it never replaces a real estate license where a state requires one. Certificates are valid for one year and are renewed with a new scored call and the yearly law update.</p>
   </article>
 
   <div class="actions" id="actions" hidden>
@@ -121,14 +122,14 @@
   <form class="lookup" id="lookup" novalidate>
     <label for="code">Check a certificate</label>
     <div class="row">
-      <input id="code" name="c" autocomplete="off" spellcheck="false" placeholder="ACQ-XXXXX-XXXXX" maxlength="15" aria-describedby="codeHint">
+      <input id="code" name="c" autocomplete="off" spellcheck="false" placeholder="ACQ-XXXXX-XXXXX" maxlength="16" aria-describedby="codeHint">
       <button class="btn primary" type="submit">Check</button>
     </div>
-    <p class="hint" id="codeHint">The code is printed on the certificate, for example ACQ-3F9A2-7C1D0.</p>
+    <p class="hint" id="codeHint">The code is printed on the certificate, for example ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0.</p>
   </form>
 </main>
 
 <script src="/tracker/config.js?v=4"></script>
-<script src="cert.js?v=1"></script>
+<script src="cert.js?v=2"></script>
 </body>
 </html>
