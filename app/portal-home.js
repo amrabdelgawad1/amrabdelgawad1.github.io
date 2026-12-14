@@ -109,7 +109,7 @@
     if (learnOn) areas.push({ href:'/app/learn/', icon:'book', name:'Learning Hub', sub:'Your courses and progress.' });
     areas.push({ href:'#track', icon:'clock', name:'My hours', sub:'Shifts, hours and requests.' });
     if (has('deals')) areas.push({ href:'/land-calculator/', icon:'calc', name:'Calculators', sub:'Land and house deal tools.' });
-    if (has('deals') || has('course')) areas.push({ href:'#scoring', icon:'mic', name:'Call scoring', sub:'Send a call or a practice roleplay; see your scores.' });   // round 29: learners too
+    if (has('deals') || has('course')) areas.push({ href:'#scoring', icon:'mic', name:'Call scoring', sub:'Send a call or a practice roleplay; see your scores.' }, { href:'#roleplay', icon:'mic', name:'AI roleplay', sub:'Call an AI seller and get scored right away.' });   // round 29: learners too
     if (has('deals')) areas.push({ href:'#library', icon:'book', name:'Scripts and objections', sub:'What to say, and why. Search it mid-call.' });
     if (has('live') || has('requests')) areas.push({ href:has('live') ? '#live' : '#requests', icon:'people', name:'Team and shifts', sub:'Live now, hours and requests.', id:'team' });
     if (me.role === 'manager') areas.push({ href:'#progress', icon:'chart', name:'Learner progress', sub:'How the team is doing in each course.' });
@@ -344,7 +344,7 @@
     const areas = [{ href:'/app/learn/', icon:'book', name:'Learning Hub', sub:'All your courses and progress.' }]
       .concat(mine.map(c => ({ href:c.href, icon:'bookBig', name:c.name, sub:'Open the course' })))
       .concat([{ href:'#daily', icon:'chart', name:'Daily review', sub:'Questions you missed come back here.' }])
-      .concat(has('course') ? [{ href:'#scoring', icon:'mic', name:'Practice calls', sub:'Send a practice call and get it scored.' }] : [])
+      .concat(has('course') ? [{ href:'#scoring', icon:'mic', name:'Practice calls', sub:'Send a practice call and get it scored.' }, { href:'#roleplay', icon:'mic', name:'AI roleplay', sub:'Call an AI seller and get scored right away.' }] : [])
       .concat([{ href:'#help', icon:'book', name:'Help center', sub:'How each page works.' }]);
     box().innerHTML = '<div class="p-wrap r39-student">' + hero('Your learning', 'Hi, ' + first(prof.name), 'Pick up where you left off.', '') +
       '<div id="pvAnnc"></div>' +
