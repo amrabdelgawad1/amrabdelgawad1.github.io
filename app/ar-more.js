@@ -8164,7 +8164,7 @@
   'use strict';
   const L = window.AppLang;
   if (!L || !L.AR) return;
-  Object.assign(L.AR, {
+  for (const [k, v] of Object.entries({
     'Course certificates':'شهادات الكورسات',
     'Certificates for The Cold Calling Playbook and The Lead Management Playbook. A learner is ready when every module checkpoint is passed at 85% or more and every skill drill is submitted. You issue each one by hand.':'شهادات كورس المكالمات الباردة وكورس إدارة العملاء المحتملين. يصبح المتعلّم جاهزًا عندما ينجح في كل اختبار وحدة بنسبة 85% أو أكثر ويسلّم كل تمرين مهارة. أنت تصدر كل شهادة بنفسك.',
     'Something went wrong.':'حدث خطأ ما.',
@@ -8193,8 +8193,8 @@
     'Reason (only you see it)':'السبب (يظهر لك فقط)',
     'Optional':'اختياري',
     'Certificate revoked.':'تم إلغاء الشهادة.'
-  });
-  if (L.TPL) Object.assign(L.TPL, {
+  })) if (!(k in L.AR)) L.AR[k] = v;
+  if (L.TPL) for (const [k, v] of Object.entries({
     'Renewed {}':'جُدّدت {}',
     'Renew shows once the learner passes the Module {} checkpoint again (85% or more) after the last issue or renewal.':'يظهر زر التجديد بعد أن ينجح المتعلّم في اختبار الوحدة {} مرة أخرى (85% أو أكثر) بعد آخر إصدار أو تجديد.',
     'Nobody can open {} yet. Turn on the course switch for people in Invite and access.':'لا أحد يمكنه فتح {} بعد. شغّل مفتاح الكورس للأشخاص من الدعوة والصلاحيات.',
@@ -8205,5 +8205,5 @@
     'Not renewed: {}':'لم تُجدّد: {}',
     'Renewed. Now valid until {}.':'تم التجديد. سارية الآن حتى {}.',
     'Not revoked: {}':'لم تُلغَ: {}'
-  });
+  })) if (!(k in L.TPL)) L.TPL[k] = v;
 })();
