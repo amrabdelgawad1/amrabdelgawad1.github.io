@@ -93,7 +93,7 @@
       if (!S.questions) { S.questions = { loading:true }; load('questions', 'tutor', { list:true }); }
       const q = S.questions, s = H.settings || {};
       return A.hint('Questions students asked under lessons that still need an answer. Atlas drafts each answer from the lesson itself; you edit it and press Post. Nothing reaches a student until you confirm.') +
-        '<p class="am-hint">' + e(t(s.tutor_students ? 'The tutor for students is on: they can ask Atlas inside a lesson, ' + (s.tutor_daily || 15) + ' questions a day each.' : 'The tutor for students is off. Turn it on in Settings when you want students to ask Atlas inside lessons.')) + '</p>' +
+        '<p class="am-hint">' + e(s.tutor_students ? t('The tutor for students is on: they can ask Atlas inside a lesson, {} questions a day each.').replace('{}', s.tutor_daily || 15) : t('The tutor for students is off. Turn it on in Settings when you want students to ask Atlas inside lessons.')) + '</p>' +
         (q.loading ? loadingP() : q.err ? A.failNote(q.err) : !(q.questions || []).length ? none('No questions waiting.') :
           '<ul class="am-list">' + q.questions.map(x => '<li><div class="am-reph"><b translate="no">' + e(x.lesson || x.item) + '</b><span translate="no">' + e(x.name || '') + ' · ' + e(A.when(x.at)) + '</span></div><p translate="no">' + e(x.body) + '</p>' +
             (H.out.tutor && String(H.out.tutor.qid) === String(x.id) ? answerBox('tutor', x.id) : '<div class="as-itm">' + A.b('data-hx-qa="' + x.id + '"' + (busy('tutor') ? ' disabled' : ''), busy('tutor') ? 'Working on it…' : 'Draft an answer', 'as-link') + '</div>') + '</li>').join('') + '</ul>') +
@@ -162,7 +162,7 @@
     tgbrief:() => {
       const s = H.settings || {};
       return A.hint('A short voice note before your shift, sent only to your own Telegram chat: your day, reminders, tasks and anything due. Preview it here; it goes by itself at your time on shift days once Telegram is linked.') +
-        '<p class="am-hint">' + e(t(s.tgbrief_on === false ? 'The daily voice note is off. Turn it on in Settings.' : 'Daily at ' + (s.tgbrief_time || '15:00') + ' Cairo time, Monday to Friday.')) + '</p>' +
+        '<p class="am-hint">' + e(s.tgbrief_on === false ? t('The daily voice note is off. Turn it on in Settings.') : t('Daily at {} Cairo time, Monday to Friday.').replace('{}', s.tgbrief_time || '15:00')) + '</p>' +
         '<form class="as-add as-iform" data-h-form="tgbrief">' + A.go('Preview today\'s briefing', 'tgbrief') + '</form>' + A.resultBox('tgbrief') + (H.confirm && H.confirm.kind === 'tgsend' ? A.confirmBox() : '') + A.recent('tgbrief', 3);
     },
     // TerraCore
