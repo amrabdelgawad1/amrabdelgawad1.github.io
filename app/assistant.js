@@ -20,6 +20,9 @@
 //   atlas-action code block; the page checks it, shows it as a card, and only Amr's Confirm writes it, as him, under the
 //   portal's own owner-only rules. Each Confirm or Dismiss is logged in assistant_actions. Reminders ring the portal bell
 //   from assistant_reminders (cron assistant-reminders, every 5 minutes).
+// Rest of the plan (Dec 13 2026): Team (Atlas as manager over his agents) and Tools (Skills, Knowledge, Jobs, Library,
+//   Briefings, Test, Activity, Usage, Chrome, Connect) live in assistant-more.js. This file adds the brain picker, tool,
+//   source and skill chips on answers, thumbs, Listen and the mic, chat folders with Move, agent chats and Stop everything.
 (function(){
   'use strict';
   const PX = window.PX; if (!PX) return;
@@ -52,6 +55,11 @@
   ICON.pin = '<svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>';
   ICON.check = '<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>';
   ICON.bell = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
+  ICON.team = '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="15" r="2.5"/><circle cx="19" cy="15" r="2.5"/><path d="M12 10v4M7 14l3-2M17 14l-3-2M9 21a3 3 0 0 1 6 0"/></svg>';
+  ICON.grid = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
+  ICON.stop = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>';
+  ICON.mic = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  ICON.spk = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
   const SEND = '<svg class="s1" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg class="s2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 
   const SUGS = ['Write a short Slack update for the team', 'Draft a follow-up email to a land seller', 'Give me 5 cold call openers for land sellers', 'Explain this simply in Arabic'];
@@ -68,13 +76,14 @@
   };
   const cleanSet = o => { const r = { ...SET_DEF }; for (const k in SET_DEF) if (o && SET_OPTS[k].some(x => x[0] === o[k])) r[k] = o[k]; return r; };
   const localSet = () => { try { return cleanSet(JSON.parse(localStorage.getItem(SET_KEY) || 'null') || { look:getLook() }); } catch (_) { return cleanSet({ look:getLook() }); } };
-  const SOON = ['Your portal data', 'Web search', 'Sales and marketing skills', 'Chat folders and the agent team', 'Atlas voice'];
-  const KINDS = [['rule', 'Rules', 'Rule'], ['fact', 'Facts', 'Fact'], ['preference', 'Preferences', 'Preference'], ['person', 'People', 'Person']];
+    const KINDS = [['rule', 'Rules', 'Rule'], ['fact', 'Facts', 'Fact'], ['preference', 'Preferences', 'Preference'], ['person', 'People', 'Person']];
   const kindSel = (id, v) => '<select class="as-sel"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + esc(tr('Kind')) + '">' + KINDS.map(k => '<option value="' + k[0] + '"' + (k[0] === v ? ' selected' : '') + '>' + esc(tr(k[2])) + '</option>').join('') + '</select>';
   const STEP_RE = /^\s*#{1,4}\s*(?:\*\*)?\s*(?:Step|الخطوة)\s*(\d+)/gim;
   const stepsReached = txt => { let n = 0, m; STEP_RE.lastIndex = 0; while ((m = STEP_RE.exec(String(txt || '')))) n = Math.max(n, +m[1]); return n; };
   const timesLab = n => (n === 1 ? tr('Used once') : tr('Used {} times').replace('{}', num(n)));
   const MODELS = { '@cf/meta/llama-4-scout-17b-16e-instruct':'Llama 4 Scout', '@cf/mistralai/mistral-small-3.1-24b-instruct':'Mistral Small 3.1', '@cf/google/gemma-4-26b-a4b-it':'Gemma 4 26B', '@cf/zai-org/glm-4.7-flash':'GLM 4.7 Flash' };
+  const TOOL_LAB = { web_search:'Searching the web', read_page:'Reading a page', portal:'Reading your portal', knowledge_search:'Checking knowledge', search_chats:'Checking past chats', calc:'Calculating',
+    gmail_search:'Reading Gmail', calendar:'Reading your calendar', drive_search:'Searching Drive', slack_search:'Searching Slack' };
   const modelName = id => MODELS[id] || (/\s/.test(String(id || '')) ? String(id) : String(id || '').split('/').pop());
 
   // Small, safe Markdown: everything is escaped first, then bold, italics, code, headings and lists
@@ -118,10 +127,12 @@
         '<span class="as-logo" aria-hidden="true" translate="no">A</span>' +
         ni('talk', 'talk', 'Talk', ' aria-pressed="true"') + ni('chats', 'chats', 'Chats', ' aria-expanded="false"') +
         ni('mem', 'mem', 'Memory', ' aria-pressed="false"') + ni('intents', 'bolt', 'Intents', ' aria-pressed="false"') +
-        ni('new', 'plus', 'New', '', 'as-low') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look', '', 'as-low') + ni('set', 'gear', 'Settings', ' aria-pressed="false"') +
+        ni('team', 'team', 'Team', ' aria-pressed="false"') + ni('hub', 'grid', 'Tools', ' aria-pressed="false"') +
+        ni('new', 'plus', 'New', '', 'as-low') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look', '', 'as-low') + ni('set', 'gear', 'Settings', ' aria-pressed="false"') + ni('stopall', 'stop', 'Stop', '', 'as-stopni') +
       '</nav>' +
       '<button type="button" class="as-scrim" data-act="chats" aria-label="Close chats" tabindex="-1"></button>' +
       '<aside class="as-chats" aria-label="Chats"><div class="as-chats-h"><h3>Chats</h3><button type="button" class="as-btn" data-act="new">' + ICON.plus.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + esc(tr('New chat')) + '</button></div>' +
+        '<div class="as-fchips" id="asFolders" hidden></div>' +
         '<div class="as-cfind"><label class="sr-only" for="asCFind">Search all chats</label><input id="asCFind" type="search" maxlength="80" placeholder="Search all chats" autocomplete="off"></div>' +
         '<ul class="as-clist" id="asFound" hidden></ul>' +
         '<ul class="as-clist" id="asChats"></ul></aside>' +
@@ -130,7 +141,9 @@
           '<div class="as-xwrap" id="asXWrap" hidden><button type="button" class="as-btn as-xbtn" data-act="export" aria-expanded="false">' + ICON.out.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + '<span>Export</span></button>' +
             '<div class="as-xmenu" id="asXMenu" hidden><button type="button" data-act="xword">Word file</button><button type="button" data-act="xgdoc">Google Doc</button>' +
             '<p>Google Doc opens a new doc and copies this chat, so you only paste it (Ctrl+V).</p></div></div>' +
-          '<div class="as-pills"><span class="as-pill" id="asBrain"><i></i><span>Quick brain ready</span></span>' +
+          '<div class="as-pills"><span class="as-pill is-agent" id="asAgentPill" hidden><span></span><button type="button" data-act="noagent" aria-label="Back to Atlas">×</button></span>' +
+          '<label class="as-pill as-bsel"><span>Brain</span><select id="asBrainSel" aria-label="Which brain answers"><option value="auto">Auto</option><option value="quick">Quick</option><option value="deep">Deep</option><option value="claude">Claude</option></select></label>' +
+          '<span class="as-pill" id="asBrain"><i></i><span>Quick brain ready</span></span>' +
           '<span class="as-pill" id="asUnitsPill" translate="no"></span>' +
           '<span class="as-pill is-priv" id="asPrivPill" hidden>Private chat</span></div></div>' +
         '<div class="as-panel" id="asPanel"></div>' +
@@ -139,6 +152,7 @@
           '<div class="as-tele l">Brain<b id="asTeleBrain" translate="no">Llama 4 Scout</b></div>' +
           '<div class="as-tele r">Cairo<b id="asTeleTime" translate="no"></b></div>' +
           '<div class="as-tele bl">Free units left<b id="asTeleUnits" translate="no"></b></div></div>' +
+        '<p class="as-stopped" id="asStopped" hidden><span>Atlas is stopped. Agents, jobs and briefings are paused.</span><button type="button" data-act="resume">Resume</button></p>' +
         '<div class="as-msgs" id="asMsgs" aria-live="polite"></div>' +
         '<p class="as-warnl" id="asWarn" hidden><span></span><button type="button" data-act="nowarn">OK</button></p>' +
         '<p class="as-priv" id="asPrivNote" hidden>Private chat: nothing here is saved. It’s gone when you leave this page.</p>' +
@@ -146,6 +160,7 @@
         '<div class="as-att" id="asAtt" hidden></div>' +
         '<form class="as-comp" id="asForm" autocomplete="off"><label class="sr-only" for="asAsk">Ask the assistant</label>' +
           '<button type="button" class="as-clip" data-act="attach" aria-label="Attach a file or photo">' + ICON.clip + '</button>' +
+          '<button type="button" class="as-clip as-mic" data-act="mic" aria-label="Talk to Atlas" aria-pressed="false">' + ICON.mic + '</button>' +
           '<input type="file" id="asFile" hidden multiple accept=".pdf,.docx,.txt,.md,.csv,image/jpeg,image/png,image/webp,image/heic">' +
           '<textarea id="asAsk" rows="1" placeholder="Ask Atlas anything…"></textarea>' +
           '<button type="submit" class="as-send" id="asSend" aria-label="Send">' + SEND + '</button></form>' +
@@ -168,12 +183,12 @@
           '<div class="as-row"><span class="t">Cairo</span><span id="asCairo" translate="no"></span></div>' +
           '<div class="as-row"><span class="t">New York</span><span id="asNy" translate="no"></span></div></div>' +
         '<div class="as-card" id="asRemCard"><div class="as-ch">Reminders</div><ul class="as-rems" id="asRems"><li class="as-none">–</li></ul></div>' +
-        '<div class="as-card"><div class="as-ch">Coming next</div><ul class="as-soon">' + SOON.map(s => '<li>' + esc(tr(s)) + '</li>').join('') + '</ul></div>' +
+        '<div class="as-card"><div class="as-ch">Connected</div><ul class="as-soon" id="asConn"><li>–</li></ul><button type="button" class="as-btn" data-act="hub">Open Tools</button></div>' +
       '</aside></section>';
     // Static labels above go through the page's Arabic pass; tr() covers the parts drawn later.
     const q = s => el.querySelector(s);
     const stage = q('.as-stage'), msgsEl = q('#asMsgs'), ask = q('#asAsk'), send = q('#asSend'), chatsEl = q('#asChats');
-    const S = { set:localSet(), setDb:false, chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'', view:'talk', mem:null, intents:null, editMem:null, editInt:null, intForm:null, forget:null, att:[], carry:[], findSeq:0 };
+    const S = { set:localSet(), setDb:false, chats:[], chatId:null, msgs:[], priv:false, busy:false, ctl:null, units:0, title:'', view:'talk', mem:null, intents:null, editMem:null, editInt:null, intForm:null, forget:null, att:[], carry:[], findSeq:0, brain:'auto', agentId:null, agentName:'', team:false, folder:'all', folders:[], voiceAll:false, moving:null };
     const panel = q('#asPanel');
 
     // ---------- fill the page under the top bar ----------
@@ -230,14 +245,28 @@
     const showChats = on => { stage.classList.toggle('show-chats', on); q('.as-ni[data-act=chats]').setAttribute('aria-expanded', on ? 'true' : 'false'); };
 
     // ---------- drawing ----------
+    function drawFolders(){
+      const box = q('#asFolders'), fs = S.folders || [];
+      box.hidden = !fs.length;
+      if (!fs.length) return;
+      const n = id => S.chats.filter(c => (id === 'all' ? true : id === 'none' ? !c.folder_id : c.folder_id === id)).length;
+      box.innerHTML = [['all', tr('All')], ...fs.map(f => [f.id, f.name]), ['none', tr('No folder')]].map(f => '<button type="button" data-folder="' + esc(f[0]) + '" aria-pressed="' + (S.folder === f[0]) + '"><span translate="no">' + esc(f[1]) + '</span><small>' + n(f[0]) + '</small></button>').join('');
+    }
     function drawChats(){
-      if (!S.chats.length) { chatsEl.innerHTML = '<li class="as-none">' + esc(tr('Your saved chats show here.')) + '</li>'; return; }
-      chatsEl.innerHTML = S.chats.map(c => c.id === S.renaming
+      drawFolders();
+      const list = S.chats.filter(c => S.folder === 'all' || (S.folder === 'none' ? !c.folder_id : c.folder_id === S.folder));
+      if (!list.length) { chatsEl.innerHTML = '<li class="as-none">' + esc(tr(S.chats.length ? 'No chats in this folder yet.' : 'Your saved chats show here.')) + '</li>'; return; }
+      chatsEl.innerHTML = list.map(c => c.id === S.moving
+        ? '<li class="is-ren"><form class="as-renf" data-movef="' + c.id + '"><label class="sr-only" for="asMove">' + esc(tr('Move to folder')) + '</label><select id="asMove" class="as-sel">' +
+          '<option value="">' + esc(tr('No folder')) + '</option>' + (S.folders || []).map(f => '<option value="' + f.id + '"' + (c.folder_id === f.id ? ' selected' : '') + ' translate="no">' + esc(f.name) + '</option>').join('') + '</select>' +
+          '<button type="submit" class="as-btn">' + esc(tr('Move')) + '</button><button type="button" class="as-link" data-movecancel="1">' + esc(tr('Cancel')) + '</button></form></li>'
+        : c.id === S.renaming
         ? '<li class="is-ren"><form class="as-renf" data-renf="' + c.id + '"><label class="sr-only" for="asRen">' + esc(tr('Chat name')) + '</label><input id="asRen" maxlength="80" value="' + esc(c.title) + '">' +
           '<button type="submit" class="as-btn">' + esc(tr('Save')) + '</button><button type="button" class="as-link" data-rencancel="1">' + esc(tr('Cancel')) + '</button></form></li>'
         : '<li class="' + (c.id === S.chatId ? 'is-on' : '') + (c.pinned ? ' is-pin' : '') + '"><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + (c.pinned ? '<i class="as-pini" aria-label="' + esc(tr('Pinned')) + '">' + ICON.pin + '</i>' : '') + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
         (S.pins ? '<button type="button" class="as-del as-ren" data-pin="' + c.id + '" aria-pressed="' + (c.pinned ? 'true' : 'false') + '" aria-label="' + esc(tr(c.pinned ? 'Unpin this chat' : 'Pin this chat to the top')) + '">' + esc(tr(c.pinned ? 'Unpin' : 'Pin')) + '</button>' : '') +
         '<button type="button" class="as-del as-ren" data-ren="' + c.id + '" aria-label="' + esc(tr('Rename this chat')) + '">' + esc(tr('Rename')) + '</button>' +
+        (S.folders && S.folders.length ? '<button type="button" class="as-del as-ren" data-move="' + c.id + '" aria-label="' + esc(tr('Move this chat to a folder')) + '">' + esc(tr('Move')) + '</button>' : '') +
         '<button type="button" class="as-del" data-del="' + c.id + '" aria-label="' + esc(tr('Delete this chat')) + '">' + esc(tr('Delete')) + '</button></li>').join('');
     }
     function msgHtml(m, i){
@@ -250,11 +279,31 @@
       if (m.model) bits.push('<span translate="no">' + esc(modelName(m.model)) + '</span>');
       if (m.first) bits.push('<span>' + esc(secs(m.first)) + ' ' + esc(tr('to first word')) + '</span>');
       else if (m.ms) bits.push('<span>' + esc(secs(m.ms)) + '</span>');
-      if (m.model) bits.push('<span>' + esc(tr('Free')) + '</span>');
+      if (m.model) bits.push('<span>' + esc(m.cost ? '$' + (+m.cost).toFixed(4) : tr('Free')) + '</span>');
       if (m.used && m.used.length) bits.push('<button type="button" class="as-used" data-used="' + i + '" aria-expanded="' + (m.showUsed ? 'true' : 'false') + '">' + esc(m.used.length === 1 ? tr('Used 1 memory') : tr('Used {} memories').replace('{}', m.used.length)) + '</button>');
-      const meta = m.live || !m.content ? '' : '<div class="as-meta">' + bits.join('') + '<button type="button" data-copy="' + i + '">' + esc(tr('Copy')) + '</button></div>';
+      const meta = m.live || !m.content ? '' : '<div class="as-meta">' + bits.join('') + '<button type="button" data-copy="' + i + '">' + esc(tr('Copy')) + '</button>' +
+        '<button type="button" data-say="' + i + '" aria-label="' + esc(tr('Listen')) + '">' + esc(tr(S.saying === i ? 'Stop' : 'Listen')) + '</button>' +
+        '<button type="button" class="as-vote' + (m.vote === 1 ? ' is-on' : '') + '" data-vote="' + i + '" data-v="1" aria-label="' + esc(tr('Good answer')) + '" aria-pressed="' + (m.vote === 1) + '">+1</button>' +
+        '<button type="button" class="as-vote' + (m.vote === -1 ? ' is-on' : '') + '" data-vote="' + i + '" data-v="-1" aria-label="' + esc(tr('Not good')) + '" aria-pressed="' + (m.vote === -1) + '">−1</button></div>';
       const usedList = m.showUsed && m.used && m.used.length ? '<ul class="as-usedl">' + m.used.map(u => '<li translate="no">' + esc(u.text) + '</li>').join('') + '</ul>' : '';
-      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' + intentHtml(m) + '<div class="as-bub" translate="no">' + body + '</div>' + meta + usedList + actHtml(m, i) + suggestHtml(m, i) + repeatHtml(m, i) + '</div>';
+      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' + intentHtml(m) + chipsHtml(m) + '<div class="as-bub" translate="no">' + body + '</div>' + srcHtml(m) + meta + usedList + actHtml(m, i) + suggestHtml(m, i) + repeatHtml(m, i) + '</div>';
+    }
+    // skill, tools and brain notes above an answer; numbered sources under it
+    function chipsHtml(m){
+      const c = [];
+      if (m.skill) c.push('<span class="as-chip is-skill">' + ICON.bolt + esc(tr('Skill')) + ': <b translate="no">' + esc(m.skill.name) + '</b></span>');
+      (m.tools || []).forEach(x => c.push('<span class="as-chip' + (x.status === 'running' ? ' is-now' : '') + '">' + esc(tr(TOOL_LAB[x.name] || x.name)) + (x.what ? ': <span translate="no">' + esc(x.what) + '</span>' : '') + '</span>'));
+      if (m.note) c.push('<span class="as-chip is-note">' + esc(tr(m.note)) + '</span>');
+      return c.length ? '<div class="as-chips">' + c.join('') + '</div>' : '';
+    }
+    function srcHtml(m){
+      if (!m.sources || !m.sources.length || m.live) return '';
+      return '<ol class="as-src">' + m.sources.map(x => '<li value="' + (+x.n || 0) + '"><a href="' + esc(/^https?:\/\//.test(x.url) ? x.url : '#') + '" target="_blank" rel="noopener noreferrer" translate="no">' + esc(x.title || x.url) + '</a></li>').join('') + '</ol>';
+    }
+    function redrawLive(m){
+      const last = msgsEl.lastElementChild; if (!last) return;
+      const old = last.querySelector('.as-chips'), html = chipsHtml(m);
+      if (old) old.outerHTML = html || ''; else if (html) { const bub = last.querySelector('.as-bub'); if (bub) bub.insertAdjacentHTML('beforebegin', html); }
     }
     // the routine Atlas is following, ticking each step as its heading streams in
     function intentHtml(m){
@@ -425,6 +474,13 @@
     }
     // Copies the chat (with its formatting) first, then opens a new Google Doc, so he only pastes
     async function exportGdoc(){
+      const st = window.AtlasMore && window.AtlasMore.status();
+      if (st && st.google && st.google.connected) {
+        try {
+          const r = await api('/export-doc', { title:chatName(), text:exportText() });
+          if (r && r.link) { window.open(r.link, '_blank', 'noopener'); return 'drive'; }
+        } catch (_) {}
+      }
       const html = exportHtml(), text = exportText();
       try {
         if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/html':new Blob([html], { type:'text/html' }), 'text/plain':new Blob([text], { type:'text/plain' }) })]);
@@ -575,7 +631,7 @@
 
     // ---------- loading ----------
     async function loadChats(){
-      let r = await safe(db().from('assistant_chats').select('id,title,updated_at,pinned').eq('private', false).order('pinned', { ascending:false }).order('updated_at', { ascending:false }).limit(60));
+      let r = await safe(db().from('assistant_chats').select('id,title,updated_at,pinned,folder_id,agent_id').eq('private', false).order('pinned', { ascending:false }).order('updated_at', { ascending:false }).limit(120));
       S.pins = !r.error;
       if (r.error) r = await safe(db().from('assistant_chats').select('id,title,updated_at').eq('private', false).order('updated_at', { ascending:false }).limit(60));
       if (!ok()) return;
@@ -596,12 +652,14 @@
       if (!c) return;
       S.carry = []; drawAtt();
       S.chatId = id; S.priv = false; S.title = c.title; privUi(); drawChats(); showChats(false);
+      setAgent(c.agent_id ? { agentId:c.agent_id, name:(window.AtlasMore && (window.AtlasMore.agents().find(a => a.id === c.agent_id) || {}).name) || tr('Agent') } : null);
       S.msgs = []; drawMsgs(); stage.classList.add('has-msgs'); q('#asTitle').textContent = c.title;
       msgsEl.innerHTML = '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
       const r = await safe(db().from('assistant_messages').select('id,role,content,model,ms,meta,created_at').eq('chat_id', id).order('created_at').limit(300));
       if (!ok() || S.chatId !== id) return;
       if (r.error) { S.msgs = [{ role:'error', content:tr('Couldn’t load this chat. Try again in a minute.') }]; drawMsgs(); return; }
-      S.msgs = (r.data || []).map(m => ({ id:m.id, role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent, files:m.meta && m.meta.files }));
+      S.msgs = (r.data || []).map(m => ({ id:m.id, role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent, files:m.meta && m.meta.files,
+        tools:m.meta && m.meta.tools, sources:m.meta && m.meta.sources, skill:m.meta && m.meta.skill }));
       // a proposal that was already confirmed or dismissed shows how it ended, not a fresh Confirm button
       const asked = S.msgs.filter(m => m.role === 'assistant' && splitAct(m.content).raw != null).map(m => m.id);
       if (asked.length) {
@@ -615,7 +673,9 @@
     function newChat(){
       if (S.busy) return;
       if (S.set.start_private && !S.priv) { S.priv = true; privUi(); }
-      S.chatId = null; S.msgs = []; S.title = ''; S.carry = []; drawAtt(); drawChats(); drawMsgs(); showChats(false); ask.focus();
+      S.chatId = null; S.msgs = []; S.title = ''; S.carry = []; drawAtt(); drawChats(); drawMsgs(); showChats(false);
+      if (S.agentId || S.team) { setAgent(null); ask.placeholder = tr('Ask Atlas anything…'); }
+      ask.focus();
     }
     function privUi(){
       q('.as-ni[data-act=priv]').setAttribute('aria-pressed', S.priv ? 'true' : 'false');
@@ -627,7 +687,10 @@
       if (S.priv) return;
       if (!S.chatId) {
         const title = text.replace(/\s+/g, ' ').trim().slice(0, 60) || 'New chat';
-        const r = await safe(db().from('assistant_chats').insert({ title, private:false }).select('id,title,updated_at').single());
+        const row = { title, private:false };
+        if (S.agentId) row.agent_id = S.agentId;
+        if (/^[0-9a-f-]{36}$/.test(S.folder)) row.folder_id = S.folder;
+        const r = await safe(db().from('assistant_chats').insert(row).select('id,title,updated_at,pinned,folder_id,agent_id').single());
         if (r.error || !r.data) return;
         S.chatId = r.data.id; S.chats.unshift(r.data); drawChats();
       }
@@ -638,7 +701,10 @@
       const meta = {};
       if (m.used && m.used.length) meta.used = m.used;
       if (m.intent) meta.intent = { id:m.intent.id, name:m.intent.name, steps:m.intent.steps };
-      const r = await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null, meta:Object.keys(meta).length ? meta : null }).select('id').single());
+      if (m.tools && m.tools.length) meta.tools = m.tools.map(x => ({ name:x.name, what:x.what }));
+      if (m.sources && m.sources.length) meta.sources = m.sources;
+      if (m.skill) meta.skill = m.skill;
+      const r = await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:m.pick === 'deep' || m.service && m.service !== 'workers-ai' ? (m.service === 'claude' ? 'claude' : 'deep') : 'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null, meta:Object.keys(meta).length ? meta : null }).select('id').single());
       if (r && r.data) m.id = r.data.id;
       const c = S.chats.find(x => x.id === chatId);
       if (c) { c.updated_at = new Date().toISOString(); sortChats(); if (ok()) drawChats(); }
@@ -674,13 +740,15 @@
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
         S.ctl = new AbortController();
         const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match },
-          files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url), actions:true }) });
+          files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url), actions:true,
+          brain:S.brain, chat_id:S.chatId || undefined, agent_id:S.agentId || undefined, team:S.team || undefined }) });
         saving = saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word
         const res = await req;
         if (!res.ok || !res.body) {
           const j = await res.json().catch(() => ({}));
           if (res.status === 429) { fail(j.message || 'Today’s free units are used up. The Quick brain starts again at 2:00 AM Cairo time.'); setState('asleep', 'Resting until 2:00 AM Cairo'); showUnits(LIMIT); return; }
           if (res.status === 403 || res.status === 401) { fail('Only Amr can use the assistant. Sign in again with your authenticator code.'); return; }
+          if (res.status === 423) { fail('Atlas is stopped. Press Resume to turn it back on.'); showStopped(true); return; }
           fail('The assistant couldn’t answer just now. Try again in a minute.'); return;
         }
         const reader = res.body.getReader(), dec = new TextDecoder();
@@ -699,9 +767,14 @@
               ans.content += j.t; if (ok()) updateLive(ans);
             }
             else if (j.ctx) { ans.used = (j.ctx.memories || []).slice(0, 8); if (j.ctx.intent) { ans.intent = j.ctx.intent; if (ok()) drawMsgs(); } }
+            else if (j.tool) { const tl = ans.tools || (ans.tools = []), same = tl.find(x => x.name === j.tool.name && x.status === 'running'); if (same && j.tool.status === 'done') same.status = 'done'; else if (!same) tl.push({ name:j.tool.name, status:j.tool.status, what:String((j.tool.args && (j.tool.args.q || j.tool.args.query || j.tool.args.url || j.tool.args.what)) || '').slice(0, 80) }); if (ok()) redrawLive(ans); }
+            else if (j.sources) ans.sources = (j.sources || []).slice(0, 12);
+            else if (j.skill) ans.skill = { name:String(j.skill.name || '') };
+            else if (j.note) ans.note = String(j.note);
+            else if (j.brain && j.brain.pick) { ans.pick = j.brain.pick; if (ok()) setState('thinking', j.brain.pick === 'deep' ? 'Thinking deeper…' : j.brain.pick === 'claude' ? 'Asking Claude…' : 'Thinking…'); }
             else if (j.suggest) ans.suggest = { text:String(j.suggest.text || ''), kind:j.suggest.kind || 'fact', state:'ask' };
             else if (j.repeat) ans.repeat = { n:+j.repeat.n || 3, says:text };
-            else if (j.done) { ans.model = j.model; ans.ms = j.ms; ans.tin = j.in; ans.tout = j.out; if (j.today != null) showUnits(j.today); }
+            else if (j.done) { ans.model = j.model; ans.ms = j.ms; ans.service = j.service; ans.cost = j.cost; ans.tin = j.in; ans.tout = j.out; if (j.today != null) showUnits(j.today); }
             else if (j.err) { if (!ans.content) fail(j.err); }
           }
         }
@@ -721,6 +794,7 @@
         }
         await saving;
         if (S.msgs.includes(ans)) ans.saving = saveAnswer(ans, S.chatId);
+        if (S.voiceAll && ans.content && !ans.live && ok()) speak(splitAct(ans.content).text);
       }
     }
     const stop = () => { if (S.ctl) S.ctl.abort(); };
@@ -757,14 +831,15 @@
     function setView(v){
       if (S.busy && v !== 'talk') return;
       S.view = v; stage.dataset.view = v;
-      ['talk', 'mem', 'intents', 'set'].forEach(a => { const b = q('.as-ni[data-act=' + a + ']'); if (b) b.setAttribute('aria-pressed', a === v ? 'true' : 'false'); });
+      ['talk', 'mem', 'intents', 'set', 'team', 'hub'].forEach(a => { const b = q('.as-ni[data-act=' + a + ']'); if (b) b.setAttribute('aria-pressed', a === v ? 'true' : 'false'); });
       showChats(false);
       if (v === 'talk') { panel.innerHTML = ''; setTitle(); ask.focus(); return; }
-      q('#asTitle').textContent = tr(v === 'mem' ? 'Memory' : v === 'set' ? 'Settings' : 'Intents');
+      q('#asTitle').textContent = (v === 'team' || v === 'hub') && window.AtlasMore ? window.AtlasMore.title(v) : tr(v === 'mem' ? 'Memory' : v === 'set' ? 'Settings' : 'Intents');
       drawPanel();
     }
     function drawPanel(){
       if (S.view === 'mem') drawMem(); else if (S.view === 'intents') drawIntents(); else if (S.view === 'set') drawSet();
+      else if ((S.view === 'team' || S.view === 'hub') && window.AtlasMore) window.AtlasMore.draw(S.view);
     }
     const loadingHtml = () => S.loadErr ? '<p class="as-none">' + esc(tr('Couldn’t load your memory. Try again in a minute.')) + '</p>' : '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
     function toastHtml(){
@@ -956,11 +1031,20 @@
       else if (act === 'mem') setView(S.view === 'mem' ? 'talk' : 'mem');
       else if (act === 'intents') setView(S.view === 'intents' ? 'talk' : 'intents');
       else if (act === 'set') setView(S.view === 'set' ? 'talk' : 'set');
+      else if (act === 'team') setView(S.view === 'team' ? 'talk' : 'team');
+      else if (act === 'hub') setView(S.view === 'hub' ? 'talk' : 'hub');
+      else if (act === 'noagent') { setAgent(null); ask.placeholder = tr('Ask Atlas anything…'); if (S.msgs.length) newChat(); }
+      else if (act === 'mic') toggleMic(b);
+      else if (act === 'resume') stopAll(false);
+      else if (act === 'stopall') {
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.classList.add('is-sure'); b.querySelector('span').textContent = tr('Sure?'); setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.classList.remove('is-sure'); b.querySelector('span').textContent = tr('Stop'); } }, 4000); return; }
+        b.dataset.sure = ''; b.classList.remove('is-sure'); b.querySelector('span').textContent = tr('Stop'); stop(); stopAll(true);
+      }
       else if (act === 'nowarn') { try { localStorage.setItem('as-warned-' + new Date().toISOString().slice(0, 10), String(S.set.units_warn)); } catch (_) {} q('#asWarn').hidden = true; }
       else if (act === 'attach') { if (!S.busy) q('#asFile').click(); }
       else if (act === 'export') showX(q('#asXMenu').hidden);
       else if (act === 'xword') { exportWord().then(() => xNote(tr('Word file downloaded. It opens in Word or Google Docs.')), () => xNote(tr('Couldn’t make the Word file. Try again.'))); }
-      else if (act === 'xgdoc') { exportGdoc().then(okc => xNote(tr(okc ? 'Copied. Paste it into the new Google Doc with Ctrl+V.' : 'Couldn’t copy the chat. Use Word file instead.'))); }
+      else if (act === 'xgdoc') { exportGdoc().then(okc => xNote(tr(okc === 'drive' ? 'Saved as a Google Doc in your Drive folder “Atlas exports”.' : okc ? 'Copied. Paste it into the new Google Doc with Ctrl+V.' : 'Couldn’t copy the chat. Use Word file instead.'))); }
       else if (act === 'look') setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo', true);
       else if (act === 'priv') {
         if (S.busy) return;
@@ -988,6 +1072,8 @@
       const mk = e.target.closest('[data-mkint]'); if (mk) { const m = S.msgs[+mk.dataset.mkint]; if (m && m.repeat) { m.repeat.state = 'off'; S.intForm = { says:m.repeat.says.slice(0, 300) }; setView('intents'); const t = q('#asIName'); if (t) t.focus(); } return; }
       const ao = e.target.closest('[data-actok]'); if (ao) { const m = S.msgs[+ao.dataset.actok]; if (m && m.act && m.act.a) Promise.resolve(m.saving).then(() => runAct(m)); return; }
       const an = e.target.closest('[data-actno]'); if (an) { const m = S.msgs[+an.dataset.actno]; if (m && m.act && m.act.a && m.act.state === 'ask') { m.act.state = 'dismissed'; redrawKeep(); Promise.resolve(m.saving).then(() => logAct(m, 'dismissed')); } return; }
+      const sy = e.target.closest('[data-say]'); if (sy) { const k = +sy.dataset.say, m = S.msgs[k]; if (!m) return; if (S.saying === k) { stopSpeak(); return; } speak(splitAct(m.content).text, k); return; }
+      const vt = e.target.closest('[data-vote]'); if (vt) { const k = +vt.dataset.vote, m = S.msgs[k]; if (m) vote(m, k, +vt.dataset.v); return; }
       const b = e.target.closest('[data-copy]'); if (!b) return;
       const m = S.msgs[+b.dataset.copy]; if (!m) return;
       const done = () => { b.textContent = tr('Copied'); setTimeout(() => { if (b.isConnected) b.textContent = tr('Copy'); }, 1600); };
@@ -1021,8 +1107,19 @@
     let findT = 0;
     q('#asCFind').addEventListener('input', e => { clearTimeout(findT); const v = e.target.value; findT = setTimeout(() => findChats(v), 300); });
     q('#asCFind').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; findChats(''); } });
+    q('#asFolders').addEventListener('click', e => { const f = e.target.closest('[data-folder]'); if (!f) return; S.folder = f.dataset.folder; drawChats(); });
+    q('#asBrainSel').addEventListener('change', e => { S.brain = e.target.value; try { localStorage.setItem('as-brain', S.brain); } catch (_) {} });
     q('#asFound').addEventListener('click', e => { const o = e.target.closest('[data-id]'); if (o) { if (S.view !== 'talk') setView('talk'); openChat(o.dataset.id); } });
     chatsEl.addEventListener('submit', async e => {
+      const mf = e.target.closest('[data-movef]');
+      if (mf) {
+        e.preventDefault();
+        const c = S.chats.find(x => x.id === mf.dataset.movef), to = mf.querySelector('select').value || null; if (!c) return;
+        const r = await safe(db().from('assistant_chats').update({ folder_id:to }).eq('id', c.id));
+        if (!ok()) return;
+        if (!r.error) c.folder_id = to;
+        S.moving = null; drawChats(); return;
+      }
       const f = e.target.closest('[data-renf]'); if (!f) return;
       e.preventDefault();
       const id = f.dataset.renf, title = f.querySelector('input').value.replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -1037,6 +1134,8 @@
     chatsEl.addEventListener('keydown', e => { if (e.key === 'Escape' && S.renaming) { S.renaming = null; drawChats(); } });
     chatsEl.addEventListener('click', async e => {
       if (e.target.closest('[data-rencancel]')) { S.renaming = null; drawChats(); return; }
+      if (e.target.closest('[data-movecancel]')) { S.moving = null; drawChats(); return; }
+      const mv = e.target.closest('[data-move]'); if (mv) { S.moving = mv.dataset.move; S.renaming = null; drawChats(); const sl = q('#asMove'); if (sl) sl.focus(); return; }
       const pn = e.target.closest('[data-pin]'); if (pn) {
         const c = S.chats.find(x => x.id === pn.dataset.pin); if (!c) return;
         pn.disabled = true;
@@ -1056,8 +1155,105 @@
       S.chats = S.chats.filter(c => c.id !== id);
       if (S.chatId === id) newChat(); else drawChats();
     });
+    // ---------- agent chats, Stop everything, voice and thumbs ----------
+    function setAgent(o){
+      S.agentId = o && o.agentId || null; S.team = !!(o && o.team); S.agentName = o ? o.name : '';
+      const pill = q('#asAgentPill'); pill.hidden = !o;
+      if (o) pill.querySelector('span').textContent = (o.team ? tr('Talking to the team') : tr('Talking to {}').replace('{}', o.name));
+    }
+    function startChat(o){
+      if (S.busy) return;
+      if (S.priv) { S.priv = false; privUi(); }
+      S.chatId = null; S.msgs = []; S.title = ''; S.carry = []; drawAtt();
+      setAgent(o); setView('talk'); drawChats(); drawMsgs();
+      ask.placeholder = o && o.team ? tr('Ask what the team found…') : o ? tr('Give {} a task…').replace('{}', o.name) : tr('Ask Atlas anything…');
+      ask.focus();
+    }
+    function showStopped(on){ q('#asStopped').hidden = !on; stage.classList.toggle('is-stopped', !!on); }
+    async function stopAll(on){
+      try { await api(on ? '/stop' : '/resume'); showStopped(on); } catch (er) { showStopped(on ? false : true); }
+      if (window.AtlasMore && window.AtlasMore.status()) window.AtlasMore.status().stopped = on;
+      if (S.view === 'hub' || S.view === 'team') drawPanel();
+    }
+    let audio = null, audioUrl = null;
+    function stopSpeak(){ if (audio) { audio.pause(); audio = null; } if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; } if (S.saying != null) { S.saying = null; if (ok()) { drawMsgs(); if (!S.busy) setState('ready', 'Ready'); } } }
+    // Atlas's own robot voice from the Worker (MeloTTS, free); the browser voice is the fallback (and Arabic)
+    async function speak(text, k){
+      stopSpeak();
+      const clean = String(text || '').replace(/\x60{3}[\s\S]*?\x60{3}/g, ' ').replace(/[#*_>\x60\[\]]/g, '').replace(/\(https?:[^)]+\)/g, '').trim().slice(0, 2500);
+      if (!clean) return;
+      S.saying = k != null ? k : -1; if (k != null) drawMsgs();
+      setState('talking', 'Speaking…');
+      const done = () => { if (S.saying === (k != null ? k : -1)) stopSpeak(); };
+      const arabic = /[\u0600-\u06FF]/.test(clean);
+      try {
+        if (arabic) throw new Error('browser');
+        const tk = await token();
+        const r = await fetch(API + '/tts', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ text:clean, lang:'en' }) });
+        if (!r.ok) throw new Error('tts');
+        audioUrl = URL.createObjectURL(await r.blob());
+        audio = new Audio(audioUrl); audio.onended = done; audio.onerror = done;
+        await audio.play();
+      } catch (_) {
+        if (!window.speechSynthesis) { done(); return; }
+        const u = new SpeechSynthesisUtterance(clean); u.lang = arabic ? 'ar-EG' : 'en-US'; u.rate = 1.02; u.pitch = 0.9;
+        u.onend = done; u.onerror = done;
+        audio = { pause:() => window.speechSynthesis.cancel() };
+        window.speechSynthesis.speak(u);
+      }
+    }
+    // The mic records a short clip and the Worker writes it out (Whisper, free); the text goes in as your question
+    let rec = null;
+    async function toggleMic(btn){
+      if (rec) { rec.stop(); return; }
+      if (S.busy || !navigator.mediaDevices || !window.MediaRecorder) { attNote(tr('This browser can’t record. Type your question instead.')); return; }
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); } catch (_) { attNote(tr('Allow the microphone for this site to talk to Atlas.')); return; }
+      const chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = async () => {
+        stream.getTracks().forEach(x => x.stop()); rec = null;
+        btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('is-rec');
+        if (!ok()) return;
+        setState('thinking', 'Listening…');
+        try {
+          const tk = await token(), blob = new Blob(chunks, { type:chunks[0] ? chunks[0].type : 'audio/webm' });
+          const r = await fetch(API + '/stt', { method:'POST', headers:{ Authorization:'Bearer ' + tk, 'Content-Type':blob.type || 'audio/webm' }, body:blob });
+          const j = await r.json().catch(() => ({}));
+          setState('ready', 'Ready');
+          if (!r.ok || !j.text) { attNote(tr('Atlas couldn’t hear that. Try again a little closer to the mic.')); return; }
+          ask.value = (ask.value ? ask.value + ' ' : '') + j.text; grow(); go(ask.value);
+        } catch (_) { setState('ready', 'Ready'); attNote(tr('Atlas couldn’t hear that. Try again a little closer to the mic.')); }
+      };
+      rec.start(); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('is-rec'); setState('thinking', 'Listening… press the mic again to send');
+      setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 60000);
+    }
+    // thumbs: kept in assistant_feedback with the question and answer, so Atlas learns what lands
+    async function vote(m, k, v){
+      m.vote = m.vote === v ? 0 : v; drawMsgs();
+      const prev = S.msgs.slice(0, k).reverse().find(x => x.role === 'user');
+      await Promise.resolve(m.saving);
+      if (m.voteId) await safe(db().from('assistant_feedback').delete().eq('id', m.voteId));
+      m.voteId = null;
+      if (!m.vote) return;
+      const r = await safe(db().from('assistant_feedback').insert({ message_id:m.id || null, vote:m.vote, question:prev ? prev.content.slice(0, 2000) : null, answer:m.content.slice(0, 4000) }).select('id').single());
+      if (r && r.data) m.voteId = r.data.id;
+    }
+    function drawConn(st){
+      const ul = q('#asConn'); if (!ul) return;
+      if (!st) { ul.innerHTML = '<li>' + esc(tr('Couldn’t check just now.')) + '</li>'; return; }
+      const deep = (st.deep || []).filter(d => d.ready).map(d => ({ groq:'Groq', gemini:'Gemini', openrouter:'OpenRouter' })[d.service] || d.service);
+      const rows = [[tr('Deep brain'), deep.length ? deep.join(', ') : tr('Off')], [tr('Search'), st.search], [tr('Google'), st.google && st.google.connected ? tr('Connected') : tr('Not yet')],
+        [tr('Telegram'), st.telegram && st.telegram.linked ? tr('Linked') : tr('Not yet')], [tr('Claude'), st.claude && st.claude.on && st.claude.key ? tr('On') : tr('Off')]];
+      ul.innerHTML = rows.map(r => '<li><span>' + esc(r[0]) + '</span><b translate="no">' + esc(r[1]) + '</b></li>').join('');
+    }
+    if (window.AtlasMore) window.AtlasMore.init({ panel, S, API, token, tr, esc, num, fmtTime, fmtDay, safe, db, md, ok, lang, model:modelName, setView, startChat, openChat:id => { setView('talk'); openChat(id); }, speak:txt => speak(txt),
+      reloadChats:loadChats, onStatus:st => { drawConn(st); showStopped(!!(st && st.stopped)); }, onFolders:fs => { S.folders = fs; drawChats(); }, onAgents:() => {}, onVoice:row => { S.voiceAll = !!(row && row.voice_all); } });
+    safe(db().from('assistant_settings').select('voice_all').eq('id', true).maybeSingle()).then(r => { if (r && r.data) S.voiceAll = !!r.data.voice_all; });
+    try { const bs = localStorage.getItem('as-brain'); if (['auto', 'quick', 'deep', 'claude'].includes(bs)) { S.brain = bs; q('#asBrainSel').value = bs; } } catch (_) {}
+
     // Leaving the page stops an answer that is still coming and gives the page its normal scrolling back
-    const leave = () => { finishForget(); stop(); clearInterval(tick); window.removeEventListener('resize', fit); window.removeEventListener('hashchange', onHash); if (ro) ro.disconnect(); document.body.classList.remove('as-full'); };
+    const leave = () => { finishForget(); stop(); stopSpeak(); if (rec) { try { rec.stop(); } catch (_) {} } clearInterval(tick); window.removeEventListener('resize', fit); window.removeEventListener('hashchange', onHash); if (ro) ro.disconnect(); document.body.classList.remove('as-full'); };
     const onHash = () => setTimeout(() => { if (!ok()) leave(); }, 0);
     const tick = setInterval(() => { if (!ok()) leave(); else fit(); }, 1000);
     window.addEventListener('hashchange', onHash);
