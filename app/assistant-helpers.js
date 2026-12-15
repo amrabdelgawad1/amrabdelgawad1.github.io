@@ -21,6 +21,24 @@
   const field = (label, inner) => '<label>' + e(t(label)) + inner + '</label>';
   const area = (name, rows, ph, max, req) => '<textarea name="' + name + '" rows="' + rows + '" maxlength="' + (max || 12000) + '"' + (req ? ' required' : '') + ' placeholder="' + e(t(ph)) + '"></textarea>';
   const go = (label, id) => '<div class="as-addrow"><button type="submit" class="as-go"' + (H.busy[id] ? ' disabled' : '') + '>' + e(t(H.busy[id] ? 'Working on it…' : label)) + '</button></div>';
+  // Speak instead of typing (Dec 15 2026): the browser's own speech to text, added to the box in place without a redraw,
+  // so nothing typed is lost. Chrome and Edge have it; elsewhere the button is hidden.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const MIC = { on:null, rec:null };
+  function micStop(){ try { MIC.rec && MIC.rec.stop(); } catch (_) {} MIC.rec = null; MIC.on = null; }
+  function micToggle(target, btn){
+    if (!SR) return;
+    const label = on => { if (btn) { btn.textContent = t(on ? 'Stop listening' : 'Speak'); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
+    if (MIC.on === target) { micStop(); label(false); return; }
+    micStop();
+    const box = document.getElementById(target); if (!box) return;
+    const rec = new SR(); rec.lang = /[\u0600-\u06FF]/.test(box.value) || document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US';
+    rec.interimResults = false; rec.continuous = true;
+    rec.onresult = ev => { const said = Array.from(ev.results).slice(ev.resultIndex).map(r => r[0].transcript).join(' ').trim(); const bx = document.getElementById(target); if (bx && said) bx.value = (bx.value ? bx.value + ' ' : '') + said; };
+    rec.onerror = ev => { micStop(); label(false); H.note = t(ev && ev.error === 'not-allowed' ? 'Allow the microphone for this site, or type instead.' : 'The microphone didn’t work. Allow it for this site, or type instead.'); draw(); };
+    rec.onend = () => { if (MIC.rec === rec) { MIC.rec = null; MIC.on = null; label(false); } };
+    try { rec.start(); MIC.rec = rec; MIC.on = target; label(true); } catch (_) { MIC.on = null; }
+  }
   const safeUrl = (u, host) => { try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === host ? x.href : ''; } catch (_) { return ''; } };
 
   async function call(path, body, raw, headers){
@@ -118,7 +136,9 @@
       field('Your notes', area('notes', 6, 'Called 40 Williston leads, 2 hot. Huddle with Amina on GHL. Onboarded Awab…')) + go('Write the update', 'terracore') + '</form>' + resultBox('terracore') + recent('terracore'),
     deal:() => hint('Paste a lead: where it is, size, asking price and any sold comps. Atlas pulls out only the numbers in your notes, does the comp math, and gives you a link that opens your calculator filled in. Press Save to CRM there.') +
       '<form class="as-add as-iform" data-h-form="deal">' + field('Type', '<select class="as-sel" name="type"><option value="">' + e(t('Let Atlas tell')) + '</option><option value="land">' + e(t('Land')) + '</option><option value="house">' + e(t('House')) + '</option></select>') +
-      field('The lead', area('text', 6, 'Linda Moore, 5 acres in Polk County TX, wants 40k, inherited, wants out in 60 days. Comps: 4 ac sold 30k 3 months ago, 6 ac 45k…', 8000, true)) + go('Run the numbers', 'deal') + '</form>' + resultBox('deal') + recent('deal'),
+      field('The lead', area('text', 6, 'Linda Moore, 5 acres in Polk County TX, wants 40k, inherited, wants out in 60 days. Comps: 4 ac sold 30k 3 months ago, 6 ac 45k…', 8000, true).replace('<textarea ', '<textarea id="h-deal-text" ')) +
+      (SR ? '<div class="as-itm">' + b('data-h-mic="h-deal-text"' + (MIC.on === 'h-deal-text' ? ' aria-pressed="true"' : ''), MIC.on === 'h-deal-text' ? 'Stop listening' : 'Speak', 'as-link') + '</div>' : '') +
+      go('Run the numbers', 'deal') + '</form>' + resultBox('deal') + recent('deal'),
     call:() => hint('Upload a call recording (up to 25 MB) or paste the transcript. Atlas scores it against your Acquisitions Playbook, quotes only what was really said, and gives you three fixes and a drill.') +
       '<form class="as-add as-iform" data-h-form="call">' + field('Recording (optional)', '<input type="file" name="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.webm,.mp4">') +
       field('Or paste the transcript', area('transcript', 6, 'You: Hi, is this Linda? … Linda: Yes, who is this?', 60000)) + field('Name for this call (optional)', '<input class="am-in" name="name" maxlength="60">') + go('Review the call', 'call') + '</form>' + resultBox('call') + recent('call'),
@@ -333,7 +353,8 @@
     const k = keys[0], v = d[k];
     try {
       if (/^hx/.test(k)) { if (X()) await X().click(k, v, el); }
-      else if (k === 'hTab') { if (X()) X().leave(); H.tab = v; H.note = ''; H.confirm = null; C.panel.scrollTop = 0; draw(); }
+      else if (k === 'hMic') micToggle(v, el);
+      else if (k === 'hTab') { micStop(); if (X()) X().leave(); H.tab = v; H.note = ''; H.confirm = null; C.panel.scrollTop = 0; draw(); }
       else if (k === 'hOpen') { H.open = H.open === v ? null : v; draw(); const x = (H.drafts || []).find(y => y.id === v); if (x && x.status === 'new' && H.open) { x.status = 'seen'; call('/helpers/draft', { id:v, status:'seen' }).catch(() => {}); } }
       else if (k === 'hCopy') {
         const txt = textFor(v); if (!txt) return;

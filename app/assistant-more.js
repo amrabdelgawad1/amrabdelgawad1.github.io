@@ -232,24 +232,64 @@
   }
 
   // ---------- Knowledge ----------
-  async function loadSources(){ const r = await sel('assistant_knowledge_sources', 'id,title,kind,url,tags,parts,chars,status,note,created_at', 'created_at', 200); X.sources = r.error ? [] : r.data || []; redraw(); }
+  // Knowledge (Dec 15 2026): his own work first, then public reference by collection, what Atlas learned overnight,
+  // the questions it asked him, and the weekly report. Public reference has thousands of sources, so it shows as counts.
+  const WORLD = [['wiki-en', 'Wikipedia (English)'], ['wiki-ar', 'Wikipedia (Arabic)'], ['wikivoyage', 'Wikivoyage travel guides'], ['wikibooks', 'Wikibooks open textbooks'], ['openstax', 'OpenStax textbooks'],
+    ['law', 'Real estate law basics'], ['housing', 'US housing data (Census)'], ['medlineplus', 'Health topics (MedlinePlus)'], ['learned', 'Learned overnight']];
+  const KIND_NAME = { course:'Course', url:'Web page', file:'File', video:'Video', text:'Text', drive:'Google Doc', reference:'Reference' };
+  async function loadSources(){
+    const db = C.db();
+    const [mine, learned, ...counts] = await Promise.all([
+      C.safe(db.from('assistant_knowledge_sources').select('id,title,kind,url,tags,parts,chars,status,note,created_at,license,retrieved_on').not('tags', 'cs', '{world}').order('created_at', { ascending:false }).limit(300)),
+      C.safe(db.from('assistant_knowledge_sources').select('id,title,url,created_at,retrieved_on,note').contains('tags', ['learned']).order('created_at', { ascending:false }).limit(10)),
+      ...WORLD.map(w => C.safe(db.from('assistant_knowledge_sources').select('id', { count:'exact', head:true }).contains('tags', [w[0]]))),
+    ]);
+    X.sources = mine.error ? [] : mine.data || [];
+    X.learned = learned.error ? [] : learned.data || [];
+    X.worldCounts = WORLD.map((w, k) => ({ tag:w[0], name:w[1], n:(counts[k] && counts[k].count) || 0 })).filter(x => x.n > 0);
+    redraw();
+    try { X.unsure = (await (await get('/kn/unsure')).json()).items || []; } catch (_) { X.unsure = []; }
+    try { X.knReport = (await (await get('/kn/report')).json()).report || null; } catch (_) { X.knReport = null; }
+    redraw();
+  }
+  const dayOf = d => d ? C.fmtDay(String(d).length <= 10 ? d + 'T12:00:00Z' : d) : '';
+  const httpsOnly = u => /^https:\/\//.test(String(u || '')) ? u : '#';
   function hubKnowledge(){
     if (!X.sources) { loadSources(); return empty('Loading…'); }
-    const parts = X.sources.reduce((n, s) => n + (s.parts || 0), 0);
+    const parts = X.sources.reduce((n, s) => n + (s.parts || 0), 0), worldN = (X.worldCounts || []).reduce((n, w) => n + (w.tag === 'learned' ? 0 : w.n), 0);
     const rec = X.recall ? (X.recall.error ? failNote(X.recall.error) : '<ul class="am-list">' + (X.recall.passages || []).map(p => '<li><div class="am-reph"><b translate="no">' + e(p.title) + '</b><span>' + p.score + '%</span></div><p translate="no">' + e(p.text) + '</p></li>').join('') +
       (X.recall.skill ? '<li class="am-hint">' + e(t('Closest skill:')) + ' <b translate="no">' + e(X.recall.skill.name) + '</b> (' + X.recall.skill.score + '%)</li>' : '') + '</ul>' + (!(X.recall.passages || []).length ? empty('Nothing close enough. Try other words.') : '')) : '';
     const mean = X.meaning ? (X.meaning.error ? failNote(X.meaning.error) : '<ul class="am-list">' + (X.meaning.hits || []).map(h => '<li><button type="button" class="as-link" data-x-openchat="' + e(h.chat_id) + '" translate="no">' + e(h.title || t('Chat')) + '</button><p translate="no">' + e(String(h.snippet || '').slice(0, 220)) + '</p></li>').join('') + '</ul>' + (!(X.meaning.hits || []).length ? empty('No chat is close in meaning yet.') : '')) : '';
-    return '<p class="am-hint">' + e(t('{} sources, {} parts. Atlas looks here by meaning before it answers, and says which source it used.').replace('{}', X.sources.length).replace('{}', C.num(parts))) + '</p>' +
-      '<form class="as-add as-iform" data-x-kform="1"><label>' + e(t('Title')) + '<input name="title" maxlength="200" required></label>' +
+    const g = X.status && X.status.google, gOn = !!(g && g.connected);
+    const ask = (X.unsure || []).filter(u => u.status === 'open'), asked = (X.unsure || []).filter(u => u.status !== 'open').slice(0, 5);
+    const unsureBox = '<section class="as-grp"><h3>' + e(t('Questions Atlas asked you')) + ' <span>' + ask.length + '</span></h3>' +
+      (ask.length ? '<ul class="am-list">' + ask.map(u => '<li><p translate="no"><b>' + e(u.question) + '</b></p><form class="as-addrow" data-x-unsure="' + u.id + '"><input class="am-in" name="answer" maxlength="600" required placeholder="' + e(t('Your answer, Atlas remembers it')) + '"><button type="submit" class="as-go">' + e(t('Save')) + '</button>' + b('data-x-unsuredrop="' + u.id + '"', 'Skip', 'as-link') + '</form></li>').join('') + '</ul>'
+        : empty('No open questions. When Atlas is unsure about something only you know, it asks here and in the chat.')) +
+      (asked.length ? '<ul class="am-list">' + asked.map(u => '<li><small translate="no">' + e(u.question) + ' · ' + e(u.status === 'answered' ? t('Answered') + ': ' + (u.answer || '') : t('Skipped')) + '</small></li>').join('') + '</ul>' : '') + '</section>';
+    const rp = X.knReport;
+    const reportBox = '<section class="as-grp"><h3>' + e(t('Weekly knowledge report')) + '</h3>' +
+      (rp ? '<p class="am-hint">' + e(t(rp.title)) + ' · ' + e(when(rp.made_at)) + '</p><ul class="am-list">' + (rp.lines || []).map(l => '<li translate="no">' + e(l) + '</li>').join('') + '</ul>' : empty('The first report comes on Sunday evening.')) +
+      '<div class="as-itm">' + b('data-x-knreport="1"' + (X.busy.rep ? ' disabled' : ''), X.busy.rep ? 'Making it…' : 'Make one now', 'as-link') + '</div></section>';
+    const learnedBox = '<section class="as-grp"><h3>' + e(t('Learned overnight')) + '</h3>' + ((X.learned || []).length ? '<ul class="am-list">' + X.learned.map(x => '<li class="am-frow"><div><a href="' + e(httpsOnly(x.url)) + '" target="_blank" rel="noopener noreferrer" translate="no">' + e(x.title) + '</a><small>' + e(dayOf(x.created_at) + (x.note ? ' · ' + t(x.note) : '')) + '</small></div></li>').join('') + '</ul>'
+      : empty('Each night at about 2:40 AM Atlas reads one new topic. Questions it could not answer go first.')) + '</section>';
+    const worldBox = '<section class="as-grp"><h3>' + e(t('Public reference')) + ' <span>' + C.num(worldN) + '</span></h3><p class="am-hint">' + e(t('Free, openly licensed sources. Each answer that uses them names the source and the date Atlas saved it.')) + '</p><ul class="am-list">' +
+      (X.worldCounts || []).filter(w => w.tag !== 'learned').map(w => '<li class="am-frow"><div><b>' + e(t(w.name)) + '</b><small>' + e(t('{} sources').replace('{}', C.num(w.n))) + '</small></div></li>').join('') + '</ul></section>';
+    const driveRow = '<div class="as-addrow">' + b('data-x-kdrive="1"' + (gOn && !X.busy.drive ? '' : ' disabled'), X.busy.drive ? 'Loading your Docs…' : 'Load my Google Docs', 'as-btn') +
+      '<span class="am-hint">' + e(t(gOn ? 'Reads your 10 newest Google Docs (read only). Press again later to refresh them.' : 'Turns on once Google is connected in Settings, which needs your own free Google sign-in client.')) + '</span></div>' +
+      (X.driveOut ? (X.driveOut.error ? failNote(X.driveOut.error) : '<p class="am-hint" translate="no">' + e((X.driveOut.files || []).map(f => f.name + (f.parts ? ' (' + f.parts + ')' : ' (' + t(f.skipped || '') + ')')).join(', ') || t('No Google Docs found.')) + '</p>') : '');
+    return '<p class="am-hint">' + e(t('{} of your own sources, {} parts, checked first. Plus {} public reference sources. Atlas looks here by meaning before it answers and says which source it used.').replace('{}', X.sources.length).replace('{}', C.num(parts)).replace('{}', C.num(worldN))) + '</p>' +
+      '<form class="as-add as-iform" data-x-kform="1"><label>' + e(t('Title')) + '<input name="title" maxlength="200" placeholder="' + e(t('Needed for pasted text; links use the page title')) + '"></label>' +
       '<label>' + e(t('Paste text, or leave empty and give a link')) + '<textarea name="text" rows="4" maxlength="400000"></textarea></label>' +
-      '<label>' + e(t('Link (a web page to learn)')) + '<input name="url" type="url" maxlength="500" placeholder="https://"></label>' +
+      '<label>' + e(t('Link (a web page, PDF or YouTube video to learn)')) + '<input name="url" type="url" maxlength="500" placeholder="https://"></label>' +
       '<label>' + e(t('Tags, with commas (optional)')) + '<input name="tags" maxlength="120"></label>' +
       '<div class="as-addrow"><button type="submit" class="as-go"' + (X.busy.k ? ' disabled' : '') + '>' + e(t(X.busy.k ? 'Learning…' : 'Teach Atlas')) + '</button><span class="am-hint">' + e(t('Files go in Library with “Learn from it”.')) + '</span></div>' + (X.kErr ? failNote(X.kErr) : '') + '</form>' +
+      unsureBox +
       '<section class="as-grp"><h3>' + e(t('Test what Atlas finds')) + '</h3><form class="as-addrow" data-x-recall="1"><input class="am-in" name="q" maxlength="300" required placeholder="' + e(t('Ask a question to see which passages come up')) + '"><button type="submit" class="as-go">' + e(t('Test')) + '</button></form>' + rec + '</section>' +
       '<section class="as-grp"><h3>' + e(t('Search your chats by meaning')) + '</h3><form class="as-addrow" data-x-meaning="1"><input class="am-in" name="q" maxlength="300" required placeholder="' + e(t('Like “that offer letter for the lake lot”')) + '"><button type="submit" class="as-go">' + e(t('Search')) + '</button></form>' + mean + '</section>' +
-      '<section class="as-grp"><h3>' + e(t('Sources')) + ' <span>' + X.sources.length + '</span></h3><ul class="am-list">' + X.sources.map(s => '<li class="am-frow"><div><b translate="no">' + e(s.title) + '</b><small>' +
-        e(t(s.kind === 'course' ? 'Course' : s.kind === 'url' ? 'Web page' : s.kind === 'file' ? 'File' : s.kind === 'video' ? 'Recording' : 'Text') + ' · ' + t('{} parts').replace('{}', s.parts || 0) + ' · ' + C.fmtDay(s.created_at) + (s.status !== 'ready' ? ' · ' + s.status : '')) + '</small></div>' +
-        b('data-x-kdel="' + s.id + '"', 'Delete', 'as-link') + '</li>').join('') + '</ul></section>';
+      '<section class="as-grp"><h3>' + e(t('Your work')) + ' <span>' + X.sources.length + '</span></h3>' + driveRow + '<ul class="am-list">' + X.sources.map(s => '<li class="am-frow"><div><b translate="no">' + e(s.title) + '</b><small>' +
+        e(t(KIND_NAME[s.kind] || 'Text') + ' · ' + t('{} parts').replace('{}', s.parts || 0) + ' · ' + (s.retrieved_on ? t('saved') + ' ' + dayOf(s.retrieved_on) : dayOf(s.created_at)) + (s.license ? ' · ' + s.license : '') + (s.status !== 'ready' ? ' · ' + s.status : '')) + '</small></div>' +
+        (httpsOnly(s.url) !== '#' ? '<a class="as-link" href="' + e(s.url) + '" target="_blank" rel="noopener noreferrer">' + e(t('Open')) + '</a>' : '') + b('data-x-kdel="' + s.id + '"', 'Delete', 'as-link') + '</li>').join('') + '</ul></section>' +
+      learnedBox + worldBox + reportBox;
   }
 
   // ---------- Jobs (agent mode) ----------
@@ -458,6 +498,11 @@
         // knowledge
         case 'xKdel': if (d.sure !== '1') { d.sure = '1'; el.textContent = t('Sure?'); return; }
           await C.safe(C.db().from('assistant_knowledge').delete().eq('source_id', v)); await C.safe(C.db().from('assistant_knowledge_sources').delete().eq('id', v)); loadSources(); return;
+        case 'xUnsuredrop': await post('/kn/answer', { id:+v, drop:true }); X.unsure = (X.unsure || []).map(u => String(u.id) === String(v) ? { ...u, status:'dropped' } : u); drawHub(); return;
+        case 'xKnreport': X.busy.rep = true; drawHub(); try { X.knReport = (await post('/kn/report', {})).report; } finally { X.busy.rep = false; drawHub(); } return;
+        case 'xKdrive': X.busy.drive = true; X.driveOut = null; drawHub();
+          try { X.driveOut = await post('/kn/drive-import', { limit:10 }); } catch (er) { X.driveOut = { error:er.message }; }
+          X.busy.drive = false; X.sources = null; drawHub(); return;
         case 'xOpenchat': C.openChat(v); return;
         // jobs
         case 'xJobstop': if (X.job && X.job.id) post('/job/stop', { id:X.job.id }).catch(() => {}); if (X.jobCtl) X.jobCtl.abort(); return;
@@ -514,10 +559,20 @@
         case 'xKform': {
           const title = val('title'), text = val('text'), url = val('url');
           if (!text && !url) throw new Error(t('Paste some text or give a link.'));
+          if (text && !title) throw new Error(t('Give the text a title.'));
           X.busy.k = true; X.kErr = null; drawHub();
-          try { await post('/knowledge', { title, text:text || undefined, url:text ? undefined : url, kind:text ? 'text' : 'url', tags:val('tags') }); }
+          // a link alone goes to /kn/save, which also reads PDFs and YouTube captions and keeps the link and the date
+          try {
+            if (text) await post('/knowledge', { title, text, kind:'text', tags:val('tags') });
+            else { const r = await post('/kn/save', { url, title }); if (!r.ok) throw new Error(r.message || t('Couldn’t save that link.')); }
+          }
           catch (er) { X.kErr = er.message; }
           X.busy.k = false; X.sources = null; drawHub(); return;
+        }
+        case 'xUnsure': {
+          const answer = val('answer'); if (!answer) break;
+          await post('/kn/answer', { id:+d.xUnsure, answer });
+          X.unsure = (X.unsure || []).map(u => String(u.id) === String(d.xUnsure) ? { ...u, status:'answered', answer } : u); drawHub(); return;
         }
         case 'xRecall': X.recall = await post('/knowledge/test', { q:val('q') }).catch(er => ({ error:er.message })); drawHub(); return;
         case 'xMeaning': X.meaning = await post('/search-meaning', { q:val('q') }).catch(er => ({ error:er.message })); drawHub(); return;
