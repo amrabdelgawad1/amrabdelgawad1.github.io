@@ -497,6 +497,8 @@
     "If we could close in thirty days, would that work for you?",
     "I completely understand, and that makes sense.",
     "Would Thursday afternoon or Friday morning be better for a quick call?",
-    "summary .p-pill"
+    "summary .p-pill",
+    "{} EGP {}",
+    "{}: {} EGP /"
   ]
 }
