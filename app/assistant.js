@@ -749,7 +749,7 @@
         S.ctl = new AbortController();
         const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match },
           files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url), actions:true,
-          brain:S.brain, chat_id:S.chatId || undefined, agent_id:S.agentId || undefined, team:S.team || undefined }) });
+          brain:S.brain, style:window.AtlasPlus && window.AtlasPlus.style() || undefined, chat_id:S.chatId || undefined, agent_id:S.agentId || undefined, team:S.team || undefined }) });
         saving = saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word
         const res = await req;
         if (!res.ok || !res.body) {
