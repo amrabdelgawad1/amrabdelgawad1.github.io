@@ -16,7 +16,7 @@
 
   async function load(d){
     const r = await safe((d || db()).from('assistant_flags').select('kind,tag,title,link,score,money,oldest_at,snoozed_until,dismissed_at')
-      .is('resolved_at', null).order('score', { ascending:false }).limit(20));
+      .is('resolved_at', null).order('score', { ascending:false }).limit(60));
     const now = Date.now();
     return (r.data || []).filter(f => !f.dismissed_at && !(f.snoozed_until && new Date(f.snoozed_until).getTime() > now));
   }
@@ -44,8 +44,10 @@
         : !top ? 'Nothing urgent. Ranked by how much it matters and how long it has waited.'
         : top === 1 ? '1 top item, ranked by how much it matters and how long it has waited.'
         : top + ' top items, ranked by how much they matter and how long they have waited.') + '</p>' +
-      (list.length ? '<div class="p-card p-wait">' + list.slice(0, 8).map(rowHtml).join('') + '</div>' : '<p class="p-card p-empty">Nothing is flagged right now.</p>') +
-      '<div class="px-tools"><button type="button" class="p-btn is-ghost" data-au1-refresh>Check again now</button></div></section>';
+      (list.length ? '<div class="p-card p-wait">' + list.slice(0, 8).map(rowHtml).join('') +
+        (list.length > 8 ? '<div data-au1-more hidden>' + list.slice(8).map(rowHtml).join('') + '</div>' : '') + '</div>' : '<p class="p-card p-empty">Nothing is flagged right now.</p>') +
+      '<div class="px-tools"><button type="button" class="p-btn is-ghost" data-au1-refresh>Check again now</button>' +
+        (list.length > 8 ? ' <button type="button" class="p-btn is-ghost" data-au1-all aria-expanded="false">Show all ' + list.length + '</button>' : '') + '</div></section>';
   }
   function wire(el, rerender){
     if (!el) return;
@@ -58,6 +60,12 @@
       const row = el.querySelector('[data-au1-row="' + kind + '"]'); if (row) row.remove();
       toast(done ? 'Hidden until something new comes in' : 'I will show it again tomorrow');
     }));
+    // Round AU8: more kinds of flags, so the list shows 8 and the rest behind "Show all"
+    const ab = el.querySelector('[data-au1-all]'), more = el.querySelector('[data-au1-more]');
+    if (ab && more) ab.addEventListener('click', () => {
+      const open = more.hidden; more.hidden = !open; ab.setAttribute('aria-expanded', String(open));
+      ab.textContent = open ? 'Show fewer' : 'Show all ' + (8 + more.children.length);
+    });
     const rb = el.querySelector('[data-au1-refresh]');
     if (rb) rb.addEventListener('click', async () => {
       rb.disabled = true;

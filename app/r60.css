@@ -7,3 +7,16 @@
 .r60-chk{ display:flex; align-items:center; gap:8px; min-height:var(--p-tap); }
 #pView label.sc-f.r60-chk{ display:flex; align-items:center; gap:8px; }
 #pView label.sc-f.r60-chk input[type=checkbox]{ width:20px; min-height:0; height:20px; padding:0; flex:none; }
+/* Round AU8: Reports, Access end dates and Change log on Admin (au8-admin.js) */
+.au8-reports details{padding:.55rem 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}
+.au8-reports details:last-child{border-bottom:0}
+.au8-reports summary{cursor:pointer;font-weight:600}
+.au8-lines{width:100%;border-collapse:collapse;margin-top:.5rem;font-size:.92rem}
+.au8-lines th,.au8-lines td{text-align:start;padding:.3rem .5rem;vertical-align:top;border-top:1px solid var(--line,rgba(127,127,127,.15))}
+.au8-lines th[scope=row]{font-weight:600;white-space:nowrap}
+.au8-log{margin-top:1rem;overflow-x:auto}
+.au8-log summary{cursor:pointer}
+.au8-endform{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin-top:.8rem}
+.au8-endform label{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem}
+.au8-endform select,.au8-endform input{min-height:2.4rem}
+@media (max-width:600px){.au8-lines th[scope=row]{white-space:normal}}
