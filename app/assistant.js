@@ -84,7 +84,9 @@
   const timesLab = n => (n === 1 ? tr('Used once') : tr('Used {} times').replace('{}', num(n)));
   const MODELS = { '@cf/meta/llama-4-scout-17b-16e-instruct':'Llama 4 Scout', '@cf/mistralai/mistral-small-3.1-24b-instruct':'Mistral Small 3.1', '@cf/google/gemma-4-26b-a4b-it':'Gemma 4 26B', '@cf/zai-org/glm-4.7-flash':'GLM 4.7 Flash' };
   const TOOL_LAB = { web_search:'Searching the web', read_page:'Reading a page', portal:'Reading your portal', knowledge_search:'Checking knowledge', search_chats:'Checking past chats', calc:'Calculating',
-    gmail_search:'Reading Gmail', calendar:'Reading your calendar', drive_search:'Searching Drive', slack_search:'Searching Slack' };
+    gmail_search:'Reading Gmail', calendar:'Reading your calendar', drive_search:'Searching Drive', slack_search:'Searching Slack',
+    housing:'Checking housing data', county_records:'Finding county records', nutrition:'Checking nutrition', recipe:'Finding a recipe', health_info:'Checking health pages',
+    travel:'Checking travel guides', youtube:'Reading a video', save_to_knowledge:'Saving to knowledge', ask_amr:'Noting a question for you' };
   const modelName = id => MODELS[id] || (/\s/.test(String(id || '')) ? String(id) : String(id || '').split('/').pop());
 
   // Links (Dec 14 2026): only https. A link into his portal opens the record here; anything else opens in a new tab.
@@ -304,9 +306,14 @@
       if (m.note) c.push('<span class="as-chip is-note">' + esc(tr(m.note)) + '</span>');
       return c.length ? '<div class="as-chips">' + c.join('') + '</div>' : '';
     }
+    function dayOf(at){ const d = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(at || '')); if (!d) return ''; try { return new Date(Date.UTC(+d[1], +d[2] - 1, +d[3], 12)).toLocaleDateString(lang() === 'ar' ? 'ar-EG' : 'en-US', { month:'short', day:'numeric', year:'numeric' }); } catch (_) { return d[0]; } }
+    const safeHref = u => esc(/^https?:\/\//.test(String(u || '')) ? u : '#');
     function srcHtml(m){
-      if (!m.sources || !m.sources.length || m.live) return '';
-      return '<ol class="as-src">' + m.sources.map(x => '<li value="' + (+x.n || 0) + '"><a href="' + esc(/^https?:\/\//.test(x.url) ? x.url : '#') + '" target="_blank" rel="noopener noreferrer" translate="no">' + esc(x.title || x.url) + '</a></li>').join('') + '</ol>';
+      if (m.live) return '';
+      let h = '';
+      if (m.sources && m.sources.length) h += '<ol class="as-src">' + m.sources.map(x => '<li value="' + (+x.n || 0) + '"><a href="' + safeHref(x.url) + '" target="_blank" rel="noopener noreferrer" translate="no">' + esc(x.title || x.url) + '</a>' + (x.at ? ' <span class="as-src-at">· ' + esc(tr('read')) + ' ' + esc(dayOf(x.at)) + '</span>' : '') + '</li>').join('') + '</ol>';
+      if (m.refs && m.refs.length) h += '<div class="as-refs"><span>' + esc(tr('Also checked')) + ':</span> ' + m.refs.slice(0, 4).map(x => (x.url ? '<a href="' + safeHref(x.url) + '" target="_blank" rel="noopener noreferrer" translate="no">' + esc(x.title) + '</a>' : '<span translate="no">' + esc(x.title) + '</span>') + (x.at ? ' <span class="as-src-at">(' + esc(tr('saved')) + ' ' + esc(dayOf(x.at)) + ')</span>' : '')).join(', ') + '</div>';
+      return h;
     }
     function redrawLive(m){
       const last = msgsEl.lastElementChild; if (!last) return;
@@ -380,6 +387,14 @@
       t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
       return { url, thumb:t.toDataURL('image/jpeg', .7) };
     }
+    async function scanText(file){
+      const tk = await token(); if (!tk) return '';
+      if (file.size > 15 * 1024 * 1024) throw new Error(tr('That scan is over 15 MB. Send fewer pages or photos of the pages.'));
+      const r = await fetch(API + '/read-file', { method:'POST', headers:{ Authorization:'Bearer ' + tk, 'x-file-name':encodeURIComponent(file.name || 'scan.pdf'), 'x-file-type':file.type || 'application/pdf' }, body:file });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error ? String(j.error) : tr('No text found. If it’s a scan, send a photo of the page instead.'));
+      return String(j.text || '').trim();
+    }
     async function readOne(a, file){
       try {
         if (a.kind === 'image') { const r = await shrink(file); a.url = r.url; a.thumb = r.thumb; a.note = kb(file.size); }
@@ -389,6 +404,8 @@
             : a.kind === 'docx' ? (R && R.docxText ? (await R.docxText(file)).text : null) : await file.text();
           if (text == null) throw new Error(tr('This file can’t be read here.'));
           text = R && R.tidy ? R.tidy(text) : String(text).trim();
+          // a scanned PDF has no text layer: Atlas reads the page images on the server (free Gemini key)
+          if (text.length < 20 && a.kind === 'pdf') { a.note = tr('Reading the scanned pages…'); if (ok()) drawAtt(); text = await scanText(file); }
           if (text.length < 20) throw new Error(tr('No text found. If it’s a scan, send a photo of the page instead.'));
           a.cut = text.length > MAX_TEXT; a.text = text.slice(0, MAX_TEXT);
           a.note = a.cut ? tr('First part only') : kb(file.size);
@@ -667,7 +684,7 @@
       if (!ok() || S.chatId !== id) return;
       if (r.error) { S.msgs = [{ role:'error', content:tr('Couldn’t load this chat. Try again in a minute.') }]; drawMsgs(); return; }
       S.msgs = (r.data || []).map(m => ({ id:m.id, role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent, files:m.meta && m.meta.files,
-        tools:m.meta && m.meta.tools, sources:m.meta && m.meta.sources, skill:m.meta && m.meta.skill }));
+        tools:m.meta && m.meta.tools, sources:m.meta && m.meta.sources, refs:m.meta && m.meta.refs, skill:m.meta && m.meta.skill }));
       // a proposal that was already confirmed or dismissed shows how it ended, not a fresh Confirm button
       const asked = S.msgs.filter(m => m.role === 'assistant' && splitAct(m.content).raw != null).map(m => m.id);
       if (asked.length) {
@@ -711,6 +728,7 @@
       if (m.intent) meta.intent = { id:m.intent.id, name:m.intent.name, steps:m.intent.steps };
       if (m.tools && m.tools.length) meta.tools = m.tools.map(x => ({ name:x.name, what:x.what }));
       if (m.sources && m.sources.length) meta.sources = m.sources;
+      if (m.refs && m.refs.length) meta.refs = m.refs;
       if (m.skill) meta.skill = m.skill;
       const r = await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:m.pick === 'deep' || m.service && m.service !== 'workers-ai' ? (m.service === 'claude' ? 'claude' : 'deep') : 'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null, meta:Object.keys(meta).length ? meta : null }).select('id').single());
       if (r && r.data) m.id = r.data.id;
@@ -777,6 +795,8 @@
             else if (j.ctx) { ans.used = (j.ctx.memories || []).slice(0, 8); if (j.ctx.intent) { ans.intent = j.ctx.intent; if (ok()) drawMsgs(); } }
             else if (j.tool) { const tl = ans.tools || (ans.tools = []), same = tl.find(x => x.name === j.tool.name && x.status === 'running'); if (same && j.tool.status === 'done') same.status = 'done'; else if (!same) tl.push({ name:j.tool.name, status:j.tool.status, what:String((j.tool.args && (j.tool.args.q || j.tool.args.query || j.tool.args.url || j.tool.args.what)) || '').slice(0, 80) }); if (ok()) redrawLive(ans); }
             else if (j.sources) ans.sources = (j.sources || []).slice(0, 12);
+            else if (j.refs) ans.refs = (j.refs || []).slice(0, 4).map(x => ({ title:String(x.title || ''), url:x.url || null, at:x.at || null }));
+            else if (j.remembered) ans.note = tr('Remembered your answer') + ': ' + String(j.remembered.text || '').slice(0, 140);
             else if (j.skill) ans.skill = { name:String(j.skill.name || '') };
             else if (j.note) ans.note = String(j.note);
             else if (j.brain && j.brain.pick) { ans.pick = j.brain.pick; if (ok()) setState('thinking', j.brain.pick === 'deep' ? 'Thinking deeper…' : j.brain.pick === 'claude' ? 'Asking Claude…' : 'Thinking…'); }
