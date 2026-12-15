@@ -60,10 +60,11 @@
   ICON.brief = '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2M4 12h16"/></svg>';
   ICON.stop = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>';
   ICON.mic = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  ICON.more = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+  ICON.menu = '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   ICON.spk = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
   const SEND = '<svg class="s1" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg class="s2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 
-  const SUGS = ['Write a short Slack update for the team', 'Draft a follow-up email to a land seller', 'Give me 5 cold call openers for land sellers', 'Explain this simply in Arabic'];
   const SET_KEY = 'as-settings';
   const SET_DEF = { answer_length:'normal', lang:'auto', memory_cards:true, memory_match:'normal', start_private:false, units_warn:8000, look:'holo' };
   const SET_OPTS = {
@@ -135,14 +136,23 @@
     el.innerHTML = '<section class="as-stage" aria-label="Assistant" data-look="' + getLook() + '" data-st="ready" data-view="talk">' +
       '<nav class="as-rail" aria-label="Assistant">' +
         '<span class="as-logo" aria-hidden="true" translate="no">A</span>' +
+        '<button type="button" class="as-focusb" data-act="focus" aria-pressed="false">' + ICON.menu + '<span>' + esc(tr('Menu')) + '</span></button>' +
         ni('talk', 'talk', 'Talk', ' aria-pressed="true"') + ni('chats', 'chats', 'Chats', ' aria-expanded="false"') +
-        ni('mem', 'mem', 'Memory', ' aria-pressed="false"') + ni('intents', 'bolt', 'Intents', ' aria-pressed="false"') +
-        ni('team', 'team', 'Team', ' aria-pressed="false"') + ni('helpers', 'brief', 'Helpers', ' aria-pressed="false"') + ni('hub', 'grid', 'Tools', ' aria-pressed="false"') +
-        ni('new', 'plus', 'New', '', 'as-low') + ni('priv', 'lock', 'Private', ' aria-pressed="false"') + ni('look', 'look', 'Look', '', 'as-low') + ni('set', 'gear', 'Settings', ' aria-pressed="false"') + ni('stopall', 'stop', 'Stop', '', 'as-stopni') +
+        ni('helpers', 'brief', 'Helpers', ' aria-pressed="false"') + ni('team', 'team', 'Team', ' aria-pressed="false"') + ni('hub', 'grid', 'Tools', ' aria-pressed="false"', 'as-tools') +
+        '<span class="as-morewrap">' + ni('more', 'more', 'More', ' aria-expanded="false" aria-haspopup="true"') +
+          '<span class="as-moremenu" id="asMoreMenu" hidden>' +
+            '<button type="button" class="as-mi as-phone" data-act="hub">' + ICON.grid + '<span>' + esc(tr('Tools')) + '</span></button>' +
+            '<button type="button" class="as-mi" data-act="mem" aria-pressed="false">' + ICON.mem + '<span>' + esc(tr('Memory')) + '</span></button>' +
+            '<button type="button" class="as-mi" data-act="intents" aria-pressed="false">' + ICON.bolt + '<span>' + esc(tr('Intents')) + '</span></button>' +
+            '<button type="button" class="as-mi" data-act="look">' + ICON.look + '<span>' + esc(tr('Switch look')) + '</span></button>' +
+            '<button type="button" class="as-mi" data-act="set" aria-pressed="false">' + ICON.gear + '<span>' + esc(tr('Settings')) + '</span></button>' +
+          '</span></span>' +
       '</nav>' +
       '<button type="button" class="as-scrim" data-act="chats" aria-label="Close chats" tabindex="-1"></button>' +
-      '<aside class="as-chats" aria-label="Chats"><div class="as-chats-h"><h3>Chats</h3><button type="button" class="as-btn" data-act="new">' + ICON.plus.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + esc(tr('New chat')) + '</button></div>' +
-        '<div class="as-fchips" id="asFolders" hidden></div>' +
+      '<aside class="as-chats" aria-label="Chats"><div class="as-chats-h"><h3>Chats</h3><span class="as-chats-b">' +
+          '<button type="button" class="as-btn as-privb" data-act="priv" aria-pressed="false" title="' + esc(tr('Private chat: nothing is saved')) + '">' + ICON.lock.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + '<span>' + esc(tr('Private')) + '</span></button>' +
+          '<button type="button" class="as-btn" data-act="new">' + ICON.plus.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"') + esc(tr('New chat')) + '</button></span></div>' +
+        '<div class="as-fsel" id="asFolders" hidden></div>' +
         '<div class="as-cfind"><label class="sr-only" for="asCFind">Search all chats</label><input id="asCFind" type="search" maxlength="80" placeholder="Search all chats" autocomplete="off"></div>' +
         '<ul class="as-clist" id="asFound" hidden></ul>' +
         '<ul class="as-clist" id="asChats"></ul></aside>' +
@@ -152,10 +162,12 @@
             '<div class="as-xmenu" id="asXMenu" hidden><button type="button" data-act="xword">Word file</button><button type="button" data-act="xgdoc">Google Doc</button>' +
             '<p>Google Doc opens a new doc and copies this chat, so you only paste it (Ctrl+V).</p></div></div>' +
           '<div class="as-pills"><span class="as-pill is-agent" id="asAgentPill" hidden><span></span><button type="button" data-act="noagent" aria-label="Back to Atlas">×</button></span>' +
-          '<label class="as-pill as-bsel"><span>Brain</span><select id="asBrainSel" aria-label="Which brain answers"><option value="auto">Auto</option><option value="quick">Quick</option><option value="deep">Deep</option><option value="claude">Claude</option></select></label>' +
-          '<span class="as-pill" id="asBrain"><i></i><span>Quick brain ready</span></span>' +
-          '<span class="as-pill" id="asUnitsPill" translate="no"></span>' +
-          '<span class="as-pill is-priv" id="asPrivPill" hidden>Private chat</span></div></div>' +
+          '<span class="as-pill is-priv" id="asPrivPill" hidden>Private chat</span>' +
+          '<span class="as-anwrap"><button type="button" class="as-pill as-anbtn" data-act="answer" aria-expanded="false" aria-haspopup="true"><span>Answer</span><b id="asAnLab" translate="no">Auto</b><svg class="as-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+            '<span class="as-amenu" id="asAMenu" hidden><label class="as-arow"><span>Brain</span><select id="asBrainSel" class="as-sel" aria-label="Which brain answers"><option value="auto">Auto</option><option value="quick">Quick</option><option value="deep">Deep</option><option value="claude">Claude</option></select></label>' +
+            '<span class="as-arow" id="asAnsStyle"></span><small>Auto picks the Quick brain for short asks and the Deep brain for harder ones. Style lasts for today.</small></span></span></div>' +
+          '<div class="as-tbar"><button type="button" class="as-pill as-stchip" id="asStChip" data-act="status" aria-expanded="false" aria-controls="asSide"><i></i><span translate="no">Ready</span></button>' +
+            '<button type="button" class="as-pill as-stopb" data-act="stopall" title="Stop everything: the answer, agents, jobs and briefings">' + ICON.stop + '<span>Stop</span></button></div></div>' +
         '<div class="as-panel" id="asPanel"></div>' +
         '<div class="as-coreband"><div class="as-core"><div class="as-reactor">' + REACTOR + '<div class="as-face"><div class="as-head"><i></i><i></i></div></div></div>' +
           '<div class="as-listen"><span class="as-wave"><i></i><i></i><i></i><i></i><i></i></span><span id="asSt">Ready</span></div></div>' +
@@ -166,7 +178,8 @@
         '<div class="as-msgs" id="asMsgs" aria-live="polite"></div>' +
         '<p class="as-warnl" id="asWarn" hidden><span></span><button type="button" data-act="nowarn">OK</button></p>' +
         '<p class="as-priv" id="asPrivNote" hidden>Private chat: nothing here is saved. It’s gone when you leave this page.</p>' +
-        '<div class="as-sugs" id="asSugs">' + SUGS.map(s => '<button type="button" data-s="' + esc(s) + '">' + esc(tr(s)) + '</button>').join('') + '</div>' +
+        '<div class="as-sugs" id="asSugs"></div>' +
+        '<div class="as-slash" id="asSlash" role="listbox" aria-label="Helpers" hidden></div>' +
         '<div class="as-att" id="asAtt" hidden></div>' +
         '<form class="as-comp" id="asForm" autocomplete="off"><label class="sr-only" for="asAsk">Ask the assistant</label>' +
           '<button type="button" class="as-clip" data-act="attach" aria-label="Attach a file or photo">' + ICON.clip + '</button>' +
@@ -176,7 +189,10 @@
           '<button type="submit" class="as-send" id="asSend" aria-label="Send">' + SEND + '</button></form>' +
         '<p class="as-hint">Enter sends. Shift and Enter adds a new line. Esc stops the answer.</p>' +
       '</div>' +
-      '<aside class="as-side" aria-label="Status">' +
+      '<button type="button" class="as-scrim as-scrim2" data-act="status" aria-label="Close status" tabindex="-1"></button>' +
+      '<aside class="as-side" id="asSide" aria-label="Status">' +
+        '<div class="as-sideh"><h3>Status</h3><button type="button" class="as-link" data-act="status">Close</button></div>' +
+        '<div class="as-nowp"><span class="as-pill" id="asBrain"><i></i><span>Quick brain ready</span></span><span class="as-pill" id="asUnitsPill" translate="no"></span></div>' +
         '<div class="as-card" id="asMeter"><div class="as-ch">Free units today<em>Free</em></div>' +
           '<div class="as-mtr"><div><span>Used</span><b id="asUnits" translate="no">–</b></div><div class="as-meter"><i id="asUnitsBar"></i></div></div>' +
           '<small>Resets at 2:00 AM Cairo time</small></div>' +
@@ -223,7 +239,19 @@
       q('#asSt').textContent = tr(text);
       const chip = q('#asBrain'); chip.classList.toggle('is-busy', s === 'thinking' || s === 'talking'); chip.classList.toggle('is-off', s === 'asleep');
       chip.querySelector('span').textContent = tr(s === 'asleep' ? 'Quick brain resting' : s === 'ready' ? 'Quick brain ready' : 'Quick brain working');
+      stChip();
     };
+    // Layout v2 (Dec 15 2026): one status chip in the top bar ("Ready · 7,420 left") opens the status drawer.
+    // It turns amber when free units run low or the Quick brain is resting.
+    function stChip(){
+      const c = q('#asStChip'); if (!c) return;
+      const st = stage.dataset.st, left = Math.max(0, LIMIT - Math.round(S.units || 0));
+      const word = st === 'asleep' ? tr('Brain resting') : st === 'ready' ? tr('Ready') : st === 'talking' ? tr('Speaking') : tr('Working');
+      c.querySelector('span').textContent = word + ' · ' + num(left) + ' ' + tr('left');
+      c.classList.toggle('is-warn', st === 'asleep' || (S.units || 0) >= S.set.units_warn);
+      c.classList.toggle('is-busy', st === 'thinking' || st === 'talking');
+      c.setAttribute('aria-label', tr('Status') + ': ' + word + ', ' + num(left) + ' ' + tr('free units left'));
+    }
     const showUnits = n => {
       S.units = Math.max(0, +n || 0);
       const used = Math.round(S.units), left = Math.max(0, LIMIT - used);
@@ -237,6 +265,7 @@
       if (!wl.hidden) wl.querySelector('span').textContent = tr('You’ve used {} of today’s 10,000 free units.').replace('{}', num(used));
       q('#asUnitsPill').textContent = num(left) + ' ' + tr('free units left');
       q('#asTeleUnits').textContent = num(left) + ' / ' + num(LIMIT);
+      stChip();
     };
     const clocks = () => {
       const now = new Date();
@@ -252,7 +281,51 @@
     };
     const setBusy = b => { S.busy = b; send.classList.toggle('is-stop', b); send.setAttribute('aria-label', tr(b ? 'Stop' : 'Send')); };
     const setLook = (look, save) => { stage.dataset.look = look; try { localStorage.setItem(LOOK_KEY, look); } catch (_) {} if (save) saveSet({ look }); };
-    const showChats = on => { stage.classList.toggle('show-chats', on); q('.as-ni[data-act=chats]').setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    const showChats = on => { stage.classList.toggle('show-chats', on); q('.as-ni[data-act=chats]').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) showSide(false); };
+    // Popovers and the status drawer: only one open at a time
+    function showSide(on){ stage.classList.toggle('show-side', !!on); q('#asStChip').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { stage.classList.remove('show-chats'); showMore(false); showAns(false); } }
+    function showMore(on){ q('#asMoreMenu').hidden = !on; q('.as-ni[data-act=more]').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) showAns(false); }
+    function showAns(on){ q('#asAMenu').hidden = !on; q('[data-act=answer]').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) showMore(false); }
+    const BRAIN_LAB = { auto:'Auto', quick:'Quick', deep:'Deep', claude:'Claude' };
+    function anLab(){
+      const st = q('#asStyleSel'), sv = st && st.value ? st.options[st.selectedIndex].textContent : '';
+      q('#asAnLab').textContent = tr(BRAIN_LAB[S.brain] || 'Auto') + (sv ? ' · ' + sv : '');
+    }
+    // Focus mode: on a laptop the portal's own left menu steps aside on Atlas. The Menu button brings it back.
+    const FOCUS_KEY = 'as-focus';
+    const getFocus = () => { try { return localStorage.getItem(FOCUS_KEY) !== '0'; } catch (_) { return true; } };
+    function setFocus(on, save){
+      document.body.classList.toggle('as-focus', on);
+      const fb = q('.as-focusb'); fb.setAttribute('aria-pressed', on ? 'false' : 'true');
+      fb.setAttribute('aria-label', tr(on ? 'Show the portal menu' : 'Hide the portal menu'));
+      fb.title = tr(on ? 'Show the portal menu' : 'Hide the portal menu');
+      if (save) { try { localStorage.setItem(FOCUS_KEY, on ? '1' : '0'); } catch (_) {} }
+      setTimeout(fit, 0);
+    }
+    // Pinned helpers under Atlas (they replace the four fixed suggestions); "/" in the box lists every helper
+    function drawSugs(){
+      const box = q('#asSugs'), H = window.AtlasHelpers;
+      const pins = H && H.pins ? H.pins() : [];
+      box.innerHTML = pins.map(p => '<button type="button" data-hopen="' + esc(p.id) + '">' + ICON.brief + '<span translate="no">' + esc(tr(p.lab)) + '</span></button>').join('') +
+        (H ? '<button type="button" class="as-sugall" data-hopen="">' + esc(tr('All helpers')) + '</button>' : '') +
+        '<small class="as-sugtip">' + esc(tr('Type / to open a helper')) + '</small>';
+    }
+    function openHelper(id){
+      const H = window.AtlasHelpers; if (!H || S.busy) return;
+      if (id) H.open(id); else H.home();
+      setView('helpers');
+    }
+    const SL = { on:false, list:[], i:0 };
+    function slashClose(){ SL.on = false; SL.list = []; const b = q('#asSlash'); b.hidden = true; b.innerHTML = ''; ask.removeAttribute('aria-activedescendant'); }
+    function slashDraw(){
+      const m = /^\/(\S{0,40})$/.exec(ask.value), H = window.AtlasHelpers;
+      if (!m || !H || !H.find) { if (SL.on) slashClose(); return; }
+      SL.list = H.find(m[1]).slice(0, 8); SL.on = true; if (SL.i >= SL.list.length) SL.i = 0;
+      const b = q('#asSlash'); b.hidden = false;
+      b.innerHTML = SL.list.length ? SL.list.map((x, k) => '<button type="button" role="option" id="asSl' + k + '" data-hopen="' + esc(x.id) + '" aria-selected="' + (k === SL.i) + '"><b translate="no">' + esc(tr(x.lab)) + '</b><small>' + esc(tr(x.group)) + '</small></button>').join('')
+        : '<p class="as-none">' + esc(tr('No helper matches. Keep typing to ask Atlas instead.')) + '</p>';
+      if (SL.list.length) ask.setAttribute('aria-activedescendant', 'asSl' + SL.i); else ask.removeAttribute('aria-activedescendant');
+    }
 
     // ---------- drawing ----------
     function drawFolders(){
@@ -260,7 +333,8 @@
       box.hidden = !fs.length;
       if (!fs.length) return;
       const n = id => S.chats.filter(c => (id === 'all' ? true : id === 'none' ? !c.folder_id : c.folder_id === id)).length;
-      box.innerHTML = [['all', tr('All')], ...fs.map(f => [f.id, f.name]), ['none', tr('No folder')]].map(f => '<button type="button" data-folder="' + esc(f[0]) + '" aria-pressed="' + (S.folder === f[0]) + '"><span translate="no">' + esc(f[1]) + '</span><small>' + n(f[0]) + '</small></button>').join('');
+      box.innerHTML = '<label for="asFolderSel">' + esc(tr('Folder')) + '</label><select id="asFolderSel" class="as-sel">' +
+        [['all', tr('All chats')], ...fs.map(f => [f.id, f.name]), ['none', tr('No folder')]].map(f => '<option value="' + esc(f[0]) + '"' + (S.folder === f[0] ? ' selected' : '') + ' translate="no">' + esc(f[1]) + ' (' + n(f[0]) + ')</option>').join('') + '</select>';
     }
     function drawChats(){
       drawFolders();
@@ -273,11 +347,13 @@
         : c.id === S.renaming
         ? '<li class="is-ren"><form class="as-renf" data-renf="' + c.id + '"><label class="sr-only" for="asRen">' + esc(tr('Chat name')) + '</label><input id="asRen" maxlength="80" value="' + esc(c.title) + '">' +
           '<button type="submit" class="as-btn">' + esc(tr('Save')) + '</button><button type="button" class="as-link" data-rencancel="1">' + esc(tr('Cancel')) + '</button></form></li>'
-        : '<li class="' + (c.id === S.chatId ? 'is-on' : '') + (c.pinned ? ' is-pin' : '') + '"><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + (c.pinned ? '<i class="as-pini" aria-label="' + esc(tr('Pinned')) + '">' + ICON.pin + '</i>' : '') + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
-        (S.pins ? '<button type="button" class="as-del as-ren" data-pin="' + c.id + '" aria-pressed="' + (c.pinned ? 'true' : 'false') + '" aria-label="' + esc(tr(c.pinned ? 'Unpin this chat' : 'Pin this chat to the top')) + '">' + esc(tr(c.pinned ? 'Unpin' : 'Pin')) + '</button>' : '') +
-        '<button type="button" class="as-del as-ren" data-ren="' + c.id + '" aria-label="' + esc(tr('Rename this chat')) + '">' + esc(tr('Rename')) + '</button>' +
-        (S.folders && S.folders.length ? '<button type="button" class="as-del as-ren" data-move="' + c.id + '" aria-label="' + esc(tr('Move this chat to a folder')) + '">' + esc(tr('Move')) + '</button>' : '') +
-        '<button type="button" class="as-del" data-del="' + c.id + '" aria-label="' + esc(tr('Delete this chat')) + '">' + esc(tr('Delete')) + '</button></li>').join('');
+        : '<li class="' + (c.id === S.chatId ? 'is-on' : '') + (c.pinned ? ' is-pin' : '') + (c.id === S.cmenu ? ' is-menu' : '') + '"><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + (c.pinned ? '<i class="as-pini" aria-label="' + esc(tr('Pinned')) + '">' + ICON.pin + '</i>' : '') + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
+        '<button type="button" class="as-dots3" data-cmenu="' + c.id + '" aria-expanded="' + (c.id === S.cmenu) + '" aria-label="' + esc(tr('More for this chat')) + '">' + ICON.more + '</button>' +
+        (c.id === S.cmenu ? '<span class="as-cmenu">' +
+          (S.pins ? '<button type="button" data-pin="' + c.id + '" aria-pressed="' + (c.pinned ? 'true' : 'false') + '">' + esc(tr(c.pinned ? 'Unpin' : 'Pin to the top')) + '</button>' : '') +
+          '<button type="button" data-ren="' + c.id + '">' + esc(tr('Rename')) + '</button>' +
+          (S.folders && S.folders.length ? '<button type="button" data-move="' + c.id + '">' + esc(tr('Move to folder')) + '</button>' : '') +
+          '<button type="button" class="as-cdel" data-del="' + c.id + '">' + esc(tr('Delete')) + '</button></span>' : '') + '</li>').join('');
     }
     function msgHtml(m, i){
       if (m.role === 'user') return '<div class="as-m as-mine"><span class="as-who">' + esc(tr('You')) + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' +
@@ -703,7 +779,7 @@
       ask.focus();
     }
     function privUi(){
-      q('.as-ni[data-act=priv]').setAttribute('aria-pressed', S.priv ? 'true' : 'false');
+      el.querySelectorAll('[data-act=priv]').forEach(b => b.setAttribute('aria-pressed', S.priv ? 'true' : 'false'));
       q('#asPrivNote').hidden = !S.priv; q('#asPrivPill').hidden = !S.priv;
     }
 
@@ -859,9 +935,10 @@
     function setView(v){
       if (S.busy && v !== 'talk') return;
       S.view = v; stage.dataset.view = v;
-      ['talk', 'mem', 'intents', 'set', 'team', 'helpers', 'hub'].forEach(a => { const b = q('.as-ni[data-act=' + a + ']'); if (b) b.setAttribute('aria-pressed', a === v ? 'true' : 'false'); });
-      showChats(false);
-      if (v === 'talk') { panel.innerHTML = ''; setTitle(); ask.focus(); return; }
+      ['talk', 'mem', 'intents', 'set', 'team', 'helpers', 'hub'].forEach(a => el.querySelectorAll('.as-ni[data-act=' + a + '],.as-mi[data-act=' + a + ']').forEach(b => b.setAttribute('aria-pressed', a === v ? 'true' : 'false')));
+      q('.as-ni[data-act=more]').classList.toggle('is-on', ['mem', 'intents', 'set'].includes(v) || (v === 'hub' && window.matchMedia('(max-width:600px)').matches));
+      showChats(false); showMore(false); showAns(false); showSide(false);
+      if (v === 'talk') { panel.innerHTML = ''; setTitle(); drawSugs(); ask.focus(); return; }
       q('#asTitle').textContent = v === 'helpers' && window.AtlasHelpers ? window.AtlasHelpers.title() : (v === 'team' || v === 'hub') && window.AtlasMore ? window.AtlasMore.title(v) : tr(v === 'mem' ? 'Memory' : v === 'set' ? 'Settings' : 'Intents');
       drawPanel();
     }
@@ -956,8 +1033,10 @@
           setRow('memory_match', 'Memory match', 'Loose uses more memories; Strict uses only close matches.') + '</section>' +
         '<section class="as-sgrp"><h3>' + esc(tr('Chats')) + '</h3>' + setRow('start_private', 'Start new chats as private', 'Private chats are never saved.') + '</section>' +
         '<section class="as-sgrp"><h3>' + esc(tr('Free units')) + '</h3>' + setRow('units_warn', 'Warn me at', 'Out of 10,000 free units a day.') + '</section>' +
-        '<section class="as-sgrp"><h3>' + esc(tr('Look')) + '</h3>' + setRow('look', 'Look') + '</section>';
+        '<section class="as-sgrp"><h3>' + esc(tr('Look')) + '</h3>' + setRow('look', 'Look') + '</section>' +
+        '<section class="as-sgrp"><h3>' + esc(tr('Voice and phone')) + '</h3><div id="asPlusSet" class="as-plusset"></div></section>';
       drawSetNote();
+      if (window.AtlasPlus && window.AtlasPlus.drawSettings) window.AtlasPlus.drawSettings();
     }
     // Forget and Delete wait 6 seconds so Undo can bring the item back
     function finishForget(){
@@ -1039,21 +1118,32 @@
 
     // ---------- events ----------
     const grow = () => { ask.style.height = 'auto'; ask.style.height = Math.min(220, ask.scrollHeight) + 'px'; };
-    ask.addEventListener('input', grow);
+    ask.addEventListener('input', () => { grow(); slashDraw(); });
+    // "/" list: arrows move, Enter or Tab opens the helper, Esc closes. Runs before the box's own Enter-sends.
+    q('#asForm').addEventListener('keydown', e => {
+      if (!SL.on || e.target !== ask) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); slashClose(); return; }
+      if (!SL.list.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); SL.i = (SL.i + (e.key === 'ArrowDown' ? 1 : SL.list.length - 1)) % SL.list.length; slashDraw(); }
+      else if ((e.key === 'Enter' && !e.shiftKey && !e.isComposing) || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); const id = SL.list[SL.i].id; ask.value = ''; grow(); slashClose(); openHelper(id); }
+    }, true);
+    q('#asSlash').addEventListener('click', e => { const b = e.target.closest('[data-hopen]'); if (!b) return; ask.value = ''; grow(); slashClose(); openHelper(b.dataset.hopen); });
     ask.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!S.busy) go(ask.value); }
       else if (e.key === 'Escape' && S.busy) { e.preventDefault(); stop(); }
     });
     q('#asForm').addEventListener('submit', e => { e.preventDefault(); if (S.busy) stop(); else go(ask.value); });
-    q('#asSugs').addEventListener('click', e => {
-      const b = e.target.closest('[data-s]'); if (!b) return;
-      const s = tr(b.dataset.s), arabic = /Arabic$/.test(b.dataset.s);
-      ask.value = s + (arabic ? ': ' : ''); grow(); ask.focus();
-      if (!arabic) go(ask.value);
-    });
+    q('#asSugs').addEventListener('click', e => { const b = e.target.closest('[data-hopen]'); if (b) openHelper(b.dataset.hopen); });
     stage.addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const act = b.dataset.act;
+      if (act !== 'more' && !b.closest('#asMoreMenu')) showMore(false);
+      if (act !== 'answer') showAns(false);
+      if (act === 'more') { showMore(q('#asMoreMenu').hidden); return; }
+      if (b.closest('#asMoreMenu')) showMore(false);
+      if (act === 'answer') { showAns(q('#asAMenu').hidden); return; }
+      if (act === 'status') { showSide(!stage.classList.contains('show-side')); return; }
+      if (act === 'focus') { setFocus(!document.body.classList.contains('as-focus'), true); return; }
       if (act === 'new') { setView('talk'); newChat(); }
       else if (act === 'chats') { if (S.view !== 'talk') setView('talk'); showChats(!stage.classList.contains('show-chats')); }
       else if (act === 'talk') setView('talk');
@@ -1062,7 +1152,7 @@
       else if (act === 'set') setView(S.view === 'set' ? 'talk' : 'set');
       else if (act === 'team') setView(S.view === 'team' ? 'talk' : 'team');
       else if (act === 'hub') setView(S.view === 'hub' ? 'talk' : 'hub');
-      else if (act === 'helpers') setView(S.view === 'helpers' ? 'talk' : 'helpers');
+      else if (act === 'helpers') { if (S.view === 'helpers') setView('talk'); else { if (window.AtlasHelpers && window.AtlasHelpers.home) window.AtlasHelpers.home(); setView('helpers'); } }
       else if (act === 'noagent') { setAgent(null); ask.placeholder = tr('Ask Atlas anything…'); if (S.msgs.length) newChat(); }
       else if (act === 'mic') toggleMic(b);
       else if (act === 'resume') stopAll(false);
@@ -1083,6 +1173,22 @@
         ask.focus();
       }
     });
+    document.addEventListener('click', onDocClick, true);
+    function onDocClick(e){
+      if (!ok()) { document.removeEventListener('click', onDocClick, true); return; }
+      if (!e.target.closest('.as-morewrap')) showMore(false);
+      if (!e.target.closest('.as-anwrap')) showAns(false);
+      if (S.cmenu && !e.target.closest('.as-clist li.is-menu')) { S.cmenu = null; drawChats(); }
+      if (SL.on && !e.target.closest('#asSlash') && e.target !== ask) slashClose();
+    }
+    stage.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!q('#asMoreMenu').hidden) { showMore(false); q('.as-ni[data-act=more]').focus(); }
+      else if (!q('#asAMenu').hidden) { showAns(false); q('[data-act=answer]').focus(); }
+      else if (stage.classList.contains('show-side')) { showSide(false); q('#asStChip').focus(); }
+      else if (S.cmenu) { const id = S.cmenu; S.cmenu = null; drawChats(); const d = q('[data-cmenu="' + id + '"]'); if (d) d.focus(); }
+    });
+    stage.addEventListener('change', e => { if (e.target.id === 'asStyleSel') anLab(); });
     msgsEl.addEventListener('submit', async e => {
       const f = e.target.closest('[data-sug]'); if (!f) return;
       e.preventDefault();
@@ -1137,8 +1243,8 @@
     let findT = 0;
     q('#asCFind').addEventListener('input', e => { clearTimeout(findT); const v = e.target.value; findT = setTimeout(() => findChats(v), 300); });
     q('#asCFind').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; findChats(''); } });
-    q('#asFolders').addEventListener('click', e => { const f = e.target.closest('[data-folder]'); if (!f) return; S.folder = f.dataset.folder; drawChats(); });
-    q('#asBrainSel').addEventListener('change', e => { S.brain = e.target.value; try { localStorage.setItem('as-brain', S.brain); } catch (_) {} });
+    q('#asFolders').addEventListener('change', e => { if (e.target.id !== 'asFolderSel') return; S.folder = e.target.value; drawChats(); });
+    q('#asBrainSel').addEventListener('change', e => { S.brain = e.target.value; try { localStorage.setItem('as-brain', S.brain); } catch (_) {} anLab(); });
     q('#asFound').addEventListener('click', e => { const o = e.target.closest('[data-id]'); if (o) { if (S.view !== 'talk') setView('talk'); openChat(o.dataset.id); } });
     chatsEl.addEventListener('submit', async e => {
       const mf = e.target.closest('[data-movef]');
@@ -1165,6 +1271,8 @@
     chatsEl.addEventListener('click', async e => {
       if (e.target.closest('[data-rencancel]')) { S.renaming = null; drawChats(); return; }
       if (e.target.closest('[data-movecancel]')) { S.moving = null; drawChats(); return; }
+      const cm = e.target.closest('[data-cmenu]'); if (cm) { S.cmenu = S.cmenu === cm.dataset.cmenu ? null : cm.dataset.cmenu; drawChats(); const f = q('.as-cmenu button'); if (f && S.cmenu) f.focus(); return; }
+      if (e.target.closest('.as-cmenu [data-pin],.as-cmenu [data-ren],.as-cmenu [data-move]')) S.cmenu = null;
       const mv = e.target.closest('[data-move]'); if (mv) { S.moving = mv.dataset.move; S.renaming = null; drawChats(); const sl = q('#asMove'); if (sl) sl.focus(); return; }
       const pn = e.target.closest('[data-pin]'); if (pn) {
         const c = S.chats.find(x => x.id === pn.dataset.pin); if (!c) return;
@@ -1282,9 +1390,11 @@
     if (window.AtlasHelpers) window.AtlasHelpers.init({ panel, S, API, token, tr, esc, num, fmtTime, fmtDay, safe, db, md, ok, lang, reloadRems:loadRems });
     safe(db().from('assistant_settings').select('voice_all').eq('id', true).maybeSingle()).then(r => { if (r && r.data) S.voiceAll = !!r.data.voice_all; });
     try { const bs = localStorage.getItem('as-brain'); if (['auto', 'quick', 'deep', 'claude'].includes(bs)) { S.brain = bs; q('#asBrainSel').value = bs; } } catch (_) {}
+    anLab(); setFocus(getFocus(), false); drawSugs();
+    if (window.AtlasPlus && window.AtlasPlus.drawAnswer) window.AtlasPlus.drawAnswer();
 
     // Leaving the page stops an answer that is still coming and gives the page its normal scrolling back
-    const leave = () => { finishForget(); stop(); stopSpeak(); if (rec) { try { rec.stop(); } catch (_) {} } clearInterval(tick); window.removeEventListener('resize', fit); window.removeEventListener('hashchange', onHash); if (ro) ro.disconnect(); document.body.classList.remove('as-full'); };
+    const leave = () => { finishForget(); stop(); stopSpeak(); if (rec) { try { rec.stop(); } catch (_) {} } clearInterval(tick); window.removeEventListener('resize', fit); window.removeEventListener('hashchange', onHash); if (ro) ro.disconnect(); document.body.classList.remove('as-full', 'as-focus'); };
     const onHash = () => setTimeout(() => { if (!ok()) leave(); }, 0);
     const tick = setInterval(() => { if (!ok()) leave(); else fit(); }, 1000);
     window.addEventListener('hashchange', onHash);

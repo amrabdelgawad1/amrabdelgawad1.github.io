@@ -539,3 +539,161 @@ body.as-full .p-crumbs{display:none}
 .ah-call li{padding:6px 0}
 .ah-call .ah-me b{color:var(--acc, var(--ink))}
 .ah-call .ah-them b{color:var(--ink2)}
+
+/* ---------- Layout v2 (Dec 15 2026), from the "Atlas layout" preview Kyle approved ---------- */
+/* 1. Screen-reader-only text. /app doesn't load the site's style.css, so labels like "Ask the assistant" showed on screen
+      and switch labels in Tools > Connect sat on top of their toggles. */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* 2. Focus mode: on a laptop the portal's own left menu steps aside on Atlas; the Menu button in the rail brings it back */
+.as-focusb{display:none;width:56px;border:0;background:none;border-radius:12px;justify-items:center;gap:3px;padding:6px 0;margin:-4px 0 4px;font-size:10px;font-weight:600;color:var(--mut);cursor:pointer}
+.as-focusb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.as-focusb:hover,.as-focusb[aria-pressed=true]{color:var(--ink)}
+@media (min-width:1100px){
+  .as-focusb{display:grid}
+  body.as-full.as-focus #drawer{transform:translateX(-102%)!important;visibility:hidden!important}
+  html[dir=rtl] body.as-full.as-focus #drawer{transform:translateX(102%)!important}
+  body.as-full.as-focus #vApp{padding-left:0!important;padding-right:0!important}
+  body.as-full.as-focus #vApp > .app-bar{margin-left:0!important;margin-right:0!important}
+}
+
+/* 3. Rail: Talk, Helpers, Team, Tools and More (Memory, Intents, Look, Settings) */
+.as-rail{overflow:visible;position:relative;z-index:7}
+.as-morewrap{position:relative;display:block}
+.as-morewrap > .as-ni{position:relative}
+.as-ni.is-on{color:var(--ink);background:var(--on);box-shadow:var(--on-sh)}
+.as-moremenu{position:absolute;z-index:9;inset-inline-start:calc(100% + 10px);bottom:0;display:grid;gap:2px;min-width:190px;padding:6px;border-radius:var(--rs);background:var(--bg);border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.as-moremenu[hidden]{display:none}
+.as-mi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--ink2);cursor:pointer;text-align:start}
+.as-mi svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.as-mi:hover,.as-mi[aria-pressed=true]{color:var(--ink);background:var(--on)}
+.as-mi.as-phone{display:none}
+
+/* 4. Status chip and drawer (the old right column) */
+.as-stage{grid-template-columns:72px 270px minmax(0,1fr)}
+@media (max-width:1280px){.as-stage{grid-template-columns:72px 250px minmax(0,1fr)}}
+.as-stage .as-side{display:flex;position:absolute;z-index:6;top:0;bottom:0;inset-inline-end:0;width:min(340px,92vw);padding:14px;background:var(--bg);border-inline-start:1px solid var(--line2);box-shadow:-24px 0 60px rgba(0,0,0,.5);transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+html[dir=rtl] .as-stage .as-side{transform:translateX(-105%)}
+.as-stage.show-side .as-side,html[dir=rtl] .as-stage.show-side .as-side{transform:none;visibility:visible;transition-delay:0s}
+.as-sideh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.as-sideh h3{margin:0;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.as-nowp{display:flex;gap:6px;flex-wrap:wrap}
+.as-stage.show-side .as-scrim2{display:block;position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.4);border:0}
+.as-stage.show-chats .as-scrim2{display:none}
+.as-stchip{cursor:pointer}
+.as-stchip:hover{border-color:var(--acc);color:var(--ink)}
+.as-stchip.is-warn{color:var(--warn);border-color:var(--warn)}
+.as-stchip.is-warn i{background:var(--warn);box-shadow:0 0 7px var(--warn)}
+.as-stchip.is-busy i{background:var(--acc);box-shadow:0 0 7px var(--acc);animation:as-blink .8s infinite}
+.as-tbar{display:flex;gap:6px;align-items:center}
+.as-stopb{cursor:pointer}
+.as-stopb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.as-stopb:hover,.as-stopb.is-sure{color:var(--bad);border-color:var(--bad)}
+.as-stopb.is-sure{background:rgba(255,122,138,.14)}
+
+/* 5. Top bar: one Answer menu (Brain and Style) beside the status chip */
+.as-top{justify-content:flex-start;align-items:center}
+.as-hello{margin-inline-end:auto}
+.as-pills{align-items:center}
+.as-anwrap{position:relative;display:inline-flex}
+.as-anbtn{cursor:pointer}
+.as-anbtn b{font-weight:600;color:var(--ink)}
+.as-anbtn:hover{border-color:var(--acc)}
+.as-caret{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.as-amenu{position:absolute;z-index:8;top:calc(100% + 6px);inset-inline-end:0;width:270px;display:grid;gap:10px;padding:12px;border-radius:var(--rs);background:var(--bg);border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.55);font-family:var(--font)}
+.as-amenu[hidden]{display:none}
+.as-arow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--ink2)}
+.as-arow select{min-width:140px}
+.as-amenu small{font-size:11.5px;line-height:1.45;color:var(--mut)}
+.as-plusset{display:grid;gap:10px}
+
+/* 7. Pinned helpers under Atlas, and the "/" list */
+.as-sugs button{display:inline-flex;align-items:center;gap:6px}
+.as-sugs button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}
+.as-sugs .as-sugall{border-style:dashed}
+.as-sugtip{flex-basis:100%;text-align:center;font-size:11.5px;color:var(--mut)}
+.as-slash{display:grid;gap:2px;margin:0 0 8px;padding:6px;max-height:280px;overflow-y:auto;border-radius:var(--rs);background:var(--panel2);border:1px solid var(--line2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.as-slash[hidden]{display:none}
+.as-slash button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:start;cursor:pointer;color:var(--ink2)}
+.as-slash button b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.as-slash button small{font-size:11.5px;color:var(--mut)}
+.as-slash button[aria-selected=true],.as-slash button:hover{background:var(--on);box-shadow:var(--on-sh)}
+.as-stage:not([data-view=talk]) .as-slash{display:none!important}
+
+/* 6 and 8. Helpers launcher */
+.ah-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ah-find{position:relative;flex:1 1 260px;display:flex;align-items:center}
+.ah-find svg{position:absolute;inset-inline-start:13px;width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.ah-find input{width:100%;min-height:40px;padding:0 14px 0 38px;border-radius:99px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font-size:14px}
+html[dir=rtl] .ah-find input{padding:0 38px 0 14px}
+.ah-find input:focus{outline:0;border-color:var(--acc)}
+.ah-find input::placeholder{color:var(--mut)}
+.as-stage[data-look=stealth] .ah-find input{border-radius:8px}
+.ah-res{display:flex;flex-direction:column;gap:14px}
+ul.ah-tiles{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.ah-tile{position:relative;display:flex;align-items:stretch;border-radius:var(--rs);background:var(--panel);border:1px solid var(--line);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.ah-tile:hover{border-color:var(--acc)}
+.ah-topen{flex:1;text-align:start;border:0;background:none;padding:11px 12px;display:grid;gap:3px;cursor:pointer;color:var(--ink)}
+.ah-topen b{font-size:14px;font-weight:600}
+.ah-topen small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ah-pin{flex:none;width:40px;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:0 var(--rs) var(--rs) 0}
+.ah-pin svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.ah-pin:hover{color:var(--ink)}
+.ah-pin[aria-pressed=true]{color:var(--acc)}
+.ah-pin[aria-pressed=true] svg{fill:currentColor}
+ul.ah-cards{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.ah-card{width:100%;height:100%;text-align:start;display:grid;align-content:start;gap:6px;padding:14px 16px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);cursor:pointer;color:var(--ink);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);transition:transform .15s,border-color .15s}
+.ah-card:hover{border-color:var(--acc);transform:translateY(-1px)}
+.ah-ct{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ah-ct b{font-size:15px;font-weight:600}
+.ah-ct em{font:600 12px/1 var(--mono);font-style:normal;color:var(--acc)}
+.ah-card small{font-size:12.5px;line-height:1.4;color:var(--mut)}
+.ah-tc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0;font-size:13px;color:var(--mut)}
+.ah-gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ah-gh h3{margin:0;flex:1 1 auto;font-size:17px;font-weight:600;color:var(--ink)}
+.ah-back::before{content:"‹ "}
+html[dir=rtl] .ah-back::before{content:"› "}
+.ah-count{margin:0;font:500 12px/1 var(--mono);color:var(--mut)}
+.ah-pinb[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.as-stage[data-look=stealth] .ah-tile,.as-stage[data-look=stealth] .ah-card{border-radius:10px}
+
+/* 9. Chats: Private and New in the header, one Folder dropdown, one ··· menu per chat */
+.as-chats-b{display:flex;gap:6px;flex:none}
+.as-chats-b .as-btn{min-height:30px;padding:0 10px;font-size:12.5px}
+.as-privb[aria-pressed=true]{color:var(--warn);border-color:var(--warn)}
+.as-fsel{display:flex;align-items:center;gap:8px}
+.as-fsel[hidden]{display:none}
+.as-fsel label{flex:none;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.as-fsel select{flex:1;width:100%}
+.as-dots3{flex:none;width:32px;border:0;background:none;color:var(--mut);cursor:pointer;opacity:0;border-radius:8px}
+.as-dots3 svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.as-clist li:hover .as-dots3,.as-clist li.is-on .as-dots3,.as-clist li.is-menu .as-dots3,.as-dots3:focus-visible{opacity:1}
+.as-dots3:hover,.as-dots3[aria-expanded=true]{color:var(--ink);background:var(--on)}
+@media (hover:none){.as-dots3{opacity:1}}
+.as-cmenu{position:absolute;z-index:4;top:calc(100% - 4px);inset-inline-end:4px;display:grid;gap:2px;min-width:170px;padding:6px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.as-cmenu button{border:0;background:none;padding:8px 10px;border-radius:8px;text-align:start;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer}
+.as-cmenu button:hover{color:var(--ink);background:var(--on)}
+.as-cmenu .as-cdel:hover,.as-cmenu .as-cdel[data-sure="1"]{color:var(--bad)}
+.as-clist li.is-menu{z-index:3;background:var(--panel2)}
+
+/* 10. Phone: five buttons at the bottom (Talk, Chats, Helpers, Team, More), status and Stop at the top,
+       pinned helpers in a row you can swipe, helper groups two to a row */
+@media (max-width:600px){
+  .as-ni.as-tools{display:none}
+  .as-mi.as-phone{display:flex}
+  .as-moremenu{inset-inline-start:auto;inset-inline-end:6px;bottom:calc(100% + 8px)}
+  .as-morewrap{display:flex;flex:1;position:relative}
+  .as-morewrap > .as-ni{flex:1;width:auto}
+  .as-tbar{order:-1;width:100%;justify-content:flex-end}
+  .as-amenu{inset-inline-end:auto;inset-inline-start:0;width:min(270px,86vw)}
+  .as-sugs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}
+  .as-sugs::-webkit-scrollbar{display:none}
+  .as-sugs button{flex:none}
+  .as-sugtip{display:none}
+  ul.ah-cards{grid-template-columns:1fr 1fr;gap:8px}
+  .ah-card{padding:12px}
+  ul.ah-tiles{grid-template-columns:1fr 1fr}
+  .ah-topen{padding:10px}
+  .ah-pin{width:34px}
+  .ah-top .as-btn{flex:1}
+}

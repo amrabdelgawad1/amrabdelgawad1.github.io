@@ -54,6 +54,9 @@
 
   M.init = function(ctx){
     C = ctx;
+    C.panel.addEventListener('click', onNav, true);
+    C.panel.addEventListener('input', onFind);
+    C.panel.addEventListener('keydown', onFindKey);
     C.panel.addEventListener('click', onClick);
     C.panel.addEventListener('submit', onSubmit);
     const onInput = ev => { if (live() && X() && ev.target.dataset && Object.keys(ev.target.dataset).some(k => /^hx/.test(k))) X().input(ev.target); };
@@ -62,6 +65,110 @@
   };
   M.title = () => t('Helpers');
   M.draw = draw;
+
+  // ---------- Layout v2 (Dec 15 2026): the launcher ----------
+  // One search box over every helper, pinned helpers on top, then a card per group; a card opens that group's tiles.
+  // TerraCore is tucked behind Show (Amr isn't handling TerraCore for now). Drafts and Helper settings sit beside the search.
+  const PIN_KEY = 'as-hpins', TC_KEY = 'as-tc-show', PIN_DEF = ['deal', 'call', 'lesson', 'money'], PIN_MAX = 8;
+  const NOT_TILES = ['drafts', 'hset'];
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+  const tcShown = () => lsGet(TC_KEY) === '1';
+  const groups = all => (X() ? X().GROUPS : []).filter(g => !NOT_TILES.includes(g[0]) && (all || g[0] !== 'tc' || tcShown()));
+  const labOf = id => { const x = X(); for (const g of x ? x.GROUPS : []) { const h = g[2].find(y => y[0] === id); if (h) return h[1]; } return LAB[id] || id; };
+  const groupLab = id => { const g = (X() ? X().GROUPS : []).find(y => y[0] === id); return g ? g[1] : ''; };
+  const allHelpers = all => groups(all).flatMap(g => g[2].map(h => ({ id:h[0], lab:h[1], group:g[1], gid:g[0], long:(X() && X().LAB[h[0]]) || LAB[h[0]] || '' })));
+  function pinIds(){
+    let v = null; try { v = JSON.parse(lsGet(PIN_KEY) || 'null'); } catch (_) {}
+    const known = new Set(allHelpers(true).map(h => h.id));
+    return (Array.isArray(v) ? v : PIN_DEF).filter(id => known.has(id)).slice(0, PIN_MAX);
+  }
+  M.pins = () => (X() ? pinIds().map(id => ({ id, lab:labOf(id) })) : []);
+  M.find = q => {
+    const w = String(q || '').toLowerCase().trim(), list = allHelpers();
+    if (!w) return list;
+    const score = h => { const a = t(h.lab).toLowerCase(), b = (h.lab + ' ' + h.long).toLowerCase(), c = (h.group + ' ' + t(h.group)).toLowerCase();
+      return a.startsWith(w) ? 0 : b.split(/\s+/).some(x => x.startsWith(w)) ? 1 : (a + ' ' + b).includes(w) ? 2 : c.includes(w) ? 3 : 9; };
+    return list.map(h => [score(h), h]).filter(x => x[0] < 9).sort((a, b2) => a[0] - b2[0]).map(x => x[1]);
+  };
+  M.open = id => { if (X()) X().leave(); H.tab = id; H.mode = 'helper'; H.note = ''; H.confirm = null; H.q = ''; };
+  M.home = () => { if (H.mode === 'helper' && X()) X().leave(); H.mode = 'home'; H.group = null; H.q = ''; H.note = ''; };
+  H.mode = 'home';
+
+  function tile(h){
+    const on = pinIds().includes(h.id);
+    return '<li class="ah-tile' + (on ? ' is-pin' : '') + '"><button type="button" class="ah-topen" data-h-tab="' + e(h.id) + '"><b translate="no">' + e(t(h.lab)) + '</b>' +
+      (h.long && h.long !== h.lab ? '<small translate="no">' + e(t(h.long)) + '</small>' : '<small>' + e(t(h.group)) + '</small>') + '</button>' +
+      '<button type="button" class="ah-pin" data-h-pin="' + e(h.id) + '" aria-pressed="' + on + '" aria-label="' + e(t(on ? 'Unpin' : 'Pin') + ' ' + t(h.lab)) + '" title="' + e(t(on ? 'Unpin from the top' : 'Pin to the top and under Atlas')) + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button></li>';
+  }
+  const tiles = list => '<ul class="ah-tiles">' + list.map(tile).join('') + '</ul>';
+  function launchBody(){
+    if (H.q) {
+      const found = M.find(H.q);
+      return found.length ? '<p class="ah-count">' + e(found.length === 1 ? t('1 helper') : t('{} helpers').replace('{}', found.length)) + '</p>' + tiles(found)
+        : '<p class="as-none">' + e(t('No helper matches that.')) + (tcShown() ? '' : ' ' + e(t('TerraCore helpers are hidden.'))) + '</p>';
+    }
+    if (H.mode === 'group' && H.group) {
+      const g = (X() ? X().GROUPS : []).find(y => y[0] === H.group);
+      if (g) return '<div class="ah-gh"><button type="button" class="as-link ah-back" data-h-home="">' + e(t('All helpers')) + '</button><h3>' + e(t(g[1])) + '</h3><span class="ah-count">' + g[2].length + '</span></div>' +
+        tiles(g[2].map(h => ({ id:h[0], lab:h[1], group:g[1], gid:g[0], long:(X() && X().LAB[h[0]]) || LAB[h[0]] || '' }))) +
+        (g[0] === 'tc' ? '<p class="am-hint">' + e(t('Tucked away while you aren’t handling TerraCore. Nothing here was deleted.')) + '</p>' : '');
+    }
+    const pins = pinIds(), all = allHelpers(true);
+    const pinned = pins.map(id => all.find(h => h.id === id)).filter(Boolean);
+    const cards = groups().map(g => '<li><button type="button" class="ah-card" data-h-group="' + e(g[0]) + '"><span class="ah-ct"><b>' + e(t(g[1])) + '</b><em>' + g[2].length + '</em></span>' +
+      '<small translate="no">' + e(g[2].slice(0, 4).map(h => t(h[1])).join(', ') + (g[2].length > 4 ? '…' : '')) + '</small></button></li>').join('');
+    const tc = (X() ? X().GROUPS : []).find(y => y[0] === 'tc');
+    return '<section class="as-grp"><h3>' + e(t('Pinned')) + '</h3>' + (pinned.length ? tiles(pinned) : '<p class="as-none">' + e(t('Tap the star on any helper to pin it here and under Atlas.')) + '</p>') + '</section>' +
+      '<section class="as-grp"><h3>' + e(t('Groups')) + '</h3><ul class="ah-cards">' + cards + '</ul></section>' +
+      (tc ? '<p class="ah-tc"><span>' + e(tcShown() ? t('TerraCore helpers are showing.') : t('TerraCore ({}) is hidden.').replace('{}', tc[2].length)) + '</span>' +
+        '<button type="button" class="as-link" data-h-tcshow="' + (tcShown() ? '0' : '1') + '">' + e(t(tcShown() ? 'Hide' : 'Show')) + '</button></p>' : '');
+  }
+  function launcher(){
+    const n = allHelpers().length;
+    return '<div class="ah-top"><div class="ah-find"><label class="sr-only" for="ahFind">' + e(t('Search helpers')) + '</label>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>' +
+      '<input id="ahFind" type="search" maxlength="40" autocomplete="off" placeholder="' + e(t('Search {} helpers').replace('{}', n)) + '" value="' + e(H.q || '') + '"></div>' +
+      b('data-h-tab="drafts"', 'Drafts') + b('data-h-tab="hset"', 'Helper settings') + '</div>' +
+      '<div id="ahRes" class="ah-res">' + launchBody() + '</div>';
+  }
+  function helperHead(){
+    const id = H.tab, gid = X() ? X().groupOf(id) : '';
+    const isTile = !NOT_TILES.includes(id) && X() && X().GROUPS.some(g => g[2].some(h => h[0] === id));
+    const back = isTile ? '<button type="button" class="as-link ah-back" data-h-home="' + e(gid) + '">' + e(t(groupLab(gid))) + '</button>' : '<button type="button" class="as-link ah-back" data-h-home="">' + e(t('All helpers')) + '</button>';
+    const on = pinIds().includes(id);
+    return '<div class="ah-gh">' + back + '<h3 translate="no">' + e(t(id === 'hset' ? 'Helper settings' : labOf(id))) + '</h3>' +
+      (isTile ? '<button type="button" class="as-btn ah-pinb" data-h-pin="' + e(id) + '" aria-pressed="' + on + '">' + e(t(on ? 'Pinned' : 'Pin')) + '</button>' : '') + '</div>';
+  }
+  function onNav(ev){
+    if (!live()) return;
+    const el = ev.target.closest('button'); if (!el || !C.panel.contains(el)) return;
+    const d = el.dataset;
+    if (d.hTab != null) { H.mode = 'helper'; H.q = ''; return; }   // the normal tab click below opens it
+    if (d.hGroup != null) { H.mode = 'group'; H.group = d.hGroup; H.q = ''; }
+    else if (d.hHome != null) { if (X()) X().leave(); if (typeof micStop === 'function') micStop(); H.mode = d.hHome ? 'group' : 'home'; H.group = d.hHome || null; H.note = ''; H.q = ''; }
+    else if (d.hTcshow != null) { lsSet(TC_KEY, d.hTcshow); }
+    else if (d.hPin != null) {
+      let p = pinIds();
+      if (p.includes(d.hPin)) p = p.filter(x => x !== d.hPin);
+      else { if (p.length >= PIN_MAX) { H.note = t('You can pin up to 8 helpers. Unpin one first.'); draw(); return; } p.push(d.hPin); }
+      lsSet(PIN_KEY, JSON.stringify(p));
+    }
+    else return;
+    ev.stopPropagation(); C.panel.scrollTop = 0; draw();
+    if (d.hPin != null) { const again = C.panel.querySelector('[data-h-pin="' + d.hPin + '"]'); if (again) again.focus(); }
+  }
+  function onFind(ev){
+    if (!live() || ev.target.id !== 'ahFind') return;
+    H.q = ev.target.value.slice(0, 40);
+    const r = C.panel.querySelector('#ahRes'); if (r) r.innerHTML = launchBody();
+  }
+  function onFindKey(ev){
+    if (!live() || ev.target.id !== 'ahFind') return;
+    if (ev.key === 'Escape' && H.q) { ev.preventDefault(); ev.target.value = ''; onFind(ev); }
+    else if (ev.key === 'Enter') { ev.preventDefault(); const f = H.q && M.find(H.q)[0]; if (f) { M.open(f.id); draw(); } }
+  }
   const live = () => C.ok() && C.S.view === 'helpers';
   const redraw = () => { if (live()) draw(); };
 
@@ -79,11 +186,16 @@
     if (H.drafts == null) { H.drafts = []; H.drafts.loading = true; loadDrafts(); }
     if (!H.settings) { H.settings = {}; loadSettings(); }
     let tabs;
-    if (X()) {
-      const g = X().GROUPS.find(x => x[0] === X().groupOf(H.tab));
-      tabs = '<div class="am-tabs" role="tablist">' + X().GROUPS.map(x => '<button type="button" role="tab" data-h-tab="' + x[2][0][0] + '" aria-selected="' + (g[0] === x[0]) + '">' + e(t(x[1])) + '</button>').join('') + '</div>' +
-        (g[2].length > 1 ? '<div class="am-tabs ah-sub" role="tablist">' + g[2].map(x => '<button type="button" role="tab" data-h-tab="' + x[0] + '" aria-selected="' + (H.tab === x[0]) + '">' + e(t(x[1])) + '</button>').join('') + '</div>' : '');
-    } else tabs = '<div class="am-tabs" role="tablist">' + TABS.map(x => '<button type="button" role="tab" data-h-tab="' + x[0] + '" aria-selected="' + (H.tab === x[0]) + '">' + e(t(x[1])) + '</button>').join('') + '</div>';
+    if (X() && H.mode !== 'helper') {
+      const hadFocus = document.activeElement && document.activeElement.id === 'ahFind', pos = hadFocus ? document.activeElement.selectionStart : 0;
+      const keep0 = C.panel.scrollTop;
+      C.panel.innerHTML = (H.note ? '<p class="am-out" role="status">' + e(H.note) + '</p>' : '') + launcher();
+      C.panel.scrollTop = keep0;
+      if (hadFocus) { const f = C.panel.querySelector('#ahFind'); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch (_) {} } }
+      return;
+    }
+    if (X()) tabs = helperHead();
+    else tabs = '<div class="am-tabs" role="tablist">' + TABS.map(x => '<button type="button" role="tab" data-h-tab="' + x[0] + '" aria-selected="' + (H.tab === x[0]) + '">' + e(t(x[1])) + '</button>').join('') + '</div>';
     let body;
     try { body = (VIEWS[H.tab] || (X() && X().views[H.tab]) || VIEWS.deal)(); } catch (er) { body = failNote(String(er && er.message || er)); }
     const keep = C.panel.scrollTop;

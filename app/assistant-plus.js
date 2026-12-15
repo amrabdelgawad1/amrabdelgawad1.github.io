@@ -4,6 +4,8 @@
 //   listens for "Hey Atlas" and then starts the normal mic. Browsers do this listening with their own speech service.
 //   Home screen: while the Atlas page is open the page offers its own small app (atlas.webmanifest), so adding it
 //   to the home screen opens straight on Atlas.
+//   Layout v2 (Dec 15 2026): Style sits in the top bar's Answer menu (#asAnsStyle); Hey Atlas and Home screen moved
+//   to Atlas Settings (#asPlusSet).
 (function(){
   'use strict';
   const STYLES = [['', 'Normal'], ['calm', 'Calm'], ['focus', 'Focused'], ['upbeat', 'Upbeat'], ['tired', 'Tired']];
@@ -54,17 +56,28 @@
   function stopListen(){ clearTimeout(restartT); restartT = null; if (rec) { const r = rec; rec = null; r.onend = null; try { r.abort(); } catch (_) {} } }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopListen(); else later(500); });
 
-  // ---------- the pills
+  // ---------- Style in the Answer menu; Hey Atlas and Home screen in Settings
   function note(msg){ const w = document.getElementById('asWarn'); if (!w) return; w.querySelector('span').textContent = tr(msg); w.hidden = false; }
-  function draw(){
-    const pills = document.querySelector('.as-pills'); if (!pills) return;
-    let box = document.getElementById('asPlus');
-    if (!box) { box = document.createElement('span'); box.id = 'asPlus'; box.style.display = 'contents'; pills.appendChild(box); box.addEventListener('change', onChange); box.addEventListener('click', onClick); }
+  function hook(box){ if (box.dataset.plusOn) return; box.dataset.plusOn = '1'; box.addEventListener('change', onChange); box.addEventListener('click', onClick); }
+  function drawAnswer(){
+    const box = document.getElementById('asAnsStyle'); if (!box) return;
+    hook(box);
     const cur = P.style() || '';
-    box.innerHTML = '<label class="as-pill as-bsel"><span>' + esc(tr('Style')) + '</span><select id="asStyleSel" aria-label="' + esc(tr('How Atlas answers today')) + '">' + STYLES.map(s => '<option value="' + s[0] + '"' + (s[0] === cur ? ' selected' : '') + '>' + esc(tr(s[1])) + '</option>').join('') + '</select></label>' +
-      (SR ? '<button type="button" class="as-pill" data-plus="wake" aria-pressed="' + wakeOn + '" title="' + esc(tr('Listen for “Hey Atlas” while this page is open')) + '"><i' + (wakeOn ? '' : ' style="background:var(--ink3);box-shadow:none"') + '></i>' + esc(tr(wakeOn ? 'Hey Atlas on' : 'Hey Atlas off')) + '</button>' : '') +
-      (!standalone() ? '<button type="button" class="as-pill" data-plus="home">' + esc(tr('Home screen')) + '</button>' : '');
+    box.innerHTML = '<span>' + esc(tr('Style')) + '</span><select id="asStyleSel" class="as-sel" aria-label="' + esc(tr('How Atlas answers today')) + '">' + STYLES.map(s => '<option value="' + s[0] + '"' + (s[0] === cur ? ' selected' : '') + '>' + esc(tr(s[1])) + '</option>').join('') + '</select>';
+    box.dataset.drawn = day();
+    box.querySelector('select').dispatchEvent(new Event('change', { bubbles:true }));
   }
+  function drawSettings(){
+    const box = document.getElementById('asPlusSet'); if (!box) return;
+    hook(box);
+    box.innerHTML = (SR ? '<div class="as-srow"><div class="as-sl"><b>' + esc(tr('Hey Atlas')) + '</b><small>' + esc(tr('Listen for “Hey Atlas” while this page is open. Your browser’s own speech service does the listening.')) + '</small></div>' +
+        '<div class="as-seg" role="group" aria-label="' + esc(tr('Hey Atlas')) + '"><button type="button" data-plus="wake" data-v="0" aria-pressed="' + !wakeOn + '">' + esc(tr('Off')) + '</button><button type="button" data-plus="wake" data-v="1" aria-pressed="' + wakeOn + '">' + esc(tr('On')) + '</button></div></div>'
+        : '<p class="as-none">' + esc(tr('This browser can’t listen for “Hey Atlas”. Chrome and Edge can.')) + '</p>') +
+      (!standalone() ? '<div class="as-srow"><div class="as-sl"><b>' + esc(tr('Home screen')) + '</b><small>' + esc(tr('Add Atlas to your phone or laptop so it opens straight on this page.')) + '</small></div>' +
+        '<div><button type="button" class="as-btn" data-plus="home">' + esc(tr('Add to home screen')) + '</button></div></div>' : '<p class="as-none">' + esc(tr('Atlas is already on your home screen.')) + '</p>');
+  }
+  function draw(){ drawAnswer(); drawSettings(); }
+  P.drawAnswer = drawAnswer; P.drawSettings = drawSettings;
   function onChange(ev){
     if (ev.target.id !== 'asStyleSel') return;
     put('as-style', ev.target.value ? day() + '|' + ev.target.value : null);
@@ -72,7 +85,9 @@
   async function onClick(ev){
     const b = ev.target.closest('[data-plus]'); if (!b) return;
     if (b.dataset.plus === 'wake') {
-      wakeOn = !wakeOn; put('as-wake', wakeOn ? '1' : null);
+      const want = b.dataset.v != null ? b.dataset.v === '1' : !wakeOn;
+      if (want === wakeOn) return;
+      wakeOn = want; put('as-wake', wakeOn ? '1' : null);
       if (wakeOn) { note('Hey Atlas is on while this page is open. Your browser’s own speech service does the listening. Turn it off here any time.'); paused = false; listen(); } else stopListen();
       draw(); return;
     }
@@ -86,7 +101,10 @@
   function tick(){
     manifest();
     if (!onAtlas()) { stopListen(); return; }
-    if (!document.getElementById('asPlus')) draw();
+    const ab = document.getElementById('asAnsStyle');
+    if (ab && (!ab.firstChild || ab.dataset.drawn !== day())) drawAnswer();
+    const sb = document.getElementById('asPlusSet');
+    if (sb && !sb.firstChild) drawSettings();
     if (wakeOn && !rec && !paused && !restartT) later(500);
   }
   window.addEventListener('hashchange', tick);
