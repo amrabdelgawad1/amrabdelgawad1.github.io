@@ -8502,3 +8502,15 @@
     'Cold Calling':'المكالمات الباردة', 'Lead Management':'إدارة العملاء المحتملين', 'Dispositions':'التصريف', 'Own Deals':'صفقاتك الخاصة'
   }).forEach(([k, v]) => { if (!(k in L.AR)) L.AR[k] = v; });
 })();
+
+// Round AU7 (Dec 15 2026): site health and backup flags in "Flagged for you"
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  if (L.TPL) Object.assign(L.TPL, {
+    'Health check: {} page or worker is not answering: {}':'فحص الموقع: {} صفحة أو خدمة لا تستجيب: {}',
+    'Health check: {} pages or workers are not answering: {}':'فحص الموقع: {} صفحات أو خدمات لا تستجيب: {}',
+    'Backups need a look: {}':'النسخ الاحتياطية تحتاج مراجعة: {}'
+  });
+})();
