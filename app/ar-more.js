@@ -8529,6 +8529,8 @@
     'Could not save the end date. Try again.':'تعذّر حفظ تاريخ الانتهاء. حاول مرة أخرى.', 'Could not remove it. Try again.':'تعذّرت الإزالة. حاول مرة أخرى.',
     'When':'متى', 'Who':'من', 'What':'ماذا', 'Change':'التغيير', 'Automatic':'تلقائي', 'You':'أنت',
     'No changes recorded yet. Changes are kept from Dec 15, 2026.':'لم تُسجّل تغييرات بعد. تُحفظ التغييرات من 15 ديسمبر 2026.',
+    'Extra access':'صلاحيات إضافية', 'Access taken off':'صلاحيات أُزيلت', 'Deal CRM until':'نظام الصفقات حتى', 'Revoke note':'سبب الإلغاء', 'End date set':'تم تحديد تاريخ الانتهاء',
+    'new report. Open it to mark it read.':'تقرير جديد. افتحه لتعليمه مقروءًا.', 'new reports. Open one to mark it read.':'تقارير جديدة. افتح أحدها لتعليمه مقروءًا.',
     'Show fewer':'عرض أقل', '1 new report. Open it to mark it read.':'تقرير جديد واحد. افتحه لتعليمه مقروءًا.', 'Practice':'تدريب', 'Practice weak spots':'تدرّب على نقاط الضعف', 'Start recap':'ابدأ المراجعة', 'Weak spots':'نقاط الضعف', 'Recap':'مراجعة', 'Done for now':'انتهيت الآن',
     'Arabic queue finished: every line now has Arabic. Spot-check a few pages':'اكتملت قائمة الترجمة: كل الأسطر أصبحت بالعربية. راجع بعض الصفحات',
     'No renewal dates entered yet. Add the domain and paid tools in Subscriptions so I can warn you 30 days before':'لم تُدخل تواريخ تجديد بعد. أضف النطاق والأدوات المدفوعة في الاشتراكات لأنبهك قبل 30 يومًا',
@@ -8538,7 +8540,7 @@
   if (L.TPL) Object.assign(L.TPL, {
     '{} new reports. Open one to mark it read.':'{} تقارير جديدة. افتح أحدها لتعليمه مقروءًا.',
     'access, roles, certificates and pay · last {} changes':'الصلاحيات والأدوار والشهادات والرواتب · آخر {} تغييرات',
-    'Show all {}':'عرض الكل ({})',
+    'Show all {}':'عرض الكل ({})', 'Access end date: {} on {}':'تاريخ انتهاء الصلاحية: {} في {}', 'Access end date: {} on':'تاريخ انتهاء الصلاحية: {} في', 'ends {}':'ينتهي {}',
     '{} lead with no call or text in 5 days':'{} عميل بلا مكالمة أو رسالة منذ 5 أيام', '{} leads with no call or text in 5 days':'{} عملاء بلا مكالمة أو رسالة منذ 5 أيام',
     '{} lead has no offer price yet. Run the numbers in its calculator':'{} عميل بلا سعر عرض بعد. احسب الأرقام في الحاسبة', '{} leads have no offer price yet. Run the numbers in their calculators':'{} عملاء بلا سعر عرض بعد. احسب الأرقام في الحاسبات',
     '{} lead shares a phone or address with another lead':'{} عميل يشترك في هاتف أو عنوان مع عميل آخر', '{} leads share a phone or address with another lead':'{} عملاء يشتركون في هاتف أو عنوان مع عملاء آخرين',
