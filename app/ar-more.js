@@ -8514,3 +8514,58 @@
     'Backups need a look: {}':'النسخ الاحتياطية تحتاج مراجعة: {}'
   });
 })();
+
+// Round AU8 (Dec 15 2026): 37 more automatic jobs: flag titles, Reports, Access end dates and Change log on Admin
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.entries({
+    'Reports':'التقارير', 'Access end dates':'تواريخ انتهاء الصلاحيات', 'Change log':'سجل التغييرات', 'New':'جديد', 'All read.':'تمت قراءة الكل.',
+    'Monthly Cash, Monday team learning and course sales summaries show here.':'تظهر هنا ملخصات Cash الشهرية وتعلّم الفريق ومبيعات الكورسات يوم الاثنين.',
+    'The switch turns off by itself at the start of that day (Cairo time). Learners see a note in their bell 7 days before a course ends.':'تُغلق الصلاحية تلقائيًا في بداية ذلك اليوم (بتوقيت القاهرة). يرى المتعلمون تنبيهًا قبل انتهاء الكورس بسبعة أيام.',
+    'No end dates set.':'لا توجد تواريخ انتهاء.', 'Person':'الشخص', 'Switch':'الصلاحية', 'Ends on':'ينتهي في', 'Choose':'اختر', 'Choose a person first':'اختر شخصًا أولًا',
+    'Set end date':'حدّد تاريخ الانتهاء', 'Remove':'إزالة', 'End date saved':'تم حفظ تاريخ الانتهاء', 'End date removed':'تمت إزالة تاريخ الانتهاء',
+    'Could not save the end date. Try again.':'تعذّر حفظ تاريخ الانتهاء. حاول مرة أخرى.', 'Could not remove it. Try again.':'تعذّرت الإزالة. حاول مرة أخرى.',
+    'When':'متى', 'Who':'من', 'What':'ماذا', 'Change':'التغيير', 'Automatic':'تلقائي', 'You':'أنت',
+    'No changes recorded yet. Changes are kept from Dec 15, 2026.':'لم تُسجّل تغييرات بعد. تُحفظ التغييرات من 15 ديسمبر 2026.',
+    'Show fewer':'عرض أقل', '1 new report. Open it to mark it read.':'تقرير جديد واحد. افتحه لتعليمه مقروءًا.', 'Practice':'تدريب', 'Practice weak spots':'تدرّب على نقاط الضعف', 'Start recap':'ابدأ المراجعة', 'Weak spots':'نقاط الضعف', 'Recap':'مراجعة', 'Done for now':'انتهيت الآن',
+    'Arabic queue finished: every line now has Arabic. Spot-check a few pages':'اكتملت قائمة الترجمة: كل الأسطر أصبحت بالعربية. راجع بعض الصفحات',
+    'No renewal dates entered yet. Add the domain and paid tools in Subscriptions so I can warn you 30 days before':'لم تُدخل تواريخ تجديد بعد. أضف النطاق والأدوات المدفوعة في الاشتراكات لأنبهك قبل 30 يومًا',
+    'Your access is on. Your first lesson is ready whenever you are.':'تم تفعيل وصولك. درسك الأول جاهز متى شئت.',
+    'Finish the lessons you want before then.':'أنهِ الدروس التي تريدها قبل ذلك.'
+  }).forEach(([k, v]) => { if (!(k in L.AR)) L.AR[k] = v; });
+  if (L.TPL) Object.assign(L.TPL, {
+    '{} new reports. Open one to mark it read.':'{} تقارير جديدة. افتح أحدها لتعليمه مقروءًا.',
+    'access, roles, certificates and pay · last {} changes':'الصلاحيات والأدوار والشهادات والرواتب · آخر {} تغييرات',
+    'Show all {}':'عرض الكل ({})',
+    '{} lead with no call or text in 5 days':'{} عميل بلا مكالمة أو رسالة منذ 5 أيام', '{} leads with no call or text in 5 days':'{} عملاء بلا مكالمة أو رسالة منذ 5 أيام',
+    '{} lead has no offer price yet. Run the numbers in its calculator':'{} عميل بلا سعر عرض بعد. احسب الأرقام في الحاسبة', '{} leads have no offer price yet. Run the numbers in their calculators':'{} عملاء بلا سعر عرض بعد. احسب الأرقام في الحاسبات',
+    '{} lead shares a phone or address with another lead':'{} عميل يشترك في هاتف أو عنوان مع عميل آخر', '{} leads share a phone or address with another lead':'{} عملاء يشتركون في هاتف أو عنوان مع عملاء آخرين',
+    '{} deal stuck: quiet for 7 days or past its closing date':'{} صفقة متوقفة: بلا حركة منذ 7 أيام أو تجاوزت موعد الإغلاق', '{} deals stuck: quiet for 7 days or past their closing date':'{} صفقات متوقفة: بلا حركة منذ 7 أيام أو تجاوزت موعد الإغلاق',
+    '{} e-sign contract still unsigned after 3 days':'{} عقد إلكتروني لم يُوقّع بعد 3 أيام', '{} e-sign contracts still unsigned after 3 days':'{} عقود إلكترونية لم تُوقّع بعد 3 أيام',
+    '{} scheduled shift with no clocked time. Fix it before payroll closes':'{} وردية مجدولة بلا وقت مسجّل. صحّحها قبل إغلاق الرواتب', '{} scheduled shifts with no clocked time. Fix them before payroll closes':'{} ورديات مجدولة بلا وقت مسجّل. صحّحها قبل إغلاق الرواتب',
+    '{} person\'s pay is more than 20% different from last cycle. Check it before you approve':'{} شخص يختلف راتبه أكثر من 20% عن الدورة السابقة. راجعه قبل الاعتماد', '{} people\'s pay is more than 20% different from last cycle. Check before you approve':'{} أشخاص تختلف رواتبهم أكثر من 20% عن الدورة السابقة. راجعها قبل الاعتماد',
+    '{} Cash budget is at its alert level this month':'{} ميزانية في Cash وصلت لحد التنبيه هذا الشهر', '{} Cash budgets are at their alert level this month':'{} ميزانيات في Cash وصلت لحد التنبيه هذا الشهر',
+    '{} direct message unread for over a day':'{} رسالة خاصة غير مقروءة منذ أكثر من يوم', '{} direct messages unread for over a day':'{} رسائل خاصة غير مقروءة منذ أكثر من يوم',
+    '{} invite not used after 7 days. Resend it or turn the account off':'{} دعوة لم تُستخدم بعد 7 أيام. أعد إرسالها أو أوقف الحساب', '{} invites not used after 7 days. Resend them or turn the accounts off':'{} دعوات لم تُستخدم بعد 7 أيام. أعد إرسالها أو أوقف الحسابات',
+    '{} job application ready for a follow-up':'{} طلب وظيفة جاهز للمتابعة', '{} job applications ready for a follow-up':'{} طلبات وظائف جاهزة للمتابعة',
+    '{} course refund or failed payment to look at':'{} استرداد أو دفعة فاشلة لكورس للمراجعة', '{} course refunds or failed payments to look at':'{} استردادات أو دفعات فاشلة لكورسات للمراجعة',
+    '{} course checkout started but not finished':'{} عملية شراء كورس بدأت ولم تكتمل', '{} course checkouts started but not finished':'{} عمليات شراء كورسات بدأت ولم تكتمل',
+    '{} new report ready: {}':'{} تقرير جديد جاهز: {}', '{} new reports ready: {}':'{} تقارير جديدة جاهزة: {}',
+    '{} certificate ends within 30 days. The learner renews by passing the last checkpoint again':'{} شهادة تنتهي خلال 30 يومًا. يجددها المتعلم بنجاحه في آخر اختبار مرة أخرى', '{} certificates end within 30 days. Learners renew by passing the last checkpoint again':'{} شهادات تنتهي خلال 30 يومًا. يجددها المتعلمون بنجاحهم في آخر اختبار مرة أخرى',
+    '{} course or module not updated in 6 months. Check it is still right':'{} كورس أو وحدة لم تُحدّث منذ 6 أشهر. تأكد أنها ما زالت صحيحة', '{} courses or modules not updated in 6 months. Check they are still right':'{} كورسات أو وحدات لم تُحدّث منذ 6 أشهر. تأكد أنها ما زالت صحيحة',
+    '{} checkpoint question most learners get wrong. It may be unclear (see the report)':'{} سؤال اختبار يخطئ فيه أغلب المتعلمين. قد يكون غير واضح (انظر التقرير)', '{} checkpoint questions most learners get wrong. They may be unclear (see the report)':'{} أسئلة اختبار يخطئ فيها أغلب المتعلمين. قد تكون غير واضحة (انظر التقرير)',
+    '{} lesson link no longer opens. See the list in Reports':'{} رابط في الدروس لم يعد يفتح. انظر القائمة في التقارير', '{} lesson links no longer open. See the list in Reports':'{} روابط في الدروس لم تعد تفتح. انظر القائمة في التقارير',
+    '{} page took over 3 seconds to open: {}':'{} صفحة استغرقت أكثر من 3 ثوانٍ لتفتح: {}', '{} pages took over 3 seconds to open: {}':'{} صفحات استغرقت أكثر من 3 ثوانٍ لتفتح: {}',
+    '{} access ends within 7 days and turns off by itself':'{} صلاحية تنتهي خلال 7 أيام وتُغلق تلقائيًا', '{} access switches end within 7 days and turn off by themselves':'{} صلاحيات تنتهي خلال 7 أيام وتُغلق تلقائيًا',
+    '{} renewal in the next 30 days: {}':'{} تجديد خلال 30 يومًا: {}', '{} renewals in the next 30 days: {}':'{} تجديدات خلال 30 يومًا: {}',
+    'Free AI allowance {}% used today. Roleplay and the assistant may stop until 2 AM Cairo':'استُخدم {}% من حصة الذكاء الاصطناعي المجانية اليوم. قد يتوقف التدريب والمساعد حتى 2 صباحًا بتوقيت القاهرة',
+    '{} failed sign-in tries on one account in the last hour. If this was not you, change the password':'{} محاولات دخول فاشلة على حساب واحد في الساعة الأخيرة. إن لم تكن أنت، غيّر كلمة المرور',
+    'Admin sign-in from a new network ({} new place this week). If it was not you, sign out other devices and change the password':'دخول المدير من شبكة جديدة ({} مكان جديد هذا الأسبوع). إن لم تكن أنت، سجّل الخروج من الأجهزة الأخرى وغيّر كلمة المرور',
+    'Admin sign-in from a new network ({} new places this week). If it was not you, sign out other devices and change the password':'دخول المدير من شبكة جديدة ({} أماكن جديدة هذا الأسبوع). إن لم تكن أنت، سجّل الخروج من الأجهزة الأخرى وغيّر كلمة المرور',
+    'Weekly security check: {} new item to look at ({})':'فحص الأمان الأسبوعي: {} بند جديد للمراجعة ({})', 'Weekly security check: {} new items to look at ({})':'فحص الأمان الأسبوعي: {} بنود جديدة للمراجعة ({})',
+    'Free plan space: database {}% full, files {}% full':'مساحة الخطة المجانية: قاعدة البيانات ممتلئة {}%، والملفات {}%',
+    'Welcome to {}':'مرحبًا بك في {}', 'Practice call for {} Module {}':'مكالمة تدريب لـ {} الوحدة {}', 'Your access to {} ends {}':'ينتهي وصولك إلى {} في {}'
+  });
+})();

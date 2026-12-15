@@ -79,6 +79,99 @@
   const keys = m => ['overview'].concat(m.parts.map((p, i) => String(i + 1)), m.recap ? ['recap'] : [], ['assignment', 'quiz']);
   const items = m => { const L = loc(m); return [{ k:'overview', t:t('overviewItem') }].concat(L.parts.map((p, i) => ({ k:String(i + 1), t:p.t, n:m.n + '.' + (i + 1) })), m.recap ? [{ k:'recap', t:t('recapItem') }] : [], [{ k:'assignment', t:t('asgItem') }, { k:'quiz', t:t('quizItem') }]); };
   const passed = m => (M(m.id).quiz.best || 0) >= C.pass;
+  // ---------- Round AU8 (Dec 15 2026): weak-spot drill and recap questions, inside the course only ----------
+  // D.miss = { m01:{ 3:2 } } counts how often each checkpoint question was missed (right answers count it down).
+  // A part's "Got it" keeps the time (gotAt). 3 and 7 days later the course home offers 3 recap questions from that module (D.rc).
+  const DT = {
+    en:{ head:'Practice', weak:n => n === 1 ? '1 question you missed' : n + ' questions you missed', weakBtn:'Practice weak spots',
+         recap:(n, d) => '3 recap questions from Module ' + n + ', ' + d + ' days after you studied it', recapBtn:'Start recap',
+         weakH:'Weak spots', recapH:() => 'Recap', of:(i, n) => 'Question ' + i + ' of ' + n, done:'Done for now',
+         doneP:(r, n) => r + ' of ' + n + ' right. Missed ones come back in your weak spots.', back:'Back to the course', none:'Nothing to practice right now.' },
+    ar:{ head:'تدريب', weak:n => n === 1 ? 'سؤال واحد أخطأت فيه' : n + ' أسئلة أخطأت فيها', weakBtn:'تدرّب على نقاط الضعف',
+         recap:(n, d) => '3 أسئلة مراجعة من الوحدة ' + n + ' بعد ' + d + ' أيام من دراستها', recapBtn:'ابدأ المراجعة',
+         weakH:'نقاط الضعف', recapH:() => 'مراجعة', of:(i, n) => 'السؤال ' + i + ' من ' + n, done:'انتهيت الآن',
+         doneP:(r, n) => r + ' من ' + n + ' صحيحة. الأسئلة الخاطئة ترجع في نقاط الضعف.', back:'العودة إلى الكورس', none:'لا يوجد تدريب الآن.' }
+  };
+  const dt = (k, ...a) => { const v = (DT[PL] || DT.en)[k]; return typeof v === 'function' ? v(...a) : v; };
+  function missSeed(){
+    if (D.miss) return D.miss;
+    D.miss = {};
+    built().forEach(m => { const l = M(m.id).quiz.last; if (l && l.ok) l.ok.forEach((ok, i) => { if (!ok) (D.miss[m.id] = D.miss[m.id] || {})[i] = 1; }); });
+    return D.miss;
+  }
+  function missMark(m, qi, ok){
+    const mm = (missSeed()[m.id] = missSeed()[m.id] || {});
+    if (!ok) mm[qi] = (mm[qi] || 0) + 1; else if (mm[qi]) { mm[qi]--; if (!mm[qi]) delete mm[qi]; }
+  }
+  function weakList(){
+    const out = [];
+    built().forEach(m => { if (!isOpen(m)) return; const mm = missSeed()[m.id] || {}; Object.keys(mm).forEach(qi => { if (m.quiz[+qi]) out.push({ m, qi:+qi, n:mm[qi] }); }); });
+    return out.sort((a, b) => b.n - a.n);
+  }
+  function recapDue(){
+    const now = Date.now(), rc = D.rc || {};
+    for (const m of built()) {
+      if (!isOpen(m) || !m.quiz.length) continue;
+      const at = Math.max(0, ...Object.values(M(m.id).parts).map(p => p && p.gotAt || 0));
+      if (!at) continue;
+      for (const d of [7, 3]) if (now - at >= d * 864e5 && now - at < (d + 14) * 864e5 && !rc[m.id + ':' + d]) return { m, d };
+    }
+    return null;
+  }
+  function drillCard(){
+    if (owner && !asLearner) return '';
+    const w = weakList(), r = recapDue();
+    if (!w.length && !r) return '';
+    return `<section class="cp-card" data-a="drills"><span class="cp-kick">${esc(dt('head'))}</span>
+      ${w.length ? `<p class="cp-sub">${esc(dt('weak', w.length))}</p><p><a class="btn ghost" href="#/drill/weak">${esc(dt('weakBtn'))}</a></p>` : ''}
+      ${r ? `<p class="cp-sub">${esc(dt('recap', r.m.n, r.d))}</p><p><a class="btn ghost" href="#/drill/recap">${esc(dt('recapBtn'))}</a></p>` : ''}</section>`;
+  }
+  let DR = null;   // the drill in progress: { kind, list:[{ m, qi }], i, pick, shown, right, due }
+  function drillStart(kind){
+    if (kind === 'weak') {
+      const list = weakList().slice(0, 5).map(x => ({ m:x.m, qi:x.qi }));
+      return list.length ? { kind, list, i:0, pick:[], shown:false, right:0 } : null;
+    }
+    const r = recapDue(); if (!r) return null;
+    const idx = shuffle(r.m.quiz.length, (Date.now() % 997) + 3).slice(0, 3);
+    return { kind, list:idx.map(qi => ({ m:r.m, qi })), i:0, pick:[], shown:false, right:0, due:r };
+  }
+  function drillHtml(){
+    if (!DR) return `<div class="cp-wrap"><div class="cp-card"><p class="cp-sub">${esc(dt('none'))}</p><p><a class="btn" href="#/">${esc(dt('back'))}</a></p></div></div>`;
+    const head = DR.kind === 'weak' ? dt('weakH') : dt('recapH', DR.due.m.n);
+    if (DR.i >= DR.list.length) return `<div class="cp-wrap"><div class="cp-card cp-quiz" data-a="top"><span class="cp-kick">${esc(head)}</span><h2>${esc(dt('done'))}</h2>
+      <p class="cp-sub">${esc(dt('doneP', DR.right, DR.list.length))}</p><p><a class="btn" href="#/">${esc(dt('back'))}</a></p></div></div>`;
+    const { m, qi } = DR.list[DR.i]; PL = pageLang(m);
+    const q = loc(m).quiz[qi], multi = q.c.length > 1, right = new Set(q.c), pick = DR.pick, shown = DR.shown;
+    const ok = shown && pick.length === q.c.length && pick.every(x => right.has(x));
+    return `<div class="cp-wrap"><div class="cp-card cp-quiz" data-a="top"><div class="cp-qcount"><span>${esc(dt('of', DR.i + 1, DR.list.length))}</span><span>${esc(head)} · ${t('module', m.n)}</span></div>
+      <span class="pbar"><i style="width:${Math.round(DR.i / DR.list.length * 100)}%"></i></span>
+      <h2>${esc(q.q)}</h2>${multi ? '<span class="chip a" style="justify-self:start">' + t('pickAll') + '</span>' : ''}
+      <div class="cp-opts" role="${multi ? 'group' : 'radiogroup'}">${q.o.map((o, j) => {
+        const sel = pick.includes(j), cls = shown ? (C.hideRight ? (sel ? (right.has(j) ? ' right' : ' wrong') : '') : right.has(j) ? ' right' : sel ? ' wrong' : '') : sel ? ' sel' : '';
+        return `<label class="cp-opt${cls}${shown ? ' locked' : ''}"><input type="${multi ? 'checkbox' : 'radio'}" name="dq" value="${j}"${sel ? ' checked' : ''}${shown ? ' disabled' : ''}><span>${esc(o)}</span></label>`; }).join('')}</div>
+      ${shown ? `<div class="cp-verdict ${ok ? 'ok' : 'no'}"><b>${ok ? t('correct') : t('notQuite')}</b><p>${ok || C.hideRight ? '' : t('rightAns') + esc(q.c.map(x => q.o[x]).join(' + ')) + '. '}${!ok && C.hideRight ? esc(t('wrongWhy')) : esc(q.why)}</p></div>
+        <button class="btn" type="button" data-dnext>${DR.i + 1 < DR.list.length ? t('nextQ') : esc(dt('done'))}</button>`
+      : `<button class="btn" type="button" data-dsubmit${pick.length ? '' : ' disabled'}>${t('submitAns')}</button>`}</div></div>`;
+  }
+  function drillWire(main){
+    if (!DR || DR.i >= DR.list.length) return;
+    const { m, qi } = DR.list[DR.i], q = m.quiz[qi];
+    const redraw = () => { main.innerHTML = drillHtml(); drillWire(main); };
+    main.querySelectorAll('input[name="dq"]').forEach(inp => inp.addEventListener('change', () => {
+      const v = +inp.value; DR.pick = q.c.length > 1 ? (inp.checked ? [...DR.pick, v] : DR.pick.filter(x => x !== v)) : [v]; redraw();
+    }));
+    const sb = main.querySelector('[data-dsubmit]'); if (sb) sb.addEventListener('click', () => {
+      const ok = DR.pick.length === q.c.length && DR.pick.every(x => q.c.includes(x));
+      DR.shown = true; if (ok) DR.right++;
+      missMark(m, qi, ok); save(); redraw();
+    });
+    const nx = main.querySelector('[data-dnext]'); if (nx) nx.addEventListener('click', () => {
+      DR.i++; DR.pick = []; DR.shown = false;
+      if (DR.i >= DR.list.length && DR.kind === 'recap') { D.rc = D.rc || {}; D.rc[DR.due.m.id + ':' + DR.due.d] = Date.now(); if (DR.due.d === 7) D.rc[DR.due.m.id + ':3'] = D.rc[DR.due.m.id + ':3'] || Date.now(); save(); }
+      redraw(); window.scrollTo(0, 0);
+    });
+  }
   function itemDone(m, k){
     const s = M(m.id);
     if (k === 'overview') return !!s.seen;
@@ -184,6 +277,7 @@
       <section class="cp-card cp-case" data-a="case"><span class="cp-kick">${t('caseKick')}</span><h2>${esc(cs.main.name)}</h2><p class="cp-sub">${esc(cs.main.about)}</p>
         <dl>${cs.main.facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
         <p class="cp-sub"><b>${t('b2bCase')}</b> ${esc(cs.b2b.about)}</p></section>`;
+    h += drillCard();
     let st = -1;
     C.plan.forEach((p, i) => {
       if (p.stage !== st) { if (st > -1) h += '</div>'; st = p.stage; h += `<h2 class="cp-stagehead">${esc(stageT(st))}</h2><div class="cp-grid">`; }
@@ -372,6 +466,7 @@
     const m = Q.m;
     const ok = m.quiz.map((q, i) => { const a = Q.ans[i] || []; return a.length === q.c.length && a.every(x => q.c.includes(x)); });
     const right = ok.filter(Boolean).length, score = Math.round(right / m.quiz.length * 100), s = M(m.id).quiz, now = Date.now();
+    missSeed(); ok.forEach((x, i) => missMark(m, i, x));   // Round AU8: weak spots
     s.tries = (s.tries || 0) + 1; s.last = { score, right, ok, at:now, to:!!timedOut }; s.best = Math.max(s.best || 0, score);
     s.log = (s.log || []).concat([{ at:now, score, right, total:m.quiz.length, secs:Math.round((now - (Q.started || now)) / 1000), to:!!timedOut }]).slice(-20);
     save(); clearInterval(clockTimer);
@@ -419,6 +514,15 @@
       LH_STUDY.page(main, mid, C.access || 'mkt', lang); Pen.mount(pageKey());
       document.title = t('docTitle'); return;
     }
+    if (mid === 'drill') {
+      Q = null; lastHash = location.hash;
+      if (!DR || DR.kind !== k || DR.i >= DR.list.length) DR = drillStart(k === 'recap' ? 'recap' : 'weak');
+      PL = DR && DR.list[DR.i] ? pageLang(DR.list[DR.i].m) : lang;
+      const main = $('cpMain'); main.lang = PL; main.dir = PL === 'ar' ? 'rtl' : 'ltr';
+      main.innerHTML = drillHtml(); drillWire(main); side([mid]); bar(); menu(false); window.scrollTo(0, 0);
+      document.title = t('docTitle'); return;
+    }
+    DR = null;
     const m = C.modules[mid];
     PL = pageLang(m);
     let html;
@@ -497,7 +601,7 @@
         box.querySelectorAll('[data-lv]').forEach(x => x.setAttribute('aria-pressed', x === f));
         box.querySelectorAll('.cp-q').forEach(c => c.hidden = f.dataset.lv !== 'all' && c.dataset.l !== f.dataset.lv);
       }));
-      const got = box.querySelector('[data-got]'); if (got) got.addEventListener('click', () => { s.got = !s.got; save(); route(); });
+      const got = box.querySelector('[data-got]'); if (got) got.addEventListener('click', () => { s.got = !s.got; if (s.got && !s.gotAt) s.gotAt = Date.now(); save(); route(); });
       const counts = () => { const n = Object.values(qa).filter(x => x.checked).length; const el = box.querySelector('.cp-tools .cp-meta b'); if (el) el.textContent = n; };
     }
     if (m && k === 'assignment') {
