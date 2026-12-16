@@ -77,7 +77,8 @@
   const redraw = () => { if (live()) M.draw(C.S.view); };
 
   async function loadStatus(){
-    try { X.status = await (await get('/status')).json(); } catch (_) { X.status = X.status || null; }
+    // a failed read is remembered so Tools > Connect shows the error instead of asking again in a loop (that froze the page)
+    try { X.status = await (await get('/status')).json(); X.statusErr = null; } catch (er) { X.status = X.status || null; X.statusErr = X.status ? null : er; }
     if (C.ok()) C.onStatus(X.status);
     if (C.S.view === 'hub' && X.tab === 'connect') redraw();
   }
@@ -173,7 +174,7 @@
   function hubConnect(){
     const s = X.status, r = X.setRow;
     if (!r) loadSetRow();
-    if (!s) { loadStatus(); return empty('Loading…'); }
+    if (!s) { if (X.statusErr) return failNote(X.statusErr) + '<div class="as-addrow">' + b('data-x-tab="connect"', 'Try again') + '</div>'; loadStatus(); return empty('Loading…'); }
     const deep = (s.deep || []).map(d => dot(d.ready, SERVICES[d.service] || d.service, d.ready ? t('Key saved, free') : t('No key'))).join('');
     const stats = '<ul class="am-stats">' + dot(true, 'Quick brain', t('Workers AI, free 10,000 units a day')) + deep +
       dot(s.claude.key && s.claude.on, 'Claude', !s.claude.key ? t('No key (optional)') : s.claude.on ? t('On, capped at ${} a month').replace('{}', s.claude.cap) : t('Key saved, off')) +
@@ -459,7 +460,7 @@
     const k = keys[0], v = d[k];
     try {
       switch (k) {
-        case 'xTab': X.tab = v; X.setErr = null; drawHub(); C.panel.scrollTop = 0; return;
+        case 'xTab': X.tab = v; X.setErr = null; if (v === 'connect' && X.statusErr) { X.statusErr = null; } drawHub(); C.panel.scrollTop = 0; return;
         // team
         case 'xTeamchat': C.startChat({ team:true, name:'Atlas and the team' }); return;
         case 'xAgentchat': { const a = X.agents.find(x => x.id === v); if (a) C.startChat({ agentId:a.id, name:a.name }); return; }
