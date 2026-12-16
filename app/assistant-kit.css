@@ -34,3 +34,6 @@
 .as-stage[data-look=stealth] .ak-opt,.as-stage[data-look=stealth] .ak-tablewrap{border-radius:8px}
 .as-stage[data-look=stealth] .ak-timer{border-radius:10px;border-color:var(--line2)}
 .as-stage[data-look=stealth] .ak-timer b{font-family:var(--hfont);font-style:italic;font-weight:400}
+/* A tick box inside a helper form reads as a sentence, not as a field label (the form's label style was winning) */
+.as-iform label.am-chk{display:inline-flex;align-items:center;gap:8px;font:400 13px/1.35 var(--font,inherit);letter-spacing:0;text-transform:none;color:var(--ink2);min-height:32px}
+.as-iform label.am-chk input{width:18px;height:18px;margin:0;flex:0 0 auto;accent-color:var(--acc)}
