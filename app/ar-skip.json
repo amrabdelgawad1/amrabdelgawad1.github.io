@@ -499,6 +499,8 @@
     "Would Thursday afternoon or Friday morning be better for a quick call?",
     "summary .p-pill",
     "{} EGP {}",
-    "{}: {} EGP /"
+    "{}: {} EGP /",
+    "asSl{}",
+    "Hey Atlas"
   ]
 }
