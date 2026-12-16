@@ -220,8 +220,11 @@
     });
   }
   // Round 53 (E4): learning paths, the order to take the courses in. A step with no course yet says Material coming.
-  const PATHS = [{ name:'Cold caller, lead manager, acquisitions', blurb:'Start on the phone, then run the lead list, then take deals from first call to signed contract.',
-    steps:[{ name:'Cold caller', course:null, blurb:'Calls, scripts and objections' }, { name:'Lead manager', course:null, blurb:'Running the lead list and follow-ups' }, { name:'Acquisitions', course:'acq', blurb:'From first call to signed contract' }] }];
+  // Round LT1 (32): career paths now point at the Cold Calling and Lead Management courses and end at closing (High-Ticket Sales).
+  const PATHS = [{ name:'Caller to closer', blurb:'Start on the phone, run the lead list, take deals to contract, then close big decisions.',
+    steps:[{ name:'Cold caller', course:'cold', blurb:'Calls, scripts and objections' }, { name:'Lead manager', course:'lead', blurb:'Running the lead list and follow-ups' }, { name:'Acquisitions', course:'acq', blurb:'From first call to signed contract' }, { name:'Closer', course:'hts', blurb:'Closing high-ticket sales calls' }] },
+    { name:'Run your own deals', blurb:'Buy right, sell to cash buyers, then run the whole company and its marketing.',
+    steps:[{ name:'Acquisitions', course:'acq', blurb:'Finding and contracting deals' }, { name:'Dispositions', course:'dsp', blurb:'Selling deals to buyers' }, { name:'Your own company', course:'own', blurb:'Wholesaling your own deals' }, { name:'Marketing', course:'mkt', blurb:'Getting leads to come to you' }] }];
   function pathHtml(){
     return PATHS.map(p => {
       let next = true;

@@ -1,0 +1,73 @@
+/* Round LT1: Study tools page (#studytools), see lt1-tools.js */
+#pView .lt1-tabs{ display:flex; max-width:100%; overflow-x:auto; flex-wrap:nowrap; border-radius:16px; }
+#pView .lt1-tabs a{ white-space:nowrap; }
+#pView .lt1 .p-hint{ color:var(--p-muted); font-size:14px; margin:8px 0; }
+#pView .lt1-stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:14px; }
+#pView .lt1-stat{ padding:14px 16px; }
+#pView .lt1-stat small{ display:block; color:var(--p-muted); font-size:13px; }
+#pView .lt1-stat b{ font:800 26px/1.2 var(--p-display); color:var(--p-ink); }
+#pView .lt1-bars{ display:grid; grid-template-columns:repeat(14, 1fr); gap:6px; align-items:end; height:140px; padding-top:8px; }
+#pView .lt1-bars span{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; gap:4px; }
+#pView .lt1-bars i{ display:block; width:100%; min-height:2px; border-radius:6px 6px 2px 2px; background:var(--p-accent); }
+#pView .lt1-bars small{ font-size:11px; color:var(--p-muted); }
+#pView .lt1-list, #pView .lt1-tiles{ display:grid; gap:8px; }
+#pView .lt1-tiles{ grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); }
+#pView .lt1-tile{ display:flex; flex-direction:column; gap:4px; padding:14px; text-decoration:none; color:inherit; border:1px solid var(--p-line); }
+#pView .lt1-tile:hover{ border-color:var(--p-accent); }
+#pView .lt1-tile small{ color:var(--p-muted); font-size:13px; line-height:1.4; }
+#pView .lt1 .p-row{ display:flex; gap:12px; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--p-line); text-decoration:none; color:inherit; }
+#pView .lt1 .p-row:last-child{ border-bottom:0; }
+#pView .lt1 .p-row small{ color:var(--p-muted); }
+#pView .lt1-acts{ display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
+#pView .lt1-quiz fieldset{ border:1px solid var(--p-line); border-radius:12px; padding:12px 14px; margin:0 0 10px; grid-column:1/-1; }
+#pView .lt1-quiz legend{ padding:0 6px; font-weight:600; }
+#pView .lt1-opt{ display:flex; gap:10px; align-items:center; min-height:40px; cursor:pointer; }
+#pView .lt1-opt input{ width:20px; height:20px; flex:none; }
+#pView .lt1-result h2{ font:800 24px/1.25 var(--p-display); margin:6px 0; }
+#pView .lt1-path{ list-style:none; padding:0; margin:8px 0 0; display:grid; gap:8px; }
+#pView .lt1-path li{ display:grid; grid-template-columns:36px 1fr auto; gap:12px; align-items:center; padding:10px 12px; border:1px solid var(--p-line); border-radius:12px; }
+#pView .lt1-path li small{ color:var(--p-muted); }
+#pView .lt1-path li.is-next{ border-color:var(--p-accent); box-shadow:0 0 0 1px var(--p-accent); }
+#pView .lt1-path li.is-done .lt1-pn{ background:var(--p-ok); color:#fff; }
+#pView .lt1-pn{ display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--p-soft); font-weight:700; }
+#pView .lt1-gloss{ margin:0; display:grid; gap:10px; }
+#pView .lt1-gloss > div{ padding:10px 0; border-bottom:1px solid var(--p-line); }
+#pView .lt1-gloss dt{ font-weight:700; }
+#pView .lt1-gloss dd{ margin:4px 0 0; line-height:1.5; }
+#pView .lt1-gloss small a{ color:var(--p-muted); }
+#pView .lt1-ar{ display:inline-block; margin-top:4px; font-family:'IBM Plex Sans Arabic', var(--p-body); }
+#pView .lt1-flash{ min-height:220px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:10px; padding:28px; cursor:pointer; user-select:none; }
+#pView .lt1-flash small{ color:var(--p-muted); }
+#pView .lt1-flash h2{ font:800 28px/1.25 var(--p-display); margin:0; }
+#pView .lt1-flash.is-flip{ border-color:var(--p-accent); }
+#pView .lt1-scripts{ display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
+#pView .lt1-pre{ white-space:pre-wrap; line-height:1.55; background:var(--p-soft); border-radius:10px; padding:12px; margin:8px 0; }
+#pView .lt1-badges{ display:grid; gap:10px; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }
+#pView .lt1-badge{ display:flex; flex-direction:column; gap:3px; padding:12px; border:1px dashed var(--p-line2, var(--p-line)); border-radius:12px; opacity:.6; }
+#pView .lt1-badge.is-on{ opacity:1; border-style:solid; border-color:var(--p-accent); }
+#pView .lt1-badge > span[aria-hidden]{ font-size:22px; color:var(--p-accent); }
+#pView .lt1-badge small{ color:var(--p-muted); font-size:12px; line-height:1.35; }
+#pView .lt1 .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#pView .lt1-note{ width:100%; margin-top:6px; min-height:40px; padding:6px 10px; border:1px solid var(--p-line); border-radius:8px; font:inherit; background:var(--p-card); color:inherit; }
+#pView .lt1-mark > span{ flex:1; }
+#pView .lt1-nh{ font-size:15px; margin:14px 0 6px; }
+#pView .lt1-nl{ margin:0 0 8px; padding-left:18px; line-height:1.5; }
+#pView .lt1-nl mark{ background:rgba(255,214,102,.55); color:inherit; border-radius:3px; padding:0 2px; }
+#pView .lt1-live.is-off b{ text-decoration:line-through; }
+#pView .lt1-slots{ display:flex; flex-wrap:wrap; gap:8px; }
+#pView .lt1-slot{ display:inline-flex; align-items:center; gap:6px; }
+#pView .lt1-book{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; width:100%; padding:10px; border:1px solid var(--p-accent); border-radius:12px; }
+#pView .lt1-book input{ flex:1 1 220px; min-height:40px; padding:6px 10px; border:1px solid var(--p-line); border-radius:8px; font:inherit; background:var(--p-card); color:inherit; }
+#pView .lt1-peer{ margin:0 0 10px; padding:6px 14px; }
+#pView .lt1-peerbody{ padding:8px 0 12px; }
+#pView .lt1-peerbody audio{ width:100%; margin:6px 0; }
+#pView .lt1-fb{ padding:8px 10px; margin:6px 0; border-radius:10px; background:var(--p-soft); line-height:1.45; }
+#pView .lt1-lead.is-done{ opacity:.7; }
+#pView .lt1-lead.is-cur{ background:var(--p-soft); border-radius:12px; padding:12px; }
+#pView .lt1-dispo{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+#pView .lt1-trailer{ border-bottom:1px solid var(--p-line); padding-bottom:8px; margin-bottom:8px; }
+@media (max-width:640px){ #pView .lt1-bars{ height:110px; gap:3px; } #pView .lt1-bars small{ font-size:9px; } #pView .lt1 .p-row{ flex-wrap:wrap; } }
+@media print{
+  body.lt1-printing #drawer, body.lt1-printing .topbar, body.lt1-printing header, body.lt1-printing .lt1-tabs, body.lt1-printing .lp-crumb, body.lt1-printing .lt1-noprint, body.lt1-printing nav{ display:none !important; }
+  body.lt1-printing #pView .p-card{ box-shadow:none; border:0; break-inside:avoid-page; }
+}
