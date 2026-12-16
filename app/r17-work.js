@@ -120,18 +120,21 @@
     Object.values(sameTitle).forEach(g => { if (g.length > 1) g.forEach((x, i) => { x.take = i + 1; }); });
     const clock = d => window.PortalUI ? window.PortalUI.when(d, { date:false }) : new Date(d).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', hour12:true });
     const urls = new Map();
-    const S = { obj:'', stage:'', q:'', untagged:false, edit:null };
+    const S = { obj:'', stage:'', q:'', untagged:false, edit:null, grade:'' };
+    // Round LT1 (37): a grade for every scored call, out of 50 on the call scorecard: A 45+, B 40+, C 35+, D below. Graded calls are the examples to copy.
+    const grade = t => t == null ? '' : +t >= 45 ? 'A' : +t >= 40 ? 'B' : +t >= 35 ? 'C' : 'D';
     function draw(){
       const list = calls.filter(x => (!S.obj || x.objections.includes(+S.obj)) && (!S.stage || x.stages.includes(S.stage)) && (!S.untagged || (!x.objections.length && !x.stages.length))
-        && (!S.q || (x.title + ' ' + x.rep + ' ' + (x.note || '')).toLowerCase().includes(S.q)));
+        && (!S.grade || (S.grade === 'none' ? x.total == null : grade(x.total) === S.grade)) && (!S.q || (x.title + ' ' + x.rep + ' ' + (x.note || '')).toLowerCase().includes(S.q)));
       const counts = { o:{}, s:{} }; calls.forEach(x => { x.objections.forEach(o => counts.o[o] = (counts.o[o] || 0) + 1); x.stages.forEach(s => counts.s[s] = (counts.s[s] || 0) + 1); });
       body.innerHTML = '<div class="px-tools r17-filters">' +
         f('Objection', '<select id="clObj"><option value="">Any objection</option>' + objs.map(o => opt(o.id, o.title + (counts.o[o.id] ? ' (' + counts.o[o.id] + ')' : ''), +S.obj === o.id)).join('') + '</select>') +
         f('Stage', '<select id="clStage"><option value="">Any stage</option>' + STAGES.map(s => opt(s, s + (counts.s[s] ? ' (' + counts.s[s] + ')' : ''), S.stage === s)).join('') + '</select>') +
+        f('Grade', '<select id="clGr">' + [['', 'Any grade'], ['A', 'A (45 to 50)'], ['B', 'B (40 to 44)'], ['C', 'C (35 to 39)'], ['D', 'D (under 35)'], ['none', 'Not scored yet']].map(([v, t]) => opt(v, t, S.grade === v)).join('') + '</select>') +
         f('Search', '<input type="search" id="clQ" value="' + esc(S.q) + '" placeholder="Title, rep or note">') +
         (owner ? '<label class="r17-check"><input type="checkbox" id="clUn"' + (S.untagged ? ' checked' : '') + '> Not tagged yet</label>' : '') + '</div>' +
         card(plural(list.length, 'call'), calls.length !== list.length ? 'of ' + calls.length : '', list.length ? list.map(x =>
-          '<div class="r17-call" data-id="' + x.upload_id + '"><div class="p-row"><span><b>' + esc(x.title) + (x.take ? ' · Take ' + x.take : '') + '</b><br><small>' + esc([x.rep, fmtDay(x.created_at, { month:'short', day:'numeric', year:'numeric' }) + ', ' + clock(x.created_at), x.total != null ? 'score ' + x.total : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+          '<div class="r17-call" data-id="' + x.upload_id + '"><div class="p-row"><span><b>' + esc(x.title) + (x.take ? ' · Take ' + x.take : '') + '</b>' + (x.total != null ? ' ' + pill('Grade ' + grade(x.total), grade(x.total) === 'A' ? 'ok' : grade(x.total) === 'D' ? 'no' : '') : '') + '<br><small>' + esc([x.rep, fmtDay(x.created_at, { month:'short', day:'numeric', year:'numeric' }) + ', ' + clock(x.created_at), x.total != null ? 'score ' + x.total : ''].filter(Boolean).join(' · ')) + '</small></span>' +
           '<span class="r17-acts"><button type="button" class="p-btn is-ghost" data-play="' + x.upload_id + '">Play</button>' + (owner ? '<button type="button" class="p-btn is-ghost" data-tag="' + x.upload_id + '">' + (x.objections.length || x.stages.length ? 'Edit tags' : 'Tag') + '</button>' : '') + '</span></div>' +
           '<div class="r17-tags">' + x.stages.map(s => pill(s)).join('') + x.objections.map(o => pill(objName(o), 'warn')).join('') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div>' +
           (S.edit === x.upload_id ? tagForm(x) : '') + '<div class="r17-audio" id="au' + x.upload_id + '"></div></div>').join('')
@@ -144,7 +147,7 @@
       '<div class="px-tools"><button type="submit" class="p-btn">Save tags</button><button type="button" class="p-btn is-ghost" data-cancel>Cancel</button><span class="p-hint" role="status"></span></div></form>';
     draw();
     body.addEventListener('change', e => {
-      if (e.target.id === 'clObj') { S.obj = e.target.value; draw(); } else if (e.target.id === 'clStage') { S.stage = e.target.value; draw(); } else if (e.target.id === 'clUn') { S.untagged = e.target.checked; draw(); }
+      if (e.target.id === 'clObj') { S.obj = e.target.value; draw(); } else if (e.target.id === 'clStage') { S.stage = e.target.value; draw(); } else if (e.target.id === 'clUn') { S.untagged = e.target.checked; draw(); } else if (e.target.id === 'clGr') { S.grade = e.target.value; draw(); }
     });
     body.addEventListener('input', e => { if (e.target.id === 'clQ') { S.q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; draw(); const q = body.querySelector('#clQ'); q.focus(); q.setSelectionRange(pos, pos); } });
     body.addEventListener('click', async e => {

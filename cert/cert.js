@@ -5,7 +5,7 @@
   // which returns no name for revoked certificates.
   var cfg = window.TRACKER_CONFIG || {}, URL_ = cfg.supabaseUrl, KEY = cfg.supabaseKey;
   var $ = function(id){ return document.getElementById(id); };
-  var CODE_RE = /^(ACQ|COLD|LEAD)-[0-9A-F]{5}-[0-9A-F]{5}$/;
+  var CODE_RE;   // set below, once every course is listed
   // One entry per course. The code's first part says which course it is.
   var COURSES = {
     ACQ:{ title:'The Acquisitions Playbook', short:'Acquisitions Playbook',
@@ -19,8 +19,21 @@
     LEAD:{ title:'The Lead Management Playbook', short:'Lead Management Playbook',
       lead:'has completed every module, passed every module checkpoint at 85% or more, and submitted every skill drill in',
       renew:'It is renewed by passing the Module 6 checkpoint again at 85% or more.',
-      fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential. Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' }
+      fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential. Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' },
+    OWN:{ title:'Wholesaling Your Own Deals', short:'Wholesaling Your Own Deals',
+      lead:'has completed every module, passed every module checkpoint at 85% or more, and submitted every skill drill in',
+      renew:'It is renewed by passing the Module 15 checkpoint again at 85% or more.',
+      fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential, and it never replaces a real estate license where a state requires one. Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' }
   };
+  // The Dec 2026 team courses (Phone Closing, Objection Handling and the rest) come from /app/course-list.js
+  (window.ALL_EXTRA_COURSES || []).forEach(function(x){
+    var extra = x.key === 'psyx' ? ' It isn\u2019t a license or qualification to practise therapy or counseling.' : (x.key === 'tcpa' || x.key === 'rent' || x.key === 'cfin' || x.key === 'pm') ? ' It isn\u2019t legal advice or a license, and it never replaces an attorney or a license where a state requires one.' : '';
+    COURSES[x.code] = { title:x.title, short:x.title,
+      lead:'has completed every module, passed every module checkpoint at 85% or more, and submitted every skill drill in',
+      renew:'It is renewed by passing the Module ' + x.modules + ' checkpoint again at 85% or more.',
+      fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential.' + extra + ' Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' };
+  });
+  CODE_RE = new RegExp('^(' + Object.keys(COURSES).join('|') + ')-[0-9A-F]{5}-[0-9A-F]{5}$');
   var courseOf = function(code){ return COURSES[String(code || '').split('-')[0]] || COURSES.ACQ; };
 
   function fmt(d){
@@ -45,12 +58,29 @@
     $('brandCourse').textContent = k.short; $('certCourse').textContent = k.title;
     $('certLead').textContent = k.lead; $('certFine').textContent = k.fine;
     document.title = (c.name ? c.name + ' · ' : '') + k.short + ' certificate';
+    linkedIn(c, k);
+  }
+
+  // LinkedIn: the holder's own "Add licence or certification" form, prefilled, and a plain share of this page.
+  // Only for a current certificate; LinkedIn shows its own form and nothing is posted without the holder's press there.
+  function linkedIn(c, k){
+    var ok = c.status !== 'revoked' && c.status !== 'renewal_due';
+    $('liAdd').hidden = $('liShare').hidden = $('liNote').hidden = !ok;
+    if (!ok) return;
+    var page = location.origin + '/cert/?c=' + encodeURIComponent(c.code);
+    var d = function(s){ var t = new Date(String(s || '') + 'T12:00:00'); return isNaN(t) ? null : t; };
+    var iss = d(c.issued_on), exp = d(c.valid_until);
+    var q = { startTask:'CERTIFICATION_NAME', name:k.title, organizationName:'Amr Abdelgawad', certUrl:page, certId:c.code };
+    if (iss) { q.issueYear = iss.getFullYear(); q.issueMonth = iss.getMonth() + 1; }
+    if (exp) { q.expirationYear = exp.getFullYear(); q.expirationMonth = exp.getMonth() + 1; }
+    $('liAdd').href = 'https://www.linkedin.com/profile/add?' + new URLSearchParams(q).toString();
+    $('liShare').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(page);
   }
 
   function check(code){
-    $('cert').hidden = true; $('actions').hidden = true;
+    $('cert').hidden = true; $('actions').hidden = true; $('liNote').hidden = true;
     if (!URL_ || !KEY) { status('err', 'Couldn’t check right now', 'The checker isn’t connected. Try again later.'); return; }
-    if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course (ACQ, COLD or LEAD), then two groups of five letters and numbers.'); return; }
+    if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course code (like ACQ, COLD or CLOSE), then two groups of five letters and numbers.'); return; }
     status('warn', 'Checking…', '');
     fetch(URL_ + '/rest/v1/rpc/certificate_check', {
       method:'POST',

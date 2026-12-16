@@ -1,0 +1,16 @@
+/* Round LT1: Save for later, module workbook, final exam */
+.lt-mark.ok{ border-color:var(--ok, #16a34a); color:var(--ok, #16a34a); }
+.lt-wb-link{ margin:12px 0; }
+.lt-lines{ border:1px solid var(--line, rgba(0,0,0,.15)); border-radius:8px; margin:6px 0 12px;
+  background-image:repeating-linear-gradient(to bottom, transparent 0 25px, var(--line, rgba(0,0,0,.12)) 25px 26px); }
+.lt-wb .lt-noprint{ display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+.lt-wb-part h3{ margin-top:14px; }
+.lt-final fieldset{ border:0; margin:0 0 14px; }
+.lt-final legend{ font-weight:600; margin-bottom:10px; line-height:1.4; }
+.lt-final-top{ position:sticky; top:8px; z-index:5; }
+@media print{
+  .cp-top, #cpSide, #cpScrim, .cp-foot, .lt-noprint, .cps, .qa-box, .lh-study-bar{ display:none !important; }
+  .cp-main, .lt-wb{ margin:0 !important; padding:0 !important; max-width:none !important; }
+  .lt-wb .cp-card{ break-inside:avoid; box-shadow:none !important; border:1px solid #ccc; }
+  body{ background:#fff !important; color:#000 !important; }
+}

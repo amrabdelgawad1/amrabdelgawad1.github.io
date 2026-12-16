@@ -36,6 +36,10 @@
       sub:'Work every lead the right way: fast first calls, a deep qualifying call, honest price talk, a clean handoff and a pipeline you own.',
       tags:['All 6 modules open', 'Calls and notes you can copy'] }
   ];
+  // Dec 2026 team courses (Closing, Objection Handling and the rest) come from /app/course-list.js, live ones only.
+  // Their covers use the course's own colors from that list (style added below), so nothing else changes here.
+  const EXTRA = window.EXTRA_COURSES || [];
+  EXTRA.forEach(x => COURSES.push({ id:x.key, key:x.key, team:true, letter:x.letter, title:x.title, href:x.path, modules:x.modules, sub:x.sub, tags:x.tags, extra:x }));
 
   let db = null, uid = null, owner = false, asLearner = false;
   const open = {}, prog = {}, people = {};
@@ -68,7 +72,7 @@
   async function loadProgress(){
     if (window.HUB_TEST) { Object.assign(prog, window.HUB_TEST.prog || {}); return; }
     const jobs = [];
-    if (open.mkt || open.psy || open.dsp || open.own || open.cold || open.lead) jobs.push(db.from('learn_progress').select('course,data').eq('user_id', uid).in('course', [MKT.id || 'mkt2', PSY.id || 'psy', DSP.id || 'dsp1', OWN.id || 'own1', COLD.id || 'cold1', LEAD.id || 'lead1']).then(({ data }) => {
+    if (open.mkt || open.psy || open.dsp || open.own || open.cold || open.lead || EXTRA.some(x => open[x.key])) jobs.push(db.from('learn_progress').select('course,data').eq('user_id', uid).in('course', [MKT.id || 'mkt2', PSY.id || 'psy', DSP.id || 'dsp1', OWN.id || 'own1', COLD.id || 'cold1', LEAD.id || 'lead1'].concat(EXTRA.map(x => x.id))).then(({ data }) => {
       const row = id => ((data || []).find(r => r.course === id) || {}).data;
       // The device copy wins when it's newer (it saves first, the table a moment later)
       const pick = (a, b) => (b && (b.at || 0) > ((a && a.at) || 0)) ? b : a;
@@ -78,6 +82,7 @@
       if (open.own) { const d = pick(row(OWN.id || 'own1'), local('cp1:' + uid + ':' + (OWN.id || 'own1'))); prog.own = { done:d && d.m ? Object.values(d.m).filter(m => ((m.quiz || {}).best || 0) >= (OWN.pass || 85)).length : 0, total:(COURSES.find(c => c.id === 'own') || {}).modules || 15 }; }
       if (open.cold) { const d = pick(row(COLD.id || 'cold1'), local('cp1:' + uid + ':' + (COLD.id || 'cold1'))); prog.cold = { done:d && d.m ? Object.values(d.m).filter(m => ((m.quiz || {}).best || 0) >= (COLD.pass || 85)).length : 0, total:(COURSES.find(c => c.id === 'cold') || {}).modules || 8 }; }
       if (open.lead) { const d = pick(row(LEAD.id || 'lead1'), local('cp1:' + uid + ':' + (LEAD.id || 'lead1'))); prog.lead = { done:d && d.m ? Object.values(d.m).filter(m => ((m.quiz || {}).best || 0) >= (LEAD.pass || 85)).length : 0, total:(COURSES.find(c => c.id === 'lead') || {}).modules || 6 }; }
+      EXTRA.forEach(x => { if (!open[x.key]) return; const d = pick(row(x.id), local('cp1:' + uid + ':' + x.id)); prog[x.key] = { done:d && d.m ? Object.values(d.m).filter(m => ((m.quiz || {}).best || 0) >= (x.pass || 85)).length : 0, total:x.modules }; });
     }, () => {}));
     if (open.acq) jobs.push(db.rpc('course_state', { p_content:false }).then(({ data, error }) => {
       if (!error && data) prog.acq = { done:acqDone(data), total:data.totalModules || (data.modules || []).length };
@@ -118,6 +123,14 @@
   EMBLEM.cold = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#5B9BE0" stroke-width="2" stroke-dasharray="6 5"/><path d="M58 52c8-8 18-6 22 2l8 16c3 6 1 12-4 15l-7 5c6 13 16 23 29 29l5-7c3-5 9-7 15-4l16 8c8 4 10 14 2 22l-8 8c-8 8-30 4-55-21S42 68 50 60z" fill="#5B9BE0" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cx="156" cy="34" r="14" fill="#2BB673" stroke="#111" stroke-width="4"/><path d="M128 20a32 32 0 0 1 14-4M170 48a32 32 0 0 1 4 14" stroke="#F2F7FD" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
   EMBLEM.lead = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#FF8A3D" stroke-width="2" stroke-dasharray="6 5"/><path d="M36 30h112l-40 46v40l-32 16V76z" fill="#FF8A3D" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cx="66" cy="46" r="7" fill="#FDF1EA" stroke="#111" stroke-width="3"/><circle cx="92" cy="46" r="7" fill="#FDF1EA" stroke="#111" stroke-width="3"/><circle cx="118" cy="46" r="7" fill="#FDF1EA" stroke="#111" stroke-width="3"/><circle cx="154" cy="112" r="20" fill="#2BB673" stroke="#111" stroke-width="4"/><path d="M144 112l7 7 13-14" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CODE = { acq:'ACQ', psy:'PSY · EN / ع', mkt:'MKT', dsp:'DSP', hts:'HTS', own:'OWN', cold:'CALL', lead:'LEAD' };
+  EXTRA.forEach(x => { EMBLEM[x.key] = x.emblem; CODE[x.key] = x.code; });
+  // One cover style per Dec 2026 course, in the same layout as Lead Management, from the colors in course-list.js
+  if (EXTRA.length) { const st = document.createElement('style'); st.textContent = EXTRA.map(x => { const k = '.lh-cv-' + x.key, L = x.look;
+    return k + '{background:' + L.bg + '}' + k + ' .lh-cv-bar{background:' + L.accent + '}' + k + ' .lh-cv-disc{right:-8%;top:50%;width:52%;aspect-ratio:1;transform:translateY(-50%);background:' + L.disc + '}' +
+      k + ' .lh-cv-em{right:2%;bottom:5%;width:54%;height:80%}' + k + ' .lh-cv-tag b{background:' + L.accent + ';color:' + L.bg + '}' + k + ' .lh-cv-tag i{color:' + L.soft + '}' +
+      k + " .lh-cv-title{max-width:46%;font:400 clamp(20px, 7.6cqw, 30px)/.95 'Anton', Impact, sans-serif;color:" + L.soft + ';text-transform:uppercase}' + k + ' .lh-cv-stat{left:7%;bottom:8%}' +
+      k + " .lh-cv-stat b{font:400 clamp(24px, 9cqw, 34px)/.9 'Anton', Impact, sans-serif;color:" + L.accent + '}' + k + ' .lh-cv-stat i{color:' + L.soft + '}' + '.lh-res-' + x.key + '{background:' + L.accent + ';color:' + L.bg + '}'; }).join('');
+    document.head.appendChild(st); }
   function art(c, locked, mods){
     return `<span class="lh-art lh-cv lh-cv-${c.id}${locked ? ' is-locked' : ''}" aria-hidden="true">
       <span class="lh-cv-bar"></span>${c.id === 'mkt' ? '<span class="lh-cv-dots"></span>' : '<span class="lh-cv-disc"></span>'}${EMBLEM[c.id] || ''}
@@ -132,6 +145,7 @@
   // it also shows on his command center under Waiting for you). The card then shows when this person last asked
   // (my_course_requests). Nothing here changes who can open what: Amr still switches courses on in Invite and access.
   const LABEL = { course:'Real Estate Acquisitions', mkt:'Marketing', psy:'Psychology and Therapy', dsp:'Real Estate Dispositions', hts:'High-Ticket Sales', own:'Wholesaling Your Own Deals', cold:'The Cold Calling Playbook', lead:'The Lead Management Playbook' };
+  EXTRA.forEach(x => LABEL[x.key] = x.title);
   const labelOf = key => LABEL[key] || key.replace(/_/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
   const asked = {};   // label -> last time this person asked
   const fmtWhen = at => { if (window.PortalUI && window.PortalUI.when) return window.PortalUI.when(at, { zone:false });
@@ -206,8 +220,11 @@
     });
   }
   // Round 53 (E4): learning paths, the order to take the courses in. A step with no course yet says Material coming.
-  const PATHS = [{ name:'Cold caller, lead manager, acquisitions', blurb:'Start on the phone, then run the lead list, then take deals from first call to signed contract.',
-    steps:[{ name:'Cold caller', course:null, blurb:'Calls, scripts and objections' }, { name:'Lead manager', course:null, blurb:'Running the lead list and follow-ups' }, { name:'Acquisitions', course:'acq', blurb:'From first call to signed contract' }] }];
+  // Round LT1 (32): career paths now point at the Cold Calling and Lead Management courses and end at closing (High-Ticket Sales).
+  const PATHS = [{ name:'Caller to closer', blurb:'Start on the phone, run the lead list, take deals to contract, then close big decisions.',
+    steps:[{ name:'Cold caller', course:'cold', blurb:'Calls, scripts and objections' }, { name:'Lead manager', course:'lead', blurb:'Running the lead list and follow-ups' }, { name:'Acquisitions', course:'acq', blurb:'From first call to signed contract' }, { name:'Closer', course:'hts', blurb:'Closing high-ticket sales calls' }] },
+    { name:'Run your own deals', blurb:'Buy right, sell to cash buyers, then run the whole company and its marketing.',
+    steps:[{ name:'Acquisitions', course:'acq', blurb:'Finding and contracting deals' }, { name:'Dispositions', course:'dsp', blurb:'Selling deals to buyers' }, { name:'Your own company', course:'own', blurb:'Wholesaling your own deals' }, { name:'Marketing', course:'mkt', blurb:'Getting leads to come to you' }] }];
   function pathHtml(){
     return PATHS.map(p => {
       let next = true;
@@ -287,7 +304,7 @@
     // The shared top bar (portal-shell.js): Apps menu and the person's name. "Back to app" moves into the Apps menu.
     if (window.PortalShell) window.PortalShell.start({ db, header:document.querySelector('.cp-top'), page:'learn', brand:document.querySelector('.cp-brand'),
       hide:[document.querySelector('.lh-back')],
-      test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : [], open.own ? ['learn', 'own'] : [], open.cold ? ['learn', 'cold'] : [], open.lead ? ['learn', 'lead'] : [], open.hts ? ['learn', 'hts'] : []) } : null });
+      test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : [], open.own ? ['learn', 'own'] : [], open.cold ? ['learn', 'cold'] : [], open.lead ? ['learn', 'lead'] : [], open.hts ? ['learn', 'hts'] : []).concat(...EXTRA.map(x => open[x.key] ? ['learn', x.key] : [])) } : null });
     draw();                                         // show the cards at once, then fill in progress
     loadReview();
     await Promise.all([loadProgress(), owner ? loadOwner() : null, loadResume(), loadAsked(), typeof HUB.load === 'function' ? Promise.resolve(HUB.load()).catch(e => console.warn('hub load', e)) : null]).catch(() => {});

@@ -23,6 +23,7 @@
     cold:{ name:'The Cold Calling Playbook', sub:'Call motivated sellers the right way, from the opener to a clean handoff.', href:'/app/cold/', key:'cold' },
     lead:{ name:'The Lead Management Playbook', sub:'Work every lead from the first call to a booked offer and a clean pipeline.', href:'/app/lead/', key:'lead' }
   };
+  const EXTRA = {}; (window.EXTRA_COURSES || []).forEach(c => { EXTRA[c.key] = c; COURSES[c.key] = { name:c.title, tab:c.short, sub:c.sub, href:c.path, key:c.key }; });   // Dec 2026 team courses (course-list.js)
 
   // ---------- course content, kept on this device until it changes ----------
   // The course home and Daily review only need module titles, section ids and quiz questions. Those are kept in a
@@ -71,7 +72,7 @@
     return r.data === true;
   }
   async function progress(course){
-    const r = await safe(db().from('learn_progress').select('data').eq('user_id', uid()).eq('course', course === 'mkt' ? 'mkt2' : course === 'dsp' ? 'dsp1' : course === 'own' ? 'own1' : course === 'cold' ? 'cold1' : course === 'lead' ? 'lead1' : course).maybeSingle());
+    const r = await safe(db().from('learn_progress').select('data').eq('user_id', uid()).eq('course', course === 'mkt' ? 'mkt2' : course === 'dsp' ? 'dsp1' : course === 'own' ? 'own1' : course === 'cold' ? 'cold1' : course === 'lead' ? 'lead1' : EXTRA[course] ? EXTRA[course].id : course).maybeSingle());
     return (r.data && r.data.data) || {};
   }
 
@@ -81,7 +82,7 @@
   V.coursehome = { title:'Course home', sec:'hub', async open(el, ok){
     const id = location.hash.split('/')[1] || 'acq', c = COURSES[id] || COURSES.acq;
     el.innerHTML = '<div class="p-wrap px"><nav class="lp-crumb" aria-label="Breadcrumb"><a href="/app/learn/">Learning Hub</a><span>/</span><span>' + esc(c.name) + '</span></nav>' +
-      '<div class="lp-tabs">' + Object.entries(COURSES).map(([k, v]) => '<a href="#coursehome/' + k + '" class="wk-seg' + (k === id ? ' on' : '') + '">' + esc(v.name.split(' ')[0]) + '</a>').join('') + '</div><div class="px-body">' + PX.loading + '</div></div>';
+      '<div class="lp-tabs">' + Object.entries(COURSES).map(([k, v]) => '<a href="#coursehome/' + k + '" class="wk-seg' + (k === id ? ' on' : '') + '">' + esc(v.tab || v.name.split(' ')[0]) + '</a>').join('') + '</div><div class="px-body">' + PX.loading + '</div></div>';
     const body = el.querySelector('.px-body');
     if (!await canOpen(id)) { if (ok()) body.innerHTML = card(c.name, '', empty('This course isn’t open for you yet. Ask Amr to switch it on.')); return; }
     let mods = [], groups = null;
@@ -126,6 +127,13 @@
         groups = C.stages || null;
         mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
           return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/lead/#/' + m.id }; });
+      } else if (EXTRA[id]) {
+        const X = EXTRA[id];
+        await loadScript(X.path + 'course.js?v=' + (X.v || 1));
+        const C = (window.EXTRA_COURSE_CFG || {})[id] || {}, p = (await progress(id)).m || {};
+        groups = C.stages || null;
+        mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
+          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:X.path + '#/' + m.id }; });
       } else {
         const [k, pr] = await Promise.all([content('psy'), progress('psy')]);
         const kv = pr.kv || {};

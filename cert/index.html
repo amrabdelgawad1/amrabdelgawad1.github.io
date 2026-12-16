@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Certificate check · Amr Abdelgawad courses</title>
-<meta name="description" content="Check that a rep’s course certificate (Acquisitions, Cold Calling or Lead Management Playbook) is real and current. Type the code from the certificate.">
+<meta name="description" content="Check that a rep’s course certificate (any course from Amr Abdelgawad) is real and current. Type the code from the certificate.">
 <script src="/error-report.js?v=1"></script>
 <link rel="canonical" href="https://amrabdelgawad.site/cert/">
 <meta property="og:type" content="website">
@@ -62,7 +62,7 @@
   .fine{ margin:22px auto 0; max-width:600px; font-size:12.5px; color:var(--muted); }
 
   .actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
-  .btn{ appearance:none; border:1.5px solid var(--ink); background:var(--card); color:var(--ink); border-radius:10px; padding:10px 16px; font:600 14px var(--sans); cursor:pointer; min-height:44px; }
+  .btn{ text-decoration:none; display:inline-flex; align-items:center; appearance:none; border:1.5px solid var(--ink); background:var(--card); color:var(--ink); border-radius:10px; padding:10px 16px; font:600 14px var(--sans); cursor:pointer; min-height:44px; }
   .btn.primary{ background:var(--ink); color:#fff; }
   .btn:focus-visible, input:focus-visible{ outline:3px solid var(--orange); outline-offset:2px; }
 
@@ -117,7 +117,10 @@
   <div class="actions" id="actions" hidden>
     <button class="btn primary" type="button" id="printBtn">Print or save as PDF</button>
     <button class="btn" type="button" id="copyBtn">Copy link</button>
+    <a class="btn" id="liAdd" href="#" target="_blank" rel="noopener" hidden>Add to LinkedIn profile</a>
+    <a class="btn" id="liShare" href="#" target="_blank" rel="noopener" hidden>Share on LinkedIn</a>
   </div>
+  <p class="muted" id="liNote" hidden>The LinkedIn buttons open LinkedIn with the course, the dates and this certificate's link filled in. Nothing is posted until you press Save or Post there.</p>
 
   <form class="lookup" id="lookup" novalidate>
     <label for="code">Check a certificate</label>
@@ -130,6 +133,7 @@
 </main>
 
 <script src="/tracker/config.js?v=4"></script>
-<script src="cert.js?v=2"></script>
+<script src="/app/course-list.js?v=1"></script>
+<script src="cert.js?v=5"></script>
 </body>
 </html>

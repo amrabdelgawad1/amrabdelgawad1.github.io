@@ -6,6 +6,27 @@
 (function(){
   'use strict';
   const TOPICS = ['Hiring me', 'Hiring a team', 'Courses', 'Something else'];
+  // Arabic pages (html lang="ar") get Arabic labels; the topic values sent to the server stay in English.
+  const AR = document.documentElement.lang === 'ar';
+  const L = AR ? {
+    name:'الاسم', email:'البريد الإلكتروني', phone:'الهاتف', opt:'(اختياري)', topic:'عن ماذا تريد أن تكتب؟', msg:'الرسالة',
+    ph:'اكتب بضعة أسطر عما تحتاجه.', fine:'رسالتك تصلني أنا فقط. أحتفظ بها لأرد عليك، كما توضح <a href="/privacy/">سياسة الخصوصية</a>.',
+    send:'أرسل الرسالة', sending:'جارٍ الإرسال…', doneH:'شكرًا، وصلتني رسالتك.', done:'أقرأ كل رسالة بنفسي وأرد بالبريد، عادة خلال يوم.',
+    eName:'من فضلك اكتب اسمك.', eEmail:'من فضلك راجع بريدك الإلكتروني.', eMsg:'من فضلك اكتب رسالة قصيرة.',
+    eLoad:'لم يتم تحميل النموذج. حدّث الصفحة أو راسلني على amr@amrabdelgawad.site.',
+    eSend:'حدث خطأ أثناء الإرسال. حاول بعد دقيقة، أو راسلني على amr@amrabdelgawad.site.',
+    eNet:'تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.',
+    topics:{ 'Hiring me':'توظيفي', 'Hiring a team':'توظيف فريق', 'Courses':'الدورات', 'Something else':'شيء آخر' }
+  } : {
+    name:'Name', email:'Email', phone:'Phone', opt:'(optional)', topic:'What’s this about?', msg:'Message',
+    ph:'A few lines about what you need.', fine:'Your message goes only to me. I keep it to reply to you, as the <a href="/privacy/">privacy policy</a> explains.',
+    send:'Send message', sending:'Sending…', doneH:'Thanks, I got your message.', done:'I read every one myself and reply by email, usually within a day.',
+    eName:'Please add your name.', eEmail:'Please check your email.', eMsg:'Please write a short message.',
+    eLoad:'The form couldn’t load. Please refresh the page or email amr@amrabdelgawad.site.',
+    eSend:'Something went wrong sending this. Please try again in a minute, or email amr@amrabdelgawad.site.',
+    eNet:'Couldn’t reach the server. Check your connection and try again.',
+    topics:{}
+  };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   let n = 0;
 
@@ -17,21 +38,21 @@
     box.innerHTML =
       '<form class="cf" novalidate>' +
         '<div class="cf-row">' +
-          '<label for="' + id + 'n"><span>Name</span><input id="' + id + 'n" name="name" maxlength="80" autocomplete="name" required></label>' +
-          '<label for="' + id + 'e"><span>Email</span><input id="' + id + 'e" name="email" type="email" maxlength="120" autocomplete="email" required></label>' +
+          '<label for="' + id + 'n"><span>' + L.name + '</span><input id="' + id + 'n" name="name" maxlength="80" autocomplete="name" required></label>' +
+          '<label for="' + id + 'e"><span>' + L.email + '</span><input id="' + id + 'e" name="email" type="email" maxlength="120" autocomplete="email" required></label>' +
         '</div>' +
         '<div class="cf-row">' +
-          '<label for="' + id + 'p"><span>Phone <small>(optional)</small></span><input id="' + id + 'p" name="phone" type="tel" maxlength="30" autocomplete="tel"></label>' +
-          '<label for="' + id + 't"><span>What’s this about?</span><select id="' + id + 't" name="topic">' +
-            TOPICS.map(t => '<option' + (t === pre ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>' +
+          '<label for="' + id + 'p"><span>' + L.phone + ' <small>' + L.opt + '</small></span><input id="' + id + 'p" name="phone" type="tel" maxlength="30" autocomplete="tel"></label>' +
+          '<label for="' + id + 't"><span>' + L.topic + '</span><select id="' + id + 't" name="topic">' +
+            TOPICS.map(t => '<option value="' + esc(t) + '"' + (t === pre ? ' selected' : '') + '>' + esc(L.topics[t] || t) + '</option>').join('') + '</select></label>' +
         '</div>' +
-        '<label for="' + id + 'm"><span>Message</span><textarea id="' + id + 'm" name="message" rows="5" maxlength="3000" required placeholder="A few lines about what you need."></textarea></label>' +
+        '<label for="' + id + 'm"><span>' + L.msg + '</span><textarea id="' + id + 'm" name="message" rows="5" maxlength="3000" required placeholder="' + L.ph + '"></textarea></label>' +
         '<label class="cf-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
-        '<p class="cf-fine">Your message goes only to me. I keep it to reply to you, as the <a href="/privacy/">privacy policy</a> explains.</p>' +
+        '<p class="cf-fine">' + L.fine + '</p>' +
         '<p class="cf-err" role="alert" hidden></p>' +
-        '<button type="submit" class="btn btn-primary cf-go">Send message</button>' +
+        '<button type="submit" class="btn btn-primary cf-go">' + L.send + '</button>' +
       '</form>' +
-      '<div class="cf-done" tabindex="-1" hidden><p class="cf-done-h">Thanks, I got your message.</p><p>I read every one myself and reply by email, usually within a day.</p></div>';
+      '<div class="cf-done" tabindex="-1" hidden><p class="cf-done-h">' + L.doneH + '</p><p>' + L.done + '</p></div>';
     const f = box.querySelector('form'), err = box.querySelector('.cf-err'), go = box.querySelector('.cf-go');
     const say = t => { err.textContent = t; err.hidden = !t; };
     const fail = (name, t) => { say(t); f.elements[name].focus(); };
@@ -39,12 +60,12 @@
     f.addEventListener('submit', async e => {
       e.preventDefault(); say('');
       const v = k => f.elements[k].value.trim();
-      if (v('name').length < 2) return fail('name', 'Please add your name.');
-      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v('email'))) return fail('email', 'Please check your email.');
-      if (v('message').length < 5) return fail('message', 'Please write a short message.');
+      if (v('name').length < 2) return fail('name', L.eName);
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v('email'))) return fail('email', L.eEmail);
+      if (v('message').length < 5) return fail('message', L.eMsg);
       const cfg = window.TRACKER_CONFIG || {};
-      if (!cfg.supabaseUrl) return say('The form couldn’t load. Please refresh the page or email amr@amrabdelgawad.site.');
-      go.disabled = true; go.textContent = 'Sending…';
+      if (!cfg.supabaseUrl) return say(L.eLoad);
+      go.disabled = true; go.textContent = L.sending;
       try {
         const r = await fetch(cfg.supabaseUrl + '/rest/v1/rpc/contact_submit', {
           method:'POST',
@@ -54,12 +75,12 @@
         });
         if (!r.ok) {
           const j = await r.json().catch(() => ({}));
-          throw new Error(j.code === '22023' && j.message ? j.message + '.' : 'Something went wrong sending this. Please try again in a minute, or email amr@amrabdelgawad.site.');
+          throw new Error(!AR && j.code === '22023' && j.message ? j.message + '.' : L.eSend);
         }
         f.hidden = true; const d = box.querySelector('.cf-done'); d.hidden = false; d.focus();
       } catch(x) {
-        say(x.message && !/fetch|network/i.test(x.message) ? x.message : 'Couldn’t reach the server. Check your connection and try again.');
-      } finally { go.disabled = false; go.textContent = 'Send message'; }
+        say(x.message && !/fetch|network/i.test(x.message) ? x.message : L.eNet);
+      } finally { go.disabled = false; go.textContent = L.send; }
     });
   }
   function all(){ document.querySelectorAll('[data-contact]').forEach(mount); }

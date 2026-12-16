@@ -3,7 +3,7 @@
 //   and who is not certified yet with what they still have to do.
 // Requirements (same idea as Acquisitions, fitted to these courses): every module checkpoint passed at 85% or more and
 // every module's skill drill submitted. Amr issues each certificate by hand. Valid one year; renewed after the learner
-// passes the last module's checkpoint again. The public check page is /cert/?c=CODE (codes start COLD- or LEAD-).
+// passes the last module's checkpoint again. The public check page is /cert/?c=CODE (codes start COLD-, LEAD- or OWN-; Own Deals added Dec 16 2026).
 // Database: course_cert_people, course_cert_list, course_cert_issue, course_cert_renew, certificate_revoke (shared with
 // Acquisitions). Acquisitions certificates stay in the Acquisitions admin (/course/#/admin/certs).
 (function(){
@@ -15,8 +15,10 @@
   const toast = t => { if (T().toast) T().toast(t); };
   const COURSES = {
     cold:{ title:'The Cold Calling Playbook', short:'Cold Calling', mods:8 },
-    lead:{ title:'The Lead Management Playbook', short:'Lead Management', mods:6 }
+    lead:{ title:'The Lead Management Playbook', short:'Lead Management', mods:6 },
+    own:{ title:'Wholesaling Your Own Deals', short:'Own Deals', mods:15 }
   };
+  (window.EXTRA_COURSES || []).forEach(x => COURSES[x.key] = { title:x.title, short:x.short, mods:x.modules });   // Dec 2026 team courses (course-list.js)
   const cairoToday = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); } catch(e) { return new Date().toISOString().slice(0, 10); } };
   const fmt = s => { if (!s) return '–'; try { return new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric', timeZone:'UTC' }); } catch(e) { return s; } };
   const errMsg = e => String((e && e.message) || e || '').replace(/^.*?: /, '') || 'Something went wrong.';
@@ -25,7 +27,7 @@
 
   const S = { course:'cold', people:[], list:[], err:null };
   V.certs = { title:'Course certificates', sec:'owner', async open(el, ok){
-    const body = PX.page(el, 'Learning', 'Course certificates', 'Certificates for The Cold Calling Playbook and The Lead Management Playbook. A learner is ready when every module checkpoint is passed at 85% or more and every skill drill is submitted. You issue each one by hand.');
+    const body = PX.page(el, 'Learning', 'Course certificates', 'Certificates for the team courses. A learner is ready when every module checkpoint is passed at 85% or more and every skill drill is submitted. You issue each one by hand.');
     S.body = body; S.ok = ok;
     const c = (location.hash.split('/')[1] || '').toLowerCase(); S.course = COURSES[c] ? c : 'cold';
     body.innerHTML = PX.loading;

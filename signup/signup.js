@@ -9,6 +9,14 @@
   const cfg = window.TRACKER_CONFIG || {};
   const say = t => { $('sMsg').textContent = t; $('sMsg').hidden = !t; };
   const fail = (id, t) => { say(t); $(id).focus(); };
+  // Dec 2026: the same form in Arabic at /signup/ar/ (the page's lang decides the words)
+  const AR = document.documentElement.lang === 'ar';
+  const T = AR ? { name:'من فضلك اكتب اسمك الكامل.', email:'من فضلك راجع بريدك الإلكتروني.', course:'اختر كورسًا واحدًا على الأقل.',
+      load:'لم يتم تحميل النموذج. حدّث الصفحة أو راسلني بالبريد بدلًا من ذلك.', sending:'جارٍ الإرسال…', wrong:'حدث خطأ أثناء الإرسال. حاول مرة أخرى بعد دقيقة.',
+      net:'تعذّر الوصول إلى الخادم. تأكد من الاتصال وحاول مرة أخرى.', send:'أرسل طلبي' }
+    : { name:'Please add your full name.', email:'Please check your email.', course:'Pick at least one course.',
+      load:'The form couldn’t load. Please refresh the page or email me instead.', sending:'Sending…', wrong:'Something went wrong sending this. Please try again in a minute.',
+      net:'Couldn’t reach the server. Check your connection and try again.', send:'Send my request' };
   // /signup/?course=mkt ticks that course
   try { const c = new URLSearchParams(location.search).get('course'); const box = c && document.querySelector('input[name=course][value="' + c.replace(/[^a-z]/g, '') + '"]'); if (box) box.checked = true; } catch(e) {}
 
@@ -16,20 +24,20 @@
     e.preventDefault(); say('');
     const v = id => $(id).value.trim();
     const courses = [...document.querySelectorAll('input[name=course]:checked')].map(x => x.value);
-    if (v('sName').length < 2) return fail('sName', 'Please add your full name.');
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v('sEmail'))) return fail('sEmail', 'Please check your email.');
-    if (!courses.length) return say('Pick at least one course.');
-    if (!cfg.supabaseUrl) return say('The form couldn’t load. Please refresh the page or email me instead.');
-    $('sGo').disabled = true; $('sGo').textContent = 'Sending…';
+    if (v('sName').length < 2) return fail('sName', T.name);
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v('sEmail'))) return fail('sEmail', T.email);
+    if (!courses.length) return say(T.course);
+    if (!cfg.supabaseUrl) return say(T.load);
+    $('sGo').disabled = true; $('sGo').textContent = T.sending;
     try {
       const r = await fetch(cfg.supabaseUrl + '/rest/v1/rpc/signup_request_submit', {
         method:'POST', headers:{ 'Content-Type':'application/json', apikey:cfg.supabaseKey, Authorization:'Bearer ' + cfg.supabaseKey },
         body:JSON.stringify({ p_name:v('sName'), p_email:v('sEmail'), p_courses:courses, p_why:v('sWhy'), p_website:$('sWebsite').value, p_started_at:startedAt })
       });
-      if (!r.ok) { const j = await r.json().catch(() => ({})); return say(j.code === '22023' && j.message ? j.message + '.' : 'Something went wrong sending this. Please try again in a minute.'); }
+      if (!r.ok) { const j = await r.json().catch(() => ({})); return say(!AR && j.code === '22023' && j.message ? j.message + '.' : T.wrong); }
       if (window.pvSignup) window.pvSignup('signup');
       $('sForm').hidden = true; $('sDone').hidden = false; $('sDone').focus();
-    } catch(x) { say('Couldn’t reach the server. Check your connection and try again.'); }
-    finally { $('sGo').disabled = false; $('sGo').textContent = 'Send my request'; }
+    } catch(x) { say(T.net); }
+    finally { $('sGo').disabled = false; $('sGo').textContent = T.send; }
   });
 })();
