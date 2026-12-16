@@ -81,6 +81,7 @@
   const L = window.AppLang;
   if (!L || !L.AR) return;
   Object.assign(L.AR, {
+    "Certificates for the team courses. A learner is ready when every module checkpoint is passed at 85% or more and every skill drill is submitted. You issue each one by hand.":"شهادات كورسات الفريق. يصبح المتعلّم جاهزًا عندما ينجح في كل اختبار وحدة بنسبة 85% أو أكثر ويسلّم كل تمرين مهارة. أنت تصدر كل شهادة بنفسك.",
     "The Phone Closer Playbook":"دليل الإغلاق بالهاتف",
     "Phone Closing":"الإغلاق بالهاتف",
     "Phone Closing course":"كورس الإغلاق بالهاتف",

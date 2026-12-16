@@ -5,7 +5,7 @@
   // which returns no name for revoked certificates.
   var cfg = window.TRACKER_CONFIG || {}, URL_ = cfg.supabaseUrl, KEY = cfg.supabaseKey;
   var $ = function(id){ return document.getElementById(id); };
-  var CODE_RE = /^(ACQ|COLD|LEAD|OWN)-[0-9A-F]{5}-[0-9A-F]{5}$/;
+  var CODE_RE;   // set below, once every course is listed
   // One entry per course. The code's first part says which course it is.
   var COURSES = {
     ACQ:{ title:'The Acquisitions Playbook', short:'Acquisitions Playbook',
@@ -25,6 +25,15 @@
       renew:'It is renewed by passing the Module 15 checkpoint again at 85% or more.',
       fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential, and it never replaces a real estate license where a state requires one. Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' }
   };
+  // The Dec 2026 team courses (Phone Closing, Objection Handling and the rest) come from /app/course-list.js
+  (window.ALL_EXTRA_COURSES || []).forEach(function(x){
+    var extra = x.key === 'psyx' ? ' It isn\u2019t a license or qualification to practise therapy or counseling.' : (x.key === 'tcpa' || x.key === 'rent' || x.key === 'cfin' || x.key === 'pm') ? ' It isn\u2019t legal advice or a license, and it never replaces an attorney or a license where a state requires one.' : '';
+    COURSES[x.code] = { title:x.title, short:x.title,
+      lead:'has completed every module, passed every module checkpoint at 85% or more, and submitted every skill drill in',
+      renew:'It is renewed by passing the Module ' + x.modules + ' checkpoint again at 85% or more.',
+      fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential.' + extra + ' Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' };
+  });
+  CODE_RE = new RegExp('^(' + Object.keys(COURSES).join('|') + ')-[0-9A-F]{5}-[0-9A-F]{5}$');
   var courseOf = function(code){ return COURSES[String(code || '').split('-')[0]] || COURSES.ACQ; };
 
   function fmt(d){
@@ -54,7 +63,7 @@
   function check(code){
     $('cert').hidden = true; $('actions').hidden = true;
     if (!URL_ || !KEY) { status('err', 'Couldn’t check right now', 'The checker isn’t connected. Try again later.'); return; }
-    if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course (ACQ, COLD, LEAD or OWN), then two groups of five letters and numbers.'); return; }
+    if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course code (like ACQ, COLD or CLOSE), then two groups of five letters and numbers.'); return; }
     status('warn', 'Checking…', '');
     fetch(URL_ + '/rest/v1/rpc/certificate_check', {
       method:'POST',
