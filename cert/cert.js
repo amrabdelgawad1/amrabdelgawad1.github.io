@@ -58,10 +58,27 @@
     $('brandCourse').textContent = k.short; $('certCourse').textContent = k.title;
     $('certLead').textContent = k.lead; $('certFine').textContent = k.fine;
     document.title = (c.name ? c.name + ' · ' : '') + k.short + ' certificate';
+    linkedIn(c, k);
+  }
+
+  // LinkedIn: the holder's own "Add licence or certification" form, prefilled, and a plain share of this page.
+  // Only for a current certificate; LinkedIn shows its own form and nothing is posted without the holder's press there.
+  function linkedIn(c, k){
+    var ok = c.status !== 'revoked' && c.status !== 'renewal_due';
+    $('liAdd').hidden = $('liShare').hidden = $('liNote').hidden = !ok;
+    if (!ok) return;
+    var page = location.origin + '/cert/?c=' + encodeURIComponent(c.code);
+    var d = function(s){ var t = new Date(String(s || '') + 'T12:00:00'); return isNaN(t) ? null : t; };
+    var iss = d(c.issued_on), exp = d(c.valid_until);
+    var q = { startTask:'CERTIFICATION_NAME', name:k.title, organizationName:'Amr Abdelgawad', certUrl:page, certId:c.code };
+    if (iss) { q.issueYear = iss.getFullYear(); q.issueMonth = iss.getMonth() + 1; }
+    if (exp) { q.expirationYear = exp.getFullYear(); q.expirationMonth = exp.getMonth() + 1; }
+    $('liAdd').href = 'https://www.linkedin.com/profile/add?' + new URLSearchParams(q).toString();
+    $('liShare').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(page);
   }
 
   function check(code){
-    $('cert').hidden = true; $('actions').hidden = true;
+    $('cert').hidden = true; $('actions').hidden = true; $('liNote').hidden = true;
     if (!URL_ || !KEY) { status('err', 'Couldn’t check right now', 'The checker isn’t connected. Try again later.'); return; }
     if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course code (like ACQ, COLD or CLOSE), then two groups of five letters and numbers.'); return; }
     status('warn', 'Checking…', '');
