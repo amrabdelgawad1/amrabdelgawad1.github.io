@@ -148,7 +148,7 @@
       A.field('Arabic', opt('dialect', [['egy', 'Egyptian'], ['msa', 'Standard (MSA)']], v.dialect)) +
       '<label class="am-chk"><input type="checkbox" name="save"> ' + e(t('Keep it in Drafts')) + '</label>' + A.go('Go', 'translate') + '</form>' + errBox('translate') + A.resultBox('translate') + A.recent('translate', 3);
   };
-  X.extra.translate = r => '<div class="am-reph"><b>' + e(t(r.mode === 'polish' ? 'Polished' : 'Translation')) + '</b>' + A.copyBtn('out:translate') + A.b('data-hx-zsay="translate"', 'Read it aloud', 'as-link') + '</div>' +
+  X.extra.translate = r => '<div class="am-reph"><b>' + e(t(r.mode === 'polish' ? 'Polished' : 'Translation')) + '</b><span class="ak-acts">' + A.copyBtn('out:translate') + A.b('data-hx-zsay="translate"', 'Read it aloud', 'as-link') + '</span></div>' +
     '<div class="ah-pre" translate="no"' + (r.to === 'ar' ? ' dir="rtl" lang="ar"' : '') + '>' + e(r.text || r.body || '') + '</div>' + (r.check ? '<p class="am-need">' + e(r.check) + '</p>' : '') +
     '<div class="as-itm">' + A.b('data-hx-ktrback="1"', r.mode === 'polish' ? 'Polish again' : 'Translate it back', 'as-link') + A.b('data-hx-ktrtalk="1"', 'Ask about it in Talk', 'as-link') + '</div>';
 
