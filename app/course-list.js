@@ -106,7 +106,7 @@
 "disc": "#4E3A1A"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M10 142c40-30 80-30 180-6v10H10z\" fill=\"#8BC34A\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M96 120V40\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M96 42l46 14-46 16z\" fill=\"#F1E9D8\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "comps",
