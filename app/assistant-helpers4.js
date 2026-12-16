@@ -125,7 +125,7 @@
       (quiz.length ? '<section class="ak-quiz"><h3 class="ak-h">' + e(t('Quiz')) + (done.length === quiz.length ? ': ' + right + ' ' + t('of') + ' ' + quiz.length : '') + '</h3>' +
         quiz.map((q, i) => '<div class="ak-q"><p translate="no"><b>' + (i + 1) + '.</b> ' + e(q.q) + '</p><div class="ak-opts">' + (q.options || []).map((o, k) => {
           const picked = got[i] === k, show = got[i] != null, cls = show ? (k === q.answer ? ' is-right' : picked ? ' is-wrong' : '') : '';
-          return '<button type="button" class="ak-opt' + cls + '"' + (show ? ' disabled' : '') + ' data-hx-kquiz="' + e(key) + '|' + i + '|' + k + '" translate="no">' + 'ABCD'[k] + ') ' + e(o) + '</button>';
+          return '<button type="button" class="ak-opt' + cls + '"' + (show ? ' disabled' : '') + ' data-hx-kquiz="' + e(key) + '|' + i + '|' + k + '" translate="no">' + String.fromCharCode(65 + k) + ') ' + e(o) + '</button>';
         }).join('') + '</div>' + (got[i] != null ? '<p class="am-hint" translate="no">' + e((got[i] === q.answer ? t('Right.') : t('Not quite.')) + ' ' + (q.why || '')) + '</p>' : '') + '</div>').join('') +
         (done.length ? '<div class="as-itm">' + A.b('data-hx-kquizre="' + e(key) + '"', 'Try the quiz again', 'as-link') + '</div>' : '') + '</section>' : '');
   };
@@ -154,8 +154,9 @@
 
   // ======================================================================
   // 36. Focus timer: 25 minutes on one thing, logged to his focus log (the same log as Me, Focus timer)
-  const fs = () => lsGet(FKEY);
   const left = f => Math.max(0, f.mins * 60 - Math.floor((Date.now() - f.start) / 1000));
+  // A session whose time ran out counts as done wherever it is read, even if the page was closed when it ended.
+  const fs = () => { const f = lsGet(FKEY); if (f && !f.done && left(f) <= 0) { f.done = true; lsSet(FKEY, f); } return f; };
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   let tick = null, tasks = null, focusToday = null;
   async function loadFocus(){
@@ -174,7 +175,7 @@
       '<div class="as-itm">' + A.b('data-hx-kfstop="1"', 'Stop and log it', 'as-go') + A.b('data-hx-kfdrop="1"', 'Discard', 'as-link') + '</div>';
     else if (f && f.done) top = '<p class="ak-pick"><b>' + e(t('Time’s up.')) + '</b> ' + e(t('Log what you worked on?')) + '</p>' +
       '<form class="as-add as-iform" data-h-form="k:flog">' + A.field('Note (optional)', '<input class="am-in" name="note" maxlength="500" placeholder="' + e(t('What got done')) + '">') +
-      '<div class="as-addrow"><button type="submit" class="as-go">' + e(t('Log ' + f.mins + ' minutes')) + '</button></div></form>' + A.b('data-hx-kfdrop="1"', 'Don’t log it', 'as-link');
+      '<div class="as-addrow"><button type="submit" class="as-go">' + e(t('Log it') + ' (' + f.mins + ' ' + t('min') + ')') + '</button></div></form>' + A.b('data-hx-kfdrop="1"', 'Don’t log it', 'as-link');
     else top = '<form class="as-add as-iform" data-h-form="k:fstart">' +
       A.field('Work on', '<select class="as-sel" name="pick"><option value="">' + e(t('Something else (type it below)')) + '</option>' + (tasks || []).map(x => '<option value="' + x.id + '">' + e(cut(x.title, 80)) + (x.due_on ? ' (' + e(x.due_on) + ')' : '') + '</option>').join('') + '</select>') +
       A.field('Or type it', '<input class="am-in" name="label" maxlength="200" placeholder="' + e(t('Write the lesson 4 script')) + '">') +
@@ -197,8 +198,7 @@
     clearInterval(tick); chip();
     const f = fs(); if (!f || f.done) return;
     tick = setInterval(() => {
-      const g = fs(); if (!g) { clearInterval(tick); chip(); return; }
-      if (left(g) <= 0 && !g.done) { g.done = true; lsSet(FKEY, g); clearInterval(tick); beep(); chip(); if (live('focus')) A.redraw(); return; }
+      const raw = lsGet(FKEY), g = fs(); if (!g || g.done) { clearInterval(tick); if (raw && !raw.done && g) beep(); chip(); if (live('focus')) A.redraw(); return; }
       chip(); const c = document.getElementById('akClock'); if (c) c.textContent = mmss(left(g));
     }, 1000);
   }
@@ -243,7 +243,7 @@
     K.err.people = p.error ? t('Couldn’t load your contacts. Try again in a minute.') : '';
     K.people = p.data || []; K.ment = mentions(K.people, m.data || []); A.redraw();
   }
-  const STOP = new Set('The This That What When Where Which Who Why How Can Could Would Should Will Please Thanks Thank Hello Atlas Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December Google Drive Slack Upwork Zoom Telegram Cairo Egypt Texas Florida Arabic English County Deal Land House Lesson Course'.split(' '));
+  const STOP = /^(the|this|that|what|when|where|which|who|why|how|can|could|would|should|will|please|thanks|thank|hello|atlas|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|google|drive|slack|upwork|zoom|telegram|cairo|egypt|texas|florida|arabic|english|county|deal|land|house|lesson|course|dear|hi|hey)$/i;
   function mentions(people, msgs){
     const known = people.map(p => ({ p, re:new RegExp('\\b' + String(p.name).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i') }));
     const hits = new Map(), fresh = new Map();
@@ -252,7 +252,7 @@
       for (const k of known) if (k.re.test(txt)) { const h = hits.get(k.p.id) || { p:k.p, n:0, last:m.created_at }; h.n++; hits.set(k.p.id, h); }
       for (const mt of txt.matchAll(/\b([A-Z][a-z]{2,15})\s([A-Z][a-z]{2,20})\b/g)) {
         const name = mt[1] + ' ' + mt[2];
-        if (STOP.has(mt[1]) || STOP.has(mt[2]) || known.some(k => k.re.test(name))) continue;
+        if (STOP.test(mt[1]) || STOP.test(mt[2]) || known.some(k => k.re.test(name))) continue;
         const f = fresh.get(name) || { name, n:0, last:m.created_at }; f.n++; fresh.set(name, f);
       }
     }
@@ -313,7 +313,7 @@
         if (!navigator.onLine) break;
         const url = okUrl(n.url), text = String(n.text || '').trim().slice(0, 20000), title = cut(n.title || text || url || 'Note', 190);
         const tags = [url ? 'capture' : 'note'];
-        const body = text ? { title, text:text + (url ? '\n\nFrom: ' + url : ''), kind:'text', tags } : url ? { title, url, kind:'url', tags } : null;
+        const body = text ? { title, text:text + (url ? '\n\n' + url : ''), kind:'text', tags } : url ? { title, url, kind:'url', tags } : null;
         let ok = false, err = '';
         if (body) { try { const r = await A.call('/knowledge', body); ok = true; await logAct('note', { op:'add', table:'assistant_knowledge_sources', title }, r && r.id); } catch (er) { err = er.message; } }
         q = queue();
@@ -377,7 +377,7 @@
       return sb(db().from('me_gym_sessions').delete().eq('id', rows[0].id));
     } };
     const res = a.result || {};
-    if (res.table && UNDO_TABLES.includes(res.table) && (res.id || Array.isArray(res.ids) && res.ids.length)) { const ids = res.ids || [res.id]; return { say:ids.length > 1 ? 'Removes all ' + ids.length + ' again.' : 'Removes it again.', run:() => sb(db().from(res.table).delete().in('id', ids)) }; }
+    if (res.table && UNDO_TABLES.includes(res.table) && (res.id || Array.isArray(res.ids) && res.ids.length)) { const ids = res.ids || [res.id]; return { say:ids.length > 1 ? 'Removes them again.' : 'Removes it again.', run:() => sb(db().from(res.table).delete().in('id', ids)) }; }
     if (TABLE[a.kind] && id && !p.op) return { say:'Removes it again.', run:() => sb(db().from(TABLE[a.kind]).delete().eq('id', id)) };
     return null;
   }
@@ -456,7 +456,7 @@
       case 'pnote': {
         const p = (K.people || []).find(x => x.id === val('id')); if (!p) return;
         const notes = val('notes').slice(0, 4000);
-        return ask('pnote:' + p.id, 'Save these notes?', [p.name, cut(notes, 160) || t('(no notes)')], async () => {
+        return ask('pnote:' + p.id, 'Save these notes?', [p.name, cut(notes, 160) || t('No notes')], async () => {
           const r = await sb(db().from('me_contacts').update({ notes:notes || null, updated_at:new Date().toISOString() }).eq('id', p.id)); if (r.error) throw new Error(t('Couldn’t save it. Nothing was changed.'));
           await logAct('contact', { op:'edit', table:'me_contacts', name:p.name, prev:{ notes:p.notes || null } }, p.id);
           H.note = t('Notes saved.'); await loadPeople();
@@ -556,10 +556,174 @@
 
   // For the home screen and other Atlas files: today's learning card and the focus state.
   window.AtlasKit = {
-    learnCard:() => C ? card() : Promise.reject(new Error('not ready')),
+    learnCard:() => C ? card() : Promise.resolve(null),
     learnCardHtml:r => C ? cardHtml(r) : '',
     focus:() => fs(),
     open:id => openTab(id),
     notesWaiting:() => queue().length,
   };
+})();
+
+// Arabic for this file (kept here so it doesn't clash with the other Atlas threads' edits to ar-more.js).
+(function(){
+  'use strict';
+  const L = window.AppLang;
+  if (!L || !L.AR) return;
+  Object.assign(L.AR, {
+    "Waiting for Atlas on this device: {}":"في انتظار أطلس على هذا الجهاز: {}",
+    "Type a note first.":"اكتب ملاحظة أولًا.",
+    "This browser didn’t let the page keep the note. Copy it instead.":"هذا المتصفح لم يسمح للصفحة بحفظ الملاحظة. انسخها بدلًا من ذلك.",
+    "Open Atlas and it goes to your Library.":"افتح أطلس وستذهب إلى مكتبتك.",
+    "You are offline. Open Atlas when you are back online and it goes to your Library.":"أنت غير متصل. افتح أطلس عند عودة الاتصال وستذهب إلى مكتبتك.",
+    "days ago":"أيام مضت",
+    "This one isn’t switched on yet on the Atlas server. It starts working once the server update goes live.":"هذه الأداة لم تُفعَّل بعد على خادم أطلس. ستعمل بمجرد نشر تحديث الخادم.",
+    "Teach me":"علّمني",
+    "Learning card":"بطاقة التعلّم",
+    "Recent saves":"آخر ما تم حفظه",
+    "Templates: saved prompts":"القوالب: طلبات محفوظة",
+    "Compare two things":"قارن بين شيئين",
+    "Explain like a teacher":"اشرح كمعلّم",
+    "Translate and polish":"ترجمة وتحسين",
+    "Daily learning card":"بطاقة التعلّم اليومية",
+    "Contact book":"دفتر جهات الاتصال",
+    "Offline notes and quick capture":"ملاحظات بدون إنترنت وحفظ سريع",
+    "Undo for saves":"تراجع عن الحفظ",
+    "Everyday":"كل يوم",
+    "Couldn’t load your templates. Try again in a minute.":"تعذّر تحميل القوالب. حاول مرة أخرى بعد دقيقة.",
+    "Prompts you use often, saved once and run in one tap. Running one sends it to Talk as if you typed it.":"طلبات تستخدمها كثيرًا، تحفظها مرة وتشغّلها بلمسة. تشغيل القالب يرسله إلى المحادثة كأنك كتبته.",
+    "not used yet":"لم يُستخدم بعد",
+    "No templates yet. Save your first one below.":"لا توجد قوالب بعد. احفظ أول قالب بالأسفل.",
+    "Prompt":"الطلب",
+    "Plan my day from my tasks and calendar, three things first.":"خطّط يومي من مهامي وتقويمي، وابدأ بثلاثة أشياء.",
+    "Use my last question":"استخدم آخر سؤال لي",
+    "Atlas is still answering. Try again when it finishes.":"أطلس ما زال يجيب. حاول مرة أخرى عندما ينتهي.",
+    "Paste two offers, deals, jobs or anything else, or a link for each. Atlas lines them up point by point and says which fits what matters to you. It only uses what you give it, so no made-up prices.":"الصق عرضين أو صفقتين أو وظيفتين أو أي شيئين، أو رابطًا لكل منهما. أطلس يضعهما جنبًا إلى جنب نقطة بنقطة ويقول أيهما يناسب ما يهمك. يستخدم فقط ما تعطيه، فلا أسعار مختلقة.",
+    "First one (text or a link)":"الأول (نص أو رابط)",
+    "Second one (text or a link)":"الثاني (نص أو رابط)",
+    "What matters most to you (optional)":"ما الذي يهمك أكثر (اختياري)",
+    "Pay, hours and how close it is":"الراتب والساعات والمسافة",
+    "Keep it in Drafts":"احفظه في المسودات",
+    "Compare them":"قارن بينهما",
+    "Comparison":"مقارنة",
+    "Better fit":"الأنسب",
+    "It depends":"يعتمد على الظروف",
+    "Name a topic. Atlas teaches it as a short lesson, using your own Library notes when it has them, then quizzes you. The lesson is kept in Drafts.":"اكتب موضوعًا. أطلس يشرحه في درس قصير، من ملاحظات مكتبتك إن وُجدت، ثم يختبرك. الدرس يُحفظ في المسودات.",
+    "How land comps work":"كيف تعمل مقارنات أسعار الأراضي",
+    "How much you know":"كم تعرف عنه",
+    "New to it":"جديد عليّ",
+    "Know some":"أعرف القليل",
+    "Know it well":"أعرفه جيدًا",
+    "Uses your Library notes.":"يستخدم ملاحظات مكتبتك.",
+    "Not quite.":"ليس تمامًا.",
+    "Try the quiz again":"أعد الاختبار",
+    "Translate between Arabic and English, or polish text in the same language so it reads clean. Like me writes it the way you write. Names and numbers stay exact, and any number that goes missing is flagged.":"ترجم بين العربية والإنجليزية، أو حسّن النص بنفس اللغة ليصبح واضحًا. «بأسلوبي» يكتبه كما تكتب أنت. الأسماء والأرقام تبقى كما هي، وأي رقم يختفي يتم التنبيه عليه.",
+    "Polish (same language)":"تحسين (نفس اللغة)",
+    "Like me":"بأسلوبي",
+    "Standard (MSA)":"الفصحى",
+    "Polished":"النص المحسَّن",
+    "Polish again":"حسّنه مرة أخرى",
+    "Translate it back":"ترجمه للغة الأصلية",
+    "Ask about it in Talk":"اسأل عنه في المحادثة",
+    "Stop and log it":"أوقف وسجّل",
+    "Time’s up.":"انتهى الوقت.",
+    "Log what you worked on?":"هل تسجّل ما عملت عليه؟",
+    "What got done":"ما الذي أنجزته",
+    "Log it":"سجّله",
+    "Don’t log it":"لا تسجّله",
+    "Something else (type it below)":"شيء آخر (اكتبه بالأسفل)",
+    "Or type it":"أو اكتبه",
+    "Write the lesson 4 script":"كتابة نص الدرس 4",
+    "A focus session on one thing. The timer keeps running while you use the rest of Atlas, and you log it to your focus log when it ends. Totals are on Me, Focus timer.":"جلسة تركيز على شيء واحد. المؤقت يستمر بينما تستخدم باقي أطلس، وتسجّلها في سجل التركيز عند انتهائها. المجاميع في صفحة أنا، مؤقت التركيز.",
+    "Focused today":"وقت التركيز اليوم",
+    "Focus done: log it":"انتهى التركيز: سجّله",
+    "Focus session done. Open it to log it.":"انتهت جلسة التركيز. افتحها لتسجيلها.",
+    "Focus timer running":"مؤقت التركيز يعمل",
+    "One idea a day from your own Library: your courses, notes and anything you saved. Atlas picks it, and it stays the same all day.":"فكرة واحدة كل يوم من مكتبتك: كورساتك وملاحظاتك وأي شيء حفظته. أطلس يختارها، وتبقى كما هي طوال اليوم.",
+    "Teach me more":"علّمني المزيد",
+    "Today’s card":"بطاقة اليوم",
+    "Couldn’t load your contacts. Try again in a minute.":"تعذّر تحميل جهات الاتصال. حاول مرة أخرى بعد دقيقة.",
+    "Everyone in your contact book with notes and when you last talked. The same contacts as Me, Networking contacts. Names you mention in Talk show up below so you can add them.":"كل من في دفتر جهات الاتصال مع الملاحظات وآخر مرة تحدثتما. هي نفس جهات الاتصال في صفحة أنا، جهات التواصل. الأسماء التي تذكرها في المحادثة تظهر بالأسفل لتضيفها.",
+    "Search people":"ابحث عن شخص",
+    "Nobody matches that.":"لا أحد يطابق ذلك.",
+    "No contacts yet. Add the first one below.":"لا توجد جهات اتصال بعد. أضف أول شخص بالأسفل.",
+    "Where you met (optional)":"أين تقابلتما (اختياري)",
+    "We talked today":"تحدثنا اليوم",
+    "not yet":"ليس بعد",
+    "Met":"تقابلتما",
+    "Open their link":"افتح رابطه",
+    "Less":"أقل",
+    "Draft a message":"اكتب مسودة رسالة",
+    "Mentioned in your chats lately":"ذُكروا في محادثاتك مؤخرًا",
+    "Not in your contacts yet":"ليسوا في جهات اتصالك بعد",
+    "note went to your Library.":"ملاحظة أُضيفت إلى مكتبتك.",
+    "notes went to your Library.":"ملاحظات أُضيفت إلى مكتبتك.",
+    "Couldn’t load your saved notes. Try again in a minute.":"تعذّر تحميل ملاحظاتك المحفوظة. حاول مرة أخرى بعد دقيقة.",
+    "Jot a note even with no internet. It waits on this device and goes to your Library when you are back online, so Atlas can use it in answers.":"اكتب ملاحظة حتى بدون إنترنت. تنتظر على هذا الجهاز وتذهب إلى مكتبتك عند عودة الاتصال، ليستخدمها أطلس في إجاباته.",
+    "Keep note":"احفظ الملاحظة",
+    "Waiting to sync":"في انتظار المزامنة",
+    "Sync now":"زامن الآن",
+    "Offline: it syncs when you are back":"بدون اتصال: ستتم المزامنة عند عودتك",
+    "In your Library":"في مكتبتك",
+    "Open the page":"افتح الصفحة",
+    "Quick capture from any page":"حفظ سريع من أي صفحة",
+    "On a computer: drag this button to your bookmarks bar. On any page, select some text (or nothing, to keep the whole page) and press it.":"على الكمبيوتر: اسحب هذا الزر إلى شريط الإشارات المرجعية. في أي صفحة، حدّد نصًا (أو لا شيء لحفظ الصفحة كلها) واضغطه.",
+    "Drag me to your bookmarks bar":"اسحبني إلى شريط الإشارات المرجعية",
+    "Save to Atlas":"احفظ في أطلس",
+    "On your phone: add Atlas to your home screen, then use Share on any page and pick Atlas. Or open the capture page directly":"على هاتفك: أضف أطلس إلى الشاشة الرئيسية، ثم استخدم المشاركة في أي صفحة واختر أطلس. أو افتح صفحة الحفظ مباشرة",
+    "Atlas note":"ملاحظة أطلس",
+    "Reminder":"تذكير",
+    "Calendar block":"فترة في التقويم",
+    "Client note":"ملاحظة عميل",
+    "Cash entry":"قيد مالي",
+    "Habit tick":"علامة عادة",
+    "Workout":"تمرين",
+    "Focus session":"جلسة تركيز",
+    "Library item":"عنصر في المكتبة",
+    "Watch":"متابعة",
+    "Deal update":"تحديث صفقة",
+    "Call goal":"هدف المكالمات",
+    "Sleep log":"سجل النوم",
+    "Voice Studio job":"مهمة في استوديو الصوت",
+    "Student answer":"إجابة طالب",
+    "Quiz review":"مراجعة اختبار",
+    "Deal steps":"خطوات الصفقة",
+    "Deal note":"ملاحظة صفقة",
+    "Couldn’t load your recent saves. Try again in a minute.":"تعذّر تحميل آخر ما تم حفظه. حاول مرة أخرى بعد دقيقة.",
+    "Removes it again.":"يحذفه مرة أخرى.",
+    "Removes them again.":"يحذفها مرة أخرى.",
+    "Puts back what it was before.":"يعيده كما كان.",
+    "Brings it back.":"يعيده.",
+    "Unticks the habit for that day.":"يلغي علامة العادة لذلك اليوم.",
+    "Removes that workout.":"يحذف ذلك التمرين.",
+    "There is more than one workout that day, so undo it on your Me page.":"يوجد أكثر من تمرين في ذلك اليوم، فتراجع عنه من صفحة أنا.",
+    "Everything Atlas saved for you in the last 24 hours. Undo takes a save back. A change to a deal, a goal or a log is undone on its own page, because Atlas didn’t keep the old value.":"كل ما حفظه أطلس لك في آخر 24 ساعة. التراجع يلغي الحفظ. تعديل صفقة أو هدف أو سجل يُلغى من صفحته، لأن أطلس لم يحتفظ بالقيمة القديمة.",
+    "Change it on its own page.":"غيّره من صفحته.",
+    "Nothing saved in the last 24 hours.":"لم يُحفظ شيء في آخر 24 ساعة.",
+    "Save the changes to this template?":"حفظ التغييرات على هذا القالب؟",
+    "Save this template?":"حفظ هذا القالب؟",
+    "Couldn’t save it. Nothing was changed.":"تعذّر الحفظ. لم يتغير شيء.",
+    "Template saved.":"تم حفظ القالب.",
+    "Pick a task or type what you will work on.":"اختر مهمة أو اكتب ما ستعمل عليه.",
+    "Add this person to your contacts?":"إضافة هذا الشخص إلى جهات اتصالك؟",
+    "Added to your contacts.":"تمت الإضافة إلى جهات اتصالك.",
+    "Save these notes?":"حفظ هذه الملاحظات؟",
+    "No notes":"لا ملاحظات",
+    "Keep this note and add it to your Library?":"حفظ هذه الملاحظة وإضافتها إلى مكتبتك؟",
+    "You are offline. It syncs when you are back.":"أنت غير متصل. ستتم المزامنة عند عودة الاتصال.",
+    "Kept.":"تم الحفظ.",
+    "Log this focus session?":"تسجيل جلسة التركيز هذه؟",
+    "Logged.":"تم التسجيل.",
+    "There is no question in Talk yet. Ask one first.":"لا يوجد سؤال في المحادثة بعد. اسأل أولًا.",
+    "Delete this template?":"حذف هذا القالب؟",
+    "Couldn’t delete it. Nothing was changed.":"تعذّر الحذف. لم يتغير شيء.",
+    "Template deleted. You can undo it in Recent saves.":"تم حذف القالب. يمكنك التراجع من آخر ما تم حفظه.",
+    "About this text":"عن هذا النص",
+    "Session discarded. Nothing was logged.":"تم تجاهل الجلسة. لم يُسجَّل شيء.",
+    "Mark that you talked today?":"تسجيل أنكما تحدثتما اليوم؟",
+    "Draft a short friendly message I can send to":"اكتب رسالة قصيرة ودودة أرسلها إلى",
+    "Fill in the rest below, then press Add.":"أكمل الباقي بالأسفل، ثم اضغط إضافة.",
+    "Delete this from your Library?":"حذف هذا من مكتبتك؟",
+    "Undo this save?":"التراجع عن هذا الحفظ؟",
+    "Couldn’t undo it. Nothing was changed.":"تعذّر التراجع. لم يتغير شيء."
+  });
 })();
