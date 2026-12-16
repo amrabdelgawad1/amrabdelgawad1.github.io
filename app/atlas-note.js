@@ -19,7 +19,7 @@
   }
   function waiting(){
     const n = read().length;
-    $('anWaiting').textContent = n ? n + (n === 1 ? ' note is' : ' notes are') + ' waiting for Atlas on this device.' : '';
+    $('anWaiting').textContent = n ? 'Waiting for Atlas on this device: ' + n : '';
   }
   $('anForm').addEventListener('submit', ev => {
     ev.preventDefault();
