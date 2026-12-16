@@ -59,6 +59,27 @@
     $('certLead').textContent = k.lead; $('certFine').textContent = k.fine;
     document.title = (c.name ? c.name + ' · ' : '') + k.short + ' certificate';
     linkedIn(c, k);
+    nextCourse(c);
+  }
+
+  // Next-course offer: each course page can name the course that follows it (portal › Course pages › Next course).
+  // Shown under a current certificate only, as a plain link to that course's page.
+  function nextCourse(c){
+    var el = $('nextCourse'); el.hidden = true;
+    if (c.status === 'revoked' || c.status === 'renewal_due' || !URL_ || !KEY) return;
+    var key = c.course === 'acq' ? 'course' : c.course;
+    fetch(URL_ + '/rest/v1/rpc/course_catalog_public', { method:'POST', headers:{ 'apikey':KEY, 'Authorization':'Bearer ' + KEY, 'Content-Type':'application/json' }, body:'{}' })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(list){
+        list = Array.isArray(list) ? list : [];
+        var me = list.filter(function(x){ return x.key === key; })[0];
+        var nx = me && me.next_key && list.filter(function(x){ return x.key === me.next_key && x.status !== 'hidden'; })[0];
+        if (!nx) return;
+        el.textContent = 'The next course after this one: ';
+        var a = document.createElement('a'); a.href = '/courses/c/?id=' + encodeURIComponent(nx.slug || nx.key); a.textContent = nx.name;
+        el.appendChild(a); el.appendChild(document.createTextNode(nx.status === 'waitlist' ? ' (join the waitlist).' : '.'));
+        el.hidden = false;
+      }).catch(function(){});
   }
 
   // LinkedIn: the holder's own "Add licence or certification" form, prefilled, and a plain share of this page.
@@ -78,7 +99,7 @@
   }
 
   function check(code){
-    $('cert').hidden = true; $('actions').hidden = true; $('liNote').hidden = true;
+    $('cert').hidden = true; $('actions').hidden = true; $('liNote').hidden = true; $('nextCourse').hidden = true;
     if (!URL_ || !KEY) { status('err', 'Couldn’t check right now', 'The checker isn’t connected. Try again later.'); return; }
     if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course code (like ACQ, COLD or CLOSE), then two groups of five letters and numbers.'); return; }
     status('warn', 'Checking…', '');
