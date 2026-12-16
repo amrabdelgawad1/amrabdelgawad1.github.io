@@ -59,10 +59,10 @@
   async function start(){
     const el = document.getElementById('pView');
     await window.PortalViews.assistant.open(el, () => true);
-    const tab = P.get('tab');
-    if (tab) setTimeout(() => {
-      const box = document.getElementById('asSugs'); const b = document.createElement('button'); b.hidden = true; b.dataset.hopen = tab; box.appendChild(b); b.click(); b.remove();
-      if (tab === 'kit-home') {}
-    }, 300);
+    const tab = P.get('tab'); if (!tab) return;
+    let n = 0; const go = () => { const box = document.getElementById('asSugs'), st = document.querySelector('.as-stage');
+      if (box) { const b = document.createElement('button'); b.hidden = true; b.dataset.hopen = tab; box.appendChild(b); b.click(); b.remove(); }
+      if ((!st || st.dataset.view !== 'helpers') && ++n < 20) setTimeout(go, 250); };
+    setTimeout(go, 400);
   }
 })();
