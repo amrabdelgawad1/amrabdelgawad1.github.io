@@ -236,7 +236,7 @@
 "disc": "#2A3560"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M100 22l58 20v40c0 34-26 54-58 64-32-10-58-30-58-64V42z\" fill=\"#5BC0BE\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M74 82l18 18 36-38\" fill=\"none\" stroke=\"#E0F2F1\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "b2b",
