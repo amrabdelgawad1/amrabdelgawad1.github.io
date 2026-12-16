@@ -273,7 +273,7 @@
     let h = `<div class="cp-wrap">
       <section class="cp-hero"><span class="cp-thumb">${thumb({ kick:t('courseKick'), title, foot:t('homeFoot', C.plan.length) })}</span>
         <h1 class="cp-h1">${esc(title)}</h1><p class="cp-sub">${esc(sub)}</p>
-        <div class="row">${next ? `<a class="btn" href="#/${next.id}">${modDone(next) ? t('cont', next.n) : t('start', next.n)}</a>` : ''}${window.LH_TOOLS ? `<a class="btn ghost" href="#/tools">${esc(LH_TOOLS.label(lang))}</a>` : ''}${window.LH_STUDY ? LH_STUDY.links(C.access || 'mkt', lang) + `<a class="btn ghost" href="#/glossary">${esc(LH_STUDY.label('gloss', lang))}</a>` : ''}<span class="cp-meta"><span><b>${C.plan.length}</b> ${t('modules')}</span><span><b>${ms.length}</b> ${t('ready')}</span><span>${t('passMark', C.pass)}</span></span></div></section>
+        <div class="row">${next ? `<a class="btn" href="#/${next.id}">${modDone(next) ? t('cont', next.n) : t('start', next.n)}</a>` : ''}${window.LH_TOOLS ? `<a class="btn ghost" href="#/tools">${esc(LH_TOOLS.label(lang))}</a>` : ''}${window.LH_STUDY ? LH_STUDY.links(C.access || 'mkt', lang) + `<a class="btn ghost" href="#/glossary">${esc(LH_STUDY.label('gloss', lang))}</a>` : ''}${window.LH_PLUG && LH_PLUG.homeLinks ? LH_PLUG.homeLinks(plugCtx()) : ''}<span class="cp-meta"><span><b>${C.plan.length}</b> ${t('modules')}</span><span><b>${ms.length}</b> ${t('ready')}</span><span>${t('passMark', C.pass)}</span></span></div></section>
       <section class="cp-card cp-case" data-a="case"><span class="cp-kick">${t('caseKick')}</span><h2>${esc(cs.main.name)}</h2><p class="cp-sub">${esc(cs.main.about)}</p>
         <dl>${cs.main.facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
         <p class="cp-sub"><b>${t('b2bCase')}</b> ${esc(cs.b2b.about)}</p></section>`;
@@ -305,6 +305,7 @@
       <div class="cp-card cp-cols" data-a="ov"><div><h3>${t('covers')}</h3><p class="cp-sub">${esc(L.covers)}</p><h3 style="margin-top:14px">${t('skill')}</h3><p class="cp-sub">${esc(L.skill)}</p></div>
         <div><h3>${t('glance')}</h3><ul><li>${t('gl1', m.parts.length)}</li><li>${t('gl2', pq)}</li><li>${t('gl3')}</li>${m.recap ? '<li>' + t('gl6') + '</li>' : ''}<li>${t('gl4', m.quiz.length, C.pass)}</li><li>${t('gl5', qCount(m), m.parts.reduce((a, p) => a + p.mins, 0))}</li></ul></div></div>
       <div class="cp-card" data-a="out"><h3>${t('byEnd')}</h3><ul>${L.outcomes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      ${window.LH_PLUG && LH_PLUG.overviewLinks ? LH_PLUG.overviewLinks(plugCtx(), m) : ''}
       <div class="cp-card" data-a="parts"><h3>${t('partsH')}</h3><ol>${L.parts.map((p, i) => `<li><a href="#/${m.id}/${i + 1}">${m.n}.${i + 1} ${esc(p.t)}</a> <span class="cp-meta" style="display:inline">${t('partLine', p.mins, p.q.length)}</span></li>`).join('')}</ol></div>
       ${foot(m, 'overview')}</div>`;
   }
@@ -420,6 +421,11 @@
   // ---------- checkpoint quiz: one question at a time, instant feedback, results page ----------
   let Q = null; // the attempt in progress: { m, i, qo:[question order], ans:[] by question, order:[option order by question], shown, deadline }
   const exOf = m => (EXAM_ON && EXS[m.id]) || null;
+  // Round LT1: add-ons (app/course/lt-player.js) get one object with what they need: bookmarks, module workbooks, the final exam
+  function plugCtx(){
+    return { C, BASE, esc, t, lang, get PL(){ return PL; }, loc, built, passed, isOpen, save, db, uid, owner:owner && !asLearner, get EXS(){ return EXS; }, setEXS:v => { EXS = v || {}; }, D:() => D,
+      setPL:v => { PL = v; }, say:msg => say(msg) };
+  }
   const mins = s => s < 60 ? t('exUnder') : t('exMin', Math.round(s / 60));
   const whenAt = ms => new Date(ms).toLocaleString(PL === 'ar' ? 'ar-EG' : 'en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
   function shuffle(n, seed){ const a = [...Array(n).keys()]; let x = seed * 9301 + 49297; for (let i = n - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const j = Math.floor(x / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -514,6 +520,13 @@
       LH_STUDY.page(main, mid, C.access || 'mkt', lang); Pen.mount(pageKey());
       document.title = t('docTitle'); return;
     }
+    if (window.LH_PLUG && LH_PLUG.pages && LH_PLUG.pages[mid]) {
+      PL = lang; Q = null; lastHash = location.hash;
+      const main = $('cpMain'); main.lang = PL; main.dir = PL === 'ar' ? 'rtl' : 'ltr';
+      side([mid, k]); bar(); menu(false); window.scrollTo(0, 0);
+      LH_PLUG.pages[mid](main, plugCtx(), k); document.title = t('docTitle');
+      return;
+    }
     if (mid === 'drill') {
       Q = null; lastHash = location.hash;
       if (!DR || DR.kind !== k || DR.i >= DR.list.length) DR = drillStart(k === 'recap' ? 'recap' : 'weak');
@@ -553,6 +566,7 @@
       window.LessonQA.mount(qa, { db, course:C.access || 'mkt', module:m.id, item:k, title:m.n + '.' + k + ' · ' + loc(m).parts[+k - 1].t, sub:t('module', m.n),
         link:BASE + '#/' + m.id + '/' + k, owner:owner && !asLearner, lang:PL });
     }
+    if (window.LH_PLUG && LH_PLUG.afterPart && m && /^\d+$/.test(k || '') && m.parts[+k - 1] && isOpen(m)) LH_PLUG.afterPart(main, plugCtx(), m, +k - 1);
     if (window.LH_STUDY && m && /^\d+$/.test(k || '') && m.parts[+k - 1] && isOpen(m)) LH_STUDY.attach(main.querySelector('.cp-page') || main, m.id + '/' + k, C.access || 'mkt', PL, loc(m).t + ' · ' + loc(m).parts[+k - 1].t);
     // Round 70 (Cold Calling, Lead Management and Own Deals added Dec 16 2026): narration and video for this part, made from its approved script (course-narrate.js). Owner sends it to Voice Studio; everyone with access sees the live video.
     if (window.CourseNarrate && /^(dsp|mkt|cold|lead|own)$/.test(C.access || 'mkt') && m && /^\d+$/.test(k || '') && m.parts[+k - 1] && db && isOpen(m)) {
