@@ -184,7 +184,7 @@
 "disc": "#2E4053"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"50\" y=\"30\" width=\"100\" height=\"116\" rx=\"8\" fill=\"#ECF0F1\" stroke=\"#111\" stroke-width=\"4\"/><rect x=\"78\" y=\"20\" width=\"44\" height=\"20\" rx=\"5\" fill=\"#F39C12\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M66 70l8 8 14-16M66 102l8 8 14-16\" fill=\"none\" stroke=\"#F39C12\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M100 72h34M100 104h34\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "rent",
