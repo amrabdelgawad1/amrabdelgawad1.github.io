@@ -1,0 +1,9 @@
+/* Accessibility helpers for the Cold Calling and Lead Management courses (Dec 2026). */
+.cp-skip{ position:absolute; inset-inline-start:12px; top:-60px; z-index:100; background:var(--card, #fff); color:var(--ink, #111); border:2px solid var(--accent, #1D4E89); border-radius:8px; padding:8px 14px; font-weight:700; text-decoration:none; }
+.cp-skip:focus{ top:10px; }
+.cp-vh{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#cpMain:focus, #cpMain h1:focus, #cpMain h2:focus{ outline:none; }
+#cpMain h1:focus-visible, #cpMain h2:focus-visible{ outline:2px solid var(--accent, #1D4E89); outline-offset:4px; border-radius:4px; }
+.cp-find input:focus-visible{ outline:2px solid var(--accent, #1D4E89); outline-offset:1px; }
+.cp-item[aria-disabled="true"]{ cursor:not-allowed; }
+@media (prefers-reduced-motion: reduce){ .cp-page *, .cp-side *, .cp-top *{ animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
