@@ -8285,7 +8285,7 @@
   if (!L || !L.AR) return;
   for (const [k, v] of Object.entries({
     'Course certificates':'شهادات الكورسات',
-    'Certificates for The Cold Calling Playbook and The Lead Management Playbook. A learner is ready when every module checkpoint is passed at 85% or more and every skill drill is submitted. You issue each one by hand.':'شهادات كورس المكالمات الباردة وكورس إدارة العملاء المحتملين. يصبح المتعلّم جاهزًا عندما ينجح في كل اختبار وحدة بنسبة 85% أو أكثر ويسلّم كل تمرين مهارة. أنت تصدر كل شهادة بنفسك.',
+    'Certificates for The Cold Calling Playbook, The Lead Management Playbook and Wholesaling Your Own Deals. A learner is ready when every module checkpoint is passed at 85% or more and every skill drill is submitted. You issue each one by hand.':'شهادات كورس المكالمات الباردة وكورس إدارة العملاء المحتملين وكورس صفقاتك الخاصة. يصبح المتعلّم جاهزًا عندما ينجح في كل اختبار وحدة بنسبة 85% أو أكثر ويسلّم كل تمرين مهارة. أنت تصدر كل شهادة بنفسك.',
     'Something went wrong.':'حدث خطأ ما.',
     'Revoked':'ملغاة',
     'Renewal due':'حان التجديد',
