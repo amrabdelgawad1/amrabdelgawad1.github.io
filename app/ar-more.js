@@ -9581,6 +9581,12 @@
     "Until you add your own video, learners see a short written note from you instead. Paste a Loom, YouTube or Vimeo link.":"حتى تضيف فيديو، يرى المتعلمون ملاحظة قصيرة مكتوبة منك بدلًا منه. الصق رابط Loom أو YouTube أو Vimeo.",
     "Save the videos":"احفظ الفيديوهات",
     "Rep scorecards":"بطاقات أداء المندوبين",
-    "Content quality":"جودة المحتوى"
+    "Content quality":"جودة المحتوى",
+    "Videos on the Watch page":"فيديوهات صفحة المشاهدة",
+    "Shows on amrabdelgawad.site/watch/":"تظهر على amrabdelgawad.site/watch/",
+    "One video per line, as Title | YouTube link. Only YouTube links play on the page.":"فيديو واحد في كل سطر، بالشكل: العنوان | رابط يوتيوب. روابط يوتيوب فقط تعمل على الصفحة.",
+    "One line has no YouTube link.":"سطر واحد بدون رابط يوتيوب.",
+    "{} lines have no YouTube link.":"{} سطور بدون رابط يوتيوب.",
+    "Videos saved.":"تم حفظ الفيديوهات."
   });
 })();

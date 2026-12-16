@@ -294,14 +294,15 @@
   V.portals = { title:'Outside portals', sec:'owner', async open(el){
     const body = PX.page(el, 'Deals', 'Outside portals', 'Private links for sellers, buyers and JV partners, and the Deal of the week on the public site. Nobody sees anything until you send them a link.');
     async function load(){
-      const [s, b, bs, j, pl, dp, dw] = await Promise.all([
+      const [s, b, bs, j, pl, dp, dw, pv] = await Promise.all([
         safe(db().from('w1_seller_links').select('*').order('created_at', { ascending:false })),
         safe(db().from('w1_buyer_links').select('*').order('created_at', { ascending:false })),
         safe(db().rpc('portal_buyer_signups')),
         safe(db().from('w1_jv_partners').select('*').order('created_at', { ascending:false })),
         safe(db().from('deal_partner_links').select('token,label,deal_id,jv_partner_id,revoked_at').is('revoked_at', null)),
         safe(db().from('deal_pages').select('slug,title,place,price,published_at').not('published_at', 'is', null).order('published_at', { ascending:false })),
-        safe(db().rpc('w1_deal_of_week'))
+        safe(db().rpc('w1_deal_of_week')),
+        safe(db().from('tracker_settings').select('value').eq('key', 'public_videos').maybeSingle())
       ]);
       if (s.error) { body.innerHTML = failed(s.error); return; }
       const signups = Array.isArray(bs.data) ? bs.data : [], links = b.data || [], jvs = j.data || [], plinks = pl.data || [], pages = dp.data || [], dow = dw.data || {};
@@ -319,6 +320,8 @@
           (plinks.length ? '<ul class="w1-items">' + plinks.map(l => '<li><label><input type="checkbox" data-jv="' + x.id + '" data-pl="' + esc(l.token) + '"' + (l.jv_partner_id === x.id ? ' checked' : '') + (x.revoked_at ? ' disabled' : '') + '> ' + esc(l.label || 'Deal link') + '</label></li>').join('') + '</ul>' : empty('No partner links in the Deal CRM yet.')) +
           (x.revoked_at ? pill('Turned off', 'no') : '<p><button class="p-btn is-ghost" type="button" data-copy="' + esc(SITE + '/jv/#t=' + x.token) + '">Copy link</button> <button class="r21-link" type="button" data-joff="' + x.id + '">Turn off</button></p>') + '</article>').join('') : ''));
       h += card('Deal of the week', 'Shows on amrabdelgawad.site/deal-of-the-week/', pages.length ? '<p class="p-hint">' + (dow.ok ? 'Now showing: ' + esc(dow.title || dow.place || dow.slug) + '.' : 'Nothing is showing right now.') + '</p><div class="px-tools"><select id="w1dS" aria-label="Deal page">' + opt('', 'Show nothing') + pages.map(p => opt(p.slug, (p.title || p.place || p.slug) + (p.price ? ' · ' + usd(p.price) : ''), dow.slug === p.slug)).join('') + '</select>' + btn('w1dSave', 'Save') + '</div>' : empty('Publish a deal page from the Deal CRM first.'));
+      let vids = []; try { vids = JSON.parse((pv.data && pv.data.value) || '[]'); } catch (e) { vids = []; } if (!Array.isArray(vids)) vids = [];
+      h += card('Videos on the Watch page', 'Shows on amrabdelgawad.site/watch/', '<p class="p-hint">One video per line, as Title | YouTube link. Only YouTube links play on the page.</p>' + f('Videos', '<textarea id="w1vT" rows="5" placeholder="How I open a cold call | https://www.youtube.com/watch?v=...">' + esc(vids.map(v => (v.title || '') + ' | ' + (v.url || '')).join('\n')) + '</textarea>') + '<div>' + btn('w1vSave', 'Save the videos') + '</div>');
       body.innerHTML = h;
       body.querySelectorAll('[data-copy]').forEach(x => x.onclick = () => copy(x.dataset.copy));
       const go = async (p, ok) => { const r = await safe(p); if (r.error) { toast(errText(r, 'Couldn’t save that.')); return false; } if (ok) toast(ok); load(); return true; };
@@ -330,6 +333,7 @@
       $('w1jNew').onclick = () => { const n = $('w1jN').value.trim(); if (!n) { toast('Type the partner’s name.'); return; } go(db().from('w1_jv_partners').insert({ name:n, company:$('w1jC').value.trim() || null }), 'Partner added.'); };
       body.querySelectorAll('[data-joff]').forEach(x => x.onclick = () => { if (confirm('Turn this partner page off?')) go(db().from('w1_jv_partners').update({ revoked_at:new Date().toISOString() }).eq('id', +x.dataset.joff)); });
       body.querySelectorAll('[data-jv]').forEach(c => c.onchange = () => go(db().from('deal_partner_links').update({ jv_partner_id:c.checked ? +c.dataset.jv : null }).eq('token', c.dataset.pl)));
+      $('w1vSave').onclick = () => { const out = []; let bad = 0; $('w1vT').value.split('\n').forEach(line => { const t = line.trim(); if (!t) return; const i = t.lastIndexOf('|'); const title = (i > -1 ? t.slice(0, i) : '').trim(), url = (i > -1 ? t.slice(i + 1) : t).trim(); if (!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url)) { bad++; return; } out.push({ title:title.slice(0, 120) || 'Video', url:url.slice(0, 300) }); }); if (bad) { toast(bad === 1 ? 'One line has no YouTube link.' : bad + ' lines have no YouTube link.'); return; } go(db().from('tracker_settings').upsert({ key:'public_videos', value:JSON.stringify(out.slice(0, 24)) }), 'Videos saved.'); };
       const ds = $('w1dSave'); if (ds) ds.onclick = () => go(db().rpc('w1_deal_of_week_set', { p_slug:$('w1dS').value }), 'Deal of the week saved.');
     }
     load();
