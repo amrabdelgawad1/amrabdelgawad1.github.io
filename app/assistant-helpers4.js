@@ -381,7 +381,9 @@
     if (TABLE[a.kind] && id && !p.op) return { say:'Removes it again.', run:() => sb(db().from(TABLE[a.kind]).delete().eq('id', id)) };
     return null;
   }
-  const what = a => { const p = a.payload || {}; return cut(p.title || p.text || p.name || p.label || (p.row && (p.row.title || p.row.name)) || p.note || p.entry && p.entry.title || '', 80); };
+  const what = a => { const p = a.payload || {}, r = a.result || {};
+    const s = p.title || p.text || p.name || p.label || (p.row && (p.row.title || p.row.name)) || p.note || p.entry && p.entry.title || '';
+    return cut(s || (Array.isArray(r.ids) && r.ids.length > 1 ? r.ids.length + ' ' + t('saved together') : ''), 80); };
   X.views.undo = () => {
     if (!K.loaded.undo) { K.loaded.undo = true; loadUndo(); }
     const L = K.undo;
@@ -570,6 +572,7 @@
   const L = window.AppLang;
   if (!L || !L.AR) return;
   Object.assign(L.AR, {
+    "saved together":"حُفظت معًا",
     "Waiting for Atlas on this device: {}":"في انتظار أطلس على هذا الجهاز: {}",
     "Type a note first.":"اكتب ملاحظة أولًا.",
     "This browser didn’t let the page keep the note. Copy it instead.":"هذا المتصفح لم يسمح للصفحة بحفظ الملاحظة. انسخها بدلًا من ذلك.",
