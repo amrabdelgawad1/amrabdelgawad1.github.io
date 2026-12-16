@@ -268,7 +268,7 @@
       (K.err.people ? A.failNote(K.err.people) : '') +
       '<input class="am-in ak-find" type="search" placeholder="' + e(t('Search people')) + '" aria-label="' + e(t('Search people')) + '" value="' + e(K.pq) + '" data-hx-kpq="1">' +
       (all == null ? '<p class="as-none">' + e(t('Loading…')) + '</p>' :
-        '<p class="am-hint">' + all.length + ' ' + e(t(all.length === 1 ? 'person' : 'people')) + (due ? ' · ' + due + ' ' + e(t('next steps due')) : '') + '</p>' +
+        '<p class="am-hint">' + all.length + ' ' + e(t(all.length === 1 ? 'person' : 'people')) + (due ? ' · ' + due + ' ' + e(t(due === 1 ? 'next step due' : 'next steps due')) : '') + '</p>' +
         (list.length ? '<ul class="am-list ak-people">' + list.slice(0, 60).map(personRow).join('') + '</ul>' : '<p class="as-none">' + e(t(all.length ? 'Nobody matches that.' : 'No contacts yet. Add the first one below.')) + '</p>')) +
       mentionsHtml() +
       '<form class="as-add as-iform" data-h-form="k:padd"><h3 class="ak-h">' + e(t('Add a person')) + '</h3>' +
