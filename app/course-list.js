@@ -80,7 +80,7 @@
 "disc": "#145240"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><polygon points=\"40,78 100,30 160,78\" fill=\"#F2C14E\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"54\" y=\"78\" width=\"92\" height=\"64\" fill=\"#E3F1EA\" stroke=\"#111\" stroke-width=\"4\"/><circle cx=\"84\" cy=\"102\" r=\"9\" fill=\"none\" stroke=\"#111\" stroke-width=\"4\"/><circle cx=\"116\" cy=\"124\" r=\"9\" fill=\"none\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M122 96l-44 34\" stroke=\"#111\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "land",
