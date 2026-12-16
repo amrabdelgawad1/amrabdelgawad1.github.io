@@ -8,7 +8,7 @@ window.LEAD_COURSE = {
   team:true,      // people with the Lead Management course switch can open it
   access:"lead",  // the course switch in Invite and access, and its folder in the course-content bucket
   path:"/app/lead/",
-  noAr:true,      // English only for now
+  noAr:false,     // English and Arabic (Arabic lessons live in content.json "ar")
   hideRight:true, // checkpoint: show right or wrong and why, never the right option (same rule as the Acquisitions Playbook)
   sub:"Work every lead the right way: fast first calls, a deep qualifying call, honest price talk, a clean handoff to acquisitions and a pipeline you own.",
   stages:["The seat and the first contact","The qualifying call","Handoff and pipeline"],
@@ -38,6 +38,20 @@ window.LEAD_COURSE = {
     markSelfP:"Give each task up to 5 points against what a good answer includes. Your manager reviews it too.",
     findHint:"Type a word or term, like “speed to lead” or “handoff note”.",
     kinds:{ term:"Glossary", sec:"Lesson", part:"Part", case:"Call example", b2b:"Case B", q:"Question", mod:"Module", asg:"Skill drill", home:"Case file", recap:"Recap" }
+  }, ar:{
+    brand:"إدارة العملاء المحتملين", docTitle:"دليل إدارة العملاء المحتملين", modKick:n => "إدارة العملاء المحتملين · الموديول " + n,
+    homeFoot:n => n + " موديولات · من أول ما العميل يوصل لحد التسليم النضيف ومسار مرتّب",
+    caseKick:"العملاء اللي هتشتغل عليهم", b2bCase:"الحالة التانية:", caseBox:"أمثلة مكالمات", b2bBox:"الحالة B",
+    rebuilt:"قريب", rebuiltNote:"الموديول ده بيتكتب دلوقتي.",
+    pbH:"أسئلة الدرس", pbBlurb:n => n + " أسئلة على الدرس ده. اكتب الحرف (A أو B أو C أو D) أو الإجابة بكلامك، وبعدين اتأكد منها.",
+    gl2:() => "أسئلة على الدرس وتدريبات وأجزاء تفاعلية في كل جزء",
+    partLine:m => "· " + m + " دقيقة", checked:() => "درس تفاعلي",
+    wrongWhy:"مش دي. ارجع للدرس اللي السؤال جاي منه وفكّر ليه؛ تقدر تعيد الاختبار.", gl3:"<b>1</b> تدريب مهارة مكتوب مع اللي لازم الإجابة الكويسة تشمله",
+    asgItem:"تدريب مهارة مكتوب", asgCrumb:"تدريب المهارة", asgKick:n => "الموديول " + n + " · تدريب مهارة مكتوب", asgTitleKick:n => "تدريب المهارة المكتوب للموديول " + n,
+    asgFoot:n => n + " مهام · اللي لازم الإجابة الكويسة تشمله بيظهر بعد ما تسلّم", key:"اللي لازم الإجابة الكويسة تشمله",
+    markSelfP:"ادّي كل مهمة لحد 5 نقط على حسب اللي لازم الإجابة الكويسة تشمله. المدير بتاعك بيراجعها كمان.",
+    findHint:"اكتب كلمة أو مصطلح، زي “سرعة الرد” أو “ملاحظة التسليم”.",
+    kinds:{ term:"مصطلح", sec:"درس", part:"جزء", case:"مثال مكالمة", b2b:"الحالة B", q:"سؤال", mod:"موديول", asg:"تدريب مهارة", home:"ملف الحالة", recap:"ملخّص" }
   } }
 };
 if (/^\/app\/lead\//.test(location.pathname)) window.COURSE = window.LEAD_COURSE;
