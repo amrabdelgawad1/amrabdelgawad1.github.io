@@ -262,7 +262,7 @@
 "disc": "#1B263B"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"28\" y=\"56\" width=\"110\" height=\"80\" rx=\"8\" fill=\"#E0A458\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M62 56V42a8 8 0 0 1 8-8h26a8 8 0 0 1 8 8v14\" fill=\"none\" stroke=\"#111\" stroke-width=\"4\"/><rect x=\"112\" y=\"76\" width=\"66\" height=\"64\" rx=\"6\" fill=\"#E8EEF4\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M112 94h66M130 110h8M152 110h8M130 124h8\" stroke=\"#111\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "reva",
