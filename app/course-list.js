@@ -54,7 +54,7 @@
 "disc": "#3D2856"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M30 30h120a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H86l-30 24v-24H30a14 14 0 0 1-14-14V44a14 14 0 0 1 14-14z\" fill=\"#E8505B\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M90 46v30\" stroke=\"#F4E1E3\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"90\" cy=\"92\" r=\"6\" fill=\"#F4E1E3\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "cfin",
