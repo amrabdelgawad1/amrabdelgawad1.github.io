@@ -158,7 +158,7 @@
 "disc": "#2E2E2E"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"30\" y=\"26\" width=\"92\" height=\"116\" rx=\"8\" fill=\"#E6F7F4\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M46 52h60M46 74h60M46 96h40\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"130\" cy=\"98\" r=\"28\" fill=\"#00C2A8\" stroke=\"#111\" stroke-width=\"5\"/><path d=\"M150 118l26 26\" stroke=\"#111\" stroke-width=\"9\" stroke-linecap=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "tc",
