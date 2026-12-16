@@ -18,7 +18,8 @@
   const db = () => T().db;
   const toast = t => { if (T().toast) T().toast(t); };
   const when = at => window.PortalUI ? window.PortalUI.when(at, { zone:false }) : new Date(at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
-  const COURSE = { course:'Acquisitions', mkt:'Marketing', psy:'Psychology' };
+  const COURSE = { course:'Acquisitions', mkt:'Marketing', psy:'Psychology', cold:'Cold Calling', lead:'Lead Management', own:'Own Deals', dsp:'Dispositions', hts:'High-Ticket Sales' };
+  (window.ALL_EXTRA_COURSES || []).forEach(c => { if (!COURSE[c.key]) COURSE[c.key] = c.title; });   // courses added later name themselves
   const LAUNCH = 50;   // the sales page says the launch price is for the first 50 students
   const STATUS = { needs_look:['Needs a look', 'no'], paid:['Opening', ''], granted:['Course open', 'ok'], handled:['Handled', 'plain'], refunded:['Refunded', 'plain'] };
   const money = (cents, cur) => {

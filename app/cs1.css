@@ -1,0 +1,6 @@
+/* Round CS1 (Dec 16 2026): course selling and Wexley Talent pages (cs1-selling.js, cs1-learn.js) */
+#pView .cs1-pre{ white-space:pre-wrap; margin:8px 0; }
+#pView .cs1-gap{ margin:4px 0 12px; align-items:center; flex-wrap:wrap; }
+#pView .cs1-link{ word-break:break-all; font-size:14px; padding:6px 8px; border-radius:8px; background:var(--p-soft, rgba(0,0,0,.05)); display:inline-block; }
+#pView .p-card select[data-rq], #pView .p-card-head select{ min-height:36px; }
+#pView .p-table input[data-mnote]{ width:100%; min-width:140px; }
