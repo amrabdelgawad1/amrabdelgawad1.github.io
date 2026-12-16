@@ -132,7 +132,7 @@
 "disc": "#1B3B5C"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"20\" y=\"96\" width=\"44\" height=\"46\" fill=\"#DCEEF2\" stroke=\"#111\" stroke-width=\"4\"/><polygon points=\"16,98 42,74 68,98\" fill=\"#4FD1C5\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"78\" y=\"80\" width=\"44\" height=\"62\" fill=\"#DCEEF2\" stroke=\"#111\" stroke-width=\"4\"/><polygon points=\"74,82 100,56 126,82\" fill=\"#4FD1C5\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"136\" y=\"64\" width=\"44\" height=\"78\" fill=\"#DCEEF2\" stroke=\"#111\" stroke-width=\"4\"/><polygon points=\"132,66 158,40 184,66\" fill=\"#4FD1C5\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "skip",
