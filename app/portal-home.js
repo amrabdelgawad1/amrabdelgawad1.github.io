@@ -39,6 +39,7 @@
     { key:'cold', name:'The Cold Calling Playbook', short:'Cold Calling', href:'/app/cold/', total:8, id:'cold1' },
     { key:'lead', name:'The Lead Management Playbook', short:'Lead Management', href:'/app/lead/', total:6, id:'lead1' }
   ];
+  (window.EXTRA_COURSES || []).forEach(c => COURSES.push({ key:c.key, name:c.title, short:c.short, href:c.path, total:c.modules, id:c.id, extra:true }));   // Dec 2026 team courses
   let view = '', run = 0;
   const box = () => $('pViewBody');
 
@@ -271,7 +272,7 @@
       const r = await safe(db.from('learn_progress').select('data').eq('user_id', A().user.id).eq('course', c.id).maybeSingle());
       const d = r.data && r.data.data;
       let passed = 0;
-      if ((c.key === 'mkt' || c.key === 'dsp' || c.key === 'own' || c.key === 'cold' || c.key === 'lead') && d && d.m) passed = Object.values(d.m).filter(m => m && m.quiz && (m.quiz.best || 0) >= (c.key === 'dsp' || c.key === 'own' || c.key === 'cold' || c.key === 'lead' ? 85 : 80)).length;
+      if ((c.key === 'mkt' || c.key === 'dsp' || c.key === 'own' || c.key === 'cold' || c.key === 'lead' || c.extra) && d && d.m) passed = Object.values(d.m).filter(m => m && m.quiz && (m.quiz.best || 0) >= (c.key === 'dsp' || c.key === 'own' || c.key === 'cold' || c.key === 'lead' || c.extra ? 85 : 80)).length;
       if (c.key === 'psy' && d && d.kv) { const ids = new Set(Object.keys(d.kv).map(k => (k.match(/^(?:exam|best):(m\d+)$|^done:(m\d+):exam$/) || []).slice(1).find(Boolean)).filter(Boolean));
         passed = [...ids].filter(id => d.kv['done:' + id + ':exam'] === '1' || Math.max(+d.kv['exam:' + id] || 0, +d.kv['best:' + id] || 0) >= 16).length; }
       return { course:c.short, href:c.href, kick:c.name + ' · Module ' + Math.min(passed + 1, c.total), title:passed ? plural(passed, 'module') + ' passed' : 'Start the course', pct:Math.round(passed / c.total * 100) };

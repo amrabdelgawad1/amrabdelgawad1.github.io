@@ -704,6 +704,8 @@
   // Course switches sit under Learning Hub: a course opens only when Learning Hub is on too.
   // New course? Add its switch here and in SECTION_NAMES, and give its track the same key in learn.js (TRACKS[].key).
   const COURSE_KEYS = ['mkt', 'psy', 'dsp', 'own', 'cold', 'lead', 'hts', 'course'];
+  // Dec 2026 team courses (Closing, Objection Handling and the rest) come from course-list.js, live ones only
+  (window.EXTRA_COURSES || []).forEach(c => { SECTION_NAMES[c.key] = c.switchName; COURSE_KEYS.push(c.key); });
   // 'hub' is the Learning Hub menu link (/app/learn/): shown with Learning Hub or any course switched on
   // home: the Team home, team members only. progress: Learner progress, Amr and managers.
   const canSee = sec => sec === 'hub' ? role === 'owner' || (role === 'member' && (access.includes('learn') || COURSE_KEYS.some(k => access.includes(k))))

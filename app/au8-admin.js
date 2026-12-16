@@ -13,6 +13,7 @@
   const KEY_NAME = { course:'Acquisitions course', deals:'Deal CRM and calculators', learn:'Learning Hub', mkt:'Marketing course', psy:'Psychology course',
     dsp:'Dispositions course', own:'Own Deals course', cold:'Cold Calling course', lead:'Lead Management course', hts:'High-Ticket Sales course', voice:'Amr Voice Studio',
     live:'Live now', requests:'Missed-shift requests', team:'Everyone’s hours' };
+  (window.EXTRA_COURSES || []).forEach(c => KEY_NAME[c.key] = c.switchName);   // Dec 2026 team courses (course-list.js)
   const ROLE_KEYS = { agent:['course', 'deals', 'learn'], manager:['course', 'deals', 'learn', 'live', 'requests', 'team'] };
   const FIELD = { access:'Extra access', not_given:'Access taken off', role:'Role', active:'Active', deals_until:'Deal CRM until', course:'Course', issued_on:'Issued',
     valid_until:'Valid until', renewed_on:'Renewed', revoked_at:'Revoked', revoked_note:'Revoke note', status:'Status', approved_at:'Approved', paid_at:'Paid',
