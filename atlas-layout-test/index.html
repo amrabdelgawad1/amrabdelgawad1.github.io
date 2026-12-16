@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas layout test</title>
+<style>
+  body{margin:0;padding:16px;background:#101010;color:#ddd;font:14px/1.4 Inter,system-ui,sans-serif}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .bar button{background:#1f1f1f;color:#eee;border:1px solid #333;border-radius:8px;padding:7px 12px;cursor:pointer}
+  .bar button[aria-pressed=true]{border-color:#7FD8FF}
+  .wrap{position:relative;overflow:hidden;border:1px solid #333;border-radius:10px;background:#000}
+  .wrap.lap{width:1440px;height:900px;zoom:.62}
+  .wrap.ph{width:390px;height:844px}
+  iframe{border:0;width:100%;height:100%;display:block}
+  .row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<p>Test copy of the new Atlas layout with sample data. Laptop is shown at 62% size.</p>
+<div class="bar" id="bar">
+  <button data-look="holo" aria-pressed="true">Holo Glass</button><button data-look="stealth" aria-pressed="false">Stealth</button>
+  <button data-open="talk" aria-pressed="true">Talk</button><button data-open="helpers" aria-pressed="false">Helpers</button>
+</div>
+<div class="row">
+  <div class="wrap lap"><iframe id="lap" title="Laptop"></iframe></div>
+  <div class="wrap ph"><iframe id="ph" title="Phone"></iframe></div>
+</div>
+<script>
+  const st = { look:'holo', open:'talk' };
+  function load(){
+    const q = 'harness.html?look=' + st.look + '&open=' + st.open;
+    document.getElementById('lap').src = q; document.getElementById('ph').src = q + '&p=1';
+    document.querySelectorAll('#bar button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look ? b.dataset.look === st.look : b.dataset.open === st.open)));
+  }
+  document.getElementById('bar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.look) st.look = b.dataset.look; if (b.dataset.open) st.open = b.dataset.open; load(); });
+  load();
+</script>
+</body>
+</html>
