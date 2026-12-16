@@ -701,5 +701,7 @@ html[dir=rtl] .ah-back::before{content:"› "}
   ul.ah-tiles{grid-template-columns:1fr 1fr}
   .ah-topen{padding:10px}
   .ah-pin{width:34px}
-  .ah-top .as-btn{flex:1}
+  .ah-find{flex-basis:100%}
+  .ah-top .as-btn{flex:1 1 auto}
+  .as-panel{overflow-x:hidden}
 }
