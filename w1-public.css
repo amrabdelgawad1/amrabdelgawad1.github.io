@@ -84,3 +84,7 @@ html[dir="rtl"] .wp-timeline li::before{ left:auto; right:-7px; }
 html[dir="rtl"] .wp-jv li a{ margin-left:0; margin-right:auto; }
 @media (max-width:860px){ .wp-grid, .wp-grid-3, .wp-dotw .wp-deal{ grid-template-columns:minmax(0, 1fr); } .wp-facts{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 @media (max-width:560px){ .wp-hero{ padding-top:116px; } .wp-stages{ grid-template-columns:minmax(0, 1fr); text-align:left; } .wp-stages li{ padding:4px 0 4px 40px; text-align:left; min-height:28px; } .wp-stages li::before{ left:14px; } .wp-days li{ height:26px; } .wp-checks li{ grid-template-columns:auto 1fr; } .wp-checks li > span:last-child{ grid-column:2; text-align:left; } }
+
+/* The shared main.js builds its entrance animations around the home page's hero.
+   These pages have no such hero, so show animated blocks as they are. */
+.wp-page [data-animate]{ opacity:1 !important; transform:none !important; }
