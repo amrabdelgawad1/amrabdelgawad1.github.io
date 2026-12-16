@@ -30,7 +30,7 @@
   const TILES = [['templates', 'Templates'], ['compare', 'Compare'], ['teach', 'Teach me'], ['translate', 'Translate'], ['focus', 'Focus timer'],
     ['learncard', 'Learning card'], ['people', 'People'], ['notes', 'Notes'], ['undo', 'Recent saves']];
   const LONG = { templates:'Saved prompts in one tap', compare:'Two things side by side', teach:'A short lesson and a quiz', translate:'Arabic and English, or polish', focus:'25 minutes on one thing',
-    learncard:'One thing to learn each day', people:'People you mention', notes:'Notes that work offline', undo:'Take back a save for a day' };
+    learncard:'One thing to learn each day', people:'People you mention', notes:'Notes that work offline', undo:'Undo a save, up to a day later' };
   for (const g of X.GROUPS) g[2] = g[2].filter(h => h[0] !== 'translate');
   const at = X.GROUPS.findIndex(g => g[0] === 'drafts');
   X.GROUPS.splice(at < 0 ? X.GROUPS.length : at, 0, ['kit', 'Everyday', TILES]);
@@ -591,7 +591,7 @@
     "One thing to learn each day":"شيء تتعلّمه كل يوم",
     "People you mention":"الأشخاص الذين تذكرهم",
     "Notes that work offline":"ملاحظات تعمل بدون إنترنت",
-    "Take back a save for a day":"تراجع عن الحفظ لمدة يوم",
+    "Undo a save, up to a day later":"تراجع عن الحفظ خلال يوم",
     "Everyday":"كل يوم",
     "Couldn’t load your templates. Try again in a minute.":"تعذّر تحميل القوالب. حاول مرة أخرى بعد دقيقة.",
     "Prompts you use often, saved once and run in one tap. Running one sends it to Talk as if you typed it.":"طلبات تستخدمها كثيرًا، تحفظها مرة وتشغّلها بلمسة. تشغيل القالب يرسله إلى المحادثة كأنك كتبته.",
