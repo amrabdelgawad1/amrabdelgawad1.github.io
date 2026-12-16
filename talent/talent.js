@@ -4,6 +4,7 @@
   'use strict';
   const { esc, $, T, rpc, link } = window.CS;
   const COURSE = { acq:T('Acquisitions', 'الاستحواذ'), cold:T('Cold Calling', 'المكالمات الباردة'), lead:T('Lead Management', 'إدارة العملاء المحتملين'), own:T('Own Deals', 'صفقاتك الخاصة') };
+  (window.ALL_EXTRA_COURSES || []).forEach(x => { if (!COURSE[x.key]) COURSE[x.key] = x.short; });
   const OPEN = { full_time:T('Full time', 'دوام كامل'), part_time:T('Part time', 'دوام جزئي'), contract:T('Contract', 'عقد') };
   (async function(){
     let list;

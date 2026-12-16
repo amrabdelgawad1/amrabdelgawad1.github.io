@@ -4,6 +4,7 @@
   'use strict';
   const { esc, $, T, rpc, link, qs } = window.CS;
   const COURSE = { acq:'The Acquisitions Playbook', cold:'The Cold Calling Playbook', lead:'The Lead Management Playbook', own:'Wholesaling Your Own Deals' };
+  (window.ALL_EXTRA_COURSES || []).forEach(x => { if (!COURSE[x.key]) COURSE[x.key] = x.title; });
   const OPEN = { full_time:T('Open to full-time work', 'متاح لدوام كامل'), part_time:T('Open to part-time work', 'متاح لدوام جزئي'), contract:T('Open to contract work', 'متاح للعمل بعقد'), not_looking:T('Not looking right now', 'غير متاح الآن') };
   const PARTS = ['Opening and upfront agreement', 'Rapport', 'Property discovery', 'Pain depth', 'Timeline, money, decision makers',
     'Getting their number', 'Offer framing', 'Objection handling', 'Listening and talk ratio', 'Close and next step'];
