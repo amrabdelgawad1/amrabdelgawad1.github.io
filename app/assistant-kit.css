@@ -1,0 +1,36 @@
+/* Atlas Everyday helpers (Dec 16 2026, assistant-helpers4.js): templates, compare, teach me, focus timer, learning card, people, notes, recent saves.
+   Uses the Atlas look variables, so Holo Glass and Stealth both work. */
+.ak-h{margin:4px 0 2px;font-size:14px;font-weight:600;color:var(--ink)}
+.ak-clip{overflow-wrap:anywhere}
+.ak-pick{margin:2px 0;color:var(--ink)}
+.ak-pick b{color:var(--acc)}
+.ak-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--rs,10px)}
+.ak-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:420px}
+.ak-table th,.ak-table td{padding:8px 10px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.ak-table thead th{color:var(--ink);font-weight:600;background:var(--panel)}
+.ak-table tbody th{color:var(--ink2);font-weight:500;width:28%}
+.ak-table tr:last-child>*{border-bottom:0}
+.ak-quiz{display:grid;gap:12px;margin-top:6px}
+.ak-q p{margin:0 0 6px;color:var(--ink)}
+.ak-opts{display:grid;gap:6px}
+.ak-opt{text-align:start;padding:9px 12px;min-height:44px;border-radius:var(--rs,10px);border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.ak-opt:hover:not([disabled]){border-color:var(--acc)}
+.ak-opt[disabled]{cursor:default;opacity:.75}
+.ak-opt.is-right{border-color:#3DBE7A;opacity:1;box-shadow:inset 3px 0 0 #3DBE7A}
+.ak-opt.is-wrong{border-color:#E2645A;opacity:1;box-shadow:inset 3px 0 0 #E2645A}
+.ak-timer{display:grid;gap:2px;justify-items:start;padding:12px 14px;border:1px solid var(--acc);border-radius:var(--r,14px);background:var(--panel)}
+.ak-timer b{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.02em}
+.ak-timer span{color:var(--ink2)}
+.ak-chip{position:fixed;z-index:60;inset-inline-end:16px;bottom:calc(18px + env(safe-area-inset-bottom));padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid var(--acc);
+  background:var(--bg,#111);color:var(--ink,#fff);font:600 13px/1.2 var(--font,inherit);font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
+.ak-chip.is-done{background:var(--acc);color:#111}
+@media (max-width:720px){.ak-chip{bottom:calc(78px + env(safe-area-inset-bottom))}}
+.ak-card .ak-fact{margin:4px 0;font-size:16px;line-height:1.5;color:var(--ink)}
+.ak-card a{color:var(--acc)}
+.ak-find{width:100%;margin:2px 0 8px}
+.ak-late{color:#E2A14A}
+.ak-undo li.is-undone{opacity:.55}
+.ak-mark{display:inline-flex;align-items:center;cursor:grab;text-decoration:none}
+.as-stage[data-look=stealth] .ak-opt,.as-stage[data-look=stealth] .ak-tablewrap{border-radius:8px}
+.as-stage[data-look=stealth] .ak-timer{border-radius:10px;border-color:var(--line2)}
+.as-stage[data-look=stealth] .ak-timer b{font-family:var(--hfont);font-style:italic;font-weight:400}
