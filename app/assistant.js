@@ -128,7 +128,10 @@
   const ago = d => (sameCairoDay(d, new Date()) ? tm(d) : fmtDay(new Date(d)));
   const dayLab = () => new Intl.DateTimeFormat(lang() === 'ar' ? 'ar-EG' : 'en-US', { timeZone:TZ, weekday:'short', month:'short', day:'numeric' }).format(new Date());
   const secs = ms => (ms / 1000).toFixed(1) + ' s';
-  const getLook = () => { try { return localStorage.getItem(LOOK_KEY) === 'stealth' ? 'stealth' : 'holo'; } catch (_) { return 'holo'; } };
+  // Dec 16 2026 (40 upgrades): two more looks, Day and Night, and "Follow my shift". assistant-x40.js picks them;
+  // only Holo and Stealth are saved to Atlas settings, the others stay in this browser.
+  const getLook = () => { try { const v = localStorage.getItem(LOOK_KEY); return window.AtlasX && window.AtlasX.lookFor ? window.AtlasX.lookFor(v) : v === 'stealth' ? 'stealth' : 'holo'; } catch (_) { return 'holo'; } };
+  const localLook = () => { try { return /^(day|night|auto)$/.test(localStorage.getItem(LOOK_KEY) || ''); } catch (_) { return false; } };
 
   V.assistant = { title:'Assistant', sec:'owner', async open(el, ok){
     if (!isOwner()) { el.innerHTML = '<div class="p-wrap px"><p class="p-card p-empty">This page is only for Amr.</p></div>'; return; }
@@ -235,6 +238,7 @@
 
     // ---------- small pieces of state on screen ----------
     const setState = (s, text) => {
+      if (window.AtlasX && window.AtlasX.onState) window.AtlasX.onState(s, stage.dataset.st);
       stage.dataset.st = s;
       q('#asSt').textContent = tr(text);
       const chip = q('#asBrain'); chip.classList.toggle('is-busy', s === 'thinking' || s === 'talking'); chip.classList.toggle('is-off', s === 'asleep');
@@ -358,7 +362,7 @@
     function msgHtml(m, i){
       if (m.role === 'user') return '<div class="as-m as-mine"><span class="as-who">' + esc(tr('You')) + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' +
         (m.files && m.files.length ? '<div class="as-mfiles">' + m.files.map(f => '<span class="as-fchip is-' + (f.kind === 'image' ? 'img' : 'doc') + '" translate="no">' + esc(f.name) + '</span>').join('') + '</div>' : '') +
-        '<div class="as-bub" translate="no">' + esc(m.content) + '</div></div>';
+        '<div class="as-bub" translate="no">' + esc(m.content) + '</div>' + xHtml(m, i) + '</div>';
       if (m.role === 'error') return '<div class="as-m as-ai as-err"><span class="as-who">Atlas</span><div class="as-bub">' + esc(m.content) + '</div></div>';
       const body = m.live && !m.content ? '<span class="as-dots" aria-label="' + esc(tr('Thinking…')) + '"><i></i><i></i><i></i></span>' : md(splitAct(m.content).text) + (m.live ? '<span class="as-cur"></span>' : '');
       const bits = [];
@@ -372,8 +376,9 @@
         '<button type="button" class="as-vote' + (m.vote === 1 ? ' is-on' : '') + '" data-vote="' + i + '" data-v="1" aria-label="' + esc(tr('Good answer')) + '" aria-pressed="' + (m.vote === 1) + '">+1</button>' +
         '<button type="button" class="as-vote' + (m.vote === -1 ? ' is-on' : '') + '" data-vote="' + i + '" data-v="-1" aria-label="' + esc(tr('Not good')) + '" aria-pressed="' + (m.vote === -1) + '">−1</button></div>';
       const usedList = m.showUsed && m.used && m.used.length ? '<ul class="as-usedl">' + m.used.map(u => '<li translate="no">' + esc(u.text) + '</li>').join('') + '</ul>' : '';
-      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' + intentHtml(m) + chipsHtml(m) + '<div class="as-bub" translate="no">' + body + '</div>' + srcHtml(m) + meta + usedList + actHtml(m, i) + suggestHtml(m, i) + repeatHtml(m, i) + '</div>';
+      return '<div class="as-m as-ai"><span class="as-who">Atlas' + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' + intentHtml(m) + chipsHtml(m) + '<div class="as-bub" translate="no">' + body + '</div>' + srcHtml(m) + meta + xHtml(m, i) + usedList + actHtml(m, i) + suggestHtml(m, i) + repeatHtml(m, i) + '</div>';
     }
+    const xHtml = (m, i) => (window.AtlasX && window.AtlasX.msgExtra ? window.AtlasX.msgExtra(m, i) : '');
     // skill, tools and brain notes above an answer; numbered sources under it
     function chipsHtml(m){
       const c = [];
@@ -756,11 +761,12 @@
       setAgent(c.agent_id ? { agentId:c.agent_id, name:(window.AtlasMore && (window.AtlasMore.agents().find(a => a.id === c.agent_id) || {}).name) || tr('Agent') } : null);
       S.msgs = []; drawMsgs(); stage.classList.add('has-msgs'); q('#asTitle').textContent = c.title;
       msgsEl.innerHTML = '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
-      const r = await safe(db().from('assistant_messages').select('id,role,content,model,ms,meta,created_at').eq('chat_id', id).order('created_at').limit(300));
+      const r = await safe(db().from('assistant_messages').select('id,role,content,model,ms,brain,meta,created_at').eq('chat_id', id).order('created_at').limit(300));
       if (!ok() || S.chatId !== id) return;
       if (r.error) { S.msgs = [{ role:'error', content:tr('Couldn’t load this chat. Try again in a minute.') }]; drawMsgs(); return; }
       S.msgs = (r.data || []).map(m => ({ id:m.id, role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent, files:m.meta && m.meta.files,
-        tools:m.meta && m.meta.tools, sources:m.meta && m.meta.sources, refs:m.meta && m.meta.refs, skill:m.meta && m.meta.skill }));
+        tools:m.meta && m.meta.tools, sources:m.meta && m.meta.sources, refs:m.meta && m.meta.refs, skill:m.meta && m.meta.skill, alt:m.meta && m.meta.alt, brain:m.brain }));
+      if (window.AtlasX && window.AtlasX.foldVers) S.msgs = window.AtlasX.foldVers(S.msgs);
       // a proposal that was already confirmed or dismissed shows how it ended, not a fresh Confirm button
       const asked = S.msgs.filter(m => m.role === 'assistant' && splitAct(m.content).raw != null).map(m => m.id);
       if (asked.length) {
@@ -806,6 +812,7 @@
       if (m.sources && m.sources.length) meta.sources = m.sources;
       if (m.refs && m.refs.length) meta.refs = m.refs;
       if (m.skill) meta.skill = m.skill;
+      if (m.prevVers) meta.alt = true;
       const r = await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:m.pick === 'deep' || m.service && m.service !== 'workers-ai' ? (m.service === 'claude' ? 'claude' : 'deep') : 'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null, meta:Object.keys(meta).length ? meta : null }).select('id').single());
       if (r && r.data) m.id = r.data.id;
       const c = S.chats.find(x => x.id === chatId);
@@ -817,9 +824,11 @@
       const r = await safe(db().auth.getSession());
       return r && r.data && r.data.session && r.data.session.access_token;
     }
-    async function go(text){
+    async function go(text, opt){
       text = String(text || '').trim();
       if (S.busy) return;
+      const again = opt && opt.again;   // { vers:[earlier answers] }: ask the same question again without a new user message
+      if (!again && window.AtlasX && window.AtlasX.intercept && window.AtlasX.intercept(text, S.att.length > 0)) { ask.value = ''; grow(); return; }
       if (S.att.some(a => a.status === 'reading')) { attNote(tr('Still reading your file. Send again in a moment.')); return; }
       const att = (S.att.length ? S.att : S.carry).filter(a => a.status === 'ready');
       if (!text && !S.att.length) return;
@@ -829,8 +838,9 @@
       drawAtt();
       ask.value = ''; grow();
       if (!S.msgs.length) S.title = text.replace(/\s+/g, ' ').slice(0, 60);
-      S.msgs.push({ role:'user', content:text, at:new Date().toISOString(), files:files.length ? files : undefined });
-      const ans = { role:'assistant', content:'', live:true, at:new Date().toISOString() };
+      if (!again) S.msgs.push({ role:'user', content:text, at:new Date().toISOString(), files:files.length ? files : undefined });
+      const ans = { role:'assistant', content:'', live:true, at:new Date().toISOString(), prevVers:again ? again.vers : undefined };
+      if (!again && window.AtlasX && window.AtlasX.onSend) window.AtlasX.onSend(text);
       S.msgs.push(ans); drawMsgs();
       setBusy(true); setState('thinking', 'Thinking…');
       const t0 = performance.now();
@@ -844,7 +854,7 @@
         const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match },
           files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url), actions:true,
           brain:S.brain, style:window.AtlasPlus && window.AtlasPlus.style() || undefined, chat_id:S.chatId || undefined, agent_id:S.agentId || undefined, team:S.team || undefined }) });
-        saving = saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word
+        saving = again ? Promise.resolve() : saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word
         const res = await req;
         if (!res.ok || !res.body) {
           const j = await res.json().catch(() => ({}));
@@ -888,6 +898,8 @@
         else fail('The assistant can’t be reached right now. Check your connection and try again.');
       } finally {
         S.ctl = null; ans.live = false;
+        if (ans.prevVers && ans.content) { ans.vers = ans.prevVers.concat([{ content:ans.content, model:ans.model, ms:ans.ms, first:ans.first, sources:ans.sources }]); ans.vi = ans.vers.length - 1; }
+        if (window.AtlasX && window.AtlasX.onDone) window.AtlasX.onDone(ans, S.msgs.includes(ans) ? '' : 'error');
         if (ok()) {
           setBusy(false);
           if (stage.dataset.st !== 'asleep') setState('ready', 'Ready');
@@ -939,13 +951,14 @@
       q('.as-ni[data-act=more]').classList.toggle('is-on', ['mem', 'intents', 'set'].includes(v) || (v === 'hub' && window.matchMedia('(max-width:600px)').matches));
       showChats(false); showMore(false); showAns(false); showSide(false);
       if (v === 'talk') { panel.innerHTML = ''; setTitle(); drawSugs(); ask.focus(); return; }
-      q('#asTitle').textContent = v === 'helpers' && window.AtlasHelpers ? window.AtlasHelpers.title() : (v === 'team' || v === 'hub') && window.AtlasMore ? window.AtlasMore.title(v) : tr(v === 'mem' ? 'Memory' : v === 'set' ? 'Settings' : 'Intents');
+      q('#asTitle').textContent = /^x-/.test(v) && window.AtlasX ? window.AtlasX.title(v) : v === 'helpers' && window.AtlasHelpers ? window.AtlasHelpers.title() : (v === 'team' || v === 'hub') && window.AtlasMore ? window.AtlasMore.title(v) : tr(v === 'mem' ? 'Memory' : v === 'set' ? 'Settings' : 'Intents');
       drawPanel();
     }
     function drawPanel(){
       if (S.view === 'mem') drawMem(); else if (S.view === 'intents') drawIntents(); else if (S.view === 'set') drawSet();
       else if ((S.view === 'team' || S.view === 'hub') && window.AtlasMore) window.AtlasMore.draw(S.view);
       else if (S.view === 'helpers' && window.AtlasHelpers) window.AtlasHelpers.draw();
+      else if (/^x-/.test(S.view) && window.AtlasX) window.AtlasX.draw(S.view);
     }
     const loadingHtml = () => S.loadErr ? '<p class="as-none">' + esc(tr('Couldn’t load your memory. Try again in a minute.')) + '</p>' : '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
     function toastHtml(){
@@ -1006,7 +1019,7 @@
     }
     const keepLocal = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S.set)); } catch (_) {} };
     function applySet(){
-      if (stage.dataset.look !== S.set.look) setLook(S.set.look);
+      if (!localLook() && stage.dataset.look !== S.set.look) setLook(S.set.look);
       showUnits(S.units);
       if (S.view === 'set') drawSet();
     }
@@ -1165,7 +1178,7 @@
       else if (act === 'export') showX(q('#asXMenu').hidden);
       else if (act === 'xword') { exportWord().then(() => xNote(tr('Word file downloaded. It opens in Word or Google Docs.')), () => xNote(tr('Couldn’t make the Word file. Try again.'))); }
       else if (act === 'xgdoc') { exportGdoc().then(okc => xNote(tr(okc === 'drive' ? 'Saved as a Google Doc in your Drive folder “Atlas exports”.' : okc ? 'Copied. Paste it into the new Google Doc with Ctrl+V.' : 'Couldn’t copy the chat. Use Word file instead.'))); }
-      else if (act === 'look') setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo', true);
+      else if (act === 'look') { if (window.AtlasX && window.AtlasX.lookPicker) window.AtlasX.lookPicker(); else setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo', true); }
       else if (act === 'priv') {
         if (S.busy) return;
         S.priv = !S.priv; privUi(); if (S.view !== 'talk') setView('talk');
@@ -1388,6 +1401,9 @@
     if (window.AtlasMore) window.AtlasMore.init({ panel, S, API, token, tr, esc, num, fmtTime, fmtDay, safe, db, md, ok, lang, model:modelName, setView, startChat, openChat:id => { setView('talk'); openChat(id); }, speak:txt => speak(txt),
       reloadChats:loadChats, onStatus:st => { drawConn(st); showStopped(!!(st && st.stopped)); }, onFolders:fs => { S.folders = fs; drawChats(); }, onAgents:() => {}, onVoice:row => { S.voiceAll = !!(row && row.voice_all); } });
     if (window.AtlasHelpers) window.AtlasHelpers.init({ panel, S, API, token, tr, esc, num, fmtTime, fmtDay, safe, db, md, ok, lang, reloadRems:loadRems });
+    if (window.AtlasX) window.AtlasX.init({ el, stage, q, S, panel, msgsEl, ask, API, token, api, tr, esc, num, fmtTime, fmtDay, safe, db, md, ok, lang, uid, ICON, TZ,
+      go, stop, drawMsgs, redrawKeep, setView, addFiles, newChat, openChat, loadChats, loadRems, setLook, splitAct, speak:(t, k) => speak(t, k), stopSpeak:() => stopSpeak(),
+      grow:() => grow(), drawSugs, showSide, logAct:(kind, payload, result) => safe(db().from('assistant_actions').insert({ kind, payload, status:'done', result:result || null })) });
     safe(db().from('assistant_settings').select('voice_all').eq('id', true).maybeSingle()).then(r => { if (r && r.data) S.voiceAll = !!r.data.voice_all; });
     try { const bs = localStorage.getItem('as-brain'); if (['auto', 'quick', 'deep', 'claude'].includes(bs)) { S.brain = bs; q('#asBrainSel').value = bs; } } catch (_) {}
     anLab(); setFocus(getFocus(), false); drawSugs();

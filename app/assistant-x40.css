@@ -1,0 +1,278 @@
+/* Atlas 40 upgrades, part one: look and layout (Dec 16 2026). Used by assistant-x40.js, loaded after assistant.css.
+   Adds the Day and Night looks (Night also used by "Follow my shift"), the chat column for split view, the home cards,
+   the command bar, the look picker, answer cards, message tools, the timeline, the voice wave, the progress bar,
+   compact mode, swipe and drop styles. Holo Glass and Stealth are unchanged. */
+
+/* ---------- 6. Day and Night looks (glass shapes, like Holo Glass) ---------- */
+.as-stage[data-look=day]{color-scheme:light;--bg:#F4F7FC;--deco:radial-gradient(35% 35% at 20% 20%,rgba(46,139,255,.16) 0%,transparent 70%),radial-gradient(35% 30% at 85% 15%,rgba(139,92,246,.12) 0%,transparent 70%),radial-gradient(40% 35% at 60% 90%,rgba(20,184,166,.12) 0%,transparent 70%);--decoblur:30px;
+  --ink:#0F1B2D;--ink2:#33445E;--mut:#5F6F86;--line:rgba(15,27,45,.09);--line2:rgba(15,27,45,.16);--font:Inter,system-ui,sans-serif;--hfont:'Space Grotesk',Inter,sans-serif;--hstyle:normal;--hweight:700;--hsize:26px;
+  --blur:blur(18px) saturate(1.2);--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.92);--rail:rgba(255,255,255,.6);--r:20px;--rs:14px;
+  --acc:#2563EB;--ok:#0E9F6E;--warn:#B45309;--bad:#DC2626;--c1:#2E8BFF;--c2:#8B5CF6;--eye:#1E3A8A;
+  --headbg:radial-gradient(circle at 50% 30%,rgba(46,139,255,.2),rgba(255,255,255,.95) 70%);--glow1:0 0 6px rgba(46,139,255,.45);--glow2:0 0 26px rgba(46,139,255,.25),inset 0 0 14px rgba(46,139,255,.15);
+  --me-bg:linear-gradient(135deg,#2E8BFF,#7C5CF6);--me-ink:#fff;--me-line:0;--r-me:20px 20px 6px 20px;
+  --ai-bg:#fff;--ai-line:1px solid rgba(15,27,45,.08);--r-ai:20px 20px 20px 6px;--ai-pad:13px 16px;--ai-sh:0 4px 18px rgba(15,27,45,.06);
+  --go-bg:linear-gradient(135deg,#2E8BFF,#7C5CF6);--go-ink:#fff;--go-sh:0 6px 18px rgba(46,139,255,.3);
+  --bar:linear-gradient(90deg,#2E8BFF,#8B5CF6);--barglow:none;--track:rgba(15,27,45,.08);--on:rgba(37,99,235,.1);--on-sh:inset 0 0 0 1px rgba(37,99,235,.25);--cardtop:linear-gradient(90deg,transparent,#2E8BFF,transparent)}
+.as-stage[data-look=night]{color-scheme:dark;--bg:#15100C;--deco:radial-gradient(35% 35% at 25% 25%,rgba(255,150,80,.2) 0%,transparent 70%),radial-gradient(35% 30% at 80% 20%,rgba(255,110,90,.14) 0%,transparent 70%),radial-gradient(40% 35% at 60% 85%,rgba(255,200,120,.1) 0%,transparent 70%);--decoblur:30px;
+  --ink:#F6EBDD;--ink2:#D8C7B2;--mut:#A8927B;--line:rgba(255,230,200,.09);--line2:rgba(255,230,200,.16);--font:Inter,system-ui,sans-serif;--hfont:'Space Grotesk',Inter,sans-serif;--hstyle:normal;--hweight:700;--hsize:26px;
+  --blur:blur(20px) saturate(1.15);--panel:rgba(255,220,180,.05);--panel2:rgba(255,220,180,.08);--rail:rgba(255,220,180,.04);--r:20px;--rs:14px;
+  --acc:#FFB86B;--ok:#9ED98A;--warn:#FFCF6B;--bad:#FF8A7A;--c1:#FFB86B;--c2:#FF7A59;--eye:#FFE3C2;
+  --headbg:radial-gradient(circle at 50% 30%,rgba(255,184,107,.22),rgba(24,16,10,.9) 70%);--glow1:0 0 9px rgba(255,184,107,.75);--glow2:0 0 30px rgba(255,140,80,.35),inset 0 0 16px rgba(255,184,107,.22);
+  --me-bg:linear-gradient(135deg,rgba(255,150,80,.32),rgba(255,110,90,.3));--me-ink:#FFF6EC;--me-line:1px solid rgba(255,220,180,.14);--r-me:20px 20px 6px 20px;
+  --ai-bg:rgba(255,220,180,.05);--ai-line:1px solid rgba(255,220,180,.1);--r-ai:20px 20px 20px 6px;--ai-pad:13px 16px;--ai-sh:none;
+  --go-bg:linear-gradient(135deg,#FFB86B,#FF7A59);--go-ink:#1C110A;--go-sh:0 0 18px rgba(255,140,80,.4);
+  --bar:linear-gradient(90deg,#FFB86B,#FF7A59);--barglow:0 0 8px rgba(255,150,90,.6);--track:rgba(255,220,180,.08);--on:rgba(255,220,180,.09);--on-sh:inset 0 0 0 1px rgba(255,220,180,.16);--cardtop:linear-gradient(90deg,transparent,#FFB86B,transparent)}
+.as-stage[data-look=day] .as-bub pre{background:#EEF2F8;color:#0F1B2D}
+.as-stage[data-look=day] .as-logo{box-shadow:0 6px 16px rgba(46,139,255,.3)}
+.as-stage[data-look=night] .as-logo{background:linear-gradient(135deg,#FFB86B,#FF7A59);color:#1C110A;box-shadow:0 0 18px rgba(255,140,80,.45)}
+.as-stage[data-look=day] :is(.as-comp,.as-moremenu){box-shadow:0 12px 32px rgba(15,27,45,.1)}
+.as-stage[data-look=day] .as-moremenu{background:#fff}
+
+/* hidden means hidden, even on buttons styled as pills */
+.as-stage :is(.ax-splitb,.ax-prog,.ax-note,.ax-pins,.ax-shift)[hidden]{display:none!important}
+.as-stage svg{max-width:100%}
+
+/* ---------- the chat column (everything that belongs to the conversation) ---------- */
+.ax-chatcol{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.as-stage:not([data-view=talk]) .ax-chatcol{display:none}
+.as-stage.has-msgs .ax-home{display:none}
+.as-stage:not(.has-msgs) .ax-chatcol{overflow-y:auto;scrollbar-width:thin}
+.as-stage:not(.has-msgs) .ax-chatcol > .as-comp{position:sticky;bottom:0}
+
+/* ---------- 3. split view: chat on the left, helper or tool on the right ---------- */
+@media (min-width:1100px){
+  .as-stage.ax-split:not([data-view=talk]) .as-center{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:20px}
+  .as-stage.ax-split .as-center > *{grid-column:1/-1}
+  .as-stage.ax-split .as-center > .as-top{grid-row:1}
+  .as-stage.ax-split .as-center > .ax-prog{grid-row:2}
+  .as-stage.ax-split .as-center > .ax-note{grid-row:3}
+  .as-stage.ax-split:not([data-view=talk]) .as-center > .ax-chatcol{display:flex;grid-column:1;grid-row:4;padding-inline-end:20px;border-inline-end:1px solid var(--line)}
+  .as-stage.ax-split:not([data-view=talk]) .as-center > .as-panel{grid-column:2;grid-row:4}
+  .as-stage.ax-split .as-center > #asStopped{grid-row:5}
+  .as-stage.ax-split:not([data-view=talk]) .ax-chatcol :is(.as-comp){display:flex!important}
+  .as-stage.ax-split.has-msgs:not([data-view=talk]) .ax-chatcol .as-msgs{display:flex!important}
+  .as-stage.ax-split:not([data-view=talk]) .ax-chatcol :is(.as-att){display:flex!important}
+  .as-stage.ax-split:not([data-view=talk]) .ax-chatcol :is(.as-coreband,.as-sugs,.as-hint,.ax-home){display:none!important}
+  .as-stage.ax-split:not([data-view=talk]):not(.has-msgs) .ax-chatcol::before{content:attr(data-empty);flex:1 1 auto;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center}
+  .as-stage.ax-split .as-m{max-width:94%}
+}
+.ax-splitb[aria-pressed=true]{color:var(--ink);border-color:var(--acc);box-shadow:0 0 0 2px var(--on)}
+
+/* ---------- top bar buttons: search (Ctrl K) and split ---------- */
+.as-tbar .as-pill{cursor:pointer}
+.as-tbar .as-pill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ax-kb kbd{font:500 10px/1 var(--mono);padding:3px 5px;border-radius:5px;border:1px solid var(--line2);color:var(--mut)}
+.as-tbar .as-pill:hover{color:var(--ink);border-color:var(--acc)}
+
+/* ---------- 1. home cards and 17. example asks ---------- */
+.ax-home{display:grid;gap:12px;margin:0 auto 12px;width:min(860px,100%)}
+.ax-hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.ax-hc{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;text-align:start;padding:12px 14px;border-radius:var(--rs);border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.ax-hc:hover{border-color:var(--acc)}
+.ax-hc > svg{grid-row:1/3;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ax-hh{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.ax-hh b{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-inline-start:4px;padding:0 5px;border-radius:99px;background:var(--on);color:var(--ink);letter-spacing:0}
+.ax-hb{display:grid;gap:3px;font-size:13px;line-height:1.4;color:var(--ink2)}
+.ax-hb > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:4px 0}
+.ax-ex > span{width:100%;text-align:center;font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.ax-ex button{border:1px dashed var(--line2);background:none;border-radius:99px;padding:7px 13px;font-size:13px;color:var(--ink2);cursor:pointer;text-align:start}
+.ax-ex button:hover{color:var(--ink);border-style:solid;border-color:var(--acc)}
+li.ax-exli{list-style:none;margin-top:6px}
+li.ax-exli .ax-ex{justify-content:flex-start}
+li.ax-exli .ax-ex > span{text-align:start}
+.as-stage[data-look=stealth] :is(.ax-hc,.ax-ex button){border-radius:10px}
+
+/* ---------- overlays: look picker, command bar, shortcuts ---------- */
+.ax-ov{position:absolute;inset:0;z-index:30;display:grid;place-items:start center;padding:9vh 16px 16px;background:rgba(0,0,0,.42)}
+.as-stage[data-look=day] .ax-ov{background:rgba(15,27,45,.25)}
+.ax-ovbox{width:min(560px,100%);max-height:80vh;overflow:auto;display:grid;gap:14px;padding:16px 18px 18px;border-radius:var(--r);border:1px solid var(--line2);background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.ax-ovh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ax-ovh h3{margin:0;font:600 15px/1.3 var(--font)}
+.ax-x{border:0;background:none;color:var(--mut);width:32px;height:32px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.ax-x:hover{color:var(--ink);background:var(--on)}
+.ax-ovbox svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ax-sec{display:grid;gap:10px}
+.ax-sec h4{margin:0;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.ax-looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ax-look{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;text-align:start;padding:10px;border-radius:var(--rs);border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer}
+.ax-look b{font-size:13.5px}
+.ax-look small{grid-column:2;font-size:11.5px;color:var(--mut);line-height:1.3}
+.ax-look.is-on{border-color:var(--acc);box-shadow:0 0 0 2px var(--on)}
+.ax-sw{grid-row:1/3;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2)}
+.ax-sw.is-holo{background:linear-gradient(135deg,#070B16 40%,#3E9BFF 70%,#A06EFF)}
+.ax-sw.is-stealth{background:linear-gradient(135deg,#121212 55%,#F08A4B)}
+.ax-sw.is-day{background:linear-gradient(135deg,#F4F7FC 50%,#2E8BFF)}
+.ax-sw.is-night{background:linear-gradient(135deg,#15100C 50%,#FFB86B)}
+.ax-sw.is-auto{background:linear-gradient(135deg,#F4F7FC 0 50%,#15100C 50% 100%)}
+.ax-shift{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}
+.ax-shift label{display:grid;gap:4px;font-size:12px;color:var(--mut)}
+.ax-shift small{width:100%;font-size:11.5px;color:var(--mut)}
+.ax-ovbox input,.ax-card :is(input,select,textarea){min-height:34px;padding:6px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font:inherit;font-size:13.5px;width:100%}
+.ax-shift input{width:auto}
+.ax-accs{display:flex;flex-wrap:wrap;gap:10px}
+.ax-acc{width:32px;height:32px;border-radius:50%;border:2px solid var(--line2);background:var(--sw,transparent);color:var(--ink2);font:700 12px/1 var(--font);cursor:pointer}
+.ax-acc[style]{box-shadow:0 0 10px var(--sw)}
+.ax-acc.is-on{outline:2px solid var(--ink);outline-offset:2px}
+.ax-toggles{gap:12px}
+.ax-tog{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ax-tog > span{display:grid;gap:2px}
+.ax-tog b{font-size:13.5px;font-weight:600}
+.ax-tog small{font-size:12px;color:var(--mut)}
+.ax-switch{flex:none;width:42px;height:24px;border-radius:99px;border:1px solid var(--line2);background:var(--track);padding:2px;cursor:pointer;display:flex}
+.ax-switch i{width:18px;height:18px;border-radius:50%;background:var(--mut);transition:transform .2s}
+.ax-switch[aria-checked=true]{background:var(--acc);border-color:var(--acc)}
+.ax-switch[aria-checked=true] i{background:#fff;transform:translateX(18px)}
+html[dir=rtl] .ax-switch[aria-checked=true] i{transform:translateX(-18px)}
+.ax-foot{margin:0;font-size:12px;color:var(--mut)}
+.ax-cin{display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2)}
+.ax-cin svg{flex:none;color:var(--mut)}
+.ax-ovbox .ax-cin input{border:0;background:none;padding:12px 0;font-size:15px;outline:none}
+.ax-clist{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:52vh;overflow:auto}
+.ax-clist li[role=option]{display:flex;align-items:baseline;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--ink2)}
+.ax-clist li[role=option] b{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.ax-clist li[role=option] small{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 0}
+.ax-clist li[role=option] kbd{margin-inline-start:auto;font:500 10.5px/1 var(--mono);color:var(--mut)}
+.ax-clist li[aria-selected=true],.ax-clist li[role=option]:hover{background:var(--on)}
+.ax-cg{padding:10px 10px 4px;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.ax-empty{padding:12px 10px;color:var(--mut);font-size:13px}
+.ax-klist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ax-klist li{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;font-size:13.5px;color:var(--ink2)}
+.ax-klist kbd,.ax-kb kbd{font:600 11px/1 var(--mono);padding:4px 7px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 4 and 5. answer row: brain badge, versions, Save, Send to Cash, Send to Deal CRM ---------- */
+.ax-arow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:2px}
+.ax-brain{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:99px;font:600 10.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line2)}
+.ax-brain svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ax-brain.is-quick{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.ax-brain.is-deep{color:var(--c2);border-color:color-mix(in srgb,var(--c2) 50%,transparent)}
+.as-stage[data-look=stealth] .ax-brain.is-deep{color:var(--acc);border-color:rgba(240,138,75,.45)}
+.ax-brain.is-claude{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.ax-arow.is-live .ax-brain{animation:ax-blink 1.2s ease-in-out infinite alternate}
+@keyframes ax-blink{to{opacity:.55}}
+.ax-vers{display:inline-flex;align-items:center;gap:4px;font:500 11px/1 var(--mono);color:var(--mut)}
+.ax-vers button{border:1px solid var(--line2);background:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--ink2);cursor:pointer;padding:0}
+.ax-vers button:disabled{opacity:.35;cursor:default}
+.ax-vers svg,.ax-acts svg,.ax-tb svg,.ax-card svg,.ax-pins svg,.ax-tlnav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[dir=rtl] :is(.ax-vers,.ax-tlnav) svg{transform:scaleX(-1)}
+.ax-acts{display:inline-flex;flex-wrap:wrap;gap:6px}
+.ax-acts button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:var(--panel);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer}
+.ax-acts button:hover{color:var(--ink);border-color:var(--acc)}
+.as-stage[data-look=stealth] .ax-acts button{border-radius:8px}
+.ax-card{display:grid;gap:10px;margin-top:4px;padding:12px 14px;border-radius:var(--rs);border:1px solid var(--acc);background:var(--panel);max-width:560px}
+.ax-card.is-done{display:flex;align-items:center;gap:10px;border-color:var(--ok);color:var(--ink2);font-size:13px}
+.ax-card.is-done svg{color:var(--ok)}
+.ax-ch{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.ax-ch svg{color:var(--acc)}
+.ax-fl{display:grid;gap:4px;font-size:12px;color:var(--mut)}
+.ax-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ax-chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.ax-chk input{width:auto;min-height:0}
+.ax-hint{margin:0;font-size:12px;color:var(--mut)}
+.ax-card textarea{resize:vertical;line-height:1.45}
+
+/* ---------- 10. tools on hover (always shown on touch screens) ---------- */
+.as-m{position:relative}
+.ax-tools{display:flex;gap:2px;opacity:0;transition:opacity .15s;margin-top:-2px}
+.as-m:hover .ax-tools,.as-m:focus-within .ax-tools{opacity:1}
+@media (hover:none){.ax-tools{opacity:1}}
+.ax-tb{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.ax-tb:hover{color:var(--ink);background:var(--on)}
+.as-mine .ax-tools{justify-content:flex-end}
+.ax-flash{animation:ax-flash 1.3s ease}
+@keyframes ax-flash{0%,60%{box-shadow:0 0 0 3px var(--acc);border-radius:var(--rs)}100%{box-shadow:none}}
+.ax-pins{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;flex:none}
+.ax-pins > span{display:inline-flex;align-items:center;gap:4px;flex:none;font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.ax-pins button{flex:none;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line2);background:var(--panel);border-radius:99px;padding:5px 11px;font-size:12px;color:var(--ink2);cursor:pointer}
+.ax-pins button:hover{border-color:var(--acc);color:var(--ink)}
+.ax-note{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--on);color:var(--ink2);font-size:13px}
+
+/* ---------- 16. swipe on phones ---------- */
+.as-msgs > .as-m{transition:transform .2s}
+.as-msgs > .as-m[style*="--sx"]{transform:translateX(var(--sx));transition:none}
+.as-m[data-swipe=reply]::before,.as-m[data-swipe=save]::before{position:absolute;top:50%;transform:translateY(-50%);font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.as-m[data-swipe=reply]::before{content:"↩";inset-inline-start:-34px;font-size:20px}
+.as-m[data-swipe=save]::before{content:"★";inset-inline-end:-34px;font-size:18px}
+
+/* ---------- 12. timeline ---------- */
+.ax-tlwrap{display:grid;gap:14px}
+.ax-tlnav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ax-tlnav b{font-size:14px;font-weight:600;margin:0 4px}
+.ax-tlnav .as-btn{min-height:32px;padding:0 10px}
+.ax-tlkey{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;font-size:12px;color:var(--mut)}
+.ax-tlkey i{width:9px;height:9px;border-radius:50%;margin-inline-start:8px}
+.ax-tlkey i.is-chat,.ax-tl li.is-chat::before{background:var(--c1)}
+.ax-tlkey i.is-rem,.ax-tl li.is-rem::before{background:var(--warn)}
+.ax-tlkey i.is-save,.ax-tl li.is-save::before{background:var(--ok)}
+.ax-tl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ax-tlh{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.ax-tlh.is-now .ax-tlt{color:var(--acc)}
+.ax-tlt{font:600 12px/1.6 var(--mono);color:var(--mut)}
+.ax-tlh ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ax-tl li li{position:relative;padding-inline-start:16px}
+.ax-tl li li::before{content:"";position:absolute;inset-inline-start:0;top:8px;width:8px;height:8px;border-radius:50%}
+.ax-tl li li > :is(button,span){display:grid;gap:2px;width:100%;text-align:start;border:0;background:none;padding:0;color:var(--ink);font-size:13.5px;line-height:1.4}
+.ax-tl li li > button{cursor:pointer}
+.ax-tl li li > button:hover > span{text-decoration:underline}
+.ax-tl small{font:500 11px/1.3 var(--mono);color:var(--mut)}
+@media (max-width:600px){.ax-tlkey{width:100%;margin:0}.ax-tlh{grid-template-columns:44px minmax(0,1fr);gap:8px}}
+
+/* ---------- 8. Atlas's face: listening, happy, unsure ---------- */
+.as-stage.ax-listen .as-head{border-color:var(--ok);box-shadow:0 0 30px color-mix(in srgb,var(--ok) 50%,transparent)}
+.as-stage.ax-listen .as-head i{animation:none;transform:scaleY(1.15);background:var(--ok)}
+.as-stage.ax-listen .as-reactor{animation-duration:3s}
+.as-stage.ax-happy .as-head i{animation:none;height:22%;border-radius:8px 8px 2px 2px;transform:translateY(-2px)}
+.as-stage.ax-unsure .as-head{animation:ax-shake .4s ease 2}
+@keyframes ax-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ---------- 9. live voice wave above the message box ---------- */
+.ax-vwave{display:none;align-items:center;justify-content:center;gap:4px;height:34px;margin:0 0 6px}
+.ax-vwave i{width:4px;height:100%;border-radius:3px;background:var(--bar);box-shadow:var(--barglow);transform:scaleY(.12);transform-origin:center;transition:transform .08s linear}
+.as-stage.ax-listen .ax-vwave,.as-stage[data-st=talking] .ax-vwave{display:flex}
+.as-stage.ax-listen .ax-vwave i{background:var(--ok)}
+.as-stage[data-st=talking]:not(.ax-listen) .ax-vwave i{animation:ax-vw .9s ease-in-out infinite alternate}
+.ax-vwave i:nth-child(3n){animation-delay:-.3s}.ax-vwave i:nth-child(3n+1){animation-delay:-.6s}.ax-vwave i:nth-child(4n){animation-delay:-.15s}.ax-vwave i:nth-child(5n){animation-delay:-.45s}
+@keyframes ax-vw{from{transform:scaleY(.15)}to{transform:scaleY(.95)}}
+
+/* ---------- 13. drop anywhere ---------- */
+.ax-drop{display:none;position:absolute;inset:10px;z-index:25;border:2px dashed var(--acc);border-radius:var(--r);background:color-mix(in srgb,var(--bg) 70%,transparent);place-items:center;pointer-events:none}
+.ax-drop span{padding:12px 18px;border-radius:99px;background:var(--panel2);color:var(--ink);font-weight:600;font-size:15px}
+.as-stage.ax-dragging .ax-drop{display:grid}
+
+/* ---------- 18. progress bar for long jobs ---------- */
+.ax-prog{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:6px 12px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;color:var(--ink2);overflow:hidden}
+.ax-prog i{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--track);overflow:hidden}
+.ax-prog i::after{content:"";position:absolute;top:0;bottom:0;width:35%;background:var(--bar);box-shadow:var(--barglow);animation:ax-prog 1.4s ease-in-out infinite}
+@keyframes ax-prog{from{left:-35%}to{left:100%}}
+
+/* ---------- 19. compact mode ---------- */
+.as-stage.ax-compact{font-size:13px}
+.as-stage.ax-compact .as-center{padding:10px clamp(10px,1.6vw,22px) 8px}
+.as-stage.ax-compact .as-msgs{gap:8px}
+.as-stage.ax-compact .as-bub{--ai-pad:8px 12px;padding:8px 12px;font-size:13.5px;line-height:1.45}
+.as-stage.ax-compact .as-mine .as-bub{padding:7px 12px}
+.as-stage.ax-compact .as-coreband{min-height:170px}
+.as-stage.ax-compact .as-reactor{width:150px;height:150px}
+.as-stage.ax-compact.has-msgs .as-reactor{width:64px;height:64px}
+.as-stage.ax-compact .as-comp{padding:5px 6px 5px 14px}
+.as-stage.ax-compact .ax-hc{padding:9px 11px}
+.as-stage.ax-compact .as-ni{padding:6px 0 5px}
+.as-stage.ax-compact .as-hint{display:none}
+
+/* ---------- phones ---------- */
+@media (max-width:600px){
+  .ax-kb span,.ax-kb kbd{display:none}
+  .ax-hcards{grid-template-columns:minmax(0,1fr)}
+  .ax-home{margin-bottom:8px}
+  .as-stage:not(.has-msgs) .ax-home .ax-hc:nth-child(n+3){display:none}
+  .ax-g2{grid-template-columns:minmax(0,1fr)}
+  .ax-acts button span{display:none}
+  .ax-acts button{padding:5px 8px}
+  .ax-ov{padding-top:4vh}
+  .ax-klist li{grid-template-columns:100px 1fr}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ax-arow.is-live .ax-brain,.ax-vwave i,.ax-prog i::after,.as-stage.ax-unsure .as-head,.ax-flash{animation:none!important}
+}
