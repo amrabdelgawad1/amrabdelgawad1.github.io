@@ -57,7 +57,7 @@
       (K.err.templates ? A.failNote(K.err.templates) : '') +
       (list == null ? '<p class="as-none">' + e(t('Loading…')) + '</p>' : list.length ? '<ul class="am-list ak-tpl">' + list.map(x => '<li><div class="am-reph"><b translate="no">' + e(x.title) + '</b><span>' +
         e(x.uses ? t('used') + ' ' + x.uses + '×' + (x.last_used ? ', ' + ago(x.last_used) : '') : t('not used yet')) + '</span></div><p class="am-hint ak-clip" translate="no">' + e(cut(x.prompt, 220)) + '</p>' +
-        '<div class="as-itm">' + A.b('data-hx-ktrun="' + x.id + '"', 'Run', 'as-go') + A.b('data-hx-ktedit="' + x.id + '"', 'Edit', 'as-link') + A.b('data-hx-ktdel="' + x.id + '"', 'Delete', 'as-link') + '</div>' +
+        '<div class="as-addrow ak-row">' + A.b('data-hx-ktrun="' + x.id + '"', 'Run', 'as-go') + A.b('data-hx-ktedit="' + x.id + '"', 'Edit', 'as-link') + A.b('data-hx-ktdel="' + x.id + '"', 'Delete', 'as-link') + '</div>' +
         confirmHere('tdel:' + x.id) + '</li>').join('') + '</ul>' : '<p class="as-none">' + e(t('No templates yet. Save your first one below.')) + '</p>') +
       '<form class="as-add as-iform" data-h-form="k:tsave">' + (ed.id ? '<input type="hidden" name="id" value="' + e(ed.id) + '">' : '') +
       '<h3 class="ak-h">' + e(t(ed.id ? 'Edit template' : 'New template')) + '</h3>' +
@@ -172,7 +172,7 @@
     const f = fs(), mins = (focusToday || []).reduce((a, x) => a + (+x.minutes || 0), 0);
     let top;
     if (f && !f.done) top = '<div class="ak-timer"><b id="akClock" aria-live="off">' + mmss(left(f)) + '</b><span translate="no">' + e(f.label) + '</span></div>' +
-      '<div class="as-itm">' + A.b('data-hx-kfstop="1"', 'Stop and log it', 'as-go') + A.b('data-hx-kfdrop="1"', 'Discard', 'as-link') + '</div>';
+      '<div class="as-addrow">' + A.b('data-hx-kfstop="1"', 'Stop and log it', 'as-go') + A.b('data-hx-kfdrop="1"', 'Discard', 'as-link') + '</div>';
     else if (f && f.done) top = '<p class="ak-pick"><b>' + e(t('Time’s up.')) + '</b> ' + e(t('Log what you worked on?')) + '</p>' +
       '<form class="as-add as-iform" data-h-form="k:flog">' + A.field('Note (optional)', '<input class="am-in" name="note" maxlength="500" placeholder="' + e(t('What got done')) + '">') +
       '<div class="as-addrow"><button type="submit" class="as-go">' + e(t('Log it') + ' (' + f.mins + ' ' + t('min') + ')') + '</button></div></form>' + A.b('data-hx-kfdrop="1"', 'Don’t log it', 'as-link');
