@@ -40,3 +40,6 @@
 .ak-row{gap:14px}.ak-row .as-link{border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer}
 .ak-row .as-link:hover{color:var(--acc)}
 .ak-acts{display:inline-flex;gap:14px;align-items:center}
+/* In Talk the chip sits above the message box so it never covers Send */
+.as-stage[data-view=talk] .ak-chip{bottom:calc(128px + env(safe-area-inset-bottom))}
+@media (max-width:720px){.as-stage[data-view=talk] .ak-chip{bottom:calc(150px + env(safe-area-inset-bottom))}}
