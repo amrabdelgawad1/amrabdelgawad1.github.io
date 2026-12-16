@@ -1,0 +1,21 @@
+/* Atlas quick capture page (Dec 16 2026): small, dark, works offline */
+*{box-sizing:border-box}
+html,body{margin:0;background:#0B0B0B;color:#EDEBE6;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.an{max-width:520px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.an-head{display:flex;align-items:center;gap:10px}
+.an-head h1{font-size:20px;margin:0;font-weight:600}
+.an-logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;border:1px solid rgba(240,138,75,.6);color:#F08A4B;font-style:italic;font-weight:700}
+.an-hint{color:#BAB7AF;margin:10px 0 14px}
+.an-small{font-size:13px;color:#8C8981}
+.an-form{display:grid;gap:12px}
+.an-form label{display:grid;gap:6px;font-size:13px;color:#BAB7AF}
+.an-form input,.an-form textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #333;background:#161616;color:#EDEBE6;font:inherit}
+.an-form input:focus,.an-form textarea:focus{outline:2px solid #F08A4B;outline-offset:1px}
+.an-link{margin:0;font-size:13px;color:#BAB7AF;word-break:break-all}
+.an-link a{color:#F0A877}
+.an-err{margin:0;color:#FF8A80}
+.an-row{display:flex;gap:10px;flex-wrap:wrap}
+.an-go,.an-btn{min-height:44px;padding:10px 18px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.an-go{background:#F08A4B;color:#141414;border:0}
+.an-btn{background:transparent;color:#EDEBE6;border:1px solid #333}
+.an-done{margin-top:6px}
