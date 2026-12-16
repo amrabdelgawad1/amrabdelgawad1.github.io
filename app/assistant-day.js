@@ -94,7 +94,7 @@
   };
 
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  X.views.study = () => A.hint(HINT.study) + '<form class="as-add as-iform" data-h-form="y:study">' + A.field('Subject', '<input class="am-in" name="subject" maxlength="60" value="' + e(S.subject || 'Acquisitions') + '">') +
+  X.views.study = () => A.hint(HINT.study) + '<form class="as-add as-iform" data-h-form="y:study">' + A.field('Subject', '<input class="am-in" name="subject" maxlength="40" value="' + e(S.subject || 'Acquisitions') + '">') +
     A.field('Modules or lessons (one per line)', '<textarea name="modules" rows="7" maxlength="12000" required data-hx-ykeep="y-study-modules">' + kept('y-study-modules') + '</textarea>') + A.field('Start on', '<input class="am-in" type="date" name="from" min="' + today() + '" value="' + today() + '">') +
     A.field('Minutes a session (blank uses your weekly target)', '<input class="am-in" type="number" name="minutes" min="10" max="300" step="5">') + A.field('Start time (optional)', '<input class="am-in" type="time" name="starts">') +
     '<p class="am-hint">' + e(t('Days off')) + '</p><div class="as-itm">' + DAYS.map(d => '<label class="am-chk"><input type="checkbox" name="skip" value="' + d + '"> ' + e(t(d)) + '</label>').join('') + '</div>' +
