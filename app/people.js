@@ -35,6 +35,9 @@
   const KEY_NAME = { course:'Acquisitions course', deals:'Deal CRM and calculators', learn:'Learning Hub', mkt:'Marketing course', psy:'Psychology course', dsp:'Dispositions course', own:'Own Deals course', cold:'Cold Calling course', lead:'Lead Management course', hts:'High-Ticket Sales course', voice:'Amr Voice Studio',
     live:'Live now', requests:'Missed-shift requests', team:'Everyone’s hours', money:'Money' };
   const CONTROLLED = ['course', 'deals', 'learn', 'mkt', 'psy', 'dsp', 'own', 'cold', 'lead', 'hts', 'voice', 'money'];
+  // Dec 2026 team courses from course-list.js (live ones only): a tick box each, placed before Amr Voice Studio
+  const EXTRA_KEYS = (window.EXTRA_COURSES || []).map(c => c.key);
+  (window.EXTRA_COURSES || []).forEach(c => { EXTRAS.splice(EXTRAS.length - 1, 0, { key:c.key, name:c.switchName }); KEY_NAME[c.key] = c.switchName; CONTROLLED.push(c.key); });
   // Round 23 (I30): access templates, one click sets the role and the boxes. Nothing saves until Save (or the invite is sent).
   // Student and Client have no role of their own in the database yet: Student is an Agent with courses only (they still see
   // My hours); Client waits for the client portal (plan Round 36).
@@ -162,7 +165,7 @@
   function planOf(p, d){
     const roleKeys = ROLE_KEYS[d.role];
     const want = new Set(d.ticks);
-    if (want.has('course') || want.has('mkt') || want.has('psy') || want.has('dsp') || want.has('own') || want.has('cold') || want.has('lead') || want.has('hts')) want.add('learn');
+    if (want.has('course') || want.has('mkt') || want.has('psy') || want.has('dsp') || want.has('own') || want.has('cold') || want.has('lead') || want.has('hts') || EXTRA_KEYS.some(x => want.has(x))) want.add('learn');
     const notGiven = roleKeys.filter(k => ['course', 'deals', 'learn'].includes(k) && !want.has(k));
     const access = (p.access || []).filter(k => !CONTROLLED.includes(k)).concat([...want].filter(k => !roleKeys.includes(k)));
     return { role:d.role, access:[...new Set(access)].sort(), not_given:notGiven.sort(), keys:keysOf(d.role, access, notGiven) };
@@ -181,6 +184,7 @@
     if (k.has('learn') && k.has('cold')) out.push('Cold Calling course');
     if (k.has('learn') && k.has('lead')) out.push('Lead Management course');
     if (k.has('learn') && k.has('hts')) out.push('High-Ticket Sales course');
+    (window.EXTRA_COURSES || []).forEach(c => { if (k.has('learn') && k.has(c.key)) out.push(c.switchName); });
     if (k.has('voice')) out.push('Amr Voice Studio');
     if (plan.role === 'manager') out.push('Learner progress');
     return out;

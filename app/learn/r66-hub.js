@@ -18,6 +18,7 @@
   const PLAN = { mkt:(window.COURSE || {}).plan, dsp:(window.DSP_COURSE || {}).plan, own:(window.OWN_COURSE || {}).plan, cold:(window.COLD_COURSE || {}).plan, lead:(window.LEAD_COURSE || {}).plan, hts:(window.HTS_COURSE || {}).plan };
   // minutes per module where the course gives no figure (labelled as an estimate on screen)
   const EST = { mkt:75, psy:60, dsp:60, own:60, cold:50, lead:50, hts:90, acq:45 };
+  (window.EXTRA_COURSES || []).forEach(c => { NAMES[c.key] = c.title; CODE[c.key] = c.code; EST[c.key] = 50; });   // Dec 2026 team courses (course-list.js)
   const modTitle = (course, n) => { const p = PLAN[course]; const m = p && p.find(x => +String(x.id).replace(/\D/g, '') === +n); return m && m.t ? m.t : ''; };
   const dayStr = d => d.toISOString().slice(0, 10);
   const addDays = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return dayStr(d); };

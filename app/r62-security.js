@@ -89,6 +89,7 @@
   // end date) and the manager areas (Live now, requests, everyone's hours) come with the role, so they stay on the person page.
   const ROLE_KEYS = { agent:['course', 'deals', 'learn'], manager:['course', 'deals', 'learn', 'live', 'requests', 'team'] };   // as portal_role_keys()
   const TICKS = ['course', 'deals', 'mkt', 'psy', 'dsp', 'own', 'cold', 'lead', 'hts', 'voice'];
+  (window.EXTRA_COURSES || []).forEach(c => { TICKS.splice(TICKS.length - 1, 0, c.key); NAME[c.key] = c.switchName; });   // Dec 2026 team courses (course-list.js)
   const keysOf = (role, access, notGiven) => { const out = new Set((ROLE_KEYS[role] || []).filter(k => !(notGiven || []).includes(k))); (access || []).forEach(k => out.add(k)); out.delete('money'); return out; };
   const firstName = n => String(n || '').trim().split(/\s+/)[0] || 'them';
 

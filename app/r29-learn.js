@@ -14,6 +14,7 @@
   const V = window.PortalViews = window.PortalViews || {};
   const db = () => T().db;
   const COURSE = { acq:'Acquisitions', mkt:'Marketing', psy:'Psychology', cold:'Cold Calling', lead:'Lead Management', dsp:'Dispositions', own:'Own Deals' };
+  (window.EXTRA_COURSES || []).forEach(c => COURSE[c.key] = c.short);   // Dec 2026 team courses (course-list.js)
   // Round AU6: an AI draft (from the every-3-hours job) waits in the answer box until Amr checks and saves it.
   // A draft starting "[Check] " means the lesson may not cover the question.
   const draftOf = q => !q.answer && q.ai_draft ? String(q.ai_draft) : '';

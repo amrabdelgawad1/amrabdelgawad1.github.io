@@ -499,6 +499,22 @@
     "Would Thursday afternoon or Friday morning be better for a quick call?",
     "summary .p-pill",
     "{} EGP {}",
-    "{}: {} EGP /"
+    "{}: {} EGP /",
+    "CLOSE",
+    "OBJX",
+    "CFIN",
+    "LAND",
+    "COMPS",
+    "SKIP",
+    "TC",
+    "RENT",
+    "TCPA",
+    "B2B",
+    "VA",
+    "PM",
+    "CRM",
+    "UPWK",
+    "SPSY",
+    "PSYX"
   ]
 }
