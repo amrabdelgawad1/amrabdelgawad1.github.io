@@ -572,6 +572,8 @@ body.as-full .p-crumbs{display:none}
 /* 4. Status chip and drawer (the old right column) */
 .as-stage{grid-template-columns:72px 270px minmax(0,1fr)}
 @media (max-width:1280px){.as-stage{grid-template-columns:72px 250px minmax(0,1fr)}}
+@media (max-width:900px){.as-stage{grid-template-columns:64px minmax(0,1fr)}}
+@media (max-width:600px){.as-stage{grid-template-columns:minmax(0,1fr)}}
 .as-stage .as-side{display:flex;position:absolute;z-index:6;top:0;bottom:0;inset-inline-end:0;width:min(340px,92vw);padding:14px;background:var(--bg);border-inline-start:1px solid var(--line2);box-shadow:-24px 0 60px rgba(0,0,0,.5);transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
 html[dir=rtl] .as-stage .as-side{transform:translateX(-105%)}
 .as-stage.show-side .as-side,html[dir=rtl] .as-stage.show-side .as-side{transform:none;visibility:visible;transition-delay:0s}
@@ -665,6 +667,10 @@ html[dir=rtl] .ah-back::before{content:"› "}
 .as-fsel[hidden]{display:none}
 .as-fsel label{flex:none;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .as-fsel select{flex:1;width:100%}
+.as-clist li{flex-wrap:nowrap}
+.as-clist li .as-open{flex:1 1 auto}
+.as-clist li.is-ren{flex-wrap:wrap}
+.as-clist li.is-ren .as-open{flex-basis:100%}
 .as-dots3{flex:none;width:32px;border:0;background:none;color:var(--mut);cursor:pointer;opacity:0;border-radius:8px}
 .as-dots3 svg{width:16px;height:16px;fill:currentColor;stroke:none}
 .as-clist li:hover .as-dots3,.as-clist li.is-on .as-dots3,.as-clist li.is-menu .as-dots3,.as-dots3:focus-visible{opacity:1}
@@ -695,5 +701,7 @@ html[dir=rtl] .ah-back::before{content:"› "}
   ul.ah-tiles{grid-template-columns:1fr 1fr}
   .ah-topen{padding:10px}
   .ah-pin{width:34px}
-  .ah-top .as-btn{flex:1}
+  .ah-find{flex-basis:100%}
+  .ah-top .as-btn{flex:1 1 auto}
+  .as-panel{overflow-x:hidden}
 }
