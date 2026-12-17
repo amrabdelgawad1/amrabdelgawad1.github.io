@@ -9,8 +9,8 @@
   const cfg = window.TRACKER_CONFIG || {};
   const H = { 'Content-Type':'application/json', apikey:cfg.supabaseKey, Authorization:'Bearer ' + cfg.supabaseKey };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  // Date of the terms and refund policy the buyer ticks to agree to (both last updated Nov 26 2026). Change it when either page changes.
-  const TERMS_VERSION = '2026-11-26';
+  // Date of the terms and refund policy the buyer ticks to agree to (terms updated Dec 17 2026, refund policy Nov 26 2026). Change it when either page changes.
+  const TERMS_VERSION = '2026-12-17';
   const say = t => { $('cMsg').textContent = t; $('cMsg').hidden = !t; };
 
   const rpc = async name => {
