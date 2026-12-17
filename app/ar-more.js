@@ -10019,11 +10019,14 @@
     "Media": "الوسائط",
     "Research": "البحث",
     "Shrink the menu to icons": "تصغير القائمة إلى أيقونات",
-    "Show the full menu": "إظهار القائمة كاملة"
+    "Show the full menu": "إظهار القائمة كاملة",
+    "client invite": "دعوة عميل",
+    "client invites": "دعوات عملاء"
   });
 
   if (L.TPL) Object.assign(L.TPL, {
-    "Search people, files and lessons for “{}”": "ابحث في الأشخاص والملفات والدروس عن “{}”"
+    "Search people, files and lessons for “{}”": "ابحث في الأشخاص والملفات والدروس عن “{}”",
+    "{} not counted": "{} غير محسوبة"
   });
 
 })();
