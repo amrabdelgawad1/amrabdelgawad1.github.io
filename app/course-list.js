@@ -314,7 +314,7 @@
 "disc": "#244E63"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"46\" y=\"26\" width=\"108\" height=\"118\" fill=\"#9BC53D\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M64 46h18v18H64zM118 46h18v18h-18zM64 82h18v18H64zM118 82h18v18h-18z\" fill=\"#E9F2EC\" stroke=\"#111\" stroke-width=\"3\"/><rect x=\"88\" y=\"112\" width=\"24\" height=\"32\" fill=\"#E9F2EC\" stroke=\"#111\" stroke-width=\"4\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "crm",
