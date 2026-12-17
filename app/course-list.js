@@ -340,7 +340,7 @@
 "disc": "#1F2A44"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"18\" fill=\"#3B82F6\" stroke=\"#111\" stroke-width=\"4\"/><circle cx=\"150\" cy=\"50\" r=\"18\" fill=\"#E5EDFB\" stroke=\"#111\" stroke-width=\"4\"/><circle cx=\"100\" cy=\"118\" r=\"22\" fill=\"#3B82F6\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M68 50h64M60 66l26 34M140 66l-26 34\" stroke=\"#111\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "upwork",
