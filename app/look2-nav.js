@@ -17,6 +17,7 @@
     var kids = drawer.children;
     for(var i=0;i<kids.length;i++){
       var n = kids[i];
+      if(n.classList.contains('nav-pins') || n.classList.contains('l2s-head')) continue;
       if(n.classList.contains('sec')){ var hc=n.cloneNode(true), hb=hc.querySelectorAll('button,svg'); for(var j=0;j<hb.length;j++) hb[j].remove(); cur = {key:n.getAttribute('data-nav')||hc.textContent, name:hc.textContent.trim()}; if(!groups[cur.key]) groups[cur.key]={name:cur.name,items:[]}; continue; }
       var list = n.classList.contains('mi') ? [n] : Array.prototype.slice.call(n.querySelectorAll('a.mi'));
       for(var j=0;j<list.length;j++){
@@ -57,7 +58,11 @@
     var pool = items.filter(function(it){ return !q || (it.name+' '+it.group).toLowerCase().indexOf(q)>-1; });
     pool.sort(function(a,b){ var as=a.name.toLowerCase().indexOf(q)===0?0:1, bs=b.name.toLowerCase().indexOf(q)===0?0:1; return as-bs; });
     shown = pool.slice(0,40);
-    if(!shown.length){ list.appendChild(el('div','l2-empty','No page matches that. Try a shorter word.')); return; }
+    // Dec 17 2026: one search box. Past the pages, the same words can search people, files and lessons (team-plus.js #search)
+    var deep = null;
+    if(q){ deep = {name:'Search people, files and lessons for “'+input.value.trim()+'”', href:'#search/'+encodeURIComponent(input.value.trim()), group:''}; }
+    if(!shown.length && !deep){ list.appendChild(el('div','l2-empty','No page matches that. Try a shorter word.')); return; }
+    if(deep) shown.push(deep);
     shown.forEach(function(it,i){
       var r = el('button','l2-row'); r.type='button'; r.setAttribute('role','option');
       r.appendChild(el('span','l2-rn',it.name)); r.appendChild(el('span','l2-rg',it.group));

@@ -13,6 +13,7 @@
   function searchBtn(b){
     var mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
     b.textContent = '';
+    b.insertAdjacentHTML('beforeend', '<svg class="l2s-sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>');
     var t = el('span'); t.textContent = 'Search'; b.appendChild(t);
     var k = el('kbd'); k.textContent = mac ? '⌘ K' : 'Ctrl K'; k.setAttribute('aria-hidden', 'true'); b.appendChild(k);
     b.setAttribute('aria-label', 'Search pages');
@@ -30,9 +31,25 @@
     var s = el('button', 'l2-sbtn l2s-sbtn'); s.type = 'button';
     s.addEventListener('click', function(){ var o = d.querySelector('.l2-sbtn:not(.l2s-sbtn)'); if (o) o.click(); });
     tools.appendChild(back); tools.appendChild(searchBtn(s));
-    head.appendChild(logo); head.appendChild(tools);
+    // Dec 17 2026: shrink the sidebar to icons and back (wide screens, remembered on this device)
+    var rail = el('button', 'l2s-rail'); rail.type = 'button';
+    rail.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/><path d="M16 10l-2 2 2 2"/></svg>';
+    rail.addEventListener('click', function(){ setRail(!railOn()); });
+    var top = el('div', 'l2s-top'); top.appendChild(logo); top.appendChild(rail);
+    head.appendChild(top); head.appendChild(tools);
     d.insertBefore(head, d.firstChild);
+    setRail(railOn(), true);
   }
+  var RKEY = 'l2s-rail';
+  function railOn(){ try { return localStorage.getItem(RKEY) === '1'; } catch (e) { return false; } }
+  function setRail(on, quiet){
+    var r = document.documentElement; r.classList.toggle('l2s-rail', !!on);
+    if (!quiet) { try { localStorage.setItem(RKEY, on ? '1' : '0'); } catch (e) {} }
+    var b = document.querySelector('#drawer .l2s-rail');
+    if (b) { var t = on ? 'Show the full menu' : 'Shrink the menu to icons'; b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  }
+  // nav.js asks this when a section is clicked in the icon-only menu (it opens the full menu on that section)
+  window.L2Rail = { set: function(on){ setRail(on); }, active: function(){ return document.documentElement.classList.contains('l2s-rail') && document.documentElement.classList.contains('look2') && window.matchMedia('(min-width:1100px)').matches; } };
   // the heading over the current page takes the accent colour, as in the prototype
   function markHere(){
     var d = document.getElementById('drawer'); if (!d) return;
@@ -59,21 +76,29 @@
       for (var i = 0; i < kids.length; i++) {
         var n = kids[i];
         if (n.matches('.bottom')) break;
+        if (n.matches('.nav-pins, .l2s-head')) continue;
+        // Dec 17 2026: group rows (Hiring, Shifts and pay...) go along so the Learning Hub sidebar can fold the same way
+        if (n.matches('p.grp')) {
+          var gc = n.cloneNode(true), gb = gc.querySelectorAll('button,svg'); for (var q = 0; q < gb.length; q++) gb[q].remove();
+          if (gc.textContent.trim()) out.push({ g: gc.textContent.trim() }); continue;
+        }
         if (n.matches('p.sec')) {
           if (n.hidden) continue;
+          var si = n.querySelector('svg.nav-si');
           var hc = n.cloneNode(true), hb = hc.querySelectorAll('button,svg'); for (var k = 0; k < hb.length; k++) hb[k].remove();
-          out.push({ s: hc.textContent.trim() }); continue;
+          out.push({ s: hc.textContent.trim(), i: si ? si.outerHTML : '' }); continue;
         }
         var list = n.matches('a.mi') ? [n] : Array.prototype.slice.call(n.querySelectorAll('a.mi'));
         for (var j = 0; j < list.length; j++) {
           var a = list[j], h = a.getAttribute('href') || '';
           if (a.closest('[hidden]') || !/^(#|\/(?![\/\\]))/.test(h)) continue;
-          var c = a.cloneNode(true), sv = c.querySelector('svg'), x = c.querySelectorAll('svg,.cnt');
+          var c = a.cloneNode(true), sv = c.querySelector('svg.i'), x = c.querySelectorAll('svg,.cnt,.nav-star');
           for (var m = 0; m < x.length; m++) x[m].remove();
           if (c.textContent.trim()) out.push({ n: c.textContent.trim(), h: h, i: sv ? sv.outerHTML : '' });
         }
       }
-      // drop headings with nothing under them
+      // drop group rows with nothing under them, then headings with nothing under them
+      out = out.filter(function(it, ix){ return !it.g || (out[ix + 1] && out[ix + 1].n); });
       out = out.filter(function(it, ix){ return !it.s || (out[ix + 1] && !out[ix + 1].s); });
       try { localStorage.setItem('l2sMenu', JSON.stringify({ u: u.id, m: out })); } catch (e) {}
     }, 900);

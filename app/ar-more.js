@@ -10005,7 +10005,28 @@
     "{} copied.": "تم نسخ {}.",
     "{} handed out": "وُزّع {}",
     "{} · you use one": "{} · تستخدم واحدًا",
-    "{} · {} lessons": "{} · {} دروس"
+    "{} · {} lessons": "{} · {} دروس",
+    "Sales and numbers": "المبيعات والأرقام",
+    "Daily": "اليومي",
+    "Growth": "النمو",
+    "Calling": "الاتصال",
+    "Guides and files": "الأدلة والملفات",
+    "Shifts and pay": "المناوبات والأجور",
+    "Updates and coaching": "التحديثات والتوجيه",
+    "My learning": "تعلّمي",
+    "Learners": "المتعلّمون",
+    "Course tools": "أدوات الدورات",
+    "Media": "الوسائط",
+    "Research": "البحث",
+    "Shrink the menu to icons": "تصغير القائمة إلى أيقونات",
+    "Show the full menu": "إظهار القائمة كاملة",
+    "client invite": "دعوة عميل",
+    "client invites": "دعوات عملاء"
+  });
+
+  if (L.TPL) Object.assign(L.TPL, {
+    "Search people, files and lessons for “{}”": "ابحث في الأشخاص والملفات والدروس عن “{}”",
+    "{} not counted": "{} غير محسوبة"
   });
 
 })();

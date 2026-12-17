@@ -73,6 +73,7 @@
 <link rel="stylesheet" href="look2-side.css?v=1">
 <link rel="stylesheet" href="w1.css?v=1">
 <link rel="stylesheet" href="cs1.css?v=1">
+<link rel="stylesheet" href="nav2.css?v=1">
 <script src="look2.js?v=2"></script>
 </head>
 <body>
@@ -370,24 +371,89 @@
     <nav class="drawer" id="drawer" aria-label="Sections" hidden>
     <h3 id="drawName">Amr Abdelgawad</h3><p class="who" id="drawWho">Owner · all access</p>
     <!-- Round 4: the Admin side (Amr) and the smaller one for managers, grouped like screen 5. Headings with nothing visible under them hide themselves (app.js). -->
+    <!-- Dec 17 2026: the menu in sections (p.sec) and folding groups (p.grp), see nav.js. Every page has its own row; one section opens at a time. Keep the list flat: other scripts read it in order. -->
     <a class="mi" href="#admin" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Overview</a>
     <a class="mi" href="#assistant" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="4"/><path d="M12 7V4"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 12v1M14.5 12v1"/></svg>Assistant</a>
     <a class="mi" href="#home" data-sec="home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/></svg>Portal</a>
     <a class="mi" href="#track" data-sec="track" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>My hours</a>
     <p class="sec" data-nav="me">Me</p>
-    <a class="mi" href="#routine" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Routine</a>
-    <a class="mi" href="#goals" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Goals</a>
-    <a class="mi" href="#study" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>Study planner</a>
-    <a class="mi" href="#worklog" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>Work log</a>
-    <a class="mi" href="#jobhunt" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></svg>Upwork and LinkedIn</a>
+    <p class="grp" data-grp="me-day">Daily</p>
     <a class="mi" href="#dayplan" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h4"/></svg>Day planner</a>
-    <a class="mi" href="#journal" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/></svg>Private journal</a>
-    <a class="mi" href="#review" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></svg>Weekly review</a>
-    <a class="mi" href="#contacts" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.3c2.3.2 3.9 1.6 4.5 4.2"/></svg>Networking contacts</a>
+    <a class="mi" href="#routine" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Routine</a>
     <a class="mi" href="#focus" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4M12 2.5v3"/></svg>Focus timer</a>
+    <a class="mi" href="#worklog" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>Work log</a>
+    <p class="grp" data-grp="me-grow">Growth</p>
+    <a class="mi" href="#goals" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Goals</a>
+    <a class="mi" href="#weekreview" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></svg>Weekly review</a>
+    <a class="mi" href="#study" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>Study planner</a>
     <a class="mi" href="#reading" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5v13c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z"/><path d="M12 6v13"/></svg>Reading list</a>
     <a class="mi" href="#pron" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>Pronunciation log</a>
     <a class="mi" href="#gym" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Gym log</a>
+    <p class="grp" data-grp="me-priv">Private</p>
+    <a class="mi" href="#journal" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/></svg>Private journal</a>
+    <a class="mi" href="#contacts" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.3c2.3.2 3.9 1.6 4.5 4.2"/></svg>Networking contacts</a>
+    <a class="mi" href="#jobhunt" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></svg>Upwork and LinkedIn</a>
+    <p class="sec" data-nav="work">Work</p>
+    <a class="mi" href="#tasks" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Tasks<span class="cnt due" id="taskCnt" hidden></span></a>
+    <a class="mi" href="#messages" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages<span class="cnt due" id="msgCnt" hidden></span></a>
+    <a class="mi" href="#inbox" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/><path d="M12 6v5M10 9l2 2 2-2"/></svg>Site messages<span class="cnt due" id="inboxCnt" hidden></span></a>
+    <a class="mi" href="#huddles" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M3.5 19a4.5 4.5 0 0 1 9 0M11.5 19a4.5 4.5 0 0 1 9 0"/></svg>Daily huddle</a>
+    <a class="mi" href="#kudos" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Kudos wall</a>
+    <a class="mi" href="#automations" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Automations</a>
+    <p class="grp" data-grp="work-call">Calling</p>
+    <a class="mi" href="#queue" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2z"/><path d="M15 3h6M15 7h6"/></svg>Calling queue</a>
+    <a class="mi" href="#mylists" data-sec="member"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg>My lead lists</a>
+    <a class="mi" href="#callbacks" data-sec="member"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2z"/></svg>Callbacks</a>
+    <a class="mi" href="#callhours" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Calling hours</a>
+    <p class="grp" data-grp="work-know">Guides and files</p>
+    <a class="mi" href="#handbook" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Handbook</a>
+    <a class="mi" href="#sops" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>How-to videos</a>
+    <a class="mi" href="#templates" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Templates</a>
+    <a class="mi" href="#files" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Files</a>
+    <p class="sec" data-nav="team">Team</p>
+    <a class="mi" href="#teamview" data-sec="teamview"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/><path d="M3 19.5h18"/></svg>Team overview</a>
+    <a class="mi" href="#live" data-sec="live"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>Live now<span class="cnt" id="liveCnt" hidden></span></a>
+    <a class="mi" href="#teammap" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6 8v3h12V8M12 11v5"/></svg>Team map</a>
+    <a class="mi" href="#monthly" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h6"/></svg>Monthly review</a>
+    <a class="mi" href="#mymonth" data-sec="member"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/><path d="M3 19.5h18"/></svg>My month</a>
+    <a class="mi" href="#myreview" data-sec="member"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h6"/></svg>My monthly review</a>
+    <p class="grp" data-grp="team-shifts">Shifts and pay</p>
+    <div class="mi-row" data-sec="team">
+      <a class="mi" href="#team"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.2.1 3.8 1.6 4.5 4.3"/></svg>Team and shifts</a>
+      <button class="mi-tog" type="button" id="teamTog" aria-expanded="false" aria-controls="teamSub" aria-label="Show team members" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="sub" id="teamSub" hidden></div>
+    <a class="mi" href="#requests" data-sec="requests"><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>Missed-shift requests<span class="cnt due" id="reqCnt" hidden></span></a>
+    <a class="mi" href="#schedule" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Schedule</a>
+    <a class="mi" href="#mytime" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>My time</a>
+    <a class="mi" href="#payroll" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Payroll</a>
+    <a class="mi" href="#commissions" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="16" r="2.5"/><path d="M18 6L6 18"/></svg>Commissions</a>
+    <a class="mi" href="#billing" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/><path d="M4 20l3-3"/></svg>Hours vs billing</a>
+    <a class="mi" href="#payrev" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Payroll vs revenue</a>
+    <a class="mi" href="#earnings" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/></svg>Earnings</a>
+    <a class="mi" href="#commcalc" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>Commission calculator</a>
+    <p class="grp" data-grp="team-coach">Updates and coaching</p>
+    <a class="mi" href="#announcements" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>Announcements</a>
+    <a class="mi" href="#briefing" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/></svg>Shift-start briefing</a>
+    <a class="mi" href="#unusual" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/></svg>Unusual change alerts</a>
+    <a class="mi" href="#sendmail" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/><path d="M15 15l3 1.5-3 1.5"/></svg>Send an email</a>
+    <a class="mi" href="#coaching" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 3.5z"/><path d="M9 9.5h6"/></svg>Coaching</a>
+    <a class="mi" href="#coaching" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg>Coaching queue</a>
+    <p class="grp" data-grp="team-hire">Hiring</p>
+    <a class="mi" href="#hiring" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Applicant board</a>
+    <a class="mi" href="#applications" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Applications</a>
+    <a class="mi" href="#jobs" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Job posts</a>
+    <a class="mi" href="#interviews" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 14v3l2 1"/></svg>Interview slots</a>
+    <a class="mi" href="#hiresetup" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 17h8"/></svg>Quiz and offer letter</a>
+    <a class="mi" href="#signups" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.2"/><path d="M4 19c.8-3.2 3.2-5 6-5 1.2 0 2.3.3 3.2.9"/><path d="M15.5 17l2 2 4-4"/></svg>Sign-up requests<span class="cnt due" id="signupCnt" hidden></span></a>
+    <a class="mi" href="#bench" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M3 13h18M5 13v6M19 13v6M6 13V9h12v4"/></svg>Bench</a>
+    <a class="mi" href="#onboarding" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Onboarding</a>
+    <a class="mi" href="#path30" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h4l3-7 3 4 3-9h3"/></svg>My first 30 days</a>
+    <a class="mi" href="#offboarding" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V4h10v16"/><path d="M15 20h4M11 12h.01"/><path d="M15 6l4 1v13"/></svg>Offboarding</a>
+    <a class="mi" href="#referrals" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/></svg>Referrals</a>
+    <p class="grp" data-grp="team-access">Access</p>
+    <a class="mi" href="#people" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.2"/><path d="M4 19c.8-3.2 3.2-5 6-5s4.9 1.6 5.7 4"/><path d="M18 8v6M15 11h6"/></svg>Invite and access</a>
+    <a class="mi" href="#person" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><circle cx="12" cy="11" r="2.5"/><path d="M8.5 17c.6-1.8 2-2.8 3.5-2.8s2.9 1 3.5 2.8"/></svg>Person files</a>
     <p class="sec" data-nav="clients">Clients</p>
     <a class="mi" href="#clients" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18M11 12v2h2v-2"/></svg>Clients</a>
     <a class="mi" href="#pipeline" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Client pipeline</a>
@@ -399,38 +465,17 @@
     <a class="mi" href="#clientfeedback" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>Client feedback</a>
     <a class="mi" href="#repmatch" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/></svg>Rep matching</a>
     <a class="mi" href="#clientaccess" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>Portal access</a>
-    <p class="sec" data-nav="people">People</p>
-    <a class="mi" href="#teamview" data-sec="teamview"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/><path d="M3 19.5h18"/></svg>Team overview</a>
-    <a class="mi" href="#live" data-sec="live"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>Live now<span class="cnt" id="liveCnt" hidden></span></a>
-    <div class="mi-row" data-sec="team">
-      <a class="mi" href="#team"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.2.1 3.8 1.6 4.5 4.3"/></svg>Team and shifts</a>
-      <button class="mi-tog" type="button" id="teamTog" aria-expanded="false" aria-controls="teamSub" aria-label="Show team members" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-    </div>
-    <div class="sub" id="teamSub" hidden></div>
-    <a class="mi" href="#requests" data-sec="requests"><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>Missed-shift requests<span class="cnt due" id="reqCnt" hidden></span></a>
-    <a class="mi" href="#people" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.2"/><path d="M4 19c.8-3.2 3.2-5 6-5s4.9 1.6 5.7 4"/><path d="M18 8v6M15 11h6"/></svg>Invite and access</a>
-    <a class="mi" href="#announcements" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>Announcements</a>
-    <a class="mi" href="#briefing" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/></svg>Shift-start briefing</a>
-    <a class="mi" href="#unusual" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/></svg>Unusual change alerts</a>
-    <a class="mi" href="#sendmail" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/><path d="M15 15l3 1.5-3 1.5"/></svg>Send an email</a>
-    <a class="mi" href="#schedule" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Schedule</a>
-    <a class="mi" href="#coaching" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 3.5z"/><path d="M9 9.5h6"/></svg>Coaching</a>
-    <a class="mi" href="#mymonth" data-sec="member"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/><path d="M3 19.5h18"/></svg>My month</a>
-    <a class="mi" href="#callbacks" data-sec="member"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2z"/></svg>Callbacks</a>
-    <a class="mi" href="#earnings" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/></svg>Earnings</a>
-    <a class="mi" href="#commcalc" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>Commission calculator</a>
-    <a class="mi" href="#payroll" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Payroll</a>
-    <a class="mi" href="#commissions" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="16" r="2.5"/><path d="M18 6L6 18"/></svg>Commissions</a>
-    <a class="mi" href="#billing" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/><path d="M4 20l3-3"/></svg>Hours vs billing</a>
-    <a class="mi" href="#payrev" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Payroll vs revenue</a>
-    <a class="mi" href="#referrals" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/></svg>Referrals</a>
-    <a class="mi" href="#monthly" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h6"/></svg>Monthly review</a>
-    <a class="mi" href="#coaching" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg>Coaching queue</a>
-    <a class="mi" href="#teammap" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6 8v3h12V8M12 11v5"/></svg>Team map</a>
-    <a class="mi" href="#myreview" data-sec="member"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h6"/></svg>My monthly review</a>
-    <a class="mi" href="#person" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><circle cx="12" cy="11" r="2.5"/><path d="M8.5 17c.6-1.8 2-2.8 3.5-2.8s2.9 1 3.5 2.8"/></svg>Person files</a>
-    <a class="mi" href="#applications" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Applications</a>
-    <a class="mi" href="#signups" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.2"/><path d="M4 19c.8-3.2 3.2-5 6-5 1.2 0 2.3.3 3.2.9"/><path d="M15.5 17l2 2 4-4"/></svg>Sign-up requests<span class="cnt due" id="signupCnt" hidden></span></a>
+    <p class="sec" data-nav="sales">Sales and numbers</p>
+    <p class="grp" data-grp="sales-num">Numbers</p>
+    <a class="mi" href="#weekly" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg>Weekly summary</a>
+    <a class="mi" href="#leaderboard" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Leaderboard</a>
+    <a class="mi" href="#scorecards" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Rep scorecards</a>
+    <a class="mi" href="#heatmap" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="4"/><rect x="10" y="4" width="4" height="4"/><rect x="16" y="4" width="4" height="4"/><rect x="4" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="4" y="16" width="4" height="4"/></svg>Activity heatmap</a>
+    <a class="mi" href="#funnel" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Calls to deals</a>
+    <a class="mi" href="#scripttest" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Script testing</a>
+    <a class="mi" href="#lists" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg>Lead lists</a>
+    <a class="mi" href="#leadsources" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Lead sources</a>
+    <p class="grp" data-grp="sales-course">Course selling</p>
     <a class="mi" href="#sales" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h2l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>Course sales<span class="cnt due" id="salesCnt" hidden></span></a>
     <a class="mi" href="#coursepages" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Course pages</a>
     <a class="mi" href="#courselists" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Course sign-ups</a>
@@ -438,61 +483,34 @@
     <a class="mi" href="#courserefs" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M2 20c.8-3 3.2-5 6-5M15 12h6M18 9v6"/></svg>Referral credits</a>
     <a class="mi" href="#seats" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2.5"/><circle cx="17" cy="9" r="2.5"/><circle cx="12" cy="7" r="2.5"/><path d="M3 19c.6-2.5 2.2-4 4-4M21 19c-.6-2.5-2.2-4-4-4M8 19c.6-3 2.2-5 4-5s3.4 2 4 5"/></svg>Team seats</a>
     <a class="mi" href="#talent" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Wexley Talent</a>
-    <a class="mi" href="#hiring" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Applicant board</a>
-    <a class="mi" href="#jobs" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Job posts</a>
-    <a class="mi" href="#interviews" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 14v3l2 1"/></svg>Interview slots</a>
-    <a class="mi" href="#hiresetup" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 17h8"/></svg>Quiz and offer letter</a>
-    <a class="mi" href="#bench" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M3 13h18M5 13v6M19 13v6M6 13V9h12v4"/></svg>Bench</a>
-    <a class="mi" href="#offboarding" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V4h10v16"/><path d="M15 20h4M11 12h.01"/><path d="M15 6l4 1v13"/></svg>Offboarding</a>
-    <a class="mi" href="#onboarding" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Onboarding</a>
-    <a class="mi" href="#path30" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h4l3-7 3 4 3-9h3"/></svg>My first 30 days</a>
-    <p class="sec" data-nav="work">Work</p>
-    <a class="mi" href="#tasks" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Tasks<span class="cnt due" id="taskCnt" hidden></span></a>
-    <a class="mi" href="#huddles" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M3.5 19a4.5 4.5 0 0 1 9 0M11.5 19a4.5 4.5 0 0 1 9 0"/></svg>Daily huddle</a>
-    <a class="mi" href="#automations" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Automations</a>
-    <a class="mi" href="#messages" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages<span class="cnt due" id="msgCnt" hidden></span></a>
-    <a class="mi" href="#kudos" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Kudos wall</a>
-    <a class="mi" href="#inbox" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/><path d="M12 6v5M10 9l2 2 2-2"/></svg>Site messages<span class="cnt due" id="inboxCnt" hidden></span></a>
-    <a class="mi" href="#handbook" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Handbook</a>
-    <a class="mi" href="#sops" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>How-to videos</a>
-    <a class="mi" href="#mylists" data-sec="member"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg>My lead lists</a>
-    <a class="mi" href="#queue" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2z"/><path d="M15 3h6M15 7h6"/></svg>Calling queue</a>
-    <a class="mi" href="#callhours" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Calling hours</a>
-    <a class="mi" href="#templates" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Templates</a>
-    <a class="mi" href="#files" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Files</a>
-    <p class="sec" data-nav="numbers">Numbers</p>
-    <a class="mi" href="#weekly" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg>Weekly summary</a>
-    <a class="mi" href="#leaderboard" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Leaderboard</a>
-    <a class="mi" href="#scorecards" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Rep scorecards</a>
-    <a class="mi" href="#heatmap" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="4"/><rect x="10" y="4" width="4" height="4"/><rect x="16" y="4" width="4" height="4"/><rect x="4" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="4" y="16" width="4" height="4"/></svg>Activity heatmap</a>
-    <a class="mi" href="#scripttest" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Script testing</a>
-    <a class="mi" href="#funnel" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Calls to deals</a>
-    <a class="mi" href="#forecast" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-8"/><path d="M15 7h5v5"/></svg>Cash forecast</a>
-    <a class="mi" href="#lists" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg>Lead lists</a>
-    <a class="mi" href="#leadsources" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Lead sources</a>
     <p class="sec" data-nav="learning">Learning</p>
     <a class="mi" href="/app/learn/" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Learning Hub</a>
+    <p class="grp" data-grp="learn-me">My learning</p>
     <a class="mi" href="#daily" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>Daily review</a>
     <a class="mi" href="#studytools" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Study tools</a>
-    <a class="mi" href="#talentme" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>My Wexley profile</a>
-    <a class="mi" href="#gradjobs" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Graduate jobs</a>
     <a class="mi" href="#myreviews" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.8 7.4 18.3l.9-5.2L4.5 9.5l5.2-.7z"/></svg>My course reviews</a>
     <a class="mi" href="#courserefer" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M3 8h18v4H3zM12 8v12M12 8c-2 0-4-1-4-3s3-1 4 3c1-4 4-5 4-3s-2 3-4 3"/></svg>Refer a friend to a course</a>
     <a class="mi" href="#myseats" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c.6-2.5 2.2-4 4-4M21 19c-.6-2.5-2.2-4-4-4"/></svg>My team seats</a>
+    <a class="mi" href="#talentme" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>My Wexley profile</a>
+    <a class="mi" href="#gradjobs" data-sec="hub"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Graduate jobs</a>
+    <p class="grp" data-grp="learn-people">Learners</p>
     <a class="mi" href="#progress" data-sec="progress"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Learner progress</a>
     <a class="mi" href="#learnstats" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Learner analytics</a>
     <a class="mi" href="#cohorts" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.8-3 3.2-5 6-5s5.2 2 6 5M12 20c.8-3 3.2-5 6-5"/></svg>Cohorts</a>
     <a class="mi" href="#certs" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg>Course certificates</a>
+    <p class="grp" data-grp="learn-courses">Course tools</p>
+    <a class="mi" href="#builder" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Course builder</a>
     <a class="mi" href="#review" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Review center<span class="cnt due" id="reviewCnt" hidden></span></a>
     <a class="mi" href="#questions" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Lesson questions</a>
     <a class="mi" href="#contentqa" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Content quality</a>
+    <a class="mi" href="#arabicq" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 5.5 5 7M11 5c-.5 3-3 6-6.5 7.5"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>Arabic queue</a>
+    <p class="grp" data-grp="learn-practice">Practice</p>
     <a class="mi" href="#scoring" data-sec="practice"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path d="M17 4l3-1"/></svg>Call scoring</a>
     <a class="mi" href="#roleplay" data-sec="roleplay"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-3-3h-3"/></svg>AI roleplay</a>
     <a class="mi" href="#library" data-sec="scoring"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>Scripts and objections</a>
     <a class="mi" href="#calllib" data-sec="scoring"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9l6 3-6 3z"/></svg>Call library</a>
     <a class="mi" href="#cotw" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.8 7.4 18.3l.9-5.2L4.5 9.5l5.2-.7z"/></svg>Call of the week</a>
-    <a class="mi" href="#builder" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Course builder</a>
-    <a class="mi" href="#arabicq" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 5.5 5 7M11 5c-.5 3-3 6-6.5 7.5"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>Arabic queue</a>
+    <p class="grp" data-grp="learn-media">Media</p>
     <a class="mi" href="#voice" data-sec="voice"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>Voice Studio</a>
     <a class="mi" href="#transcripts" data-sec="voice"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>Transcripts</a>
     <a class="mi" href="#videos" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Video library</a>
@@ -502,20 +520,23 @@
     <a class="mi" href="/app/deals/" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Deal CRM</a>
     <a class="mi" href="/land-calculator/" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M3 18l5-7 4 5 3-4 6 6z"/><path d="M3 21h18"/></svg>Land calculator</a>
     <a class="mi" href="/house-calculator/" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>House calculator</a>
+    <p class="grp" data-grp="deals-calc">Calculators</p>
     <a class="mi" href="#creative" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h6"/></svg>Creative finance calculator</a>
     <a class="mi" href="#costdeal" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M9.5 15h.01M14.5 9h.01"/></svg>Cost per deal</a>
     <a class="mi" href="#rental" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20V10l7-5 7 5v10"/><path d="M9 14h6"/></svg>Rental and DSCR calculator</a>
     <a class="mi" href="#holding" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Holding cost calculator</a>
     <a class="mi" href="#equity" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M4 18h16"/><path d="M7 14l4-4 3 3 5-6"/></svg>Equity and payoff estimator</a>
     <a class="mi" href="#offer" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h4"/></svg>Offer letter from numbers</a>
-    <a class="mi" href="#accuracy" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Accuracy report</a>
-    <a class="mi" href="#compare" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h7v12H4zM13 6h7v12h-7z"/></svg>Compare two deals</a>
+    <p class="grp" data-grp="deals-research">Research</p>
     <a class="mi" href="#comps" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M9 3l-6 3v15l6-3 6 3 6-3V3l-6 3z"/></svg>Land comps map</a>
     <a class="mi" href="#market" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20v-6h3v6M10.5 20V9h3v11M16 20v-9h3v9"/><path d="M4 9l5-4 4 3 7-5"/></svg>County market</a>
+    <a class="mi" href="#compare" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h7v12H4zM13 6h7v12h-7z"/></svg>Compare two deals</a>
+    <a class="mi" href="#accuracy" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Accuracy report</a>
     <a class="mi" href="#bids" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>Contractor bid log</a>
+    <p class="grp" data-grp="deals-paper">Paperwork</p>
     <a class="mi" href="#contracts" data-sec="deals"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/><path d="M15 17.5l1.2 1.2 2.3-2.4"/></svg>Contracts</a>
-    <a class="mi" href="#portals" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-6h6v6"/></svg>Outside portals</a>
     <a class="mi" href="#esign" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M8.5 16.5c1.2-2.5 2-2.5 2.6-.6.5 1.6 1.2 1.6 2-.2.6-1.2 1.2-1.2 2.4.3"/></svg>E-sign</a>
+    <a class="mi" href="#portals" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-6h6v6"/></svg>Outside portals</a>
     <p class="sec" data-nav="money">Money</p>
     <a class="mi" href="#overview" data-sec="money"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Cash</a>
     <a class="mi" href="#income" data-sec="money"><svg class="i" viewBox="0 0 24 24"><path d="M17 7L7 17M7 9v8h8"/></svg>Income</a>
@@ -523,14 +544,14 @@
     <a class="mi" href="#invoices" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Client invoices</a>
     <a class="mi" href="#receipts" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg>Receipts</a>
     <a class="mi" href="#subscriptions" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.5v3M10.5 15h3"/></svg>Subscriptions</a>
-    <a class="mi" href="#mytime" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>My time</a>
+    <a class="mi" href="#forecast" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-8"/><path d="M15 7h5v5"/></svg>Cash forecast</a>
     <span class="mi is-off" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Payments (later)</span>
     <p class="sec" data-nav="site">Site</p>
     <a class="mi" href="#visits" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Visits</a>
     <a class="mi" href="#emails" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>Emails</a>
-    <a class="mi" href="#help" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Help center</a>
     <a class="mi" href="#whatsnew" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>What’s new</a>
     <a class="mi" href="#status" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Status</a>
+    <a class="mi" href="#help" data-sec="everyone"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Help center</a>
     <a class="mi" href="#cleanup" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Data cleanup</a>
     <a class="mi" href="#consents" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13l2 2 4-4"/></svg>Agreements</a>
     <a class="mi" href="#logs" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Logs</a>
@@ -577,9 +598,9 @@
 <script src="team-plus.js?v=16"></script>
 <script src="numbers-plus.js?v=5"></script>
 <script src="learn-plus.js?v=13"></script>
-<script src="nav.js?v=25"></script>
-<script src="look2-nav.js?v=4"></script>
-<script src="look2-side.js?v=2"></script>
+<script src="nav.js?v=26"></script>
+<script src="look2-nav.js?v=5"></script>
+<script src="look2-side.js?v=3"></script>
 <script src="look2-motion.js?v=2" defer></script>
 <script src="look2-compare.js?v=3" defer></script>
 <script src="i18n.js?v=13"></script>
@@ -609,9 +630,9 @@
 <script src="assistant-helpers4.js?v=1"></script>
 <script src="assistant-helpers.js?v=4"></script>
 <script src="assistant-plus.js?v=2"></script>
-<script src="assistant-x40.js?v=1"></script>
+<script src="assistant-x40.js?v=2"></script>
 <script src="assistant.js?v=13"></script>
-<script src="r64-me.js?v=3"></script>
+<script src="r64-me.js?v=4"></script>
 <script src="r56-transcripts.js?v=5"></script>
 <script src="r56-videos.js?v=2"></script>
 <script src="r23-settings.js?v=1"></script>
@@ -663,7 +684,7 @@
 <script src="r62-pwned.js?v=1"></script>
 <script src="r62-security.js?v=8"></script>
 <script src="autosave.js?v=2"></script>
-<script type="text/x-lazy-ar" id="arMoreLazy" src="ar-more.js?v=140"></script>
+<script type="text/x-lazy-ar" id="arMoreLazy" src="ar-more.js?v=141"></script>
 <script src="ar-load.js?v=1"></script>
 <script src="r23-ar.js?v=2"></script>
 <script src="signin.js?v=1"></script>
