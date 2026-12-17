@@ -9,6 +9,8 @@
   const cfg = window.TRACKER_CONFIG || {};
   const H = { 'Content-Type':'application/json', apikey:cfg.supabaseKey, Authorization:'Bearer ' + cfg.supabaseKey };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  // Date of the terms and refund policy the buyer ticks to agree to (both last updated Nov 26 2026). Change it when either page changes.
+  const TERMS_VERSION = '2026-11-26';
   const say = t => { $('cMsg').textContent = t; $('cMsg').hidden = !t; };
 
   const rpc = async name => {
@@ -48,11 +50,12 @@
   }
   $('cGo').addEventListener('click', async () => {
     say('');
+    if (!$('cAgree').checked) { say('Tick the box to agree to the terms and the refund policy first.'); $('cAgree').focus(); return; }
     const email = $('cEmail').value.trim();
     if (email && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { say('Please check your email, or leave it empty.'); $('cEmail').focus(); return; }
     $('cGo').disabled = true; $('cGo').textContent = 'Opening checkout…';
     try {
-      const r = await fn({ action:'start', email });
+      const r = await fn({ action:'start', email, agreed:TERMS_VERSION });
       if (!r.url || !/^https:\/\/([a-z0-9-]+\.)*polar\.sh\//.test(r.url)) throw new Error('Checkout couldn’t start. Please try again.');
       location.href = r.url;
     } catch(e) { say(e.message); $('cGo').disabled = false; $('cGo').textContent = 'Buy the course'; }

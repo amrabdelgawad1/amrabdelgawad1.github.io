@@ -23,6 +23,8 @@ h1{ font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(-
 .em{ display:block; font-size:14px; font-weight:600; color:var(--ink); }
 .em small{ font-weight:400; color:var(--light); }
 .em input{ display:block; width:100%; margin-top:6px; padding:12px; font:inherit; color:var(--text); background:var(--field); border:1px solid var(--border); border-radius:10px; font-size:16px; }
+.agree{ display:flex; gap:10px; align-items:flex-start; margin:12px 0 0; font-size:14px; color:var(--text); }
+.agree input{ margin-top:2px; width:18px; height:18px; flex:none; accent-color:var(--accent); }
 .btn{ display:block; width:100%; min-height:48px; border:0; cursor:pointer; font:700 16px Inter, sans-serif; background:var(--accent); color:var(--on-accent); padding:14px 24px; border-radius:999px; }
 .btn[disabled]{ opacity:.6; cursor:default; }
 .btn:focus-visible, .em input:focus-visible, summary:focus-visible, a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
