@@ -260,7 +260,7 @@
       const seen = new Set();
       document.querySelectorAll('a.mi[href]').forEach(a => {
         const href = a.getAttribute('href'), lab = (a.textContent || '').trim();
-        if (!lab || seen.has(href) || href === '#assistant' || getComputedStyle(a).display === 'none') return;
+        if (!lab || seen.has(href) || href === '#assistant' || (a.closest('[hidden]') && a.closest('[hidden]') !== document.getElementById('drawer')) || a.closest('.nav-pins')) return;   // Dec 17 2026: folded pages count too, pages this person can't open don't
         seen.add(href); add(lab, 'Portal pages', () => { location.href = href; }, href.replace(/^#/, ''));
       });
     }

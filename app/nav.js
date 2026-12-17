@@ -1,42 +1,184 @@
-// Round 9: two small pieces of the menu on /app.
-// 1. The menu's groups (People, Numbers, Learning...) fold. Numbers, Money and Site start folded so the menu fits on
-//    one screen; a tap on the heading opens or closes it, remembered on this device. The group holding the page you
-//    are on is always open. Nothing is hidden for good: app.js still decides who sees which link.
+// Round 9: two small pieces of the menu on /app. (Part 1 rebuilt Dec 17 2026: sections, groups, pins.)
+// 1. The menu is in sections (Me, Work, Team...) and each section can hold folding groups (Hiring, Shifts and pay...).
+//    One section is open at a time, and inside it one group. The section and group holding the page you are on open by
+//    themselves; your last choice is remembered on this device. Every page keeps its own row: folding hides nothing for
+//    good, and app.js still decides who sees which link. The owner also gets Pinned at the top (star any page). The
+//    team's menu stays one plain list with no headings (Amr's rule, round 11), busiest pages first.
 // 2. On phones, a bottom tab bar with the 4 most used places for each role, then More (round 33). It is built from
 //    the links the menu already shows this person, so nobody gets a tab they can't open.
 (function(){
   'use strict';
   const drawer = document.getElementById('drawer');
   if (!drawer) return;
-  const KEY = 'p-nav-shut';
-  let shut = null;
-  try { shut = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
-  if (!Array.isArray(shut)) shut = ['numbers', 'money', 'site'];
-
+  const KEY = 'p-nav2', PKEY = 'p-pins';
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
+  if (!st || typeof st !== 'object') st = { sec:'', grp:{} };
+  if (!st.grp || typeof st.grp !== 'object') st.grp = {};
+  let pins = null;
+  try { pins = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch(e) {}
+  if (!Array.isArray(pins)) pins = ['#tasks', '#messages', '/app/deals/', '#overview'];
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+  const savePins = () => { try { localStorage.setItem(PKEY, JSON.stringify(pins)); } catch(e) {} };
+  const mk = (d, c) => '<svg class="' + (c || 'i') + '" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  const CHEV = '<path d="M9 6l6 6-6 6"/>';
+  const SEC_IC = {
+    me: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/>',
+    work: '<rect x="3.5" y="7" width="17" height="12" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/>',
+    team: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.2.1 3.8 1.6 4.5 4.3"/>',
+    clients: '<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-5h6v5"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/>',
+    sales: '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M7.5 15l3.5-4 3 2.5 4.5-6"/>',
+    learning: '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/>',
+    deals: '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
+    money: '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+    site: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>'
+  };
+  const STAR = '<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>';
+  // headings get an icon and a chevron once (shapes only, so their words stay the same for every script that reads them)
+  drawer.querySelectorAll('.sec[data-nav]').forEach(h => {
+    if (!h.querySelector('.nav-si')) h.insertAdjacentHTML('afterbegin', mk(SEC_IC[h.dataset.nav] || SEC_IC.site, 'i nav-si'));
+    if (!h.querySelector('.nav-chev')) h.insertAdjacentHTML('beforeend', mk(CHEV, 'nav-chev'));
+    h.setAttribute('role', 'button'); h.tabIndex = 0;
+  });
+  drawer.querySelectorAll('.grp[data-grp]').forEach(g => {
+    if (!g.querySelector('.nav-chev')) g.insertAdjacentHTML('beforeend', mk(CHEV, 'nav-chev'));
+    g.setAttribute('role', 'button'); g.tabIndex = 0;
+  });
+  const words = el => { const c = el.cloneNode(true); c.querySelectorAll('svg,button,.cnt,.nav-star').forEach(x => x.remove()); return c.textContent.trim(); };
+  drawer.querySelectorAll('.sec[data-nav]').forEach(h => { h.title = words(h); });
+  // pins: owner only; a star on each row (shown on hover) adds or removes it
+  const pinBox = document.createElement('div');
+  pinBox.className = 'nav-pins'; pinBox.hidden = true;
+  pinBox.innerHTML = '<p class="nav-pins-h">Pinned</p><div class="nav-pins-l"></div>';
+  const firstSec = drawer.querySelector('.sec[data-nav]');
+  if (firstSec) firstSec.before(pinBox);
   const under = h => { const out = []; let n = h.nextElementSibling; while (n && !n.matches('.sec, .bottom')) { out.push(n); n = n.nextElementSibling; } return out; };
-  function applyGroups(){
-    drawer.querySelectorAll('.sec[data-nav]').forEach(h => {
-      const rows = under(h);
-      const here = rows.some(n => n.matches('.on') || n.querySelector('.on'));
-      const isShut = shut.includes(h.dataset.nav) && !here;
-      h.classList.toggle('is-shut', isShut);
-      h.setAttribute('role', 'button'); h.tabIndex = 0;
-      h.setAttribute('aria-expanded', String(!isShut));
-      rows.forEach(n => n.classList.toggle('nav-shut', isShut));
+  const isRow = n => n.matches('.mi, .mi-row');
+  const shownRow = n => !n.hidden && !(n.closest('[hidden]') && n.closest('[hidden]') !== drawer);
+  const owner = () => (window.TalentsApp || {}).role === 'owner';
+  const flat = () => drawer.classList.contains('is-flat');
+  const nums = rows => rows.reduce((t, n) => { if (!shownRow(n)) return t; n.querySelectorAll('.cnt').forEach(c => { if (!c.hidden && c.closest('[hidden]') == null) { const v = parseInt(c.textContent, 10); if (v > 0) t += v; } }); return t; }, 0);
+  const setAttr = (el, k, v) => { if (v == null) { if (el.hasAttribute(k)) el.removeAttribute(k); } else if (el.getAttribute(k) !== String(v)) el.setAttribute(k, v); };
+  const cls = (el, c, on) => { if (el.classList.contains(c) !== !!on) el.classList.toggle(c, !!on); };
+  // where a row sits: its section key and group key
+  function placeOf(row){
+    let g = '', n = row;
+    while ((n = n.previousElementSibling)) {
+      if (!g && n.matches('.grp[data-grp]')) g = n.dataset.grp;
+      if (n.matches('.sec[data-nav]')) return { sec:n.dataset.nav, grp:g };
+    }
+    return null;
+  }
+  // the team's menu: busiest first, then everything else in menu order (only the order on screen changes)
+  const REP_FIRST = ['#home', '#track', '#tasks', '#messages', '#queue', '#mylists', '#callbacks', '#callhours', '#schedule', '#huddles', '/app/learn/', '#roleplay', '#scoring', '#earnings', '#mymonth', '#coaching', '#leaderboard', '#scorecards'];
+  function orderFlat(on){
+    let i = 0, seen = false;
+    [...drawer.children].forEach(n => {
+      let o = '';
+      if (on) {
+        if (n.matches('.bottom')) o = '9999';
+        else if (isRow(n)) { const a = n.matches('.mi') ? n : n.querySelector('.mi'), r = REP_FIRST.indexOf(a && a.getAttribute('href')); o = String(r > -1 ? 10 + r : 100 + (i++)); }
+        else if (n.matches('.sub')) { const p = n.previousElementSibling; o = p && p.style.order || ''; }
+        else if (seen) o = '9000';   // headings, groups, the look switch: after the rows, so the rows lead (the header above the first row stays on top)
+        if (isRow(n)) seen = true;
+      }
+      if (n.style.order !== o) n.style.order = o;
     });
   }
-  function toggle(h){
-    const k = h.dataset.nav, open = h.classList.contains('is-shut');
-    shut = shut.filter(x => x !== k); if (!open) shut.push(k);
-    try { localStorage.setItem(KEY, JSON.stringify(shut)); } catch(e) {}
-    applyGroups();
-    if (!open) { h.classList.add('is-shut'); h.setAttribute('aria-expanded', 'false'); under(h).forEach(n => n.classList.add('nav-shut')); }
+  let lastHere = null, busy = false;
+  function apply(){
+    if (busy) return; busy = true;
+    try {
+      const isFlat = flat();
+      orderFlat(isFlat);
+      const on = [...drawer.querySelectorAll('.mi.on[href]')].find(a => !a.closest('.nav-pins'));
+      const hereHref = on ? on.getAttribute('href') : '';
+      if (hereHref !== lastHere) {
+        lastHere = hereHref;
+        const p = on && placeOf(on.closest('.mi-row') || on);
+        if (p) { st.sec = p.sec; if (p.grp) st.grp[p.sec] = p.grp; }
+      }
+      drawer.querySelectorAll('.sec[data-nav]').forEach(h => {
+        const rows = under(h), open = !isFlat && st.sec === h.dataset.nav;
+        cls(h, 'is-shut', !open); setAttr(h, 'aria-expanded', String(open));
+        const sum = nums(rows.filter(isRow));
+        setAttr(h, 'data-sum', !open && sum ? sum : null);
+        let g = null, gOpen = true;
+        rows.forEach(n => {
+          if (n.matches('.grp[data-grp]')) {
+            g = n; gOpen = open && st.grp[h.dataset.nav] === n.dataset.grp;
+            const mine = []; let m = n.nextElementSibling; while (m && !m.matches('.sec, .grp, .bottom')) { if (isRow(m)) mine.push(m); m = m.nextElementSibling; }
+            const seen = mine.filter(shownRow).length;
+            cls(n, 'nav-empty', !seen); setAttr(n, 'data-n', seen); cls(n, 'is-shut', !gOpen); setAttr(n, 'aria-expanded', String(gOpen));
+            const gs = nums(mine); setAttr(n, 'data-sum', !gOpen && gs ? gs : null);
+            cls(n, 'nav-shut', !isFlat && !open);
+            return;
+          }
+          cls(n, 'nav-in', true); cls(n, 'nav-ing', !!g);
+          cls(n, 'nav-shut', !isFlat && (!open || (g && !gOpen)));   // the team's flat menu folds nothing
+        });
+      });
+      drawPins(isFlat);
+    } finally { busy = false; }
   }
-  drawer.addEventListener('click', e => { const h = e.target.closest('.sec[data-nav]'); if (h) toggle(h); });
+  // the pinned rows are copies (class nav-pin, not .mi, so no other script counts them twice)
+  let pinSig = '';
+  function drawPins(isFlat){
+    const show = owner() && !isFlat;
+    const list = show ? pins.map(h => [...drawer.querySelectorAll('.mi[href]')].find(a => a.getAttribute('href') === h && !a.closest('.nav-pins') && shownRow(a.closest('.mi-row') || a))).filter(Boolean) : [];
+    const here = (location.hash || '').split('/')[0];
+    const sig = list.map(a => a.getAttribute('href') + ':' + words(a) + ':' + ((a.querySelector('.cnt') || {}).textContent || '')).join('|') + '#' + here;
+    drawer.querySelectorAll('.mi[href]').forEach(a => cls(a, 'is-pinned', show && pins.includes(a.getAttribute('href'))));
+    if (pinBox.hidden !== !list.length) pinBox.hidden = !list.length;
+    if (sig === pinSig) return; pinSig = sig;
+    const l = pinBox.querySelector('.nav-pins-l'); l.textContent = '';
+    list.forEach(a => {
+      const c = document.createElement('a'); c.className = 'nav-pin'; c.href = a.getAttribute('href');
+      const ic = a.querySelector('svg.i'); if (ic) c.appendChild(ic.cloneNode(true));
+      const t = document.createElement('span'); t.className = 'nav-pt'; t.textContent = words(a); c.appendChild(t);
+      const n = a.querySelector('.cnt'); if (n && !n.hidden && parseInt(n.textContent, 10) > 0) { const b = document.createElement('span'); b.className = 'cnt'; b.textContent = n.textContent; c.appendChild(b); }
+      c.title = words(a);
+      if (c.getAttribute('href') === here || (c.getAttribute('href') === '/app/learn/' && here.startsWith('#learn'))) { c.classList.add('on'); c.setAttribute('aria-current', 'page'); }
+      const s = document.createElement('span'); s.className = 'nav-star is-on'; s.title = 'Unpin'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = mk(STAR, 'nav-st'); c.appendChild(s);
+      l.appendChild(c);
+    });
+  }
+  // a star on every row inside a section (owner only; CSS shows it on hover)
+  drawer.querySelectorAll('.sec[data-nav]').forEach(h => under(h).forEach(n => {
+    const a = n.matches('a.mi[href]') ? n : n.querySelector(':scope > a.mi[href]');
+    if (!a || a.querySelector('.nav-star')) return;
+    const s = document.createElement('span'); s.className = 'nav-star'; s.title = 'Pin to the top'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = mk(STAR, 'nav-st');
+    a.appendChild(s);
+  }));
+  function togglePin(h){
+    pins = pins.includes(h) ? pins.filter(x => x !== h) : pins.concat(h).slice(-10);
+    savePins(); pinSig = ''; apply();
+  }
+  function openSec(k){
+    // in the icon-only sidebar a section opens the full menu on that section
+    if (window.L2Rail && window.L2Rail.active()) { window.L2Rail.set(false); st.sec = k; }
+    else st.sec = st.sec === k ? '' : k;
+    save(); apply();
+  }
+  function openGrp(g){
+    const p = placeOf(g); if (!p) return;
+    st.grp[p.sec] = st.grp[p.sec] === g.dataset.grp ? '' : g.dataset.grp;
+    save(); apply();
+  }
+  drawer.addEventListener('click', e => {
+    const star = e.target.closest('.nav-star');
+    if (star) { e.preventDefault(); e.stopPropagation(); const a = star.closest('a'); if (a) togglePin(a.getAttribute('href')); return; }
+    const h = e.target.closest('.sec[data-nav]'); if (h && !e.target.closest('.l2-all')) { openSec(h.dataset.nav); return; }
+    const g = e.target.closest('.grp[data-grp]'); if (g) openGrp(g);
+  }, true);
   drawer.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    const h = e.target.closest('.sec[data-nav]'); if (h) { e.preventDefault(); toggle(h); }
+    const h = e.target.closest('.sec[data-nav]'), g = e.target.closest('.grp[data-grp]');
+    if (h && e.target === h) { e.preventDefault(); openSec(h.dataset.nav); }
+    else if (g && e.target === g) { e.preventDefault(); openGrp(g); }
   });
+  const applyGroups = apply;
+  window.PortalNav = { refresh: () => apply() };
 
   // ---------- bottom tabs (phones; the CSS shows them at 640px and below) ----------
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
@@ -117,7 +259,7 @@
     { lead:'#overview', label:'Cash', tabs:[['#overview','Overview'], ['#income','Income'], ['#expense','Expenses'], ['#invoices','Invoices'], ['#receipts','Receipts'], ['#subscriptions','Subscriptions'], ['#forecast','Forecast']] },
     { lead:'#visits', label:'Site and logs', tabs:[['#visits','Visits'], ['#visitorstats','Visitor stats'], ['#emails','Team emails'], ['#whatsnew','What’s new'], ['#status','Status'], ['#cleanup','Data cleanup'], ['#consents','Agreements'], ['#logs','Logs']] }
   ];
-  const link = h => drawer.querySelector('.mi[href="' + h + '"]');
+  const link = h => drawer.querySelector('.mi[href="' + h + '"]:not(.nav-pin)');
   const row = a => a && (a.closest('.mi-row') || a);
   const can = h => { const a = link(h), r = row(a); return !!a && !a.hidden && !(r && r.hidden) && !(r && r.closest('[hidden]') && r.closest('[hidden]') !== drawer); };
   // a page can sit in two places only once: if the lead is hidden for this person, the first page they can see leads
@@ -125,23 +267,13 @@
     const owner = (window.TalentsApp || {}).role === 'owner';
     // the team's menu is one plain list: no headings, nothing folded into groups (round 11)
     drawer.classList.toggle('is-flat', !owner && (window.TalentsApp || {}).role === 'member');
+    // Dec 17 2026: every page keeps its own row in the menu (Amr: nothing removed); the groups below only draw the tab
+    // row at the top of their pages, so related pages stay one tap apart.
     GROUPS.forEach(g => {
       const seen = owner || !g.owner ? g.tabs.filter(t => can(t[0])) : [];
       const leadH = seen.length ? (can(g.lead) ? g.lead : seen[0][0]) : null;
-      g.tabs.forEach(t => { const r = row(link(t[0])); if (r) r.classList.toggle('nav-grouped', !!leadH && t[0] !== leadH); });
-      const la = leadH && link(leadH);
-      if (la) {
-        // the link's own words are its last text node that isn't inside a count bubble
-        const tn = [...la.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim());
-        if (tn) { if (!la.dataset.orig) la.dataset.orig = tn.textContent; tn.textContent = seen.length > 1 ? g.label : la.dataset.orig; }
-      }
+      g.tabs.forEach(t => { const r = row(link(t[0])); if (r && r.classList.contains('nav-grouped')) r.classList.remove('nav-grouped'); });
       g.on = leadH; g.seen = seen;
-    });
-    // a menu heading with nothing left under it (Numbers, now inside Team and shifts) hides
-    drawer.querySelectorAll('.sec[data-nav]').forEach(h => {
-      let n = h.nextElementSibling, any = false;
-      while (n && !n.matches('.sec, .bottom')) { if (!n.hidden && !n.classList.contains('nav-grouped') && n.matches('.mi, .mi-row')) any = true; n = n.nextElementSibling; }
-      h.classList.toggle('nav-grouped', !any);
     });
   }
   // the tab row, shared by every page; it sits above whichever page is open
@@ -158,9 +290,6 @@
     if (!g) return;
     bar.innerHTML = '<span class="p-ptabs-t">' + g.label + '</span><div class="p-ptabs-row">' + g.seen.map(t => '<a href="' + t[0] + '"' + (t[0] === here ? ' aria-current="page"' : '') + '>' + t[1] + '</a>').join('') + '</div>';
     const cur = bar.querySelector('[aria-current]'), rowEl = bar.querySelector('.p-ptabs-row'); if (cur && rowEl) rowEl.scrollLeft = Math.max(0, cur.offsetLeft - 24);
-    // the group's menu entry stays lit on all of its pages
-    drawer.querySelectorAll('.mi.grp-on').forEach(a => a.classList.remove('grp-on'));
-    const la = g.on && link(g.on); if (la && g.on !== here) la.classList.add('grp-on');
   }
   let t = 0;
   const later = () => { clearTimeout(t); t = setTimeout(draw, 40); };

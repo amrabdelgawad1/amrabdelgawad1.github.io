@@ -3,7 +3,7 @@
 //                  Study planner blocks show here too (read only, edit them in the Study planner).
 //   #journal   M6  Private journal: encrypted in this browser with a journal passphrase (AES-GCM, key from PBKDF2).
 //                  The server only ever holds ciphertext. A lost passphrase can't be recovered.
-//   #review    M8  Weekly review: Friday form for wins, misses and next week's top three; each of the three
+//   #weekreview M8  Weekly review (was #review until Dec 17 2026, which clashed with the Review center): Friday form for wins, misses and next week's top three; each of the three
 //                  can become a Goals step or a Task in one click. History below.
 //   #contacts  M12 Networking contacts: who, where you met, last talked, next step (sorted by next step due).
 //   #focus     M9  Focus timer on a Task (Round 22) or a goal step; minutes logged to it, with totals.
@@ -336,9 +336,9 @@
   } };
 
   // ======================================================================
-  // #review  M8
+  // #weekreview  M8
   // ======================================================================
-  V.review = { title:'Weekly review', sec:'owner', async open(el, ok){
+  V.weekreview = { title:'Weekly review', sec:'owner', async open(el, ok){
     if (ownerOnly(el)) return;
     const body = PX.page(el, 'Me', 'Weekly review', 'Every Friday: what went well, what didn’t, and the top three for next week. Turn any of the three into a goal step or a task in one click.');
     const S = { wk:friday(cairo()), pick:null, draft:null };

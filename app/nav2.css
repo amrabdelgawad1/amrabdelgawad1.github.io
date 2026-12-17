@@ -1,0 +1,133 @@
+/* nav2.css: Dec 17 2026, the calmer sidebar (Amr: "shrink it and organize it", nothing removed).
+   Sections (Me, Work, Team...) are rows with an icon and a chevron; one opens at a time (nav.js). Inside, folding group
+   rows (Hiring, Shifts and pay...) show how many pages they hold. Pages inside a section are plain indented text, the page
+   you are on is a soft tinted row with a thin accent edge, counts are quiet pills, and a star pins any page to the top.
+   Wide screens in the new look can shrink the menu to icons (look2-side.js); a section icon opens the full menu on it.
+   Loaded after app.css and look2-side.css. */
+
+/* ---------- every look ---------- */
+#drawer .tp-menu-q, #drawer .sec .l2-all{ display:none !important; }   /* one search: the page search (Ctrl K) also searches people, files and lessons */
+#drawer .nav-pins[hidden], #drawer .grp.nav-empty, #drawer.is-flat .grp, #drawer.is-flat .nav-pins{ display:none !important; }
+#drawer .grp{ display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; }
+#drawer .sec, #drawer .grp{ position:relative; }
+#drawer .nav-chev{ flex:none; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; margin-inline-start:auto; order:3; transition:transform .18s; }
+#drawer :is(.sec, .grp):not(.is-shut) .nav-chev{ transform:rotate(90deg); }
+html[dir="rtl"] #drawer :is(.sec, .grp).is-shut .nav-chev{ transform:rotate(180deg); }
+#drawer .grp::after{ content:attr(data-n); order:2; margin-inline-start:auto; font:500 11.5px/1 var(--p-body, inherit); opacity:.75; }
+#drawer :is(.sec, .grp)[data-sum]::after{ content:attr(data-sum); order:2; margin-inline-start:auto; min-width:20px; height:20px; padding:0 6px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; border-radius:99px; font:600 11.5px/1 var(--p-body, inherit); opacity:1; }
+#drawer :is(.sec, .grp)[data-sum] .nav-chev, #drawer .grp:not([data-sum]) .nav-chev{ margin-inline-start:6px; }
+#drawer .sec[data-sum]::after{ letter-spacing:0; }
+#drawer .nav-star{ display:none; flex:none; width:24px; height:24px; margin-inline-start:auto; border-radius:6px; place-items:center; cursor:pointer; }
+#drawer .cnt + .nav-star{ margin-inline-start:6px; }
+#drawer .nav-star .nav-st{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+#drawer:not(.is-flat) :is(.mi, .nav-pin):is(:hover, :focus-visible) .nav-star{ display:grid; }
+#drawer .mi.is-pinned .nav-star .nav-st, #drawer .nav-star.is-on .nav-st{ fill:currentColor; }
+#drawer .nav-pin{ display:flex; align-items:center; gap:12px; text-decoration:none; }
+#drawer .nav-pin .nav-pt{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#drawer .nav-pin .cnt{ margin-inline-start:auto; }
+#drawer .nav-pins-l{ display:flex; flex-direction:column; gap:1px; }
+@media (prefers-reduced-motion:reduce){ #drawer .nav-chev{ transition:none; } }
+
+/* the old CSS chevron on headings (app.css) gives way to the drawn one; a shut heading shows its count there instead */
+html body #drawer .sec:not([data-sum])::after{ display:none; }
+html body #drawer .sec[data-sum]::after, html[dir="rtl"] body #drawer .sec.is-shut[data-sum]::after{ width:auto; border:0; transform:none; transition:none; }
+
+/* ---------- Classic look (the dark menu) ---------- */
+html:not(.look2) body #drawer .sec[data-sum]::after{ background:var(--p-accent-hi); color:#fff; }
+html:not(.look2) body #drawer .sec .nav-si{ display:none; }
+html:not(.look2) body #drawer .grp{ min-height:36px; margin:0; padding:0 20px 0 36px; color:var(--p-on-dark3); font:600 12.5px/1.3 var(--p-body); }
+html:not(.look2) body #drawer .grp:hover{ background:var(--p-dark2); color:#fff; }
+html:not(.look2) body #drawer .grp[data-sum]::after{ background:var(--p-accent-hi); color:#fff; }
+html:not(.look2) body #drawer .mi.nav-ing{ padding-left:36px; }
+html:not(.look2) body #drawer .mi-row.nav-ing > .mi{ padding-left:36px; }
+html:not(.look2) body #drawer .nav-pins-h{ margin:12px 0 2px; padding:0 20px; color:var(--p-accent-hi); font:700 11px/1.4 var(--p-body); letter-spacing:.14em; text-transform:uppercase; }
+html:not(.look2) body #drawer .nav-pin{ min-height:var(--p-tap, 44px); padding:0 20px; border-left:3px solid transparent; color:#E6E7EA; font:500 15px/1.2 var(--p-body); }
+html:not(.look2) body #drawer .nav-pin .i{ width:18px; height:18px; color:var(--p-on-dark3); }
+html:not(.look2) body #drawer .nav-pin:hover{ background:var(--p-dark2); color:#fff; }
+html:not(.look2) body #drawer .nav-pin.on{ background:var(--p-dark2); color:#fff; border-left-color:var(--p-accent-hi); }
+html:not(.look2) body #drawer .nav-pin .cnt{ min-width:22px; height:22px; padding:0 7px; display:inline-flex; align-items:center; justify-content:center; border-radius:99px; background:var(--p-accent-hi); color:#fff; font:700 12px/1 var(--p-body); }
+html:not(.look2) body #drawer .nav-star{ color:var(--p-on-dark3); }
+html:not(.look2) body #drawer .nav-star:hover, html:not(.look2) body #drawer .mi.is-pinned .nav-star{ color:var(--p-accent-hi); }
+html[dir="rtl"]:not(.look2) body #drawer .grp{ padding:0 36px 0 20px; }
+html[dir="rtl"]:not(.look2) body #drawer .mi.nav-ing{ padding-left:20px; padding-right:36px; }
+
+/* ---------- new look: calmer rows ---------- */
+html.look2 body #drawer{ gap:1px; padding-bottom:16px; }
+html.look2 body #drawer .mi, html.look2 body #drawer .nav-pin{ position:relative; margin:0 12px; padding:0 12px; min-height:38px; border-radius:9px; gap:12px; font:500 14px/1.25 var(--p-body) !important; color:var(--l2s-ink); }
+html.look2 body #drawer .nav-pin .i{ width:18px; height:18px; flex:none; color:var(--l2s-mu); fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+html.look2 body #drawer .nav-pin:hover{ background:var(--l2s-hover); color:var(--p-ink); }
+/* the page you are on: a soft tint with a thin accent edge, not a heavy block */
+html.look2 body #drawer :is(.mi.on, .mi.grp-on, .nav-pin.on){ background:color-mix(in srgb, var(--p-accent) 12%, transparent); color:var(--p-ink); font-weight:600 !important; box-shadow:inset 3px 0 0 var(--p-accent); }
+html[dir="rtl"].look2 body #drawer :is(.mi.on, .mi.grp-on, .nav-pin.on){ box-shadow:inset -3px 0 0 var(--p-accent); }
+html.look2 body #drawer :is(.mi.on, .nav-pin.on) .i{ color:var(--p-accent); }
+html.look2 body #drawer .mi .cnt, html.look2 body #drawer .nav-pin .cnt, html.look2 body #drawer :is(.sec, .grp)[data-sum]::after{ min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:color-mix(in srgb, var(--p-accent) 16%, transparent); color:var(--p-accent-deep, var(--p-accent)); font:600 11.5px/1 var(--p-body); }
+html.look2[data-mood="midnight"] body #drawer .mi .cnt, html.look2[data-mood="midnight"] body #drawer .nav-pin .cnt, html.look2[data-mood="midnight"] body #drawer :is(.sec, .grp)[data-sum]::after{ color:var(--p-accent); background:color-mix(in srgb, var(--p-accent) 22%, transparent); }
+html.look2 body #drawer .nav-star{ color:var(--l2s-mu); }
+html.look2 body #drawer .nav-star:hover, html.look2 body #drawer .mi.is-pinned .nav-star{ color:var(--p-accent); }
+/* Pinned */
+html.look2 body #drawer .nav-pins{ margin:8px 0 6px; padding:8px 0; border-top:1px solid var(--l2s-line); border-bottom:1px solid var(--l2s-line); }
+html.look2 body #drawer .nav-pins-h{ margin:0; padding:2px 24px 6px; color:var(--l2s-mu); font:600 11px/1.3 var(--p-body); letter-spacing:.08em; text-transform:uppercase; }
+/* sections: a row with an icon, words and a chevron */
+html.look2 body #drawer .sec{ display:flex; white-space:nowrap; align-items:center; justify-content:flex-start; gap:12px; margin:1px 12px 0; padding:0 12px; min-height:40px; border-radius:9px; color:var(--l2s-ink); font:600 14px/1.25 var(--p-body); letter-spacing:0; text-transform:none; cursor:pointer; }
+html.look2 body #drawer .sec .nav-si{ width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:var(--l2s-mu); }
+html.look2 body #drawer .sec:hover{ background:var(--l2s-hover); color:var(--p-ink); }
+html.look2 body #drawer .sec:not(.is-shut){ color:var(--p-ink); }
+html.look2 body #drawer .sec:not(.is-shut) .nav-si, html.look2 body #drawer .sec.l2s-here .nav-si{ color:var(--p-accent); }
+html.look2 body #drawer .sec.l2s-here{ color:var(--p-ink); }
+html.look2 body #drawer .sec .nav-chev, html.look2 body #drawer .grp .nav-chev{ color:var(--l2s-mu); }
+html.look2 body #drawer .sec:not(.is-shut){ margin-bottom:2px; }
+/* groups inside a section */
+html.look2 body #drawer .grp{ margin:1px 12px 0; margin-inline-start:42px; padding:0 8px 0 10px; white-space:nowrap; min-height:32px; border-radius:8px; color:var(--l2s-mu); font:600 12.5px/1.25 var(--p-body); }
+html.look2 body #drawer .grp:hover{ background:var(--l2s-hover); color:var(--p-ink); }
+html.look2 body #drawer .grp:not(.is-shut){ color:var(--l2s-ink); }
+/* pages inside a section: plain words, indented under the section's name */
+html.look2 body #drawer .mi.nav-in{ margin-inline-start:42px; min-height:34px; padding:0 10px; font-size:13.5px !important; }
+html.look2 body #drawer .mi.nav-in.nav-ing{ margin-inline-start:52px; }
+html.look2 body #drawer .mi-row.nav-in{ margin:0 12px; margin-inline-start:52px; }
+html.look2 body #drawer .mi-row.nav-in > .mi{ min-height:34px; padding:0 10px; font-size:13.5px !important; }
+html.look2 body #drawer :is(.mi.nav-in, .mi-row.nav-in > .mi) > .i{ display:none; }
+html.look2 body #drawer .mi.nav-in.on, html.look2 body #drawer .mi-row.nav-in > .mi.on{ padding:0 10px; }
+html.look2 body #drawer .sub .mi{ padding-inline-start:28px; }
+/* the team's flat list keeps the plain rows with icons */
+html.look2 body #drawer.is-flat .mi.nav-in{ margin:0 12px; min-height:38px; padding:0 12px; font-size:14px !important; }
+html.look2 body #drawer.is-flat .mi-row.nav-in{ margin:0 12px; }
+html.look2 body #drawer.is-flat :is(.mi.nav-in, .mi-row.nav-in > .mi) > .i{ display:block; }
+/* header: logo and the shrink button on one line, then Back and Search */
+html.look2 body #drawer .l2s-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 0 12px; }
+html.look2 body #drawer .l2s-top .l2s-logo{ padding:0 8px; }
+html.look2 body #drawer .l2s-rail{ display:none; width:34px; height:34px; border:0; border-radius:9px; background:none; color:var(--l2s-mu); place-items:center; cursor:pointer; }
+html.look2 body #drawer .l2s-rail:hover{ background:var(--l2s-hover); color:var(--p-ink); }
+html.look2 body #drawer .l2s-rail svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+html[dir="rtl"].look2 body #drawer .l2s-rail svg{ transform:scaleX(-1); }
+html.look2 body #drawer .l2s-tools .l2-sbtn{ justify-content:flex-start; }
+html.look2 body #drawer .l2s-tools .l2-sbtn kbd{ margin-inline-start:auto; }
+html.look2 body #drawer .l2s-sic{ width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+html.look2 body #drawer .l2s-back, html.look2 body #drawer .l2s-tools .l2-sbtn{ min-height:40px; height:40px; }
+html.look2 body #drawer .l2s-back{ width:40px; }
+
+/* ---------- wide screens: shrink to icons ---------- */
+@media (min-width:1100px){
+  html.look2 body #drawer .l2s-rail{ display:grid; }
+  html.look2.l2s-rail{ --l2s-w:72px; }
+  html.look2.l2s-rail body #drawer{ overflow-x:hidden; }
+  html.look2.l2s-rail body #drawer .l2s-head{ padding:16px 0 10px; }
+  html.look2.l2s-rail body #drawer .l2s-top{ justify-content:center; padding-bottom:10px; }
+  html.look2.l2s-rail body #drawer .l2s-top .l2s-logo{ display:none; }
+  html.look2.l2s-rail body #drawer .l2s-rail svg{ transform:scaleX(-1); }
+  html[dir="rtl"].look2.l2s-rail body #drawer .l2s-rail svg{ transform:none; }
+  html.look2.l2s-rail body #drawer .l2s-tools{ flex-direction:column; align-items:center; }
+  html.look2.l2s-rail body #drawer .l2s-tools .l2-sbtn{ flex:none; width:40px; padding:0; justify-content:center; }
+  html.look2.l2s-rail body #drawer .l2s-tools .l2-sbtn :is(span, kbd){ display:none; }
+  html.look2.l2s-rail body #drawer :is(.mi, .nav-pin, .sec){ width:44px; min-height:40px; margin:1px auto; padding:0; justify-content:center; gap:0; font-size:0 !important; box-shadow:none; }
+  html.look2.l2s-rail body #drawer :is(.mi, .nav-pin) > :not(.i):not(.cnt){ display:none; }
+  html.look2.l2s-rail body #drawer :is(.mi, .nav-pin) .i, html.look2.l2s-rail body #drawer .sec .nav-si{ width:20px; height:20px; }
+  html.look2.l2s-rail body #drawer :is(.mi, .nav-pin) .cnt{ position:absolute; top:6px; right:6px; min-width:8px; width:8px; height:8px; padding:0; font-size:0 !important; background:var(--p-accent); }
+  html.look2.l2s-rail body #drawer .sec[data-sum]::after{ position:absolute; top:6px; right:6px; min-width:8px; width:8px; height:8px; padding:0; font-size:0; background:var(--p-accent); }
+  html.look2.l2s-rail body #drawer .sec .nav-chev, html.look2.l2s-rail body #drawer .nav-pins-h, html.look2.l2s-rail body #drawer .nav-star{ display:none !important; }
+  html.look2.l2s-rail body #drawer :is(.nav-in, .grp, .sub, .p-looksw){ display:none !important; }
+  html.look2.l2s-rail body #drawer .nav-pins{ margin:6px 10px; padding:6px 0; }
+  html.look2.l2s-rail body #drawer .sec.l2s-here{ background:color-mix(in srgb, var(--p-accent) 12%, transparent); }
+  html.look2.l2s-rail body #drawer .sec.l2s-here .nav-si{ color:var(--p-accent); }
+  html.look2.l2s-rail body #drawer :is(.mi.on, .nav-pin.on){ box-shadow:none; }
+  html.look2.l2s-rail body #drawer .bottom{ padding-top:8px; }
+}
