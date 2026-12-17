@@ -6,6 +6,8 @@
   'use strict';
   const { esc, $, qs, lang, T, rpc, fn, money, egp, stars, ref, cleanHtml, md, listForm, link } = window.CS;
   const id = (qs.get('id') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+  // Date of the terms and refund policy the buyer ticks to agree to (both last updated Nov 26 2026). Change it when either page changes.
+  const TERMS_VERSION = '2026-11-26';
   const say = t => { $('cMsg').textContent = t; $('cMsg').hidden = !t; };
   const L = (c, f) => lang === 'ar' && c[f + '_ar'] ? c[f + '_ar'] : c[f];
   let C = null, offers = [], picked = null;
@@ -43,12 +45,13 @@
   }
   $('cGo').addEventListener('click', async () => {
     say('');
+    if (!$('cAgree').checked) { say(T('Tick the box to agree to the terms and the refund policy first.', 'من فضلك ضع علامة في المربع للموافقة على الشروط وسياسة الاسترداد أولًا.')); $('cAgree').focus(); return; }
     const email = $('cEmail').value.trim();
     if (email && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { say(T('Please check your email, or leave it empty.', 'من فضلك راجع البريد الإلكتروني أو اتركه فارغًا.')); $('cEmail').focus(); return; }
     const label = $('cGo').textContent;
     $('cGo').disabled = true; $('cGo').textContent = T('Opening checkout…', 'جارٍ فتح صفحة الدفع…');
     try {
-      const r = await fn({ action:'start', course:C.key, offer:picked.id, email, ref:ref(), page:'generic' });
+      const r = await fn({ action:'start', course:C.key, offer:picked.id, email, ref:ref(), page:'generic', agreed:TERMS_VERSION });
       if (!r.url || !/^https:\/\/([a-z0-9-]+\.)*polar\.sh\//.test(r.url)) throw new Error(T('Checkout couldn’t start. Please try again.', 'تعذّر فتح صفحة الدفع. حاول مرة أخرى.'));
       location.href = r.url;
     } catch(e) { say(e.message); $('cGo').disabled = false; $('cGo').textContent = label; }

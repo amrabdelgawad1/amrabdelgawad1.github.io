@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sales.css?v=1">
+<link rel="stylesheet" href="sales.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -45,6 +45,7 @@
     </div>
     <div class="buy-act">
       <label class="em">Your email <small>(optional, you can type it on the next page)</small><input type="email" id="cEmail" autocomplete="email" maxlength="120"></label>
+      <label class="agree"><input type="checkbox" id="cAgree"><span>I agree to the <a href="/terms/" target="_blank" rel="noopener">terms</a> and the <a href="/refunds/" target="_blank" rel="noopener">refund policy</a>.</span></label>
       <button class="btn" type="button" id="cGo" disabled>Loading…</button>
       <a class="alt" id="cAsk" href="/signup/?course=course" hidden>Request access instead</a>
       <p class="msg err" id="cMsg" role="alert" hidden></p>
@@ -92,6 +93,6 @@
 </div>
 <script src="/tracker/config.js?v=4"></script>
 <script src="/beacon.js?v=1"></script>
-<script src="sales.js?v=3"></script>
+<script src="sales.js?v=4"></script>
 </body>
 </html>
