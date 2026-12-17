@@ -8,7 +8,7 @@ window.COLD_COURSE = {
   team:true,      // people with the Cold Calling course switch can open it
   access:"cold",  // the course switch in Invite and access, and its folder in the course-content bucket
   path:"/app/cold/",
-  noAr:true,      // English only for now
+  noAr:false,     // English and Arabic (Arabic lessons live in content.json "ar")
   hideRight:true, // checkpoint: show right or wrong and why, never the right option (same rule as the Acquisitions Playbook)
   sub:"Call motivated sellers the right way: openers that keep them on the line, discovery, objections, a clean handoff to acquisitions, follow-up and your numbers.",
   stages:["The seat and the setup","The call itself","After the call"],
@@ -40,6 +40,20 @@ window.COLD_COURSE = {
     markSelfP:"Give each task up to 5 points against what a good answer includes. Your manager reviews it too.",
     findHint:"Type a word or term, like “pattern interrupt” or “callback”.",
     kinds:{ term:"Glossary", sec:"Lesson", part:"Part", case:"Call example", b2b:"Case B", q:"Question", mod:"Module", asg:"Skill drill", home:"Case file", recap:"Recap" }
+  }, ar:{
+    brand:"المكالمات الباردة", docTitle:"دليل المكالمات الباردة", modKick:n => "المكالمات الباردة · الموديول " + n,
+    homeFoot:n => n + " موديولات · من أول مكالمة لحد تسليم نضيف وأرقام ثابتة",
+    caseKick:"المكالمات اللي هتشتغل عليها", b2bCase:"الحالة التانية:", caseBox:"أمثلة مكالمات", b2bBox:"الحالة B",
+    rebuilt:"قريب", rebuiltNote:"الموديول ده بيتكتب دلوقتي.",
+    pbH:"أسئلة الدرس", pbBlurb:n => n + " أسئلة على الدرس ده. اكتب الحرف (A أو B أو C أو D) أو الإجابة بكلامك، وبعدين اتأكد منها.",
+    gl2:() => "أسئلة على الدرس وتدريبات وأجزاء تفاعلية في كل جزء",
+    partLine:m => "· " + m + " دقيقة", checked:() => "درس تفاعلي",
+    wrongWhy:"مش دي. ارجع للدرس اللي السؤال جاي منه وفكّر ليه؛ تقدر تعيد الاختبار.", gl3:"<b>1</b> تدريب مهارة مكتوب مع اللي لازم الإجابة الكويسة تشمله",
+    asgItem:"تدريب مهارة مكتوب", asgCrumb:"تدريب المهارة", asgKick:n => "الموديول " + n + " · تدريب مهارة مكتوب", asgTitleKick:n => "تدريب المهارة المكتوب للموديول " + n,
+    asgFoot:n => n + " مهام · اللي لازم الإجابة الكويسة تشمله بيظهر بعد ما تسلّم", key:"اللي لازم الإجابة الكويسة تشمله",
+    markSelfP:"ادّي كل مهمة لحد 5 نقط على حسب اللي لازم الإجابة الكويسة تشمله. المدير بتاعك بيراجعها كمان.",
+    findHint:"اكتب كلمة أو مصطلح، زي “كسر النمط” أو “معاودة الاتصال”.",
+    kinds:{ term:"مصطلح", sec:"درس", part:"جزء", case:"مثال مكالمة", b2b:"الحالة B", q:"سؤال", mod:"موديول", asg:"تدريب مهارة", home:"ملف الحالة", recap:"ملخّص" }
   } }
 };
 if (/^\/app\/cold\//.test(location.pathname)) window.COURSE = window.COLD_COURSE;

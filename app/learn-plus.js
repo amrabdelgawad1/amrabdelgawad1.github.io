@@ -116,13 +116,13 @@
         mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
           return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/own/#/' + m.id }; });
       } else if (id === 'cold') {
-        await loadScript('/app/cold/course.js?v=1');
+        await loadScript('/app/cold/course.js?v=2');
         const C = window.COLD_COURSE || {}, p = (await progress('cold')).m || {};
         groups = C.stages || null;
         mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
           return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/cold/#/' + m.id }; });
       } else if (id === 'lead') {
-        await loadScript('/app/lead/course.js?v=1');
+        await loadScript('/app/lead/course.js?v=2');
         const C = window.LEAD_COURSE || {}, p = (await progress('lead')).m || {};
         groups = C.stages || null;
         mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
