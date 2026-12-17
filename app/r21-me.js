@@ -240,7 +240,7 @@
   // ======================================================================
   // #jobhunt  M3
   // ======================================================================
-  const JST = { sent:'Sent', viewed:'Viewed', replied:'Replied', interview:'Interview', offer:'Offer', hired:'Hired', lost:'Not chosen', no_reply:'No reply', withdrawn:'Withdrawn' };
+  const JST = { invited:'Invited', sent:'Sent', viewed:'Viewed', replied:'Replied', interview:'Interview', offer:'Offer', hired:'Hired', lost:'Not chosen', no_reply:'No reply', withdrawn:'Withdrawn' };
   const JKIND = { proposal:'Proposal', application:'Application', message:'Message', connection:'Connection request', invite:'Invite from client' };
   const REPLIED = ['replied', 'interview', 'offer', 'hired'], CLOSED = ['hired', 'lost', 'no_reply', 'withdrawn'];
   V.jobhunt = { title:'Upwork and LinkedIn', sec:'owner', async open(el, ok){
@@ -257,11 +257,13 @@
     }
     // Job hunt auto-tracking (Dec 12 2026): a Google Apps Script in Amr's Gmail sends new Upwork and LinkedIn emails to the
     // job-mail edge function, which adds or updates entries here. This card shows the setup, the key and what came in.
-    const MRES = { added:'Added to the log', updated:'Updated an entry', review:'Needs a look', dismissed:'Dismissed', info:'Connects receipt' };
+    const MRES = { added:'Added to the log', updated:'Updated an entry', review:'Needs a look', dismissed:'Dismissed', info:'Noted, no entry' };
     const when = d => d ? day(d) + ', ' + fmtTime(d) : '';
     function mailCard(){
       if (!M) return '';
-      const rev = ME.filter(e => e.result === 'review'), recent = ME.filter(e => e.result !== 'review' && e.result !== 'dismissed').slice(0, 12);
+      const rev = [], seen = {};
+      ME.filter(e => e.result === 'review').forEach(e => { const k = e.platform + '|' + (e.subject || ''); if (seen[k]) { seen[k].ids.push(e.id); return; } seen[k] = Object.assign({}, e, { ids:[e.id] }); rev.push(seen[k]); });
+      const recent = ME.filter(e => e.result !== 'review' && e.result !== 'dismissed').slice(0, 12);
       const head = M.last_seen ? 'Connected. Your Gmail last checked in ' + when(M.last_seen) + '.' : 'Not connected yet. Set it up once and new Upwork and LinkedIn emails fill this log on their own.';
       const steps = '<ol class="r21-msteps">' +
         '<li>Open script.google.com while signed in to the Gmail that gets your Upwork and LinkedIn emails, and start a new project.</li>' +
@@ -276,8 +278,8 @@
         '<div class="px-tools"><button type="button" class="p-btn' + (M.last_seen ? ' is-ghost' : '') + '" data-r21msetup>' + (S.setup ? 'Hide setup' : M.last_seen ? 'Show setup' : 'Set it up') + '</button></div>' +
         (S.setup ? steps : '') +
         (rev.length ? '<h4 class="r21-sub">Needs a look</h4>' + table(['Received', 'Platform', 'Email', ''], rev.map(e => tr([esc(when(e.received_at)), esc(e.platform),
-          esc(e.subject || '') + (e.snippet ? '<small class="r19-sub">' + esc(e.snippet.slice(0, 160)) + '</small>' : ''),
-          '<span class="r17-acts"><button type="button" class="p-btn is-ghost" data-r21madd="' + e.id + '">Add as entry</button><button type="button" class="p-btn is-ghost" data-r21mdis="' + e.id + '">Dismiss</button></span>']))) : '') +
+          esc(e.subject || '') + (e.ids.length > 1 ? ' <span class="p-hint">×' + e.ids.length + '</span>' : '') + (e.snippet ? '<small class="r19-sub">' + esc(e.snippet.slice(0, 160)) + '</small>' : ''),
+          '<span class="r17-acts"><button type="button" class="p-btn is-ghost" data-r21madd="' + e.id + '">Add as entry</button><button type="button" class="p-btn is-ghost" data-r21mdis="' + e.ids.join(',') + '">Dismiss</button></span>']))) : '') +
         (recent.length ? '<h4 class="r21-sub">Lately from your email</h4>' + table(['Received', 'Platform', 'Email', 'What happened'], recent.map(e => tr([esc(when(e.received_at)), esc(e.platform), esc(e.subject || ''), esc(MRES[e.result] || e.result)]))) : ''));
     }
     async function loadScript(){
@@ -292,20 +294,22 @@
       if (S.range === 'month') return a.sent_on >= t.slice(0, 8) + '01';
       return a.sent_on >= addDays(t, -(+S.range) + 1);
     }
-    function stats(list){
+    // Dec 17 2026: a client's invite (status invited) is a lead he has not applied to yet, so it stays out of every figure
+    function stats(all){
+      const list = all.filter(a => a.status !== 'invited'), inv = all.length - list.length;
       const sent = list.length, con = list.reduce((s, a) => s + (+a.connects || 0), 0), rep = list.filter(a => REPLIED.includes(a.status)).length;
       const intv = list.filter(a => ['interview', 'offer', 'hired'].includes(a.status)).length, won = list.filter(a => a.status === 'hired').length;
-      return { sent, con, rep, intv, won, rate:sent ? Math.round(rep / sent * 100) + '%' : '–', perWin:won ? Math.round(con / won) : null };
+      return { inv, sent, con, rep, intv, won, rate:sent ? Math.round(rep / sent * 100) + '%' : '–', perWin:won ? Math.round(con / won) : null };
     }
     function draw(){
       const today = cairo(), inR = A.filter(inRange), all = stats(inR);
       const follow = A.filter(a => a.next_on && a.next_on <= today && !CLOSED.includes(a.status));
       const shown = inR.filter(a => (!S.plat || a.platform === S.plat) && (!S.st || (S.st === 'open' ? !CLOSED.includes(a.status) : a.status === S.st)));
-      const byPlat = ['Upwork', 'LinkedIn', 'Other'].map(p => [p, stats(inR.filter(a => a.platform === p))]).filter(x => x[1].sent);
+      const byPlat = ['Upwork', 'LinkedIn', 'Other'].map(p => [p, stats(inR.filter(a => a.platform === p))]).filter(x => x[1].sent || x[1].inv);
       body.innerHTML =
         '<div class="px-form r20-row">' + f('Dates', '<select id="r21JRange">' + [['week', 'This week'], ['month', 'This month'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['all', 'All time']].map(([v, l]) => opt(v, l, S.range === v)).join('') + '</select>') +
           '<div class="px-tools"><button type="button" class="p-btn" data-r21jnew>+ Log a proposal or message</button></div></div>' +
-        tiles([tile(num(all.sent), 'sent', ''), tile(num(all.con), 'Connects spent', all.sent ? (Math.round(all.con / all.sent * 10) / 10) + ' per proposal' : ''),
+        tiles([tile(num(all.sent), 'sent', all.inv ? plural(all.inv, 'client invite') + ' not counted' : ''), tile(num(all.con), 'Connects spent', all.sent ? (Math.round(all.con / all.sent * 10) / 10) + ' per proposal' : ''),
           tile(num(all.rep), 'replies', all.rate + ' reply rate'), tile(num(all.intv), 'interviews', ''), tile(num(all.won), 'wins', all.perWin != null ? all.perWin + ' Connects per win' : '', false)]) +
         (S.adding ? card('Log one', '', jobForm(S.pre, true)) : '') +
         (follow.length ? card('Follow up today', plural(follow.length, 'one'), table(['Follow up', 'Platform', 'What', 'Client', 'Status', ''], follow.map(a => tr([esc(day(a.next_on)), esc(a.platform), titleCell(a), esc(a.client || ''), pill(JST[a.status], 'plain'), '<button type="button" class="p-btn is-ghost" data-r21jedit="' + a.id + '">Update</button>'])))) : '') +
@@ -349,7 +353,7 @@
       const nk = e.target.closest('[data-r21mkey]');
       if (nk) { if (!sure(nk, 'Sure? The old script stops working', 'New key')) return; const x = await safe(db().rpc('me_jobmail_new_key')); if (x.error) { say('r21MMsg', errText(x, 'Couldn’t make a new key.')); return; } M = x.data; SCRIPT = ''; await loadScript(); say('r21MMsg', 'New key made. Paste the new script into your Google project.'); return; }
       const md = e.target.closest('[data-r21mdis]');
-      if (md) { md.disabled = true; const x = await safe(db().from('me_job_emails').update({ result:'dismissed' }).eq('id', md.dataset.r21mdis)); if (!x.error) { const m = ME.find(r => r.id === md.dataset.r21mdis); if (m) m.result = 'dismissed'; } draw(); return; }
+      if (md) { md.disabled = true; const ids = md.dataset.r21mdis.split(','); const x = await safe(db().from('me_job_emails').update({ result:'dismissed' }).in('id', ids)); if (!x.error) ME.forEach(r => { if (ids.includes(r.id)) r.result = 'dismissed'; }); draw(); return; }
       const ma = e.target.closest('[data-r21madd]');
       if (ma) { const m = ME.find(r => r.id === ma.dataset.r21madd); if (!m) return; const d = new Date(m.received_at);
         S.pre = { emailId:m.id, platform:m.platform === 'Other' ? 'Other' : m.platform, kind:m.platform === 'LinkedIn' ? 'message' : 'proposal', sent_on:isNaN(+d) ? cairo() : dayIn('Africa/Cairo', d),

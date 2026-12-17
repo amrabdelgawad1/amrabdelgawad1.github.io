@@ -701,6 +701,7 @@
     'New key made. Paste the new script into your Google project.':'تم إنشاء مفتاح جديد. الصق السكربت الجديد في مشروع Google.',
     'Copied. Paste it at script.google.com.':'تم النسخ. الصقه في script.google.com.', 'Press Ctrl+C to copy.':'اضغط Ctrl+C للنسخ.',
     'Added to the log':'أُضيف إلى السجل', 'Updated an entry':'حدّث إدخالاً', 'Dismissed':'تم التجاهل', 'Connects receipt':'إيصال Connects', 'Needs a look':'يحتاج نظرة',
+    'Noted, no entry':'سُجّل دون إدخال', 'Invited':'مدعو',
     'Add as entry':'أضفه كإدخال', 'Dismiss':'تجاهل', 'Lately from your email':'مؤخراً من بريدك', 'What happened':'ما حدث', 'From email':'من البريد', 'Received':'وصل',
     // Study planner
     'Plan your study blocks for the week, tick them when done, and see how close you are to each weekly target. Days and times follow Cairo time.':'خطّط فترات مذاكرتك للأسبوع، وعلّمها عند الانتهاء، وشاهد قربك من هدف كل أسبوع. الأيام والأوقات بتوقيت القاهرة.',
@@ -758,6 +759,7 @@
     [/^Due (.+)$/, (m, d) => 'مستحق ' + d],
     [/^(\d+)% reply rate$/, (m, n) => 'نسبة الرد ' + n + '%'],
     [/^(\d+) Connects per win$/, (m, n) => n + ' Connects لكل فوز'],
+    [/^(\d+) client invites? not counted$/, (m, n) => n + ' دعوة من عملاء لا تُحسب'],
     [/^(\d+) (?:entry|entries)$/, (m, n) => n + ' إدخال'],
     [/^(\d+) tasks?$/, (m, n) => n + ' مهمة'],
     [/^(\d+) follow-ups? due$/, (m, n) => n + ' متابعة مستحقة'],
