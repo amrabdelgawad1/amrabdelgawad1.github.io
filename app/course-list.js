@@ -366,7 +366,7 @@
 "disc": "#174A2E"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><circle cx=\"92\" cy=\"84\" r=\"54\" fill=\"#E6F6E0\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M38 84h108M92 30c-20 18-20 90 0 108M92 30c20 18 20 90 0 108\" fill=\"none\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M128 58l40-30M150 26h18v18\" fill=\"none\" stroke=\"#6FDA44\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "spsy",
