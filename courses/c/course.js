@@ -6,8 +6,8 @@
   'use strict';
   const { esc, $, qs, lang, T, rpc, fn, money, egp, stars, ref, cleanHtml, md, listForm, link } = window.CS;
   const id = (qs.get('id') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
-  // Date of the terms and refund policy the buyer ticks to agree to (both last updated Nov 26 2026). Change it when either page changes.
-  const TERMS_VERSION = '2026-11-26';
+  // Date of the terms and refund policy the buyer ticks to agree to (terms updated Dec 17 2026, refund policy Nov 26 2026). Change it when either page changes.
+  const TERMS_VERSION = '2026-12-17';
   const say = t => { $('cMsg').textContent = t; $('cMsg').hidden = !t; };
   const L = (c, f) => lang === 'ar' && c[f + '_ar'] ? c[f + '_ar'] : c[f];
   let C = null, offers = [], picked = null;
