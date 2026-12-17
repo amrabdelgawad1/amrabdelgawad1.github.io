@@ -392,7 +392,7 @@
 "disc": "#55303F"
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M70 140v-22c-18-8-28-26-26-46 2-28 26-46 54-44 30 2 50 26 46 54l12 22-14 4v14c0 8-6 12-14 12H96v8z\" fill=\"#F4A261\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M84 70c6-10 22-12 30-2 6 8 2 18-6 22v10\" fill=\"none\" stroke=\"#F8EDE6\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>",
-"live": false
+"live": true
 },
 {
 "key": "psyx",
