@@ -10127,4 +10127,40 @@
     "{} of {} helpers tested. {} ran end to end, {} stopped to ask for input, {} waited for a free brain, {} broke.": "اختُبر {} من {} مساعدًا. {} عمل من البداية للنهاية، و{} توقف ليطلب معلومات، و{} انتظر عقلًا متاحًا، و{} تعطّل."
   });
 
+  // Round B1 (Dec 18 2026): Deals › Buyers (b1-buyers.js). Only fills words not already translated elsewhere.
+  (function(){ const W = {
+    'Buyers':'المشترون',
+    'Your buyers list for your own deals. Buyers sign up by state and price range, and each open deal in the Deal CRM is matched to the buyers who fit. Nothing here emails or texts anyone.':'قائمة المشترين لصفقاتك الخاصة. يسجّل المشترون حسب الولاية ونطاق السعر، وتُطابَق كل صفقة مفتوحة في نظام الصفقات مع المشترين المناسبين. لا يُرسل شيء من هنا بريدًا أو رسالة لأي أحد.',
+    'Your buyer sign-up page':'صفحة تسجيل المشترين',
+    'Share this link with cash buyers. They pick the states, price range, property types and rehab level they buy, and they land in the sign-ups below.':'شارك هذا الرابط مع المشترين النقديين. يختارون الولايات ونطاق السعر وأنواع العقارات ومستوى الترميم الذي يشترونه، ويظهرون في التسجيلات بالأسفل.',
+    'Copy link':'نسخ الرابط', 'Open it':'افتحه', 'Link copied':'تم نسخ الرابط',
+    'Active buyers in the Deal CRM':'مشترون نشطون في نظام الصفقات', 'New sign-ups to review':'تسجيلات جديدة للمراجعة', 'Open deals':'صفقات مفتوحة', 'States covered':'ولايات مغطاة',
+    'Deals and the buyers who fit':'الصفقات والمشترون المناسبون',
+    'No open deals yet. Add a deal in the Deal CRM and the buyers who fit show here.':'لا توجد صفقات مفتوحة بعد. أضف صفقة في نظام الصفقات وسيظهر المشترون المناسبون هنا.',
+    'price checked: max offer, or value when there’s no max offer':'السعر المستخدم: أقصى عرض، أو القيمة إذا لم يوجد أقصى عرض',
+    'Buyer and deal names are encrypted with the team passphrase. Open the Deal CRM on this device and tick “Keep the CRM unlocked” to see names here too.':'أسماء المشترين والصفقات مشفّرة بكلمة مرور الفريق. افتح نظام الصفقات على هذا الجهاز وفعّل «إبقاء النظام مفتوحًا» لترى الأسماء هنا أيضًا.',
+    'Deal':'الصفقة', 'Price':'السعر', 'Deal CRM buyers':'مشترو نظام الصفقات', 'New sign-ups':'تسجيلات جديدة',
+    'Open in Deal CRM':'افتح في نظام الصفقات', 'Land deal':'صفقة أرض', 'House deal':'صفقة منزل', 'No place yet':'لا يوجد مكان بعد', 'No price yet':'لا يوجد سعر بعد',
+    'max offer':'أقصى عرض', 'value':'القيمة', 'None yet':'لا يوجد بعد', 'None':'لا يوجد', 'Buyer':'مشترٍ',
+    'County match':'مطابقة المقاطعة', 'State match':'مطابقة الولاية', 'Buys anywhere':'يشتري في أي مكان',
+    'New lead':'عميل جديد', 'Talking':'قيد التواصل', 'Offer sent':'تم إرسال العرض', 'Under contract':'تحت التعاقد',
+    'Where your buyers buy':'أين يشتري مشتروك', 'active Deal CRM buyers and new sign-ups':'مشترو نظام الصفقات النشطون والتسجيلات الجديدة',
+    'State':'الولاية', 'Price range':'نطاق السعر', 'First market':'السوق الأول', 'Any state':'أي ولاية', 'Counties only':'مقاطعات فقط', 'Any price':'أي سعر',
+    'No buyers in Michigan yet. Share the sign-up link with Michigan cash buyers before the FSBO calls bring in deals there.':'لا يوجد مشترون في ميشيغان بعد. شارك رابط التسجيل مع المشترين النقديين في ميشيغان قبل أن تجلب مكالمات البيع المباشر صفقات هناك.',
+    'Buyer sign-ups':'تسجيلات المشترين', 'from amrabdelgawad.site/buyers':'من amrabdelgawad.site/buyers',
+    'New':'جديد', 'All':'الكل', 'Added to CRM':'أُضيف إلى النظام', 'Not a fit':'غير مناسب', 'Back to new':'إرجاع إلى جديد', 'Remove':'إزالة', 'Add in the Deal CRM':'أضف في نظام الصفقات',
+    '“Add in the Deal CRM” opens the Cash buyers page, where the buyer is saved encrypted and taken off this list.':'«أضف في نظام الصفقات» يفتح صفحة المشترين النقديين، حيث يُحفظ المشتري مشفّرًا ويُزال من هذه القائمة.',
+    'Where and price':'المكان والسعر', 'What they buy':'ما يشترونه', 'How they buy':'طريقة الشراء',
+    'No new sign-ups. Share the link above with cash buyers.':'لا توجد تسجيلات جديدة. شارك الرابط بالأعلى مع المشترين النقديين.', 'No sign-ups yet.':'لا توجد تسجيلات بعد.',
+    'Land and houses':'أراضٍ ومنازل', 'Land':'أرض', 'Houses':'منازل', 'Cash':'نقدًا', 'Hard money':'تمويل قصير الأجل', 'Private money':'تمويل خاص', 'Other':'أخرى',
+    'Remove this sign-up for good?':'إزالة هذا التسجيل نهائيًا؟', 'Couldn’t save that. Try again.':'تعذّر الحفظ. حاول مرة أخرى.', 'This page is only for Amr.':'هذه الصفحة لعمرو فقط.'
+  };
+  Object.keys(W).forEach(k => { if (!(k in L.AR)) L.AR[k] = W[k]; });
+  if (L.RULES) L.RULES.push(
+    [/^\+(\d+) more$/, (m, n) => '+' + n + ' آخرين'],
+    [/^Up to (\$[\d,]+)$/, (m, a) => 'حتى ' + a],
+    [/^(\$[\d,]+) and up$/, (m, a) => a + ' فأكثر'],
+    [/^(\$[\d,]+) to (\$[\d,]+)$/, (m, a, b) => 'من ' + a + ' إلى ' + b]
+  ); })();
+
 })();
