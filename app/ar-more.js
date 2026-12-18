@@ -10269,3 +10269,31 @@
   });
 
 })();
+
+// Round AU9 (Dec 18 2026): Automation section and All automations page (au9-jobs.js)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  const W = {
+    'Automation':'الأتمتة', 'All automations':'كل الأتمتة', 'Your rules':'قواعدك', 'Friday summary':'ملخص الجمعة',
+    'Everything the portal does on its own, sorted into folders. Each one shows when it runs (Cairo time), how its last run went, and a switch to turn it off or back on.':'كل ما تقوم به البوابة وحدها، مرتّبًا في مجلدات. كل واحدة تُظهر متى تعمل (بتوقيت القاهرة) وكيف سار آخر تشغيل لها، ومفتاحًا لإيقافها أو تشغيلها من جديد.',
+    'Inbox and alerts':'الوارد والتنبيهات', 'Deals and sales':'الصفقات والمبيعات', 'Team and pay':'الفريق والأجور', 'Clients and money':'العملاء والمال', 'Arabic':'العربية', 'Site, security and backups':'الموقع والأمان والنسخ الاحتياطية',
+    'Search automations':'ابحث في الأتمتة', 'All':'الكل', 'Failed this week':'فشلت هذا الأسبوع', 'on':'تعمل', 'failed':'فشلت',
+    'Ran OK':'نجحت', 'Failed':'فشلت', 'Skipped':'تم التخطي', 'Switched':'تم التبديل', 'Waits for its event':'تنتظر حدثها', 'Not run yet':'لم تعمل بعد', 'Not found':'غير موجودة',
+    'Always on':'تعمل دائمًا', 'Recent runs':'آخر مرات التشغيل', 'Open page':'افتح الصفحة', 'Details':'التفاصيل',
+    'No automations match.':'لا توجد أتمتة مطابقة.', 'No runs saved yet.':'لا توجد مرات تشغيل محفوظة بعد.', 'Couldn’t load the runs.':'تعذّر تحميل مرات التشغيل.', 'Couldn’t change that. Try again.':'تعذّر التغيير. حاول مرة أخرى.',
+    'Turned on':'تم التشغيل', 'Turned off':'تم الإيقاف', 'Scheduled run':'تشغيل مجدول', 'Started by hand':'بدأ يدويًا', 'Switched off on the Automation page, so this run was skipped':'أُوقفت من صفحة الأتمتة، لذلك تم تخطي هذا التشغيل',
+    'Turning this off pauses every “Flagged for you” check. Turn it off?':'إيقاف هذه يوقف كل فحوصات «مُعلَّم لك». هل توقفها؟',
+    'This one keeps the site safe or backed up. Turn it off anyway?':'هذه تحمي الموقع أو تحفظ نسخه الاحتياطية. هل توقفها على أي حال؟',
+    'Checked every 15 minutes':'يُفحص كل 15 دقيقة', 'Every hour':'كل ساعة',
+    'Status':'الحالة', 'Unusual change alerts':'تنبيهات التغيّر غير المعتاد', 'Run log':'سجل التشغيل', 'Waiting for your OK':'بانتظار موافقتك', 'This page is only for Amr.':'هذه الصفحة لعمرو فقط.'
+  };
+  Object.keys(W).forEach(k => { if (!(k in L.AR)) L.AR[k] = W[k]; });
+  if (L.TPL) Object.assign(L.TPL, {
+    'Every {} minutes':'كل {} دقيقة', 'Every {} hours':'كل {} ساعات', 'Every day at {}':'كل يوم الساعة {}', 'Every {} at {}':'كل {} الساعة {}',
+    'Day {} of each month at {}':'يوم {} من كل شهر الساعة {}', 'Every {} at':'كل {} الساعة', 'Day {} of each month at':'يوم {} من كل شهر الساعة', '{} / {} on':'{1} من {2} تعمل'
+  });
+  // words already used on other pages keep their meaning there; phrases with numbers in them:
+  if (L.RULES) L.RULES.push(
+    [/^(\d+) \/ (\d+) on$/, (m, a, b) => a + ' من ' + b + ' تعمل'],
+    [/^(\d+) failed$/, (m, n) => n + ' فشلت'],
+    [/^Turned (on|off): (.+)$/, (m, w, n) => (w === 'on' ? 'تم التشغيل' : 'تم الإيقاف') + ': ' + n]
+  ); })();

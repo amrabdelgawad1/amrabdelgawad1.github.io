@@ -30,6 +30,7 @@
     sales: '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M7.5 15l3.5-4 3 2.5 4.5-6"/>',
     learning: '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/>',
     deals: '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
+    auto: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
     money: '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
     site: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>'
   };
@@ -253,11 +254,12 @@
     { lead:'#clients', label:'Clients', owner:true, tabs:[['#clients','Clients'], ['#pipeline','Pipeline'], ['#outreach','Outreach log'], ['#proposals','Proposals'], ['#clientreport','Weekly reports'], ['#profit','Profit per client'], ['#clienttargets','Targets'], ['#clientfeedback','Feedback'], ['#repmatch','Rep matching'], ['#clientaccess','Portal access']] },
     { lead:'#people', label:'People and access', tabs:[['#people','People and access'], ['#person','Person files'], ['#hiring','Applicant board'], ['#applications','Applicants'], ['#jobs','Job posts'], ['#interviews','Interview slots'], ['#hiresetup','Quiz and offer letter'], ['#bench','Bench'], ['#signups','Sign-up requests'], ['#onboarding','Onboarding'], ['#offboarding','Offboarding'], ['#referrals','Refer a friend']] },
     { lead:'#sales', label:'Course selling', owner:true, tabs:[['#sales','Purchases'], ['#coursepages','Course pages'], ['#courselists','Sign-ups'], ['#coursereviews','Reviews'], ['#courserefs','Referral credits'], ['#seats','Team seats'], ['#talent','Wexley Talent']] },
-    { lead:'#tasks', label:'Work', owner:true, tabs:[['#tasks','Tasks'], ['#automations','Automations'], ['#messages','Messages'], ['#inbox','Site messages'], ['#handbook','Handbook']] },
+    { lead:'#tasks', label:'Work', owner:true, tabs:[['#tasks','Tasks'], ['#messages','Messages'], ['#inbox','Site messages'], ['#handbook','Handbook']] },
+    { lead:'#autojobs', label:'Automation', owner:true, tabs:[['#autojobs','All automations'], ['#automations','Your rules'], ['#unusual','Unusual change alerts'], ['#status','Status']] },
     { lead:'#review', label:'Reviews and scoring', tabs:[['#review','To score'], ['#questions','Lesson questions'], ['#scoring','Call scoring'], ['#roleplay','AI roleplay'], ['#progress','Learner progress'], ['#cotw','Call of the week'], ['#builder','Course builder'], ['#arabicq','Arabic queue'], ['#voice','Voice Studio']] },
     { lead:'#announcements', label:'Team updates', tabs:[['#announcements','Announcements'], ['#coaching','Coaching'], ['#sendmail','Send an email']] },
     { lead:'#overview', label:'Cash', tabs:[['#overview','Overview'], ['#income','Income'], ['#expense','Expenses'], ['#invoices','Invoices'], ['#receipts','Receipts'], ['#subscriptions','Subscriptions'], ['#forecast','Forecast']] },
-    { lead:'#visits', label:'Site and logs', tabs:[['#visits','Visits'], ['#visitorstats','Visitor stats'], ['#emails','Team emails'], ['#whatsnew','What’s new'], ['#status','Status'], ['#cleanup','Data cleanup'], ['#consents','Agreements'], ['#logs','Logs']] }
+    { lead:'#visits', label:'Site and logs', tabs:[['#visits','Visits'], ['#visitorstats','Visitor stats'], ['#emails','Team emails'], ['#whatsnew','What’s new'], ['#cleanup','Data cleanup'], ['#consents','Agreements'], ['#logs','Logs']] }
   ];
   const link = h => drawer.querySelector('.mi[href="' + h + '"]:not(.nav-pin)');
   const row = a => a && (a.closest('.mi-row') || a);
