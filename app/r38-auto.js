@@ -55,13 +55,13 @@
     if (a.type === 'draft') return 'Draft a ' + (a.channel === 'email' ? 'email' : a.channel === 'sms' ? 'text' : 'message') + (a.to_label ? ' to ' + a.to_label : '') + ' for your OK (nothing is sent)';
     return a.type;
   };
-  const tabs = on => '<div class="lp-tabs r38-tabs">' + [['', 'Rules'], ['log', 'Run log'], ['drafts', 'Waiting for your OK'], ['friday', 'Friday summary']]
+  const tabs = on => '<div class="lp-tabs r38-tabs">' + [['', 'Your rules'], ['log', 'Run log'], ['drafts', 'Waiting for your OK'], ['friday', 'Friday summary']]
     .map(([k, t]) => '<a href="#automations' + (k ? '/' + k : '') + '" class="wk-seg' + (k === on ? ' on' : '') + '"' + (k === on ? ' aria-current="page"' : '') + '>' + t + '</a>').join('') + '</div>';
 
-  V.automations = { title:'Automations', sec:'owner', async open(el){
+  V.automations = { title:'Your rules', sec:'owner', async open(el){
     if (!isOwner()) { el.innerHTML = '<div class="p-wrap px"><p class="p-card p-empty">This page is only for Amr.</p></div>'; return; }
     const sub = location.hash.slice(1).split('/')[1] || '';
-    el.innerHTML = '<div class="p-wrap px">' + PX.hero('Work', 'Automations', 'Simple rules: when something happens in the portal, the portal does the next step for you. Rules never email, text or message anyone outside the team, never touch money or pay, and never delete anything. Those wait here for your OK.') +
+    el.innerHTML = '<div class="p-wrap px">' + PX.hero('Automation', 'Your rules', 'Simple rules: when something happens in the portal, the portal does the next step for you. Rules never email, text or message anyone outside the team, never touch money or pay, and never delete anything. Those wait here for your OK.') +
       tabs(sub) + '<div class="px-body" id="r38Body">' + PX.loading + '</div></div>';
     const B = $('r38Body');
     if (sub === 'log') return drawLog(B);
