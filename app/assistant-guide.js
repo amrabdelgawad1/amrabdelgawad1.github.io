@@ -11,10 +11,12 @@
     ['Ask the team', 'Atlas has 10 agents (researcher, writer, coach and others). Give one a job and it reports back.', 'team', 'Open Team'],
     ['Check what works', 'Tools, Connect shows each brain, key and service: what works, what needs a look, and what waits on you. Atlas checks itself every 30 minutes and rings the bell (and Telegram, once linked) when something breaks.', 'connect', 'Open Tools, Connect'],
     ['Find anything fast', 'Press Ctrl K (or the search button) to jump to any view, helper or command. Press ? for shortcuts.', 'x-cmd', 'Open the command bar'],
+    ['Practice your calls', 'Ask Atlas to play a seller, then open the Practice coach. It scores the call against your own scripts and courses and gives you three drills.', 'x-coach', 'Open the Practice coach'],
+    ['See what Atlas knows', 'One page of everything Atlas remembers about you, with what it learned this week first. Fix anything wrong in Memory. Every Sunday evening it tells you what it learned.', 'x-knows', 'Open What Atlas knows'],
     ['Change how it works', 'Settings has the look, voice, answer length, quiet hours and which helpers are on.', 'set', 'Open Settings'],
     ['Stop everything', 'The Stop button at the top stops the answer, agents, jobs and briefings at once. Press it twice. Resume starts them again.', '', ''],
   ];
-  const SAFE = ['Atlas never sends, pays or deletes anything without your Confirm card.', 'Every night at 3:00 AM Cairo it backs itself up. The backup goes to your Google Drive once Google is connected, and waits in Atlas’s private files until then.', 'Every night it tests its helpers in a safe test mode that saves nothing, and shows the results on Tools, Test.'];
+  const SAFE = ['Important answers (money, law, health, figures, or anything that used your portal) are double-checked by a second free brain, and the result shows under the answer. Change it in Ctrl K: Answer double-check.', 'Atlas never sends, pays or deletes anything without your Confirm card.', 'Every night at 3:00 AM Cairo it backs itself up. The backup goes to your Google Drive once Google is connected, and waits in Atlas’s private files until then.', 'Every night it tests its helpers in a safe test mode that saves nothing, and shows the results on Tools, Test.'];
   let H = null, busy = false;
   async function loadHealth(C){
     if (busy) return; busy = true;

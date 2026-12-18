@@ -8,3 +8,10 @@
 .as-link{background:none;border:0;padding:0;margin-left:4px;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit}
 .am-gstep{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .am-gstep b.n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font-size:12px}
+/* answer double-check line under an answer */
+.as-check{margin-top:8px;padding:7px 10px;border-radius:var(--rs);font-size:12.5px;line-height:1.45;border:1px solid var(--line);color:var(--mut)}
+.as-check.is-ok{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.as-check.is-bad{border-color:var(--warn);color:var(--ink)}
+.as-check.is-bad ul{margin:4px 0 0 18px;padding:0}
+.as-check.is-bad p{margin:4px 0 0}
+.as-check.is-wait{font-style:italic}
