@@ -1,0 +1,51 @@
+/* FSBO1 (Dec 18 2026): FSBO call tracker (#fsbo, fsbo1.js). Scoped to #pView .fs1. Uses the mood colors
+   (--p-*) so every look and mood works. No inline styles. Phone first: call and outcome buttons are 48px+. */
+#pView .fs1 .fs1-list{ display:grid; gap:12px; }
+#pView .fs1 .fs1-lead{ display:grid; gap:8px; padding:14px; border:1px solid var(--p-line); border-radius:14px; background:var(--p-card); }
+#pView .fs1 .fs1-lh{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:flex-start; justify-content:space-between; }
+#pView .fs1 .fs1-lh h3{ margin:0; font:800 17px/1.25 var(--p-head, var(--p-body)); color:var(--p-ink, inherit); }
+#pView .fs1 .fs1-lh p{ margin:2px 0 0; color:var(--p-ink2); font-size:14px; }
+#pView .fs1 .fs1-pills{ display:flex; flex-wrap:wrap; gap:6px; }
+#pView .fs1 .fs1-facts{ display:flex; flex-wrap:wrap; gap:4px 14px; color:var(--p-ink2); font-size:13.5px; }
+#pView .fs1 .fs1-time{ display:inline-block; padding:6px 10px; border-radius:10px; border:1px solid var(--p-line); font-size:13.5px; color:var(--p-ink2); justify-self:start; }
+#pView .fs1 .fs1-time.is-ok{ border-color:var(--p-ok); background:var(--p-ok-soft); color:var(--p-ok); }
+#pView .fs1 .fs1-time.is-no{ border-color:var(--p-no); background:var(--p-no-soft); color:var(--p-no); }
+#pView .fs1 .fs1-warn{ margin:0; padding:8px 10px; border-radius:10px; border:1px solid var(--p-no); background:var(--p-no-soft); color:var(--p-no); font-weight:600; font-size:14px; }
+#pView .fs1 .fs1-acts{ flex-wrap:wrap; gap:8px; margin:0; }
+#pView .fs1 .fs1-acts .p-btn{ min-height:44px; }
+#pView .fs1 .fs1-call{ text-decoration:none; font-weight:700; }
+#pView .fs1 .fs1-done{ margin:0; color:var(--p-ok); font-weight:600; }
+#pView .fs1 .fs1-log{ display:grid; gap:10px; padding:12px; border:2px solid var(--p-accent); border-radius:14px; }
+#pView .fs1 .fs1-h{ margin:0; font-weight:800; font-size:16px; }
+#pView .fs1 .fs1-outs{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+#pView .fs1 .fs1-out{ min-height:48px; padding:6px 10px; border-radius:12px; border:1px solid var(--p-line); background:var(--p-card); color:var(--p-ink, inherit); font:600 14.5px/1.2 var(--p-body); cursor:pointer; }
+#pView .fs1 .fs1-out.is-ok{ border-color:var(--p-ok); }
+#pView .fs1 .fs1-out.is-warn{ border-color:var(--p-accent); }
+#pView .fs1 .fs1-out.is-no{ border-color:var(--p-no); }
+#pView .fs1 .fs1-out.on{ background:var(--p-accent); border-color:var(--p-accent); color:#fff; }
+#pView .fs1 .fs1-out.is-no.on{ background:var(--p-no); border-color:var(--p-no); }
+#pView .fs1 .fs1-out:focus-visible, #pView .fs1 .fs1-sc button:focus-visible{ outline:2px solid var(--p-accent); outline-offset:2px; }
+#pView .fs1 .fs1-log textarea, #pView .fs1 .fs1-paste{ width:100%; box-sizing:border-box; }
+#pView .fs1 .fs1-pd summary{ cursor:pointer; font-weight:700; }
+#pView .fs1 .fs1-pl{ display:grid; gap:10px; margin-top:10px; }
+#pView .fs1 .fs1-pr{ display:grid; grid-template-columns:110px auto minmax(0, 1fr); gap:4px 10px; align-items:center; }
+#pView .fs1 .fs1-pr small{ color:var(--p-muted); font-size:12.5px; }
+#pView .fs1 .fs1-pr input{ grid-column:1 / -1; width:100%; box-sizing:border-box; }
+#pView .fs1 .fs1-sc{ display:inline-flex; gap:4px; }
+#pView .fs1 .fs1-sc button{ width:40px; height:40px; border-radius:10px; border:1px solid var(--p-line); background:var(--p-card); color:var(--p-ink, inherit); font-weight:700; cursor:pointer; }
+#pView .fs1 .fs1-sc button.on{ background:var(--p-accent); border-color:var(--p-accent); color:#fff; }
+#pView .fs1 .fs1-fu{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; align-items:end; }
+#pView .fs1 .fs1-det{ display:grid; gap:8px; border-top:1px dashed var(--p-line); padding-top:10px; }
+#pView .fs1 .fs1-det h4{ margin:4px 0 0; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--p-muted); }
+#pView .fs1 .fs1-hist{ margin:0; padding-inline-start:18px; display:grid; gap:8px; }
+#pView .fs1 .fs1-hist p{ margin:2px 0 0; color:var(--p-ink2); }
+#pView .fs1 .fs1-wide{ grid-column:1 / -1; }
+#pView .fs1 .fs1-filt{ flex-wrap:wrap; gap:10px; align-items:end; }
+#pView .fs1 .is-danger{ border-color:var(--p-no); color:var(--p-no); }
+@media (max-width:640px){
+  #pView .fs1 .fs1-outs{ grid-template-columns:1fr 1fr; }
+  #pView .fs1 .fs1-pr{ grid-template-columns:1fr auto; }
+  #pView .fs1 .fs1-pr small{ grid-column:1 / -1; }
+  #pView .fs1 .fs1-acts .p-btn{ flex:1 1 calc(50% - 8px); justify-content:center; text-align:center; }
+  #pView .fs1 .fs1-call{ flex-basis:100% !important; }
+}
