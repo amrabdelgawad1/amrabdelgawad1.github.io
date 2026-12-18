@@ -10153,7 +10153,7 @@
     'Where and price':'المكان والسعر', 'What they buy':'ما يشترونه', 'How they buy':'طريقة الشراء',
     'No new sign-ups. Share the link above with cash buyers.':'لا توجد تسجيلات جديدة. شارك الرابط بالأعلى مع المشترين النقديين.', 'No sign-ups yet.':'لا توجد تسجيلات بعد.',
     'Land and houses':'أراضٍ ومنازل', 'Land':'أرض', 'Houses':'منازل', 'Cash':'نقدًا', 'Hard money':'تمويل قصير الأجل', 'Private money':'تمويل خاص', 'Other':'أخرى',
-    'Remove this sign-up for good?':'إزالة هذا التسجيل نهائيًا؟', 'Couldn’t save that. Try again.':'تعذّر الحفظ. حاول مرة أخرى.', 'This page is only for Amr.':'هذه الصفحة لعمرو فقط.'
+    '+{} more':'+{} آخرين', 'Remove this sign-up for good?':'إزالة هذا التسجيل نهائيًا؟', 'Couldn’t save that. Try again.':'تعذّر الحفظ. حاول مرة أخرى.', 'This page is only for Amr.':'هذه الصفحة لعمرو فقط.'
   };
   Object.keys(W).forEach(k => { if (!(k in L.AR)) L.AR[k] = W[k]; });
   if (L.RULES) L.RULES.push(
