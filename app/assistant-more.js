@@ -28,18 +28,21 @@
   const H = (cls, inner) => '<div class="' + cls + '">' + inner + '</div>';
   const sched = s => { const m = SCHED.find(x => x[0] === s); return m ? t(m[1]) : (s || t('Only when you run it')); };
 
+  // the Worker answers trouble in plain words: error, and often a hint saying what to do (Dec 18 2026)
+  const errText = j => j && j.error ? t(String(j.error).replace(/^bad:\s*/, '')) + (j.hint ? ' ' + t(j.hint) : '') : '';
   async function get(path){
     const tk = await C.token(); if (!tk) throw new Error(t('Your sign-in ended. Sign in again with your authenticator code.'));
-    const r = await fetch(C.API + path, { headers:{ Authorization:'Bearer ' + tk } });
-    if (!r.ok) throw new Error(t('Atlas couldn’t load this just now. Try again in a minute.'));
+    let r; try { r = await fetch(C.API + path, { headers:{ Authorization:'Bearer ' + tk } }); } catch (_) { throw new Error(t('Atlas couldn’t be reached. Check your internet, then try again.')); }
+    if (!r.ok) { const j = await r.clone().json().catch(() => null); throw new Error(errText(j) || t('Atlas couldn’t load this just now. Try again in a minute.')); }
     return r;
   }
   async function post(path, body){
     const tk = await C.token(); if (!tk) throw new Error(t('Your sign-in ended. Sign in again with your authenticator code.'));
-    const r = await fetch(C.API + path, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify(body || {}) });
+    let r; try { r = await fetch(C.API + path, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify(body || {}) }); }
+    catch (_) { throw new Error(t('Atlas couldn’t be reached. Check your internet, then try again.')); }
     const j = await r.json().catch(() => ({}));
     if (r.status === 423) throw new Error(t('Atlas is stopped. Press Resume to turn it back on.'));
-    if (!r.ok) throw new Error(j.error ? String(j.error).replace(/^bad:\s*/, '') : t('Atlas couldn’t do that just now. Try again in a minute.'));
+    if (!r.ok) throw new Error(errText(j) || t('Atlas couldn’t do that just now. Try again in a minute.'));
     return j;
   }
   // a streamed answer (jobs): calls onEvent for each data line
@@ -73,6 +76,7 @@
   M.folders = () => X.folders || [];
   M.agents = () => X.agents || [];
   M.reloadFolders = loadFolders;
+  M.openTab = v => { if (TABS.some(x => x[0] === v)) X.tab = v; };
   const live = () => C.ok() && (C.S.view === 'team' || C.S.view === 'hub');
   const redraw = () => { if (live()) M.draw(C.S.view); };
 
@@ -82,6 +86,13 @@
     if (C.ok()) C.onStatus(X.status);
     if (C.S.view === 'hub' && X.tab === 'connect') redraw();
   }
+  // health (Dec 18 2026): what works, what's broken, what waits on him, kept by the Worker every 30 minutes
+  async function loadHealth(){
+    try { X.health = await (await get('/health')).json(); } catch (er) { X.health = { list:[], err:er.message }; }
+    if (C.S.view === 'hub' && (X.tab === 'connect' || X.tab === 'test')) redraw();
+  }
+  M.health = () => X.health;
+  M.loadHealth = loadHealth;
   async function loadFolders(){
     const r = await sel('assistant_folders', 'id,name,icon,sort', 'sort', 30, true);
     X.folders = r.error ? [] : (r.data || []);
@@ -196,13 +207,54 @@
       tog('voice_on', row.voice_on, 'Atlas voice', 'Listen buttons and the mic') + tog('voice_all', row.voice_all, 'Read every answer aloud') +
       tog('briefings_on', row.briefings_on !== false, 'Briefings', '3:30 PM, 8:30 PM and 12:45 AM Cairo time') + tog('tg_on', row.tg_on !== false, 'Send to Telegram') +
       tog('quiet_hours', row.quiet_hours !== false, 'Quiet hours', 'Nothing goes to your phone 8:00 AM to 2:00 PM Cairo time') + '</div>' + (X.setErr ? '<p class="as-ferr">' + e(X.setErr) + '</p>' : '');
-    return '<section class="as-grp"><h3>' + e(t('What’s connected')) + '</h3>' + stats + '<div class="as-addrow">' + g + tg + b('data-x-refresh="1"', 'Check again') + '</div>' + tgOut + '</section>' +
+    if (!X.health) loadHealth();
+    const hl = X.health && X.health.list && X.health.list.length ? healthView(X.health) : '';
+    return (hl ? hl + '<section class="as-grp"><h3>' + e(t('Connect and link')) + '</h3><div class="as-addrow">' + g + tg + b('data-x-refresh="1"', 'Check again') + '</div>' + tgOut + '</section>'
+      : '<section class="as-grp"><h3>' + e(t('What’s connected')) + '</h3>' + stats + '<div class="as-addrow">' + g + tg + b('data-x-refresh="1"', 'Check again') + '</div>' + tgOut + '</section>') +
       '<section class="as-grp"><h3>' + e(t('Brains, voice and phone')) + '</h3>' + settings + '</section>' +
       '<section class="as-grp"><h3>' + e(t('Backups')) + '</h3><p class="am-hint">' + e(t('Every night at 3:00 AM Cairo time Atlas saves a backup to your Google Drive folder “Atlas backups” and keeps the last 30, once Google is connected.')) + '</p>' +
         '<div class="as-addrow">' + b('data-x-bdl="1"', 'Download a backup') + b('data-x-bdrive="1"' + (s.google.connected ? '' : ' disabled'), 'Back up to Drive now') +
         '<label class="as-btn am-file">' + e(t('Restore from a file')) + '<input type="file" accept="application/json,.json" data-x-restore="1" hidden></label></div>' + (X.bNote ? '<p class="am-hint">' + e(X.bNote) + '</p>' : '') + '</section>' +
       '<section class="as-grp am-danger"><h3>' + e(t('Stop everything')) + '</h3><p class="am-hint">' + e(t('Pauses Atlas, every agent, job and briefing at once. Nothing runs until you press Resume.')) + '</p>' +
         (s.stopped ? b('data-x-resume="1"', 'Resume Atlas', 'as-go') : b('data-x-stop="1"', 'Stop everything', 'as-btn am-red')) + '</section>';
+  }
+
+  // One line per check: a colored dot, what it is, how it is, and what to do. Broken things first, then what waits on him.
+  const HST = { ok:'is-ok', warn:'is-warn', down:'is-down', setup:'is-setup', off:'is-off' };
+  const ago = iso => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return !iso || isNaN(m) ? t('not yet') : m < 2 ? t('just now') : m < 90 ? t('{} min ago').replace('{}', m) : t('{} h ago').replace('{}', Math.round(m / 60)); };
+  const hrow = c => '<li class="am-stat ' + (HST[c.state] || 'is-off') + '"><i></i><b>' + e(t(c.name)) + '</b><span>' + e(t(c.note || '')) + '</span>' + (c.fix ? '<span class="am-hfix">' + e(t(c.fix)) + '</span>' : '') + '</li>';
+  function healthView(h){
+    const L = h.list, bad = L.filter(c => c.state === 'down' || c.state === 'warn'), you = L.filter(c => c.state === 'setup'), fine = L.filter(c => c.state === 'ok' || c.state === 'off');
+    const head = bad.some(c => c.state === 'down') ? t('Something needs a look') : bad.length ? t('Mostly fine, a few things to watch') : t('Everything Atlas checks is working');
+    const grp = (title, list, open) => list.length ? '<h4 class="am-hsub">' + e(t(title)) + ' <span>' + list.length + '</span></h4><ul class="am-stats">' + list.map(hrow).join('') + '</ul>' : '';
+    return '<section class="as-grp am-health"><h3>' + e(head) + '</h3><p class="am-hint">' + e(t('Atlas checks itself every 30 minutes and rings the bell when something breaks. Last check: {}.').replace('{}', ago(h.at))) + '</p>' +
+      grp('Needs a look', bad) + grp('Waits on you', you) + grp('Working', fine) +
+      '<div class="as-addrow">' + b('data-x-hcheck="1"' + (X.hbusy ? ' disabled' : ''), X.hbusy ? 'Checking…' : 'Check now', 'as-go') + '</div>' + (X.hErr ? failNote(X.hErr) : '') + '</section>';
+  }
+  // Helper tests on the Test tab: every helper really runs in test mode (nothing saved or sent), one at a time
+  const hlab = id => { const L = window.AtlasHelpers2 && window.AtlasHelpers2.LAB; return t((L && L[id]) || id); };
+  const HTW = { ok:'Ran end to end', asks:'Stopped to ask for input, as it should', skipped:'Waited for a free brain', slow:'Took too long', fail:'Broke' };
+  function helperTests(){
+    const h = X.health; if (!h) { loadHealth(); return ''; }
+    const R = h.helpers, by = (R && R.by) || {}, run = X.htest, sum = R && R.summary;
+    const failed = Object.keys(by).filter(k => by[k].state === 'fail');
+    const line = sum ? t('{} of {} helpers tested. {} ran end to end, {} stopped to ask for input, {} waited for a free brain, {} broke.').replace('{}', sum.tested).replace('{}', sum.total).replace('{}', sum.ok).replace('{}', sum.asks).replace('{}', sum.skipped).replace('{}', sum.fail) + ' ' + t('Last run: {}.').replace('{}', ago(R.at)) : t('Not tested yet.');
+    const prog = run ? '<div class="am-jobl"><div class="am-reph"><b>' + e(run.done ? t('Done: {} tested').replace('{}', run.out.length) : t('Helper {} of {}').replace('{}', run.out.length + 1).replace('{}', run.ids.length)) + '</b>' + (!run.done ? b('data-x-htstop="1"', 'Stop', 'as-btn am-red') : '') + '</div>' +
+      '<div class="as-meter"><i data-x-bar="' + Math.round(run.out.length / run.ids.length * 100) + '"></i></div>' +
+      '<ul class="am-list">' + run.out.filter(o => o.state !== 'ok').map(o => '<li class="' + (o.state === 'fail' ? 'is-fail' : '') + '"><b>' + e(hlab(o.id)) + '</b><small>' + e(t(HTW[o.state] || o.state)) + (o.note ? ': ' : '') + '<span translate="no">' + e(o.note || '') + '</span></small></li>').join('') + '</ul></div>' : '';
+    return '<section class="as-grp"><h3>' + e(t('Helper tests')) + '</h3><p class="am-hint">' + e(t('Each helper really runs with sample notes, brain included, but nothing is saved, stored or sent. A share of them is tested every night at 1:20 AM Cairo time.')) + '</p>' +
+      '<p class="am-hint">' + e(line) + '</p>' + (failed.length ? '<ul class="am-list">' + failed.map(k => '<li class="is-fail"><b>' + e(hlab(k)) + '</b><small translate="no">' + e(by[k].note || '') + '</small></li>').join('') + '</ul>' : '') +
+      '<div class="as-addrow">' + b('data-x-htall="1"' + (run && !run.done ? ' disabled' : ''), 'Test all helpers', 'as-go') + (failed.length ? b('data-x-htfail="1"' + (run && !run.done ? ' disabled' : ''), 'Test the broken ones again') : '') + '</div>' + prog + '</section>';
+  }
+  async function runHelperTests(ids){
+    X.htest = { ids, out:[], done:false }; redraw();
+    for (const id of ids) {
+      if (!X.htest || X.htest.stop) break;
+      try { X.htest.out.push(await post('/helpers/test', { id })); } catch (er) { X.htest.out.push({ id, state:'fail', note:er.message }); }
+      redraw();
+    }
+    if (X.htest) X.htest.done = true;
+    loadHealth();
   }
 
   // ---------- Skills ----------
@@ -374,6 +426,7 @@
       '<ul class="am-list">' + T.out.map(o => '<li class="' + (o.pass ? 'is-pass' : 'is-fail') + '"><b translate="no">' + e(o.q || '') + '</b><small>' + e(t(o.pass ? 'Passed' : 'Missed')) + (o.reason ? ': ' : '') + '<span translate="no">' + e(o.reason || o.error || '') + '</span></small></li>').join('') + '</ul></div>' : '';
     return '<p class="am-hint">' + e(t('20 questions about your work. Atlas answers each one, then a second look grades it. It also runs a few every night between 4:00 and 5:15 AM Cairo time.')) + '</p>' +
       '<div class="as-addrow">' + b('data-x-test="1"' + (T && !T.done ? ' disabled' : ''), 'Run the test', 'as-go') + '</div>' + prog +
+      helperTests() +
       '<section class="as-grp"><h3>' + e(t('Past scores')) + '</h3><ul class="am-list">' + (X.runs.map(r => '<li class="am-frow"><b>' + e(r.passed + ' / ' + r.total + ' (' + r.score + '%)') + '</b><small>' + e(when(r.at) + ' · ' + t(r.trigger || 'manual')) + '</small></li>').join('') || '<li class="as-none">' + e(t('No scores yet.')) + '</li>') + '</ul></section>' +
       '<section class="as-grp"><h3>' + e(t('The questions')) + ' <span>' + X.evals.length + '</span></h3><ol class="am-steps" translate="no">' + X.evals.map(q => '<li>' + e(q.q) + '</li>').join('') + '</ol></section>';
   }
@@ -480,7 +533,11 @@
         case 'xDelf': if (d.sure !== '1') { d.sure = '1'; el.textContent = t('Sure?'); return; }
           await C.safe(C.db().from('assistant_chats').update({ folder_id:null }).eq('folder_id', v)); await C.safe(C.db().from('assistant_folders').delete().eq('id', v)); await loadFolders(); C.reloadChats(); drawTeam(); return;
         // connect
-        case 'xRefresh': X.status = null; drawHub(); loadStatus(); loadSetRow(); return;
+        case 'xRefresh': X.status = null; X.health = null; drawHub(); loadStatus(); loadSetRow(); return;
+        case 'xHcheck': X.hbusy = true; X.hErr = null; drawHub(); try { await post('/health/check'); } catch (er) { X.hErr = er.message; } X.hbusy = false; await loadHealth(); return;
+        case 'xHtall': if (X.health && X.health.ids) runHelperTests(X.health.ids.slice()); return;
+        case 'xHtfail': { const by = (X.health && X.health.helpers && X.health.helpers.by) || {}; runHelperTests(Object.keys(by).filter(k => by[k].state === 'fail')); return; }
+        case 'xHtstop': if (X.htest) X.htest.stop = true; return;
         case 'xTog': { const cur = el.getAttribute('aria-checked') === 'true'; await saveRow({ [v]:!cur }); return; }
         case 'xGstart': { const r = await post('/google/start'); if (r.url) window.open(r.url, '_blank', 'noopener'); X.bNote = t('Finish the Google sign-in in the new tab, then press Check again.'); drawHub(); return; }
         case 'xGdisc': await post('/google/disconnect'); loadStatus(); return;

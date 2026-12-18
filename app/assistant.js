@@ -363,7 +363,8 @@
       if (m.role === 'user') return '<div class="as-m as-mine"><span class="as-who">' + esc(tr('You')) + (m.at ? ' · ' + esc(tm(m.at)) : '') + '</span>' +
         (m.files && m.files.length ? '<div class="as-mfiles">' + m.files.map(f => '<span class="as-fchip is-' + (f.kind === 'image' ? 'img' : 'doc') + '" translate="no">' + esc(f.name) + '</span>').join('') + '</div>' : '') +
         '<div class="as-bub" translate="no">' + esc(m.content) + '</div>' + xHtml(m, i) + '</div>';
-      if (m.role === 'error') return '<div class="as-m as-ai as-err"><span class="as-who">Atlas</span><div class="as-bub">' + esc(m.content) + '</div></div>';
+      if (m.role === 'error') return '<div class="as-m as-ai as-err"><span class="as-who">Atlas</span><div class="as-bub">' + esc(m.content) +
+        (m.code === 'connections' || /Tools, Connect|الأدوات، الاتصال/.test(m.content) ? ' <button type="button" class="as-link" data-act="connect">' + esc(tr('Open Tools, Connect')) + '</button>' : '') + '</div></div>';
       const body = m.live && !m.content ? '<span class="as-dots" aria-label="' + esc(tr('Thinking…')) + '"><i></i><i></i><i></i></span>' : md(splitAct(m.content).text) + (m.live ? '<span class="as-cur"></span>' : '');
       const bits = [];
       if (m.model) bits.push('<span translate="no">' + esc(modelName(m.model)) + '</span>');
@@ -393,6 +394,10 @@
       if (m.live) return '';
       let h = '';
       if (m.sources && m.sources.length) h += '<ol class="as-src">' + m.sources.map(x => '<li value="' + (+x.n || 0) + '"><a href="' + safeHref(x.url) + '" target="_blank" rel="noopener noreferrer" translate="no">' + esc(x.title || x.url) + '</a>' + (x.at ? ' <span class="as-src-at">· ' + esc(tr('read')) + ' ' + esc(dayOf(x.at)) + '</span>' : '') + '</li>').join('') + '</ol>';
+      // answer double-check (Dec 18 2026): what the second brain thought
+      if (m.checking) h += '<div class="as-check is-wait">' + esc(tr('A second brain is checking this answer…')) + '</div>';
+      else if (m.check && !m.check.none) h += m.check.ok ? '<div class="as-check is-ok">' + esc(tr('Double-checked by')) + ' <span translate="no">' + esc(m.check.by) + '</span>: ' + esc(tr('nothing looks wrong.')) + '</div>'
+        : '<div class="as-check is-bad"><b>' + esc(tr('A second brain')) + ' (<span translate="no">' + esc(m.check.by) + '</span>) ' + esc(tr('thinks something may be off')) + ':</b><ul>' + m.check.problems.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + (m.check.better ? '<p>' + esc(tr('It suggests')) + ': ' + esc(m.check.better) + '</p>' : '') + '</div>';
       if (m.refs && m.refs.length) h += '<div class="as-refs"><span>' + esc(tr('Also checked')) + ':</span> ' + m.refs.slice(0, 4).map(x => (x.url ? '<a href="' + safeHref(x.url) + '" target="_blank" rel="noopener noreferrer" translate="no">' + esc(x.title) + '</a>' : '<span translate="no">' + esc(x.title) + '</span>') + (x.at ? ' <span class="as-src-at">(' + esc(tr('saved')) + ' ' + esc(dayOf(x.at)) + ')</span>' : '')).join(', ') + '</div>';
       return h;
     }
@@ -765,7 +770,7 @@
       if (!ok() || S.chatId !== id) return;
       if (r.error) { S.msgs = [{ role:'error', content:tr('Couldn’t load this chat. Try again in a minute.') }]; drawMsgs(); return; }
       S.msgs = (r.data || []).map(m => ({ id:m.id, role:m.role, content:m.content, model:m.model, ms:m.ms, at:m.created_at, used:m.meta && m.meta.used, intent:m.meta && m.meta.intent, files:m.meta && m.meta.files,
-        tools:m.meta && m.meta.tools, sources:m.meta && m.meta.sources, refs:m.meta && m.meta.refs, skill:m.meta && m.meta.skill, alt:m.meta && m.meta.alt, brain:m.brain }));
+        tools:m.meta && m.meta.tools, sources:m.meta && m.meta.sources, refs:m.meta && m.meta.refs, check:m.meta && m.meta.check, skill:m.meta && m.meta.skill, alt:m.meta && m.meta.alt, brain:m.brain }));
       if (window.AtlasX && window.AtlasX.foldVers) S.msgs = window.AtlasX.foldVers(S.msgs);
       // a proposal that was already confirmed or dismissed shows how it ended, not a fresh Confirm button
       const asked = S.msgs.filter(m => m.role === 'assistant' && splitAct(m.content).raw != null).map(m => m.id);
@@ -811,6 +816,7 @@
       if (m.tools && m.tools.length) meta.tools = m.tools.map(x => ({ name:x.name, what:x.what }));
       if (m.sources && m.sources.length) meta.sources = m.sources;
       if (m.refs && m.refs.length) meta.refs = m.refs;
+      if (m.check && !m.check.none) meta.check = m.check;
       if (m.skill) meta.skill = m.skill;
       if (m.prevVers) meta.alt = true;
       const r = await safe(db().from('assistant_messages').insert({ chat_id:chatId, role:'assistant', content:m.content.slice(0, 40000), brain:m.pick === 'deep' || m.service && m.service !== 'workers-ai' ? (m.service === 'claude' ? 'claude' : 'deep') : 'quick', model:m.model || null, ms:m.ms || null, tokens_in:m.tin || null, tokens_out:m.tout || null, meta:Object.keys(meta).length ? meta : null }).select('id').single());
@@ -845,13 +851,13 @@
       setBusy(true); setState('thinking', 'Thinking…');
       const t0 = performance.now();
       const history = S.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m !== ans && m.content).slice(-24).map(m => ({ role:m.role, content:m.content }));
-      const fail = msg => { const i = S.msgs.indexOf(ans); if (i >= 0) S.msgs[i] = { role:'error', content:tr(msg) }; };
+      const fail = (msg, code) => { const i = S.msgs.indexOf(ans); if (i >= 0) S.msgs[i] = { role:'error', content:tr(msg), code }; };
       let saving = Promise.resolve();
       try {
         const tk = await token();
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
         S.ctl = new AbortController();
-        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match },
+        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match, check:(() => { try { return localStorage.getItem('as-check') || 'important'; } catch (_) { return 'important'; } })() },
           files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url), actions:true,
           brain:S.brain, style:window.AtlasPlus && window.AtlasPlus.style() || undefined, chat_id:S.chatId || undefined, agent_id:S.agentId || undefined, team:S.team || undefined }) });
         saving = again ? Promise.resolve() : saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word
@@ -861,7 +867,7 @@
           if (res.status === 429) { fail(j.message || 'Today’s free units are used up. The Quick brain starts again at 2:00 AM Cairo time.'); setState('asleep', 'Resting until 2:00 AM Cairo'); showUnits(LIMIT); return; }
           if (res.status === 403 || res.status === 401) { fail('Only Amr can use the assistant. Sign in again with your authenticator code.'); return; }
           if (res.status === 423) { fail('Atlas is stopped. Press Resume to turn it back on.'); showStopped(true); return; }
-          fail('The assistant couldn’t answer just now. Try again in a minute.'); return;
+          fail(j.error ? tr(j.error) + (j.hint ? ' ' + tr(j.hint) : '') : 'The assistant couldn’t answer just now. Try again in a minute.', j.code); return;
         }
         const reader = res.body.getReader(), dec = new TextDecoder();
         let buf = '';
@@ -888,8 +894,10 @@
             else if (j.brain && j.brain.pick) { ans.pick = j.brain.pick; if (ok()) setState('thinking', j.brain.pick === 'deep' ? 'Thinking deeper…' : j.brain.pick === 'claude' ? 'Asking Claude…' : 'Thinking…'); }
             else if (j.suggest) ans.suggest = { text:String(j.suggest.text || ''), kind:j.suggest.kind || 'fact', state:'ask' };
             else if (j.repeat) ans.repeat = { n:+j.repeat.n || 3, says:text };
+            else if (j.checking) { ans.checking = true; if (ok()) setState('thinking', 'A second brain is checking this…'); }
+            else if (j.check) { ans.checking = false; ans.check = j.check.none ? { none:true } : { ok:!!j.check.ok, by:String(j.check.by || ''), problems:(j.check.problems || []).slice(0, 3).map(String), better:String(j.check.better || '') }; if (ok()) drawMsgs(); }
             else if (j.done) { ans.model = j.model; ans.ms = j.ms; ans.service = j.service; ans.cost = j.cost; ans.tin = j.in; ans.tout = j.out; if (j.today != null) showUnits(j.today); }
-            else if (j.err) { if (!ans.content) fail(j.err); }
+            else if (j.err) { if (!ans.content) fail(j.err, j.code); }
           }
         }
         if (!ans.content && S.msgs.includes(ans)) fail('The assistant sent an empty answer. Try asking again.');
@@ -919,9 +927,11 @@
     async function api(path, body){
       const tk = await token();
       if (!tk) throw new Error(tr('Your sign-in ended. Sign in again with your authenticator code.'));
-      const r = await fetch(API + path, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify(body || {}) });
+      let r; try { r = await fetch(API + path, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify(body || {}) }); }
+      catch (_) { throw new Error(tr('Atlas couldn’t be reached. Check your internet, then try again.')); }
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(r.status === 400 && j.error ? String(j.error).replace(/^bad:\s*/, '') : tr('Couldn’t save it. Try again in a minute.'));
+      // the Worker now explains any failure in plain words (error + hint), not only bad input (Dec 18 2026)
+      if (!r.ok) throw new Error(j.error ? tr(String(j.error).replace(/^bad:\s*/, '')) + (j.hint ? ' ' + tr(j.hint) : '') : tr('Couldn’t save it. Try again in a minute.'));
       return j;
     }
 
@@ -1165,6 +1175,7 @@
       else if (act === 'set') setView(S.view === 'set' ? 'talk' : 'set');
       else if (act === 'team') setView(S.view === 'team' ? 'talk' : 'team');
       else if (act === 'hub') setView(S.view === 'hub' ? 'talk' : 'hub');
+      else if (act === 'connect') { if (window.AtlasMore && window.AtlasMore.openTab) window.AtlasMore.openTab('connect'); setView('hub'); }
       else if (act === 'helpers') { if (S.view === 'helpers') setView('talk'); else { if (window.AtlasHelpers && window.AtlasHelpers.home) window.AtlasHelpers.home(); setView('helpers'); } }
       else if (act === 'noagent') { setAgent(null); ask.placeholder = tr('Ask Atlas anything…'); if (S.msgs.length) newChat(); }
       else if (act === 'mic') toggleMic(b);
