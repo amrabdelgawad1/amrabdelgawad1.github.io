@@ -52,7 +52,7 @@
     if (!tutorSt) tutorSt = (async () => {
       const tk = await tokenOf(db); if (!tk) return false;
       const r = await fetch(TUTOR, { method:'POST', headers:{ Authorization:'Bearer ' + tk, 'Content-Type':'application/json' }, body:JSON.stringify({ status:true }) });
-      const j = r.ok ? await r.json() : {}; return j.ask === true;
+      const j = r.ok ? await r.json() : {}; return j.ask === true && j.mode !== 'review';   // in review mode students use the normal question box below, and Amr checks every answer
     })().catch(() => false);
     return tutorSt;
   }
@@ -102,6 +102,7 @@
           body:JSON.stringify({ course:o.course, module:String(o.module), item:String(o.item || ''), title:o.title || '', lesson:lessonText(box), question:q }) });
         const j = await r.json().catch(() => ({}));
         if (j.off) { tut.on = false; }
+        else if (j.queued) { tut.on = false; await load(); }   // sent as a normal lesson question for Amr to answer
         else if (!r.ok) tut.err = j.error || w('tutorFail');
         else { tut.a = j.answer || ''; tut.left = typeof j.left === 'number' ? j.left : null; tut.q = ''; }
       } catch (e) { tut.err = w('tutorFail'); }
