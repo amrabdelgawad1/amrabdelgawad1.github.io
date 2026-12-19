@@ -13,12 +13,12 @@
 <link rel="manifest" href="atlas.webmanifest">
 <link rel="icon" href="icon-192.png?v=2">
 <title>Atlas note</title>
-<link rel="stylesheet" href="atlas-note.css?v=1">
+<link rel="stylesheet" href="atlas-note.css?v=2">
 </head>
 <body>
 <main class="an">
   <header class="an-head"><span class="an-logo" aria-hidden="true">A</span><h1>Save to Atlas</h1></header>
-  <p class="an-hint" id="anHint">Keep a note or a page. It goes to your Atlas Library the next time Atlas is open, even if you are offline now.</p>
+  <p class="an-hint" id="anHint">Keep a note, a page or a voice note. It goes to your Atlas Library the next time Atlas is open, even if you are offline now.</p>
   <form id="anForm" class="an-form" novalidate>
     <label>Title<input id="anTitle" maxlength="190" autocomplete="off"></label>
     <label>Note<textarea id="anText" rows="7" maxlength="20000" placeholder="Type a note, or leave it empty to keep the whole page"></textarea></label>
@@ -26,12 +26,15 @@
     <p class="an-err" id="anErr" role="alert" hidden></p>
     <div class="an-row"><button type="submit" class="an-go" id="anKeep">Keep it</button><button type="button" class="an-btn" id="anClose">Close</button></div>
   </form>
+  <section class="an-voice" id="anVoice" aria-label="Voice note">
+    <div class="an-row"><button type="button" class="an-btn an-mic" id="anMic" aria-pressed="false">Record a voice note</button><span class="an-small" id="anVoiceState" role="status"></span></div>
+  </section>
   <section class="an-done" id="anDone" hidden>
     <p><b>Kept.</b> <span id="anDoneWhy"></span></p>
     <div class="an-row"><button type="button" class="an-btn" id="anMore">Add another</button><a class="an-btn" href="./?atlas#assistant">Open Atlas</a></div>
   </section>
   <p class="an-hint an-small" id="anWaiting"></p>
 </main>
-<script src="atlas-note.js?v=1"></script>
+<script src="atlas-note.js?v=2"></script>
 </body>
 </html>
