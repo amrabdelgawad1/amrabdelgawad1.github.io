@@ -1,5 +1,5 @@
-// Atlas deal helpers (Dec 18 2026). Amr only, plugged into assistant-helpers2.js after the other helper files.
-//   Deal finder (new): today's FSBO hunt links he opens himself, then the listings he pastes become a call list on Confirm.
+// Atlas deal helpers (Dec 18-19 2026). Amr only, plugged into assistant-helpers2.js after the other helper files.
+//   Deal finder (new): today's FSBO hunt links he opens himself, then the listings he pastes go to the FSBO calls page (#fsbo) on Confirm.
 //   Buyers, Offer letter, Call notes and Market get upgrades: a pasted deal, numbers pasted from the calculator, a call
 //   recording, and a ZIP code snapshot. The Worker side is lib/helpers-deal.js in portal-backups.
 //   Nothing here sends, posts or calls. Saving a call list or changing a deal waits for Confirm.
@@ -45,14 +45,14 @@
   }
 
   // ---------- Deal finder
-  X.views.fsbo = () => A.hint('Craigslist, Zillow and the other big for-sale-by-owner sites don\'t allow automated reading, so Atlas gives you today\'s links and you open them. Paste or share the listings you like here: Atlas reads each one, checks your lists for repeats and your Do Not Call list, scores them, and saves a call list in Lead lists when you press Confirm. A fresh set of links comes every morning (Settings).') +
+  X.views.fsbo = () => A.hint('Craigslist, Zillow and the other big for-sale-by-owner sites don\'t allow automated reading, so Atlas gives you today\'s links and you open them. Paste or share the listings you like here: Atlas reads each one, checks your lists for repeats and your Do Not Call list, scores them, and adds the ones you tick to your FSBO calls page when you press Confirm. A fresh set of links comes every morning (Settings).') +
     '<div class="as-itm">' + btn('hunt', '1', 'Show today\'s links', 'as-btn') + '</div>' +
     '<form class="as-add as-iform" data-h-form="w:fsbo">' + A.field('Paste listings (one or many)', area('text', 9, 30000, 'w-fsbo-text', '3 bed ranch, must sell, $64,900, 1420 Maple St, Flint MI 48503, call 810…', true)) + A.go('Read the listings', 'fsbo') + '</form>' +
     A.resultBox('fsbo') + A.recent('fsbo', 3);
   X.extra.fsbo = r => {
     if (r.links) return '<div class="am-reph"><b translate="no">' + e(r.title) + '</b>' + A.copyBtn('out:fsbo') + '</div><ul class="am-list">' + r.links.map(l => huntUrl(l.url) ? '<li><a href="' + e(huntUrl(l.url)) + '" target="_blank" rel="noopener noreferrer" translate="no">' + e(l.label) + '</a></li>' : '').join('') + '</ul>' +
       '<p class="am-hint">' + e(t(r.note || '')) + '</p>';
-    if (r.saved != null) return A.pre(r.body) + (r.saved ? '<p class="am-code"><a href="/app/#lists">' + e(t('Open Lead lists')) + '</a></p>' : '');
+    if (r.saved != null) return A.pre(r.body) + (r.saved ? '<p class="am-code"><a href="/app/#fsbo">' + e(t('Open FSBO calls')) + '</a></p>' : '');
     const rows = r.rows || [];
     if (!rows.length) return A.pre(r.body);
     return '<form class="as-add as-iform" data-h-form="w:fsbosave"><p class="am-hint"><b>' + e(t('Tick the ones to call.')) + '</b> ' + e(r.callable + ' ' + t('new numbers you can call.')) + '</p><ul class="am-list">' + rows.map((x, i) => {
@@ -60,9 +60,9 @@
       return '<li><label class="am-chk"><input type="checkbox" name="pick" value="' + i + '"' + (can && !x.dup ? ' checked' : '') + (can ? '' : ' disabled') + '> <b translate="no">' + e(x.title || x.address || [x.city, x.zip].filter(Boolean).join(' ') || t('Listing')) + '</b></label>' +
         '<p class="am-hint" translate="no">' + e([x.price ? money(x.price) : '', phone(x.phone), [x.address, x.city, x.zip].filter(Boolean).join(', '), t('score') + ' ' + x.score].filter(Boolean).join(' · ')) + (u ? ' · <a href="' + e(u) + '" target="_blank" rel="noopener noreferrer">' + e(t('Listing')) + '</a>' : '') + '</p>' +
         (x.notes && x.notes.length ? '<p class="' + (x.dnc ? 'am-need' : 'am-hint') + '">' + e(x.notes.join(' ')) + '</p>' : '') + '</li>';
-    }).join('') + '</ul>' + A.field('List name', inp('name', 'text', 'maxlength="80" value="' + e('FSBO MI ' + today()) + '"')) +
+    }).join('') + '</ul>' +
       '<p class="am-hint">' + e(t(r.rules || '')) + '</p>' + (r.zips_missing ? '<p class="am-hint">' + e(t('ZIP market numbers aren\'t loaded yet, so prices weren\'t compared.')) + '</p>' : '') +
-      '<div class="as-addrow"><button type="submit" class="as-btn">' + e(t('Save as a call list')) + '</button></div></form>' + confirmHere('fsbo');
+      '<div class="as-addrow"><button type="submit" class="as-btn">' + e(t('Add to FSBO calls')) + '</button></div></form>' + confirmHere('fsbo');
   };
 
   // ---------- Buyers: also from a pasted deal
@@ -117,8 +117,7 @@
       case 'fsbosave': {
         const r = out('fsbo'), pick = fd.getAll('pick').map(Number), rows = pick.map(i => r && r.rows[i]).filter(x => x && x.phone && !x.dnc);
         if (!rows.length) { H.note = t('Tick at least one listing with a phone number.'); return A.redraw(); }
-        const name = val('name');
-        H.confirm = { kind:'hdeal', ref:'fsbo', id:'fsbo', input:{ save:true, name, rows }, head:'Save these as a call list?', lines:[name + ': ' + rows.length + ' ' + t('numbers'), t('Repeats and numbers on your Do Not Call list are left out again when it saves.')] };
+        H.confirm = { kind:'hdeal', ref:'fsbo', id:'fsbo', input:{ save:true, rows }, head:'Add these sellers to FSBO calls?', lines:[rows.length + ' ' + t(rows.length === 1 ? 'seller' : 'sellers') + ': ' + rows.map(x => x.address || x.city || phone(x.phone)).slice(0, 5).join('; ') + (rows.length > 5 ? '…' : ''), t('Numbers already there or on your Do Not Call list are left out again when it saves.')] };
         return A.redraw();
       }
       case 'buyerstext': return A.run('buyers', { text:val('text') });
