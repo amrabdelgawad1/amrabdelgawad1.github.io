@@ -19,3 +19,9 @@ html,body{margin:0;background:#0B0B0B;color:#EDEBE6;font:15px/1.5 Inter,system-u
 .an-go{background:#F08A4B;color:#141414;border:0}
 .an-btn{background:transparent;color:#EDEBE6;border:1px solid #333}
 .an-done{margin-top:6px}
+.an-voice{margin-top:16px;padding-top:14px;border-top:1px solid #222}
+.an-voice .an-row{align-items:center}
+.an-mic[aria-pressed="true"]{border-color:#FF8A80;color:#FF8A80}
+.an-mic[aria-pressed="true"]::before{content:"";width:9px;height:9px;border-radius:50%;background:#FF8A80;margin-right:8px;animation:anp 1s infinite}
+@keyframes anp{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.an-mic[aria-pressed="true"]::before{animation:none}}
