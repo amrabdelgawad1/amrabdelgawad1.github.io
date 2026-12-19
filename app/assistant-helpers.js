@@ -61,7 +61,7 @@
     C.panel.addEventListener('submit', onSubmit);
     const onInput = ev => { if (live() && X() && ev.target.dataset && Object.keys(ev.target.dataset).some(k => /^hx/.test(k))) X().input(ev.target); };
     C.panel.addEventListener('input', onInput); C.panel.addEventListener('change', onInput);
-    if (X()) X().init({ C, H, call, run, redraw, draw, loadDrafts, hint, pre, field, area, go, b, failNote, resultBox, recent, confirmBox, copyBtn, when, tomorrowAt, cairoToIso, save, fileName });
+    if (X()) X().init({ C, H, call, run, redraw, draw, loadDrafts, hint, pre, field, area, go, b, failNote, resultBox, recent, confirmBox, copyBtn, when, tomorrowAt, cairoToIso, save, fileName, views:() => VIEWS, extras:() => EXTRA });
   };
   M.title = () => t('Helpers');
   M.draw = draw;
