@@ -41,8 +41,13 @@
   };
 
   // ---------------------------------------------------------------- 610 copy for Slack, WhatsApp or email
+  // round 5 (idea 632): phone numbers in a copied answer show only their last 4 digits
+  function maskPhones(t){
+    return String(t || '').replace(/(^|[^\d/.-])(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?(\d{4})(?![\d/-])/g, (m, pre, last) => pre + '(xxx) xxx-' + last)
+      .replace(/(^|[^\d+])(?:\+?20)?(01[0125])\d{4}(\d{4})(?!\d)/g, (m, pre, p, last) => pre + p + 'xxxx' + last);
+  }
   function asFormat(md, kind){
-    let t = String(md || '').replace(/\r/g, '');
+    let t = maskPhones(String(md || '').replace(/\r/g, ''));
     if (kind === 'email') return t.replace(/^#{1,6}\s*/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^\s*[-*]\s+/gm, '• ').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)').replace(/^_(.+)_$/gm, '$1').trim();
     t = t.replace(/^#{1,6}\s*(.+)$/gm, '*$1*').replace(/\*\*(.+?)\*\*/g, '*$1*').replace(/^\s*[-*]\s+/gm, '• ');
     return (kind === 'slack' ? t.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<$2|$1>') : t.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)')).trim();
@@ -140,5 +145,5 @@
    ['Seller net sheet', 'net sheet'], ['Negotiation coach', 'negotiate'], ['Title issue explainer', 'title issue'], ['Holding cost', 'holding cost'], ['Deal stress test', 'stress test'], ['Script tester', 'test script'],
    ['Short clip ideas', 'clip ideas'], ['Mentor mode', 'mentor mode'], ['Sound American', 'sound american'], ['Call review', 'call review'], ['Mentor feedback into rules', 'mentor feedback']]
     .forEach(([lab, word]) => X.addCommand({ lab:'Thinking mode: ' + lab, group:'Do', run:() => { const C = X.ctx(); if (!C) return; C.setView('talk'); setTimeout(() => { const t = C.ask || C.q('#asAsk') || C.q('textarea'); if (!t) return; t.value = word + ': ' + t.value.replace(/^[a-z0-9 ]{2,24}:\s*/i, ''); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (_) {} if (C.grow) C.grow(); }, 0); } }));
-  window.AtlasSmart4 = { asFormat };
+  window.AtlasSmart4 = { asFormat, maskPhones };
 })();
