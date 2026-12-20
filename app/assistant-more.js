@@ -293,7 +293,7 @@
   async function loadSources(){
     const db = C.db();
     const [mine, learned, ...counts] = await Promise.all([
-      C.safe(db.from('assistant_knowledge_sources').select('id,title,kind,url,tags,parts,chars,status,note,created_at,license,retrieved_on').not('tags', 'cs', '{world}').order('created_at', { ascending:false }).limit(300)),
+      C.safe(db.from('assistant_knowledge_sources').select('id,title,kind,url,tags,parts,chars,status,note,created_at,license,retrieved_on').not('tags', 'cs', '{world}').not('tags', 'cs', '{chat}').order('created_at', { ascending:false }).limit(300)),
       C.safe(db.from('assistant_knowledge_sources').select('id,title,url,created_at,retrieved_on,note').contains('tags', ['learned']).order('created_at', { ascending:false }).limit(10)),
       ...WORLD.map(w => C.safe(db.from('assistant_knowledge_sources').select('id', { count:'exact', head:true }).contains('tags', [w[0]]))),
     ]);
