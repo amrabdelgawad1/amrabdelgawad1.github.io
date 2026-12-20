@@ -448,7 +448,7 @@
     }
 
     // ---------- Round A21: files and photos ----------
-    const MAX_FILE = 15 * 1048576, MAX_TEXT = 30000, IMG_SIDE = 1280;
+    const MAX_FILE = 15 * 1048576, MAX_TEXT = 300000, IMG_SIDE = 1280;
     const kb = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
     function drawAtt(){
       const box = q('#asAtt'), list = S.att.length ? S.att : S.carry, carry = !S.att.length && S.carry.length > 0;
@@ -858,7 +858,7 @@
         const tk = await token();
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
         S.ctl = new AbortController();
-        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match, check:(() => { try { return localStorage.getItem('as-check') || 'important'; } catch (_) { return 'important'; } })(), duel:window.AtlasSmart ? window.AtlasSmart.duel() : undefined }, mode:window.AtlasSmart ? window.AtlasSmart.mode(text) : undefined, redo:window.AtlasSmart && window.AtlasSmart.redo ? window.AtlasSmart.redo() : undefined,
+        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match, check:(() => { try { return localStorage.getItem('as-check') || 'important'; } catch (_) { return 'important'; } })(), duel:window.AtlasSmart ? window.AtlasSmart.duel() : undefined }, mode:window.AtlasSmart ? window.AtlasSmart.mode(text) : undefined, redo:window.AtlasSmart && window.AtlasSmart.redo ? window.AtlasSmart.redo() : undefined, device:window.innerWidth < 640 ? 'phone' : 'wide',
           files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url), actions:true,
           brain:S.brain, style:window.AtlasPlus && window.AtlasPlus.style() || undefined, chat_id:S.chatId || undefined, agent_id:S.agentId || undefined, team:S.team || undefined }) });
         saving = again ? Promise.resolve() : saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word

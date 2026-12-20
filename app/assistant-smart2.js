@@ -3,6 +3,9 @@
 // named (257, 262), his own words (274), a correction noted (287), short answers on a tired day (272), a second look from the
 // Deep brain (224), a lesson saved (294), and totals and quotes checked (313, 299). Adds the reason chips under a thumbs down
 // with an instant redo (281, 282), the Think harder switch beside Send (240), and the Memory check view in Ctrl K (244, 256).
+// Round 3 (v2): thinking modes in Ctrl K (226 to 237, 251, 452, 460 to 462), Shorter, Longer and Simpler under the last answer (609),
+// Remove buttons for "forget ..." (266), memory health and memories not used in months (255, 267), What changed in Atlas (429),
+// and the round 3 answer notes (routing 220 to 222, the Playbook 286, the slow part 434).
 // Loaded after assistant-smart.js and before assistant.js.
 (function () {
   'use strict';
@@ -20,6 +23,10 @@
       'Thanks. Atlas will learn from that.':'شكرا. سيتعلم أطلس من هذا.', 'Asking again with that fixed…':'أسأل من جديد مع إصلاح ذلك…',
       'Asking the Deep brain for a second look…':'أسأل العقل العميق لنظرة ثانية…', 'Planning the answer…':'أخطط للإجابة…',
       'Memory check':'مراجعة الذاكرة', 'Says the same thing twice':'تقول الشيء نفسه مرتين', 'These clash':'متعارضتان', 'Keep this one':'احتفظ بهذه', 'Both are right':'الاثنتان صحيحتان',
+      'Shorter':'أقصر', 'Longer':'أطول', 'Simpler':'أبسط', 'Mode':'الوضع', 'Asked a free coding model':'سأل نموذج برمجة مجاني', 'Asked a free reasoning model':'سأل نموذج تفكير مجاني',
+      'Read the whole file':'قرأ الملف كاملا', 'Used your Playbook course':'استخدم دورة البلاي بوك', 'Slow part':'الجزء البطيء', 'Saved items that match':'عناصر محفوظة مطابقة', 'Remove':'احذف', 'Removed':'حُذف',
+      'Nothing saved matches.':'لا يوجد شيء محفوظ مطابق.', 'Not used in months':'لم تُستخدم منذ شهور', 'Keep':'احتفظ', 'saved':'محفوظة', 'never used':'لم تُستخدم أبدا', 'not used in 4 months':'لم تُستخدم منذ 4 شهور',
+      'What changed in Atlas':'ما الجديد في أطلس', 'Thinking mode':'وضع التفكير',
       'Check now':'افحص الآن', 'Checked':'آخر فحص', 'Nothing to check. Your memories look consistent.':'لا شيء للمراجعة. ذاكرتك متسقة.', 'suggested':'مقترح',
     }, L.AR));
   })();
@@ -80,12 +87,15 @@
         tired:!!r.tired, escalated:!!r.escalated, taught:String(r.taught || '').slice(0, 120), redo:String(r.redo || ''), harder:!!r.harder };
       return true;
     }
+    if (j.r3) { const r = j.r3; sm().r3 = { mode:String(r.mode || ''), want:String(r.want || ''), big:!!r.big, course:+r.course || 0, slow:r.slow && r.slow.what ? { what:String(r.slow.what).slice(0, 60), ms:+r.slow.ms || 0 } : null }; return true; }
+    if (j.forget) { sm().forget = { q:String(j.forget.q || ''), items:(j.forget.items || []).slice(0, 12).map(x => ({ kind:String(x.kind), id:String(x.id), text:String(x.text || '').slice(0, 300) })) }; return true; }
     if (j.escalate) { setState('thinking', 'Asking the Deep brain for a second look…'); return true; }
     if (j.taught) { sm().taughtTest = !!j.taught.test; return true; }
     return onEvent0(j, ans, setState);
   };
 
   // ---------------------------------------------------------------- what shows under an answer
+  const KINDS = { memory:'Memory', correction:'Correction', word:'Your word', person:'Person card' };
   const REASONS = [['wrong', 'Wrong'], ['long', 'Too long'], ['short', 'Too short'], ['voice', 'Not my voice'], ['source', 'No source'], ['missed', 'Missed the point'], ['harder', 'Think harder']];
   X.hook('msg', (m, i) => {
     if (!m || m.role !== 'assistant') return '';
@@ -104,8 +114,27 @@
       if (r.escalated) bits.push('<span><b>' + T('A second look from the Deep brain') + '</b></span>');
       if (r.taught) bits.push('<span><b>' + T('Lesson saved') + '</b>: ' + E(r.taught.replace(/^Taught:\s*/, '')) + (s.taughtTest ? ' (' + T('with a test question') + ')' : '') + '</span>');
     }
+    const r3 = s.r3;
+    if (r3) {
+      if (r3.mode) bits.push('<span><b>' + T('Mode') + '</b>: ' + T(r3.mode) + '</span>');
+      if (r3.want) bits.push('<span>' + T(r3.want === 'code' ? 'Asked a free coding model' : 'Asked a free reasoning model') + '</span>');
+      if (r3.big) bits.push('<span>' + T('Read the whole file') + '</span>');
+      if (r3.course) bits.push('<span>' + T('Used your Playbook course') + '</span>');
+      if (r3.slow) bits.push('<span>' + T('Slow part') + ': <span translate="no">' + E(r3.slow.what) + '</span>, ' + (Math.round(r3.slow.ms / 100) / 10) + ' s</span>');
+    }
     if (f) { if (f.totals) bits.push('<span>' + f.totals + ' ' + T('total fixed') + '</span>'); if (f.quotes) bits.push('<span>' + f.quotes + ' ' + T('quote to check') + '</span>'); }
     let h = bits.length ? '<p class="sm-line">' + bits.join('') + '</p>' : '';
+    // 266: what "forget ..." found, each with its own Remove button
+    if (s.forget) {
+      const it = s.forget.items || [];
+      h += '<div class="sm-card"><h4>' + T('Saved items that match') + '</h4>' + (it.length ? '<ul class="am-steps">' + it.map((x, k) => '<li><span class="am-hint">' + T(KINDS[x.kind] || x.kind) + ':</span> ' + E(x.text) + ' ' +
+        (x.gone ? '<b>' + T('Removed') + '</b>' : '<button type="button" class="as-pill" data-sm2="forget" data-i="' + i + '" data-k="' + k + '">' + T('Remove') + '</button>') + '</li>').join('') + '</ul>' : '<p class="am-hint">' + T('Nothing saved matches.') + '</p>') + '</div>';
+    }
+    // 609: Shorter, Longer and Simpler under the last answer
+    const S = C.S;
+    if (i === S.msgs.length - 1 && !m.live && !S.busy && m.content && !(m.vote === -1 && !m.why)) {
+      h += '<div class="sm2-why">' + [['long', 'Shorter'], ['short', 'Longer'], ['simple', 'Simpler']].map(([k, l]) => '<button type="button" data-sm2="again" data-r="' + k + '" data-i="' + i + '">' + T(l) + '</button>').join('') + '</div>';
+    }
     // 281: reason chips right after a thumbs down
     if (m.vote === -1 && !m.why && !m.live) {
       h += '<div class="sm2-why" role="group" aria-label="' + T('What was wrong?') + '"><span>' + T('What was wrong?') + '</span>' +
@@ -127,7 +156,12 @@
     const prev = S.msgs.slice(0, i).reverse().find(x => x.role === 'user');
     if (!last || S.busy || !prev) { toast(C.tr('Thanks. Atlas will learn from that.')); return; }
     toast(C.tr('Asking again with that fixed…'));
-    pendingRedo = { reason, answer:String(m.content || '').slice(0, 3000) };
+    redoNow(C, i, reason, false);
+  }
+  function redoNow(C, i, reason, button){
+    const S = C.S, m = S.msgs[i], prev = S.msgs.slice(0, i).reverse().find(x => x.role === 'user');
+    if (!m || !prev || S.busy || i !== S.msgs.length - 1) return;
+    pendingRedo = { reason, answer:String(m.content || '').slice(0, 3000), button };
     const old = S.msgs.pop();
     C.go(prev.content, { again:{ vers:old.vers ? old.vers.slice() : [snap(old)] } });
   }
@@ -148,7 +182,29 @@
       '<section class="as-grp">' + (items.length ? items.map(it => { return '<div class="sm-card"><h4>' + T(it.type === 'clash' ? 'These clash' : 'Says the same thing twice') + '</h4>' +
         (it.why ? '<p class="am-hint">' + E(it.why) + '</p>' : '') + '<div class="sm2-pair">' + one(it.key, it.a, 'a', it.keep === 'A') + one(it.key, it.b, 'b', it.keep === 'B') + '</div>' +
         '<button type="button" class="as-pill" data-sm2="both" data-k="' + E(it.key) + '">' + T('Both are right') + '</button></div>'; }).join('')
-        : '<p class="am-hint">' + T('Nothing to check. Your memories look consistent.') + '</p>') + '</section>';
+        : '<p class="am-hint">' + T('Nothing to check. Your memories look consistent.') + '</p>') + '</section>' + staleHtml(C);
+  }
+  // 255 + 267: counts, and memories not used in months
+  function staleHtml(C){
+    const T = s => C.esc(C.tr(s)), E = C.esc, h = M.data.health, st = M.data.stale || [];
+    if (!h) return '';
+    return '<section class="as-grp"><h3>' + T('Not used in months') + ' <span>' + st.length + '</span></h3>' +
+      '<p class="am-hint">' + h.total + ' ' + T('saved') + ', ' + h.never + ' ' + T('never used') + ', ' + h.stale + ' ' + T('not used in 4 months') + '</p>' +
+      st.map(x => '<div class="sm-card"><p>' + E(x.text) + ' <span class="am-hint">(' + E(day(x.last || x.at)) + ')</span></p><div class="sm-row">' +
+        '<button type="button" class="as-pill" data-sm2="skeep" data-id="' + E(x.id) + '">' + T('Keep') + '</button><button type="button" class="as-pill" data-sm2="sdel" data-id="' + E(x.id) + '">' + T('Remove') + '</button></div></div>').join('') + '</section>';
+  }
+  async function stale(C, id, action){
+    try { await call(C, '/memory-check/resolve', { key:'stale:' + id, action }); M.data.stale = (M.data.stale || []).filter(x => x.id !== id); if (M.data.health) M.data.health.stale = Math.max(0, M.data.health.stale - 1); }
+    catch (e) { M.err = e.message; }
+    drawCheck(C.panel, C);
+  }
+  // 429: what changed in Atlas
+  const W = { data:null, err:'' };
+  function drawChanges(panel, C){
+    const T = s => C.esc(C.tr(s)), E = C.esc;
+    if (!W.data) { panel.innerHTML = '<p class="as-none">' + T('Loading…') + '</p>'; call(C, '/changes').then(d => { W.data = d; }).catch(e => { W.data = { changes:[] }; W.err = e.message; }).finally(() => { if (C.S.view === 'x-changes') drawChanges(C.panel, C); }); return; }
+    panel.innerHTML = '<section class="as-grp"><h3>' + T('What changed in Atlas') + (W.data.version ? ' <span translate="no">' + E(W.data.version) + '</span>' : '') + '</h3>' + (W.err ? '<p class="as-err">' + E(W.err) + '</p>' : '') +
+      (W.data.changes || []).map(c => '<div class="sm-card"><h4><span translate="no">' + E(c.v) + '</span> <span class="am-hint">' + E(day(c.at)) + '</span></h4><p>' + E(c.what) + '</p></div>').join('') + '</section>';
   }
   async function resolve(C, key, action){
     M.err = '';
@@ -164,6 +220,14 @@
     if (a === 'why') why(C, +b.dataset.i, b.dataset.r);
     else if (a === 'keep') resolve(C, b.dataset.k, b.dataset.side === 'a' ? 'remove_b' : 'remove_a');
     else if (a === 'both') resolve(C, b.dataset.k, 'keep_both');
+    else if (a === 'skeep') stale(C, b.dataset.id, 'keep');
+    else if (a === 'sdel') stale(C, b.dataset.id, 'remove');
+    else if (a === 'again') redoNow(C, +b.dataset.i, b.dataset.r, true);
+    else if (a === 'forget') {
+      const m = C.S.msgs[+b.dataset.i], it = m && m.smart && m.smart.forget && m.smart.forget.items[+b.dataset.k]; if (!it || it.gone) return;
+      b.disabled = true;
+      call(C, '/forget', { kind:it.kind, id:it.id }).then(() => { it.gone = true; C.drawMsgs(); }).catch(er => { b.disabled = false; toast(er.message); });
+    }
     else if (a === 'run') {
       M.busy = true; drawCheck(C.panel, C);
       call(C, '/memory-check/run', {}).then(() => loadCheck(C)).catch(er => { M.err = er.message; }).finally(() => { M.busy = false; if (C.S.view === 'x-memcheck') drawCheck(C.panel, C); });
@@ -171,6 +235,13 @@
   });
 
   X.addView('x-memcheck', { title:'Memory check', draw:drawCheck });
+  X.addView('x-changes', { title:'What changed in Atlas', draw:drawChanges });
+  X.addCommand({ lab:'What changed in Atlas', group:'Go', run:() => { const C = X.ctx(); if (C) { W.data = null; C.setView('x-changes'); } } });
+  // thinking modes: the command puts the mode word in front of the question
+  [['Mind map', 'mind map'], ['Expert panel', 'panel'], ['First principles', 'first principles'], ['Pre mortem', 'premortem'], ['Second order effects', 'second order'], ['Decision matrix', 'decision matrix'],
+   ['Five whys', '5 whys'], ['What if', 'what if'], ['Socratic, quiz me', 'quiz me'], ['Three options', '3 options'], ['Answer as a coach', 'as coach'], ['Answer as an analyst', 'as analyst'], ['Answer as a teacher', 'as teacher'],
+   ['Answer as a friend', 'as friend'], ['Fix my English', 'fix my english'], ['Rewrite warmer', 'warmer'], ['Rewrite firmer', 'firmer'], ['Rewrite shorter', 'shorter'], ['Polite rewrite', 'polite'], ['Three replies', '3 replies']]
+    .forEach(([lab, word]) => X.addCommand({ lab:'Thinking mode: ' + lab, group:'Do', run:() => { const C = X.ctx(); if (!C) return; C.setView('talk'); setTimeout(() => { const t = C.ask || C.q('#asAsk') || C.q('textarea'); if (!t) return; t.value = word + ': ' + t.value.replace(/^[a-z0-9 ]{2,24}:\s*/i, ''); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (_) {} if (C.grow) C.grow(); }, 0); } }));
   X.addCommand({ lab:'Memory check: repeats and clashes', group:'Go', run:() => { const C = X.ctx(); if (C) { M.data = null; C.setView('x-memcheck'); } } });
   X.addCommand({ lab:'Think harder for the next question', group:'Do', run:() => { const C = X.ctx(); if (!C) return; C.setView('talk'); setTimeout(() => { drawHarder(C); const b = C.q('.sm2-hd'); if (b && !H.on) b.click(); }, 0); } });
   X.hook('init', C => { drawHarder(C); });
