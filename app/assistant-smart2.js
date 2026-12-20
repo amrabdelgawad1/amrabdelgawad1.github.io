@@ -181,7 +181,8 @@
       (M.err ? '<p class="as-err">' + E(M.err) + '</p>' : '') + '</section>' +
       '<section class="as-grp">' + (items.length ? items.map(it => { return '<div class="sm-card"><h4>' + T(it.type === 'clash' ? 'These clash' : 'Says the same thing twice') + '</h4>' +
         (it.why ? '<p class="am-hint">' + E(it.why) + '</p>' : '') + '<div class="sm2-pair">' + one(it.key, it.a, 'a', it.keep === 'A') + one(it.key, it.b, 'b', it.keep === 'B') + '</div>' +
-        '<button type="button" class="as-pill" data-sm2="both" data-k="' + E(it.key) + '">' + T('Both are right') + '</button></div>'; }).join('')
+        '<button type="button" class="as-pill" data-sm2="both" data-k="' + E(it.key) + '">' + T('Both are right') + '</button>' +
+        (it.type !== 'clash' ? ' <button type="button" class="as-pill" data-sm2="join" data-k="' + E(it.key) + '">' + T('Join into one') + '</button>' : '') + '</div>'; }).join('')
         : '<p class="am-hint">' + T('Nothing to check. Your memories look consistent.') + '</p>') + '</section>' + staleHtml(C);
   }
   // 255 + 267: counts, and memories not used in months
@@ -220,6 +221,7 @@
     if (a === 'why') why(C, +b.dataset.i, b.dataset.r);
     else if (a === 'keep') resolve(C, b.dataset.k, b.dataset.side === 'a' ? 'remove_b' : 'remove_a');
     else if (a === 'both') resolve(C, b.dataset.k, 'keep_both');
+    else if (a === 'join') resolve(C, b.dataset.k, 'join');   // round 5, idea 268
     else if (a === 'skeep') stale(C, b.dataset.id, 'keep');
     else if (a === 'sdel') stale(C, b.dataset.id, 'remove');
     else if (a === 'again') redoNow(C, +b.dataset.i, b.dataset.r, true);
