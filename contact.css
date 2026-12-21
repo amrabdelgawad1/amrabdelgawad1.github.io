@@ -8,7 +8,7 @@
   background:var(--bg3); border:1px solid var(--border2); border-radius:var(--radius-sm); padding:12px 14px; min-height:48px; }
 .cf textarea{ resize:vertical; min-height:130px; }
 .cf input:focus, .cf select:focus, .cf textarea:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
-.cf-hp{ position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden; }
+.cf-hp{ position:absolute !important; inset-inline-start:0 !important; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none; clip-path:inset(50%); } /* hidden spam trap; not pushed off-screen, which made RTL pages scroll sideways */
 .cf-fine{ margin:0; font-size:.85rem; color:var(--muted); }
 .cf-fine a{ color:inherit; text-decoration:underline; }
 .cf-err{ margin:0; color:#B42318; font-weight:600; font-size:.92rem; }
