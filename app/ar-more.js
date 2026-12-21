@@ -7689,7 +7689,7 @@
     'No reminders. Ask Atlas to remind you of something.': 'لا توجد تذكيرات. اطلب من أطلس أن يذكّرك بشيء.',
     'Pick the client first.': 'اختر العميل أولًا.',
     'Pinned': 'مثبّتة',
-    'Most used': 'الأكثر استخداماً', 'Not opened yet': 'لم تُفتح بعد', 'Browser voice': 'صوت المتصفح', 'No column to chart.': 'لا يوجد عمود للرسم.', 'Model': 'النموذج', 'Requests left': 'الطلبات المتبقية', 'Tokens left': 'الرموز المتبقية', 'Seen': 'آخر ظهور',
+    'Most used': 'الأكثر استخداماً', 'Portal usage': 'استخدام البوابة', 'Counted on this device only, each time you open a page.': 'يُحسب على هذا الجهاز فقط، كل مرة تفتح صفحة.', 'Opened': 'مرات الفتح', 'Last': 'الأخير', 'Nothing counted yet.': 'لم يُحسب شيء بعد.', 'Never opened here': 'لم تُفتح هنا', 'Not opened yet': 'لم تُفتح بعد', 'Browser voice': 'صوت المتصفح', 'No column to chart.': 'لا يوجد عمود للرسم.', 'Model': 'النموذج', 'Requests left': 'الطلبات المتبقية', 'Tokens left': 'الرموز المتبقية', 'Seen': 'آخر ظهور',
     'Reminders show here.': 'تظهر التذكيرات هنا.',
     'That reminder time has already passed. Ask again with a later time.': 'وقت هذا التذكير مضى بالفعل. اطلب مرة أخرى بوقت لاحق.',
     'The client note needs the client and the note. Ask again.': 'ملاحظة العميل تحتاج اسم العميل والملاحظة. اطلب مرة أخرى.',
