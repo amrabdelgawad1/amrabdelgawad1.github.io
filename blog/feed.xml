@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>Amr Abdelgawad: Blog</title>
+  <link>https://amrabdelgawad.site/blog/</link>
+  <description>Plain-spoken guides on real estate wholesaling, cold calling and lead management.</description>
+  <language>en</language>
+  <item>
+    <title>Real Estate Wholesaling in Plain Numbers</title>
+    <link>https://amrabdelgawad.site/blog/real-estate-wholesaling-explained/</link>
+    <guid>https://amrabdelgawad.site/blog/real-estate-wholesaling-explained/</guid>
+    <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+    <description>How real estate wholesaling works, step by step, with one worked example of the offer math a wholesaler uses.</description>
+  </item>
+  <item>
+    <title>What a Wholesaling Cold Caller Does All Day</title>
+    <link>https://amrabdelgawad.site/blog/what-a-wholesaling-cold-caller-does/</link>
+    <guid>https://amrabdelgawad.site/blog/what-a-wholesaling-cold-caller-does/</guid>
+    <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+    <description>A plain look at a cold caller&#x27;s shift for a real estate wholesaler: the numbers, the first seven seconds, and what makes a good lead.</description>
+  </item>
+  <item>
+    <title>Wholesaling in Michigan: 5 Questions First</title>
+    <link>https://amrabdelgawad.site/blog/wholesaling-in-michigan-first-questions/</link>
+    <guid>https://amrabdelgawad.site/blog/wholesaling-in-michigan-first-questions/</guid>
+    <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+    <description>Five questions to answer before your first wholesale deal in Michigan, with links to the state laws that apply.</description>
+  </item>
+</channel>
+</rss>
