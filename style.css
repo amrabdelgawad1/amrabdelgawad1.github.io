@@ -982,3 +982,7 @@ html.anim .cv-window{ opacity:0; transform:translateY(24px); }
 /* Skip link: first thing a keyboard user can reach, hidden until focused */
 .skip-link{position:absolute;inset-inline-start:12px;top:-64px;z-index:1000;background:#16213a;color:#fff;padding:11px 16px;border-radius:8px;font:600 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none}
 .skip-link:focus{top:12px;outline:2px solid #e8b84a;outline-offset:2px}
+
+/* Arabic pages: footer groups read right to left, and Arabic letters must stay joined */
+html[dir="rtl"] .foot-groups{ text-align:right; }
+html[dir="rtl"] .foot-groups b{ letter-spacing:0; text-transform:none; font-size:13px; }
