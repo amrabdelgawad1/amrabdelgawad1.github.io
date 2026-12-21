@@ -96,6 +96,14 @@ p{ margin:0; }
 @media (max-width: 1180px){ .main-nav{ gap:24px; } }
 @media (max-width: 1060px){ .main-nav{ gap:16px; } }
 
+/* Desktop menu on mid-width screens: keep every label on one line */
+.main-nav a, .site-header .brand{ white-space:nowrap; }
+@media (min-width:961px) and (max-width:1160px){
+  .main-nav{ gap:12px; }
+  .main-nav a{ font-size:13px; }
+  .site-header .brand{ font-size:17px; }
+}
+
 /* ==========================================================================
    Buttons
    ========================================================================== */
@@ -543,16 +551,25 @@ button.chip[data-tool-desc]:focus-visible{ outline:none; color:var(--accent2); b
 .back-top{ color:var(--muted); transition:color .25s ease; }
 .back-top:hover{ color:var(--accent2); }
 
+/* Footer link groups (same on every public page) */
+.site-footer{ flex-wrap:wrap; align-items:flex-start; gap:24px 40px; }
+.site-footer .back-top{ order:3; }
+.foot-groups{ display:flex; flex-wrap:wrap; gap:12px 48px; margin:0; text-align:left; }
+.foot-groups > div{ display:flex; flex-direction:column; gap:6px; min-width:150px; }
+.foot-groups b{ font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:2px; }
+.foot-groups a{ color:var(--light); font-size:14px; transition:color .25s ease; }
+.foot-groups a:hover{ color:var(--accent2); }
+
 /* ==========================================================================
    Reveal defaults (JS toggles final state; this is the "hidden" starting point)
    ========================================================================== */
-[data-animate]{ opacity:0; }
-[data-animate="fade-up"]{ transform:translateY(28px); }
-[data-animate="fade-in-scale"]{ transform:scale(.96); }
-.badge-card, .sample-card, .skill-group, .why-card{ opacity:0; transform:translateY(24px); }
-.timeline-item{ opacity:0; transform:translateY(30px); }
-.process-step{ opacity:0; transform:translateY(20px); }
-.cv-window{ opacity:0; transform:translateY(24px); }
+html.anim [data-animate]{ opacity:0; }
+html.anim [data-animate="fade-up"]{ transform:translateY(28px); }
+html.anim [data-animate="fade-in-scale"]{ transform:scale(.96); }
+html.anim .badge-card, html.anim .sample-card, html.anim .skill-group, html.anim .why-card{ opacity:0; transform:translateY(24px); }
+html.anim .timeline-item{ opacity:0; transform:translateY(30px); }
+html.anim .process-step{ opacity:0; transform:translateY(20px); }
+html.anim .cv-window{ opacity:0; transform:translateY(24px); }
 
 .reduced-motion [data-animate],
 .reduced-motion .badge-card,

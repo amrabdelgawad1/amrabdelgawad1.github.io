@@ -160,3 +160,23 @@
 
 /* Round 23 (P11): spam trap, never shown to people */
 .booking-form .hp-field{ position:absolute !important; left:-10000px !important; width:1px; height:1px; overflow:hidden; }
+
+/* Booking sidebar (shared by home and contact) */
+.pv-book{display:grid;grid-template-columns:.7fr 1.3fr;gap:24px;align-items:start;margin-top:8px}
+.pv-book>*{min-width:0}
+.pv-book .booking-card{margin:0}
+.pv-book-side{background:var(--bg3,#fff);border:1px solid var(--border);border-radius:var(--radius-lg,20px);padding:22px}
+.pv-book-who{display:flex;gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.pv-book-who img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--accent,#E3AA35)}
+.pv-book-who b{display:block;font-size:16px}
+.pv-book-who span{font-size:13px;color:var(--muted)}
+.pv-book-side ol{list-style:none;counter-reset:s;margin:16px 0 0;padding:0;display:grid;gap:14px}
+.pv-book-side li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;column-gap:10px}
+.pv-book-side li:before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--navy,#14213D);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.pv-book-side li b{font-size:14.5px}
+.pv-book-side li span{font-size:13.5px;color:var(--muted);line-height:1.5}
+.pv-book-tz{display:flex;gap:8px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.pv-book-tz i{color:var(--accent2,#C99014);font-size:17px}
+html[data-theme="dark"] .pv-book-side li:before{background:#E3AA35;color:#14213D}
+@media(max-width:960px){.pv-book{grid-template-columns:minmax(0,1fr)}}
+.pv-book-side{text-align:left}

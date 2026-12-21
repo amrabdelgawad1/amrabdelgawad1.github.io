@@ -151,7 +151,7 @@
       document.querySelectorAll('[data-n-to]').forEach(function(e, i){
         var n = +e.dataset.nTo, t0 = performance.now() + i * 180, dur = reduce ? 0 : 1100;
         (function st(now){ var k = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1; k = 1 - Math.pow(1 - k, 3);
-          e.textContent = '$' + Math.round(n * k).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(st); })(performance.now());
+          e.textContent = '$' + Math.round(n * (0.6 + 0.4 * k)).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(st); })(performance.now());
       });
     }
   }, {threshold:.2}).observe(sys);

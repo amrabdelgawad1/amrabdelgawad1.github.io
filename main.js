@@ -24,6 +24,7 @@
   }
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
+  window.__animReady = true; // theme.js removes the hidden starting state if this never runs
 
   /* ------------------------------------------------------------------ *
    * Lenis smooth scroll — wired into the GSAP ticker so ScrollTrigger
@@ -247,14 +248,18 @@
    * Nav active-section indicator (scroll-spy). Not an animation, so it
    * sits above the reduced-motion exit and works for everyone.
    * ------------------------------------------------------------------ */
-  document.querySelectorAll('.main-nav a[href^="#"]').forEach((link) => {
+  const spyLinks = Array.from(document.querySelectorAll('.main-nav a[href^="#"]'));
+  spyLinks.forEach((link) => {
     const section = document.querySelector(link.getAttribute("href"));
     if (!section) return;
     ScrollTrigger.create({
       trigger: section,
       start: "top 40%",
       end: "bottom 40%",
-      onToggle: ({ isActive }) => link.classList.toggle("is-active", isActive),
+      onToggle: ({ isActive }) => {
+        if (isActive) spyLinks.forEach((l) => l.classList.toggle("is-active", l === link));
+        else link.classList.remove("is-active");
+      },
     });
   });
 
@@ -414,29 +419,8 @@
     });
   }
 
-  /* ------------------------------------------------------------------ *
-   * Count-up numbers, once, on entry. The HTML already holds the final
-   * value, so the count starts from half of it and never shows a zero.
-   * ------------------------------------------------------------------ */
-  document.querySelectorAll("[data-counter]").forEach((el) => {
-    const to = parseFloat(el.dataset.countTo);
-    const decimals = parseInt(el.dataset.decimals || "0", 10);
-    const suffix = el.dataset.suffix || "";
-    const proxy = { v: to / 2 };
-
-    ScrollTrigger.create({
-      trigger: el,
-      start: "top bottom",
-      once: true,
-      onEnter: () =>
-        gsap.to(proxy, {
-          v: to,
-          duration: 1.1,
-          ease: "power2.out",
-          onUpdate: () => (el.textContent = proxy.v.toFixed(decimals) + suffix),
-        }),
-    });
-  });
+  /* Numbers (rating, years, contracts, hours) are facts, so they are never animated:
+   * the HTML value is the only value a visitor ever sees. */
 
   /* ------------------------------------------------------------------ *
    * Generic fade-up / fade-in-scale entrances
