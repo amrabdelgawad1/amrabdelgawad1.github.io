@@ -1,11 +1,5 @@
 User-agent: *
 Allow: /
-# Private team pages: sign-in only, nothing for search engines there
-Disallow: /app/
-Disallow: /crm/
-Disallow: /cash/
-Disallow: /tracker/
-Disallow: /land-calculator/
-Disallow: /house-calculator/
+# Private pages carry a noindex tag, so they are not listed here.
 
 Sitemap: https://amrabdelgawad.site/sitemap.xml
