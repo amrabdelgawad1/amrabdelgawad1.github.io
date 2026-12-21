@@ -159,7 +159,7 @@
 }
 
 /* Round 23 (P11): spam trap, never shown to people */
-.booking-form .hp-field{ position:absolute !important; left:-10000px !important; width:1px; height:1px; overflow:hidden; }
+.booking-form .hp-field{ position:absolute !important; inset-inline-start:0 !important; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none; clip-path:inset(50%); } /* hidden spam trap; not pushed off-screen, which made RTL pages scroll sideways */
 
 /* Booking sidebar (shared by home and contact) */
 .pv-book{display:grid;grid-template-columns:.7fr 1.3fr;gap:24px;align-items:start;margin-top:8px}
