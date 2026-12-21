@@ -1351,16 +1351,20 @@
       const done = () => { if (S.saying === (k != null ? k : -1)) stopSpeak(); };
       const arabic = /[\u0600-\u06FF]/.test(clean);
       try {
-        if (arabic) throw new Error('browser');
+        const vo = window.AtlasVoice ? window.AtlasVoice.get() : { rate:1, voice:'', browser:false };   // idea 441
+        if (arabic || vo.browser) throw new Error('browser');
         const tk = await token();
         const r = await fetch(API + '/tts', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ text:clean, lang:'en' }) });
         if (!r.ok) throw new Error('tts');
         audioUrl = URL.createObjectURL(await r.blob());
         audio = new Audio(audioUrl); audio.onended = done; audio.onerror = done;
+        if (vo.rate && vo.rate !== 1) { audio.playbackRate = vo.rate; audio.preservesPitch = true; }
         await audio.play();
       } catch (_) {
         if (!window.speechSynthesis) { done(); return; }
-        const u = new SpeechSynthesisUtterance(clean); u.lang = arabic ? 'ar-EG' : 'en-US'; u.rate = 1.02; u.pitch = 0.9;
+        const vb = window.AtlasVoice ? window.AtlasVoice.get() : { rate:1, voice:'' };
+        const u = new SpeechSynthesisUtterance(clean); u.lang = arabic ? 'ar-EG' : 'en-US'; u.rate = Math.min(2, 1.02 * (vb.rate || 1)); u.pitch = 0.9;
+        if (vb.voice) { const vv = window.speechSynthesis.getVoices().find(x => x.name === vb.voice && x.lang.slice(0, 2) === u.lang.slice(0, 2)); if (vv) u.voice = vv; }
         u.onend = done; u.onerror = done;
         audio = { pause:() => window.speechSynthesis.cancel() };
         window.speechSynthesis.speak(u);
@@ -1370,6 +1374,7 @@
     let rec = null;
     async function toggleMic(btn){
       if (rec) { rec.stop(); return; }
+      if (S.saying != null) stopSpeak();   // idea 440: the mic stops Atlas while it speaks
       if (S.busy || !navigator.mediaDevices || !window.MediaRecorder) { attNote(tr('This browser can’t record. Type your question instead.')); return; }
       let stream;
       try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); } catch (_) { attNote(tr('Allow the microphone for this site to talk to Atlas.')); return; }

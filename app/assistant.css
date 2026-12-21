@@ -120,6 +120,8 @@ body.as-full .p-crumbs{display:none}
 .as-who{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
 .as-mine .as-who{color:var(--mut)}
 .as-bub{font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+/* idea 456: Arabic lines read right to left and English lines left to right inside the same answer */
+.as-bub p,.as-bub li,.as-bub h1,.as-bub h2,.as-bub h3,.as-bub h4,.as-bub td,.as-bub th,.as-bub blockquote,.as-mine .as-bub{unicode-bidi:plaintext;text-align:start}
 .as-mine .as-bub{background:var(--me-bg);color:var(--me-ink);border:var(--me-line);border-radius:var(--r-me);padding:11px 15px;white-space:pre-wrap}
 .as-ai .as-bub{background:var(--ai-bg);border:var(--ai-line);border-radius:var(--r-ai);padding:var(--ai-pad);box-shadow:var(--ai-sh);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
 .as-err .as-bub{border:1px solid var(--bad);background:rgba(255,90,100,.08);color:var(--ink);padding:11px 15px}
