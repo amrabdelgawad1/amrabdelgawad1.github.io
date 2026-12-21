@@ -284,6 +284,10 @@
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   (function hero() {
+    /* Only the home page has a hero. Without this guard the mousemove hookup
+       below throws on About, Contact and Hire a Team, which stops the rest of
+       this file from running on desktop. */
+    if (!document.querySelector(".hero")) return;
     const heroBg = document.querySelector(".hero-bg");
     const headline = document.querySelector(".hero-headline .hl-static");
 
