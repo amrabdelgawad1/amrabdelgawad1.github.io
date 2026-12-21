@@ -9,6 +9,7 @@
 //   6. a time shown as "a" / "p" instead of AM / PM in a new or changed line (hour12 formats with 'a'/'p' suffixes)
 //   7. a public page that saves to the database without /error-report.js (visitors' errors would never reach Logs)
 //   8. a portal label with no Arabic version (Round 33 part 2; see .github/ar-check.mjs)
+//   9. a page whose menu or footer differs from the one source (.github/chrome-sync.mjs)
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -126,6 +127,12 @@ notes.push(pub + ' public pages report their errors');
   r.gaps.slice(0, 40).forEach(g => err('No Arabic for ' + g + ' (add it to app/ar-more.js, or to app/ar-skip.json if it is not shown as words)'));
   if (r.gaps.length > 40) err((r.gaps.length - 40) + ' more labels without Arabic (node .github/ar-check.mjs lists them all)');
   notes.push('Arabic for every portal label (' + r.files + ' files, ' + r.keys + ' entries)');
+}
+
+// 9. The menu and footer come from one source (.github/chrome-sync.mjs), so no page can drift again
+{
+  try { execFileSync(process.execPath, [join(ROOT, '.github', 'chrome-sync.mjs'), '--check'], { stdio: 'pipe' }); notes.push('Menu and footer match the one source in every page'); }
+  catch (e) { err('Menu or footer out of sync with .github/chrome-sync.mjs. Change the links there, then run: node .github/chrome-sync.mjs. ' + String(e.stdout || '').trim().split('\n').slice(0, 6).join(' | ')); }
 }
 
 console.log(notes.map(n => '✓ ' + n).join('\n'));
