@@ -1,6 +1,14 @@
 (() => {
   "use strict";
 
+  /* Clickjacking guard. GitHub Pages cannot send frame headers, so if another site puts this page in a frame,
+     hide it and try to send the visitor to the real page. Frames from this same site (the portal previews) are left alone. */
+  try { if (window.top !== window.self) { void window.top.location.hostname; } }
+  catch (e) {
+    document.documentElement.style.display = "none";   /* browsers often block the redirect, so hide the page too */
+    try { window.top.location.replace(window.location.href); } catch (e2) { /* blocked: the page stays hidden */ }
+  }
+
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ------------------------------------------------------------------ *
