@@ -190,6 +190,24 @@ notes.push(pub + ' public pages report their errors');
   if (heavy.length) err('Web images over 300 KB: ' + heavy.join(', ')); else notes.push('No web image is over 300 KB');
 }
 
+// 11. A page that loads local fonts must allow them in its CSP (an empty font-src blocks every font)
+{
+  const bad = [];
+  (function walk(d) {
+    for (const n of readdirSync(d)) {
+      if (['.git', '.github', 'app', 'tools', 'supabase', 'node_modules'].includes(n)) continue;
+      const f = join(d, n), st = statSync(f);
+      if (st.isDirectory()) { walk(f); continue; }
+      if (!n.endsWith('.html')) continue;
+      const h = readFileSync(f, 'utf8');
+      if (!h.includes('/assets/fonts/')) continue;
+      const m = h.match(/font-src([^;"]*)[;"]/);
+      if (!m || !/'self'/.test(m[1])) bad.push(relative(ROOT, f));
+    }
+  })(ROOT);
+  if (bad.length) err('Fonts blocked by CSP (font-src needs \'self\'): ' + bad.slice(0, 8).join(', ')); else notes.push('Every page that loads fonts allows them in its CSP');
+}
+
 console.log(notes.map(n => '✓ ' + n).join('\n'));
 if (errors.length) { console.error('\n' + errors.length + ' problem(s):\n- ' + errors.join('\n- ')); process.exit(1); }
 console.log('\nAll smoke tests passed.');
