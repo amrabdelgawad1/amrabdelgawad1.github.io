@@ -97,7 +97,10 @@
         '<section class="as-grp"><p class="am-hint">' + T('Nothing here.') + '</p></section>') +
       (d.calendar ? '<section class="as-grp"><h3>' + T('Your calendar') + '</h3><p style="white-space:pre-line">' + E(d.calendar) + '</p></section>' : '') +
       '<section class="as-grp"><h3>' + T('Someday list') + ' <span>' + (d.someday || []).length + '</span></h3><p class="am-hint">' + T('Tell Atlas "someday: …" to add one. Your monthly review brings the list back.') + '</p>' +
-      ((d.someday || []).length ? '<ul class="am-steps">' + d.someday.map(x => '<li>' + E(x.text) + ' <span class="am-hint">(' + E(day(x.at)) + ')</span></li>').join('') + '</ul>' : '') + '</section>';
+      ((d.someday || []).length ? '<ul class="am-steps">' + d.someday.map(x => '<li>' + E(x.text) + ' <span class="am-hint">(' + E(day(x.at)) + ')</span></li>').join('') + '</ul>' : '') + '</section>' +
+      // round 6 (idea 407): the bucket list
+      '<section class="as-grp"><h3>' + T('Bucket list') + ' <span>' + (d.bucket || []).length + '</span></h3><p class="am-hint">' + T('Tell Atlas "bucket list: …" to add one.') + '</p>' +
+      ((d.bucket || []).length ? '<ul class="am-steps">' + d.bucket.map(x => '<li>' + E(x.text) + ' <span class="am-hint">(' + E(day(x.at)) + ')</span></li>').join('') + '</ul>' : '') + '</section>';
   }
 
   // ---------------------------------------------------------------- 428 brains status
@@ -110,6 +113,7 @@
       '<p>' + T('Units left today') + ': <b>' + (u.left != null ? u.left.toLocaleString() : '?') + '</b> / ' + (u.limit || 10000).toLocaleString() + '</p>' +
       '<table class="sm5-tbl"><tr><th>' + T('Brain') + '</th><th>' + T('State') + '</th><th>' + T('Calls today') + '</th><th>' + T('Errors') + '</th></tr>' +
       (d.brains || []).map(b => '<tr><td>' + E(b.name) + '</td><td>' + T(b.state) + (b.resting && b.resting.length ? '<br><span class="am-hint" translate="no">' + E(b.resting.map(r => r.model).join(', ')) + '</span>' : '') + '</td><td>' + b.calls + '</td><td>' + b.errors + '</td></tr>').join('') + '</table>' +
+      (d.openrouter ? '<p>' + T('Free OpenRouter models') + ': <b>' + d.openrouter.n + '</b> <span class="am-hint">(' + E(day(d.openrouter.at)) + ')</span>' + (d.openrouter.gone && d.openrouter.gone.length ? '<br><span class="am-hint">' + T('No longer free') + ': <span translate="no">' + E(d.openrouter.gone.slice(0, 6).join(', ')) + '</span></span>' : '') + '</p>' : '') +
       '<p class="am-hint">' + T('A brain that hits its free daily limit rests for 3 hours, and Atlas moves to the next one by itself.') + '</p></section>';
   }
 
