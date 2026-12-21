@@ -3,7 +3,8 @@
 // mic stopping Atlas while it speaks (440, in assistant.js); Read only switch (631); requests left today on each free
 // model (419); Ctrl K commands for the round 8 modes (519, 522, 541, 576, 590, 592, 594, 401, 400, 524, 444, 342, 264) and
 // quick starts for seller deadlines (475), net worth (557), checkups (588) and the small notes (637, 642, 638, 505, 508);
-// and a short line under answers that round 8 worked out by code. Right to left text in answers (456) is in assistant.css.
+// a portal usage report for this device (562); names for icon only buttons (614); and a short line under answers that
+// round 8 worked out by code. Right to left text in answers (456) is in assistant.css.
 // Loaded after assistant-smart7.js and before assistant.js.
 (function () {
   'use strict';
@@ -137,6 +138,39 @@
 
   // 456: the question box follows the language he types in
   X.hook('init', C => { try { if (C.ask) C.ask.setAttribute('dir', 'auto'); } catch (_) {} });
+
+  // ---------------------------------------------------------------- 614 screen reader names for icon buttons
+  // A button that shows only an icon gets its name from its tooltip, so a screen reader says what it does.
+  function nameButtons(root){
+    (root || document).querySelectorAll('.as-stage button:not([aria-label]), .as-stage a[role="button"]:not([aria-label])').forEach(b => {
+      if ((b.textContent || '').trim()) return;
+      const t = b.getAttribute('title') || b.dataset.label || ''; if (t) b.setAttribute('aria-label', t);
+      b.querySelectorAll('svg:not([aria-hidden])').forEach(sv => sv.setAttribute('aria-hidden', 'true'));
+    });
+  }
+  let nameQ = 0;
+  try { new MutationObserver(() => { if (nameQ) return; nameQ = (window.requestAnimationFrame || (f => setTimeout(f, 16)))(() => { nameQ = 0; nameButtons(); }); }).observe(document.body, { childList:true, subtree:true }); } catch (_) {}
+  X.hook('init', () => nameButtons());
+
+  // ---------------------------------------------------------------- 562 portal usage on this device
+  const UKEY = 'portal-use';
+  function bumpPage(){
+    const h = (location.hash || '#home').slice(1).split(/[?/&]/)[0];
+    if (!/^[a-z0-9-]{1,40}$/.test(h)) return;
+    try { const u = JSON.parse(localStorage.getItem(UKEY) || '{}') || {}; const r = u[h] || { n:0 }; r.n++; r.last = new Date().toISOString(); u[h] = r; localStorage.setItem(UKEY, JSON.stringify(u)); } catch (_) {}
+  }
+  window.addEventListener('hashchange', bumpPage); bumpPage();
+  function drawUsage(panel, C){
+    const T = s => C.esc(C.tr(s));
+    let u = {}; try { u = JSON.parse(localStorage.getItem(UKEY) || '{}') || {}; } catch (_) {}
+    const names = {}; document.querySelectorAll('a[href^="#"]').forEach(a => { const h = a.getAttribute('href').slice(1), t = (a.textContent || '').trim(); if (/^[a-z0-9-]{1,40}$/.test(h) && t && !names[h]) names[h] = t.slice(0, 40); });
+    const used = Object.entries(u).sort((a, b) => b[1].n - a[1].n), never = Object.keys(names).filter(h => !u[h]);
+    panel.innerHTML = '<section class="as-grp"><h3>' + T('Portal usage') + '</h3><p class="am-hint">' + T('Counted on this device only, each time you open a page.') + '</p>' +
+      (used.length ? '<table class="sm5-tbl"><tr><th>' + T('Page') + '</th><th>' + T('Opened') + '</th><th>' + T('Last') + '</th></tr>' + used.slice(0, 25).map(([h, r]) => '<tr><td>' + C.esc(names[h] || h) + '</td><td>' + r.n + '</td><td>' + C.esc(String(r.last || '').slice(0, 10)) + '</td></tr>').join('') + '</table>' : '<p class="as-none">' + T('Nothing counted yet.') + '</p>') + '</section>' +
+      (never.length ? '<section class="as-grp"><h3>' + T('Never opened here') + ' <span>' + never.length + '</span></h3><p>' + never.slice(0, 60).map(h => C.esc(names[h])).join(', ') + '</p></section>' : '');
+  }
+  X.addView('x-usage', { title:'Portal usage', draw:drawUsage });
+  X.addCommand({ lab:'Portal usage: pages you use and pages you never open', group:'Go', run:() => { const C = X.ctx(); if (C) C.setView('x-usage'); } });
 
   // ---------------------------------------------------------------- Ctrl K commands
   function putAsk(text){
