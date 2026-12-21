@@ -978,3 +978,7 @@ html.anim .cv-window{ opacity:0; transform:translateY(24px); }
 .team-roles li{ display:flex; align-items:center; gap:12px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); padding:14px 18px; font-weight:600; color:var(--text); }
 .team-roles i{ font-size:22px; color:var(--accent2); }
 @media (max-width:860px){ .team-band--short{ grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "roles" "foot"; } }
+
+/* Skip link: first thing a keyboard user can reach, hidden until focused */
+.skip-link{position:absolute;inset-inline-start:12px;top:-64px;z-index:1000;background:#16213a;color:#fff;padding:11px 16px;border-radius:8px;font:600 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none}
+.skip-link:focus{top:12px;outline:2px solid #e8b84a;outline-offset:2px}
