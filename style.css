@@ -1003,3 +1003,6 @@ html[dir="rtl"] .foot-groups b{ letter-spacing:0; text-transform:none; font-size
   .foot-groups a{ display:inline-block; padding:11px 4px; min-height:44px; }
   .cal-day{ min-height:44px; }
 }
+
+/* Small note under results and proof claims */
+.results-note{ margin:14px 0 0; font-size:13px; line-height:1.5; color:var(--light,#5b6472); max-width:68ch; }
