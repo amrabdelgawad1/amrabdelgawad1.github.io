@@ -153,6 +153,43 @@ notes.push(pub + ' public pages report their errors');
   catch (e) { err('Menu or footer out of sync with .github/chrome-sync.mjs. Change the links there, then run: node .github/chrome-sync.mjs. ' + String(e.stdout || '').trim().split('\n').slice(0, 6).join(' | ')); }
 }
 
+// 10. Language pairs point at each other (hreflang), and no web image is heavy
+{
+  const origin = 'https://amrabdelgawad.site';
+  const fileFor = (u) => { const path = u.replace(origin, '').split('#')[0].split('?')[0]; const f = join(ROOT, path.replace(/^\//, ''), path.endsWith('/') || path === '' ? 'index.html' : ''); return existsSync(f) && statSync(f).isFile() ? f : (existsSync(join(ROOT, path.replace(/^\//, ''))) && statSync(join(ROOT, path.replace(/^\//, ''))).isFile() ? join(ROOT, path.replace(/^\//, '')) : null); };
+  const alts = (html) => [...html.matchAll(/<link[^>]+rel="alternate"[^>]+hreflang="([^"]+)"[^>]*>/g)].map(m => ({ lang: m[1], href: (m[0].match(/href="([^"]+)"/) || [])[1] })).filter(a => a.href);
+  const bad = []; let pairs = 0;
+  (function walk(d) {
+    for (const n of readdirSync(d)) {
+      if (['.git', '.github', 'app', 'tools', 'supabase', 'node_modules'].includes(n)) continue;
+      const f = join(d, n), st = statSync(f);
+      if (st.isDirectory()) { walk(f); continue; }
+      if (n !== 'index.html') continue;
+      const html = readFileSync(f, 'utf8'), a = alts(html);
+      if (!a.length) continue;
+      const self = '/' + relative(ROOT, dirname(f)).replace(/\\/g, '/') + '/';
+      const selfUrl = origin + (self === '//' || self === '/./' ? '/' : self);
+      for (const x of a) {
+        if (x.href === selfUrl || x.lang === 'x-default') continue;
+        const t = fileFor(x.href);
+        if (!t) { bad.push(relative(ROOT, f) + ' -> ' + x.href + ' (page missing)'); continue; }
+        pairs++;
+        if (!alts(readFileSync(t, 'utf8')).some(b => b.href === selfUrl)) bad.push(x.href + ' does not link back to ' + selfUrl);
+      }
+    }
+  })(ROOT);
+  if (bad.length) err('Language links not reciprocal: ' + bad.slice(0, 6).join(' | ')); else notes.push('Language pairs point at each other (' + pairs + ' links)');
+  const heavy = [];
+  (function walk(d) {
+    for (const n of readdirSync(d)) {
+      if (['.git', '.github', 'app', 'tools', 'supabase', 'node_modules', 'fonts'].includes(n)) continue;
+      const f = join(d, n), st = statSync(f);
+      if (st.isDirectory()) walk(f); else if (/\.(png|jpe?g|gif|webp)$/i.test(n) && st.size > 300 * 1024) heavy.push(relative(ROOT, f) + ' (' + Math.round(st.size / 1024) + ' KB)');
+    }
+  })(ROOT);
+  if (heavy.length) err('Web images over 300 KB: ' + heavy.join(', ')); else notes.push('No web image is over 300 KB');
+}
+
 console.log(notes.map(n => '✓ ' + n).join('\n'));
 if (errors.length) { console.error('\n' + errors.length + ' problem(s):\n- ' + errors.join('\n- ')); process.exit(1); }
 console.log('\nAll smoke tests passed.');
