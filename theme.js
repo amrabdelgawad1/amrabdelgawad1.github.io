@@ -15,6 +15,12 @@
   }
   apply();
 
+  // Scroll-reveal start state applies only while the animation script can run; if it never starts, show everything.
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    root.classList.add("anim");
+    setTimeout(function(){ if (!window.__animReady) root.classList.remove("anim"); }, 4000);
+  }
+
   function sync(){
     var dark = root.getAttribute("data-theme") === "dark";
     document.querySelectorAll("[data-theme-toggle]").forEach(function(b){
