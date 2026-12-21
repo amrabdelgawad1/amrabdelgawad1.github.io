@@ -91,7 +91,11 @@
       return a.startsWith(w) ? 0 : b.split(/\s+/).some(x => x.startsWith(w)) ? 1 : (a + ' ' + b).includes(w) ? 2 : c.includes(w) ? 3 : 9; };
     return list.map(h => [score(h), h]).filter(x => x[0] < 9).sort((a, b2) => a[0] - b2[0]).map(x => x[1]);
   };
-  M.open = id => { if (X()) X().leave(); H.tab = id; H.mode = 'helper'; H.note = ''; H.confirm = null; H.q = ''; };
+  // idea 290: how often each helper is opened, on this device, so the most used move up and unused ones fold away
+  const USE_KEY = 'ah-use';
+  const uses = () => { try { return JSON.parse(localStorage.getItem(USE_KEY) || '{}') || {}; } catch (_) { return {}; } };
+  const bumpUse = id => { try { const u = uses(); u[id] = (u[id] || 0) + 1; localStorage.setItem(USE_KEY, JSON.stringify(u)); } catch (_) {} };
+  M.open = id => { if (X()) X().leave(); if (!/^(drafts|hset)$/.test(id)) bumpUse(id); H.tab = id; H.mode = 'helper'; H.note = ''; H.confirm = null; H.q = ''; };
   M.home = () => { if (H.mode === 'helper' && X()) X().leave(); H.mode = 'home'; H.group = null; H.q = ''; H.note = ''; };
   H.mode = 'home';
 
@@ -111,16 +115,22 @@
     }
     if (H.mode === 'group' && H.group) {
       const g = (X() ? X().GROUPS : []).find(y => y[0] === H.group);
-      if (g) return '<div class="ah-gh"><button type="button" class="as-link ah-back" data-h-home="">' + e(t('All helpers')) + '</button><h3>' + e(t(g[1])) + '</h3><span class="ah-count">' + g[2].length + '</span></div>' +
-        tiles(g[2].map(h => ({ id:h[0], lab:h[1], group:g[1], gid:g[0], long:(X() && X().LAB[h[0]]) || LAB[h[0]] || '' }))) +
-        (g[0] === 'tc' ? '<p class="am-hint">' + e(t('Tucked away while you aren’t handling TerraCore. Nothing here was deleted.')) + '</p>' : '');
+      if (g) { const u = uses(), list = g[2].map(h => ({ id:h[0], lab:h[1], group:g[1], gid:g[0], long:(X() && X().LAB[h[0]]) || LAB[h[0]] || '' }));
+        const used = list.filter(h => u[h.id]).sort((a, b2) => u[b2.id] - u[a.id]), unused = list.filter(h => !u[h.id]);
+        const body = used.length >= 3 && unused.length ? tiles(used) + '<details class="ah-fold"><summary>' + e(t('Not opened yet') + ' (' + unused.length + ')') + '</summary>' + tiles(unused) + '</details>' : tiles(used.concat(unused));
+        return '<div class="ah-gh"><button type="button" class="as-link ah-back" data-h-home="">' + e(t('All helpers')) + '</button><h3>' + e(t(g[1])) + '</h3><span class="ah-count">' + g[2].length + '</span></div>' +
+        body +
+        (g[0] === 'tc' ? '<p class="am-hint">' + e(t('Tucked away while you aren’t handling TerraCore. Nothing here was deleted.')) + '</p>' : ''); }
     }
     const pins = pinIds(), all = allHelpers(true);
     const pinned = pins.map(id => all.find(h => h.id === id)).filter(Boolean);
-    const cards = groups().map(g => '<li><button type="button" class="ah-card" data-h-group="' + e(g[0]) + '"><span class="ah-ct"><b>' + e(t(g[1])) + '</b><em>' + g[2].length + '</em></span>' +
+    const u0 = uses(), most = all.filter(h => !pins.includes(h.id) && (u0[h.id] || 0) >= 2).sort((a, b2) => u0[b2.id] - u0[a.id]).slice(0, 6);
+    const gsum = g => g[2].reduce((n, h) => n + (u0[h[0]] || 0), 0);
+    const cards = groups().slice().sort((a, b2) => gsum(b2) - gsum(a)).map(g => '<li><button type="button" class="ah-card" data-h-group="' + e(g[0]) + '"><span class="ah-ct"><b>' + e(t(g[1])) + '</b><em>' + g[2].length + '</em></span>' +
       '<small translate="no">' + e(g[2].slice(0, 4).map(h => t(h[1])).join(', ') + (g[2].length > 4 ? '…' : '')) + '</small></button></li>').join('');
     const tc = (X() ? X().GROUPS : []).find(y => y[0] === 'tc');
     return '<section class="as-grp"><h3>' + e(t('Pinned')) + '</h3>' + (pinned.length ? tiles(pinned) : '<p class="as-none">' + e(t('Tap the star on any helper to pin it here and under Atlas.')) + '</p>') + '</section>' +
+      (most.length ? '<section class="as-grp"><h3>' + e(t('Most used')) + '</h3>' + tiles(most) + '</section>' : '') +
       '<section class="as-grp"><h3>' + e(t('Groups')) + '</h3><ul class="ah-cards">' + cards + '</ul></section>' +
       (tc ? '<p class="ah-tc"><span>' + e(tcShown() ? t('TerraCore helpers are showing.') : t('TerraCore ({}) is hidden.').replace('{}', tc[2].length)) + '</span>' +
         '<button type="button" class="as-link" data-h-tcshow="' + (tcShown() ? '0' : '1') + '">' + e(t(tcShown() ? 'Hide' : 'Show')) + '</button></p>' : '');
