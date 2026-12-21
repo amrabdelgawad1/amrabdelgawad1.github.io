@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev https://api.country.is; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index, follow">
+<script src="/error-report.js?v=1"></script>
+<link rel="canonical" href="https://amrabdelgawad.site/accessibility/">
+<title>Accessibility · Amr Abdelgawad</title>
+<meta name="description" content="How this website works for keyboard and screen reader users, what is still being improved, and who to tell if something does not work.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amr Abdelgawad">
+<meta property="og:url" content="https://amrabdelgawad.site/accessibility/">
+<meta property="og:title" content="Accessibility">
+<meta property="og:description" content="How this website works for keyboard and screen reader users, what is still being improved, and who to tell if something does not work.">
+<meta property="og:image" content="https://amrabdelgawad.site/assets/share-card.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF7F1; --card:#FFFFFF; --ink:#14213D; --text:#1F2733; --light:#5B6472; --border:#E4DCCB;
+  --accent:#E3AA35; --accent2:#94650C; --on-accent:#14213D; --ok:#2F7D4F; --err:#B4372A; --field:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0E1626; --card:#16213A; --ink:#F5EFE3; --text:#E7E2D8; --light:#A8B0BE; --border:#2A3756; --accent2:#E3AA35; --field:#101A2E; --ok:#5FBF86; --err:#E57A6C; }
+}
+*{ box-sizing:border-box; } [hidden]{ display:none !important; }
+html,body{ margin:0; background:var(--bg); color:var(--text); font:16px/1.55 Inter, system-ui, sans-serif; }
+a{ color:var(--accent2); }
+.wrap{ max-width:760px; margin:0 auto; padding:40px 16px 64px; }
+.top{ display:flex; align-items:center; gap:10px; font-weight:700; color:var(--ink); text-decoration:none; font-size:15px; }
+.top svg{ width:26px; height:26px; color:var(--ink); }
+.eyebrow{ margin:36px 0 8px; font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--accent2); }
+h1{ font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(--ink); font-size:clamp(34px, 6vw, 48px); line-height:1.05; margin:0; }
+.lede{ font-size:17px; color:var(--light); margin:14px 0 0; max-width:60ch; }
+.points{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin:26px 0 30px; padding:0; list-style:none; }
+.points li{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; font-size:14.5px; }
+.points b{ display:block; color:var(--ink); margin-bottom:2px; }
+form{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px 20px; }
+fieldset{ border:0; margin:0 0 22px; padding:0; }
+legend{ font-family:"DM Serif Display", Georgia, serif; color:var(--ink); font-size:22px; margin-bottom:12px; padding:0; }
+.grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.grid .full{ grid-column:1 / -1; }
+@media (max-width:560px){ .grid{ grid-template-columns:1fr; } }
+label{ display:block; font-size:14px; font-weight:600; color:var(--ink); }
+label small{ font-weight:400; color:var(--light); }
+input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea{
+  display:block; width:100%; margin-top:6px; padding:11px 12px; font:inherit; color:var(--text);
+  background:var(--field); border:1px solid var(--border); border-radius:10px;
+}
+textarea{ min-height:84px; resize:vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, .chip input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.chip{ position:relative; font-weight:500; }
+.chip input{ position:absolute; opacity:0; inset:0; cursor:pointer; }
+.chip span{ display:inline-block; padding:8px 14px; border:1px solid var(--border); border-radius:999px; background:var(--field); font-size:14px; }
+.chip input:checked + span{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.check{ display:flex; gap:10px; align-items:flex-start; font-weight:400; font-size:13.5px; color:var(--light); }
+.check input{ margin-top:4px; width:18px; height:18px; flex:none; accent-color:var(--accent2); }
+.hp{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.btn{ display:inline-block; border:0; cursor:pointer; font:700 15px Inter, sans-serif; background:var(--accent); color:var(--on-accent); padding:14px 24px; border-radius:999px; }
+.btn[disabled]{ opacity:.6; cursor:wait; }
+.msg{ margin:14px 0 0; font-size:14.5px; }
+.msg.err{ color:var(--err); }
+.done{ text-align:center; padding:36px 20px; }
+.done h2{ font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(--ink); font-size:30px; margin:0 0 8px; }
+.done svg{ width:48px; height:48px; color:var(--ok); }
+.steps{ margin:26px 0 30px; padding:0; list-style:none; display:grid; gap:10px; counter-reset:s; }
+.steps li{ display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:start; font-size:15px; }
+.steps li::before{ counter-increment:s; content:counter(s); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--accent); color:var(--on-accent); font-weight:700; }
+.steps b{ color:var(--ink); }
+h2.sub{ font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(--ink); font-size:26px; margin:34px 0 10px; }
+.legal ul{ padding-left:20px; } .legal li{ margin:8px 0; } .legal p, .legal li{ max-width:68ch; }
+.foot{ margin-top:28px; font-size:13px; color:var(--light); }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://amrabdelgawad.site/"}, {"@type": "ListItem", "position": 2, "name": "Accessibility", "item": "https://amrabdelgawad.site/accessibility/"}]}</script>
+</head>
+<body>
+<div class="wrap legal" role="main">
+  <a class="top" href="/"><svg viewBox="-4 6 96 96" aria-hidden="true"><g transform="translate(13 0) skewX(-12)"><rect x="6" y="68" width="82" height="18" rx="4" fill="currentColor"/><rect x="20" y="45" width="56" height="18" rx="4" fill="currentColor"/><rect x="34" y="22" width="28" height="18" rx="4" fill="#E3AA35"/></g></svg>Amr Abdelgawad</a>
+  <p class="eyebrow">Accessibility</p>
+  <h1>Accessibility</h1>
+  <p class="lede">Last updated December 21, 2026. I want this website to work for everyone, including people who use a keyboard, a screen reader, or a small screen. This page says what is in place and what is still being improved.</p>
+
+  <h2 class="sub">What is in place</h2>
+  <ul>
+    <li>A "Skip to content" link appears when you press Tab on the main pages.</li>
+    <li>The main pages are built to be used with a keyboard, with visible focus.</li>
+    <li>Light and dark colors, and the animations switch off if your device is set to reduce motion.</li>
+    <li>Text resizes with your browser settings, and the pages fit phone screens without sideways scrolling.</li>
+    <li>Form errors are announced by screen readers.</li>
+    <li>The sample call has a full written transcript under the player.</li>
+    <li>Arabic pages are written right to left.</li>
+  </ul>
+
+  <h2 class="sub">What is still being improved</h2>
+  <ul>
+    <li>The goal is WCAG 2.1 level AA. I have not had the site fully audited, so I cannot say it meets that level everywhere.</li>
+    <li>Not every page has been tested with a screen reader yet.</li>
+    <li>The team portal and course tools are newer and are being checked page by page.</li>
+  </ul>
+
+  <h2 class="sub">Tell me if something does not work</h2>
+  <p>If you cannot use part of this site, email <a href="mailto:amr@amrabdelgawad.site">amr@amrabdelgawad.site</a> with the page and what went wrong. I usually reply within a day and will fix it or find another way to give you the same thing.</p>
+
+  <p class="foot"><a href="/">Home</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/refunds/">Refunds</a> · <a href="/team/">Hire a calling team</a> · <a href="/join/">Join the team</a> · <a href="/buyers/">Cash buyers list</a></p>
+</div>
+<script src="/tracker/config.js?v=4"></script>
+<script src="/stats.js?v=4"></script>
+</body>
+</html>

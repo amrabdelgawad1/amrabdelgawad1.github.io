@@ -12,6 +12,35 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ------------------------------------------------------------------ *
+   * Phone Book a Call bar: appears after the first screen on pages with the
+   * normal menu, links to the same place as the menu button, and stays away
+   * from the Contact page where the booking box is the page.
+   * ------------------------------------------------------------------ */
+  (() => {
+    const cta = document.querySelector(".main-nav .main-nav-cta");
+    if (!cta || /^\/contact\/?$/.test(location.pathname)) return;
+    const ar = document.documentElement.lang === "ar";
+    const bar = document.createElement("a");
+    bar.className = "book-bar";
+    bar.href = cta.getAttribute("href") || "/contact/";
+    bar.textContent = ar ? "احجز مكالمة" : "Book a Call";
+    bar.setAttribute("aria-hidden", "true");
+    bar.tabIndex = -1;
+    document.body.appendChild(bar);
+    let shown = false;
+    const update = () => {
+      const on = window.scrollY > window.innerHeight * 0.9;
+      if (on === shown) return;
+      shown = on;
+      bar.classList.toggle("is-on", on);
+      bar.setAttribute("aria-hidden", on ? "false" : "true");
+      bar.tabIndex = on ? 0 : -1;
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  })();
+
+  /* ------------------------------------------------------------------ *
    * Nav toggle (mobile) — kept simple, no motion budget spent here
    * ------------------------------------------------------------------ */
   const navToggle = document.querySelector("[data-nav-toggle]");

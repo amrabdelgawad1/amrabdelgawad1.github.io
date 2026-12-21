@@ -129,6 +129,24 @@ notes.push(pub + ' public pages report their errors');
   notes.push('Arabic for every portal label (' + r.files + ' files, ' + r.keys + ' entries)');
 }
 
+// 10. No page may use the same id twice (breaks labels, links and screen readers). Pages in /app are skipped.
+{
+  const bad = [];
+  (function walk(d) {
+    for (const n of readdirSync(d)) {
+      if (n.startsWith('.') || n === 'node_modules' || (d === ROOT && ['app', 'tools', 'supabase'].includes(n))) continue;
+      const p = join(d, n), st = statSync(p);
+      if (st.isDirectory()) { walk(p); continue; }
+      if (!n.endsWith('.html')) continue;
+      const html = readFileSync(p, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+      const seen = new Set(), dup = new Set();
+      for (const m of html.matchAll(/\sid="([^"]+)"/g)) { if (seen.has(m[1])) dup.add(m[1]); seen.add(m[1]); }
+      if (dup.size) bad.push(p.slice(ROOT.length + 1) + ': ' + [...dup].join(', '));
+    }
+  })(ROOT);
+  if (bad.length) err('Duplicate ids: ' + bad.join(' | ')); else notes.push('No page repeats an id');
+}
+
 // 9. The menu and footer come from one source (.github/chrome-sync.mjs), so no page can drift again
 {
   try { execFileSync(process.execPath, [join(ROOT, '.github', 'chrome-sync.mjs'), '--check'], { stdio: 'pipe' }); notes.push('Menu and footer match the one source in every page'); }

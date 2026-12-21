@@ -39,7 +39,15 @@
     ['lAcres', 'lPpa', 'lPct'].forEach(id => $(id).addEventListener('input', land));
     ['fArv', 'fRep', 'fFee', 'fRule'].forEach(id => $(id).addEventListener('input', flip));
     $('lPct').addEventListener('input', () => { $('lPctV').textContent = $('lPct').value + '%'; });
-    land(); flip();
+    function crew(){
+      const leads = v('hLeads'), dials = v('hDials'), days = v('hDays'), out = $('hOut');
+      if (!leads || !dials || !days) { out.innerHTML = '<p class="wp-hint">Fill in all three boxes to see how many callers you need.</p>'; return; }
+      const need = Math.ceil(leads / (dials * days)), perDay = Math.ceil(leads / days);
+      out.innerHTML = '<p class="wp-big">' + need + (need === 1 ? ' caller' : ' callers') + '</p>' +
+        '<p class="wp-hint">' + Math.round(leads).toLocaleString('en-US') + ' numbers over ' + Math.round(days) + ' days is about ' + perDay.toLocaleString('en-US') + ' dials a day. At ' + Math.round(dials) + ' dials each, that takes ' + need + '. This dials every number once. Plan more days if you want follow up calls.</p>';
+    }
+    ['hLeads', 'hDials', 'hDays'].forEach(id => $(id).addEventListener('input', crew));
+    land(); flip(); crew();
   }
 
   // ---------------------------------------------------------------- site status (/status/)

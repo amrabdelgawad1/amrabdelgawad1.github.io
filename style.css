@@ -986,3 +986,20 @@ html.anim .cv-window{ opacity:0; transform:translateY(24px); }
 /* Arabic pages: footer groups read right to left, and Arabic letters must stay joined */
 html[dir="rtl"] .foot-groups{ text-align:right; }
 html[dir="rtl"] .foot-groups b{ letter-spacing:0; text-transform:none; font-size:13px; }
+
+/* Phone Book a Call bar (main.js adds it) */
+.book-bar{ display:none; }
+@media (max-width:760px){
+  .book-bar{ display:block; position:fixed; left:12px; right:12px; bottom:12px; z-index:60; text-align:center; padding:14px 18px; border-radius:99px;
+    background:var(--accent,#c98f1b); color:#14213d; font-weight:700; text-decoration:none; box-shadow:0 8px 24px rgba(0,0,0,.25);
+    transform:translateY(160%); transition:transform .25s ease; }
+  .book-bar.is-on{ transform:none; }
+  body:has(.book-bar.is-on) .site-footer{ padding-bottom:84px; }
+}
+@media (prefers-reduced-motion:reduce){ .book-bar{ transition:none; } }
+
+/* Easier taps on phones: footer links and calendar days */
+@media (max-width:760px){
+  .foot-groups a{ display:inline-block; padding:11px 4px; min-height:44px; }
+  .cal-day{ min-height:44px; }
+}
