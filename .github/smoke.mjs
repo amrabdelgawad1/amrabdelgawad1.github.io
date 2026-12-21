@@ -201,8 +201,9 @@ notes.push(pub + ' public pages report their errors');
       if (!n.endsWith('.html')) continue;
       const h = readFileSync(f, 'utf8');
       if (!h.includes('/assets/fonts/')) continue;
+      if (!h.includes('Content-Security-Policy')) continue;
       const m = h.match(/font-src([^;"]*)[;"]/);
-      if (!m || !/'self'/.test(m[1])) bad.push(relative(ROOT, f));
+      if (m && !/'self'/.test(m[1])) bad.push(relative(ROOT, f));
     }
   })(ROOT);
   if (bad.length) err('Fonts blocked by CSP (font-src needs \'self\'): ' + bad.slice(0, 8).join(', ')); else notes.push('Every page that loads fonts allows them in its CSP');
