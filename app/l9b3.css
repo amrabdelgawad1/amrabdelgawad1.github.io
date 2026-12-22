@@ -1,0 +1,6 @@
+/* Lane 9 batch 3: Events, Partners and 3D printing (uses the l9b1 and l9b2 row, tab and photo styles) */
+#pView .l9-link{ overflow-wrap:anywhere; font-weight:700; }
+#pView .l9-file{ display:inline-flex; align-items:center; position:relative; overflow:hidden; margin-top:6px; cursor:pointer; }
+#pView .l9-file input{ position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
+#pView .l9-file:focus-within{ outline:2px solid var(--p-accent); outline-offset:2px; }
+#pView .l9-row > details, #pView .l9-main details .l9-row{ width:100%; }
