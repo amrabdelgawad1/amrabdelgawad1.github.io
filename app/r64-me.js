@@ -322,12 +322,21 @@
         if (p1.length < 12) return say('r64JcMsg', 'Use 12 characters or more.');
         if (p1 !== fm.p2.value) return say('r64JcMsg', 'The new ones don’t match.');
         btn.disabled = true; say('r64JcMsg', 'Checking…');
-        if (!(await opens(await keyFrom(fm.old.value)))) { btn.disabled = false; return say('r64JcMsg', 'The current passphrase is wrong.'); }
+        const oldKey = await keyFrom(fm.old.value);
+        if (!(await opens(oldKey))) { btn.disabled = false; return say('r64JcMsg', 'The current passphrase is wrong.'); }
         if (E.some(x => x.broken)) { btn.disabled = false; return say('r64JcMsg', 'Some entries can’t be opened, so nothing was changed.'); }
         say('r64JcMsg', 'Re-locking ' + plural(E.length, 'entry', 'entries') + '…');
         const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 250000, key = await derive(p1, salt, iter), c = await seal(key, CHECK);
         // New ciphertext for every entry first, then swap the key row; an entry that fails stays on the old key, so stop before the key changes
         for (const x of E) { const s2 = await seal(key, { title:x.title, body:x.body }); const r = await safe(db().from('me_journal').update(s2).eq('id', x.id)); if (r.error) { btn.disabled = false; return say('r64JcMsg', 'Stopped partway. Some entries now use the new passphrase. Try again with the new one as current.'); } }
+        // The mood log (#selflog) is locked with the same key, so re-lock it too
+        const moods = await safe(db().from('me_entries').select('id,iv,ct').eq('kind', 'mood'));
+        if (moods.error) { btn.disabled = false; return say('r64JcMsg', 'Couldn’t save the new key.'); }
+        for (const x of moods.data || []) {
+          let was; try { was = await unseal(oldKey, x.iv, x.ct); } catch (er) { continue; }
+          const r = await safe(db().from('me_entries').update(await seal(key, was)).eq('id', x.id));
+          if (r.error) { btn.disabled = false; return say('r64JcMsg', 'Couldn’t save the new key.'); }
+        }
         const k = await safe(db().from('me_journal_key').update({ salt:b64(salt), iter, check_iv:c.iv, check_ct:c.ct }).eq('id', 1));
         if (k.error) { btn.disabled = false; return say('r64JcMsg', errText(k, 'Couldn’t save the new key.')); }
         J.key = key; S.changing = false; load();
