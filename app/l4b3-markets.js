@@ -348,7 +348,9 @@
   // Market presets and "save to a deal" on the calculators (window.L4Hook, owner only)
   // ======================================================================
   const CALC_KEYS = { wholesale:'Wholesale fee calculator', flip:'Flip profit calculator', brrrr:'BRRRR calculator', strental:'Short-term rental estimator', subdivide:'Land subdivision calculator', landnote:'Land note calculator',
-    mobilehome:'Mobile home value estimator', netsheet:'Seller net sheet', closecost:'Closing cost estimator', transfertax:'Transfer tax by state', rental:'Rental and DSCR calculator', holding:'Holding cost calculator', equity:'Equity and payoff estimator' };
+    mobilehome:'Mobile home value estimator', netsheet:'Seller net sheet', closecost:'Closing cost estimator', transfertax:'Transfer tax by state', rental:'Rental and DSCR calculator', holding:'Holding cost calculator', equity:'Equity and payoff estimator',
+    novation:'Novation calculator', subtocash:'Subject-to cash flow', wrap:'Wrap mortgage calculator', leaseoption:'Lease option calculator', noteyield:'Note investor yield',
+    lotrent:'Mobile home park calculator', selfstorage:'Self-storage calculator', multifamily:'Small multifamily calculator', caprate:'Cap rate calculator', sellercompare:'Seller financing or cash' };
   const storeKey = k => (['rental', 'holding', 'equity'].includes(k) ? 'r45-' : 'l4-') + k;
   // h: { key, body, out (the result element), values() -> current inputs, reload() }
   window.L4Hook = async h => {
