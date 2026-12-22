@@ -275,7 +275,7 @@
     const acts = [['Quick add', () => quickAdd()], ['Add a task', () => quickAdd({ kind:'task' })], ['Search by voice', voiceSearch], ['Keyboard shortcuts', keys],
       ['Focus mode', () => focusMode()], ['Keep this page as a tab', keepTab], ['Print this page', () => window.print()], ['Theme: switch by time of day', toggleAutoTheme]];
     if (owner()) acts.push(['Add an expense', () => quickAdd({ kind:'expense' })], ['Add a note', () => quickAdd({ kind:'note' })], ['Ask Atlas about this page', askAboutPage]);
-    if (window.innerWidth >= 1100) links().slice(0, 200).forEach(x => { if (s.startsWith('split') || s.startsWith('open beside')) acts.push(['Open beside: ' + x.label, () => split(x.href)]); });
+    if (window.innerWidth >= 1100) links().slice(0, 200).forEach(x => { if (s.startsWith('split') || s.startsWith('open beside')) acts.push(['Split screen: ' + x.label, () => split(x.href)]); });
     if (window.innerWidth >= 1100) acts.push(['Split screen: type "split" and a page name', () => say('Type split, then the page name.')]);
     const words = s.split(/\s+/).filter(Boolean);
     const match = label => words.every(w => label.toLowerCase().includes(w));
