@@ -1,0 +1,36 @@
+.hc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.hc-card{min-width:0}
+.hc-card.is-wide{grid-column:span 2}
+.hc-card .p-row{gap:8px;flex-wrap:wrap}
+.hc-side{display:inline-flex;gap:8px;align-items:center;margin-inline-start:auto;text-align:end}
+.hc-top{margin:0;padding-inline-start:20px;display:grid;gap:10px}
+.hc-top li>a,.hc-top li>span:first-child{margin-inline-end:8px;overflow-wrap:anywhere}
+.hc-big{font-size:28px;font-weight:700;margin:0 0 8px}
+.hc-big small{font-size:14px;font-weight:400;opacity:.75}
+.hc-score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hc-score a{display:grid;padding:8px 10px;border:1px solid rgba(128,128,128,.3);border-radius:10px;text-decoration:none;color:inherit}
+.hc-score b{font-size:20px}
+.hc-score span{font-size:12px;opacity:.75}
+.hc-start{width:100%;min-height:52px;font-size:17px}
+.hc-form{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hc-form input{flex:1 1 110px;min-width:0;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit}
+.hc-x{border:0;background:transparent;color:inherit;font-size:18px;min-width:32px;min-height:32px;cursor:pointer}
+.hc-next{font-weight:700}
+.hc-panel{margin-bottom:14px}
+.hc-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hc-edit{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0}
+.hc-edit>span{display:inline-flex;gap:4px}
+.hc-edit [aria-pressed="true"]{outline:2px solid currentColor}
+.hc-thumb{display:none}
+.hc-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.hc-note>span:first-child{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.hc-note.is-new{border-inline-start:3px solid currentColor;padding-inline-start:8px}
+@media (max-width:1000px){.hc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .hc-grid{grid-template-columns:minmax(0,1fr)}
+  .hc-card.is-wide{grid-column:auto}
+  .hc-thumb{display:flex;gap:6px;position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:5;padding:8px 0}
+  .hc-thumb .p-btn{flex:1;min-height:44px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .hc-thumb .p-btn.is-ghost{background:var(--card,#fff)}
+}
+@media print{.hc-thumb{display:none}}

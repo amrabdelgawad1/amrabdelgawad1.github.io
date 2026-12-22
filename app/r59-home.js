@@ -41,7 +41,7 @@
     if (!t.db || !uid || !prefs || broken) return;
     const row = { user_id:uid, home_widgets:prefs.home_widgets, pins:prefs.pins, recents:prefs.recents, updated_at:new Date().toISOString() };
     const r = await t.db.from('portal_user_prefs').upsert(row, { onConflict:'user_id' });
-    if (r.error && PX.say) PX.say('Could not save your home settings. Try again.');
+    if (r.error && window.TalentsApp && window.TalentsApp.toast) window.TalentsApp.toast('Could not save your home settings. Try again.');
   }
 
   // ---------- H1: home widgets ----------
