@@ -14,28 +14,37 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts/f-772c98bb.css" />
 <link rel="stylesheet" href="../deal/deal.css?v=1">
-<link rel="stylesheet" href="partner.css?v=1">
+<link rel="stylesheet" href="partner.css?v=2">
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span>Deal update</span><span class="pill">For your partner</span></div>
-  <div id="pLoad" class="card"><p class="muted">Loading…</p></div>
-  <div id="pGone" class="card" hidden><h1>This page is no longer available</h1><p class="muted">The link was turned off or has expired. Ask the person who sent it for a new one.</p></div>
+  <div class="top"><span data-t="Deal update">Deal update</span><button type="button" class="lang" id="pLang">العربية</button></div>
+  <div id="pLoad" class="card"><p class="muted" data-t="Loading…">Loading…</p></div>
+  <div id="pGone" class="card" hidden><h1 data-t="This page is no longer available">This page is no longer available</h1><p class="muted" data-t="The link was turned off or has expired. Ask the person who sent it for a new one.">The link was turned off or has expired. Ask the person who sent it for a new one.</p></div>
   <article id="pDeal" hidden>
     <div class="card">
       <p class="pill" id="pStage"></p>
       <h1 id="pTitle"></h1>
       <p class="muted" id="pPlace"></p>
     </div>
-    <div class="card" id="pNums"><h2>Numbers</h2><div class="pgrid" id="pNumG"></div></div>
-    <div class="card" id="pDates"><h2>Dates</h2><div class="pgrid" id="pDateG"></div></div>
-    <div class="card"><h2>Closing steps</h2><ul class="psteps" id="pSteps"></ul><p class="muted small" id="pTitleCo"></p></div>
-    <div class="card" id="pNoteC" hidden><h2>Note</h2><p class="pre" id="pNote"></p></div>
+    <div class="card" id="pNums"><h2 data-t="Numbers">Numbers</h2><div class="pgrid" id="pNumG"></div></div>
+    <div class="card" id="pDates"><h2 data-t="Dates">Dates</h2><div class="pgrid" id="pDateG"></div></div>
+    <div class="card"><h2 data-t="Closing steps">Closing steps</h2><ul class="psteps" id="pSteps"></ul><p class="muted small" id="pTitleCo"></p></div>
+    <div class="card" id="pNoteC" hidden><h2 data-t="Note">Note</h2><p class="pre" id="pNote"></p></div>
+    <div class="card" id="pTalk" hidden><h2 data-t="Comments">Comments</h2><ul class="ptalk" id="pList"></ul>
+      <form id="pForm" novalidate>
+        <label><span data-t="Your name">Your name</span><input type="text" id="pName" maxlength="60" dir="auto"></label>
+        <label><span data-t="Your comment">Your comment</span><textarea id="pBody" maxlength="1500" dir="auto"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>Website<input type="text" id="pWebsite" tabindex="-1" autocomplete="off"></label></div>
+        <p><button class="pbtn" type="submit" id="pSend" data-t="Send comment">Send comment</button></p>
+        <p class="perr" id="pErr" role="alert" hidden></p>
+      </form>
+    </div>
     <p class="muted small" id="pAt"></p>
   </article>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="/tracker/config.js?v=4"></script>
-<script src="partner.js?v=1"></script>
+<script src="partner.js?v=2"></script>
 </body>
 </html>

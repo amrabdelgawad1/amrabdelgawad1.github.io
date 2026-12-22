@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Deal room for a title company, and the seller's short survey, at /room/#t=TOKEN&k=KEY. The server only holds
+     ciphertext: the key after &k= stays in the browser. SQL: deal_room_links, deal_link_notes (batch l1b3). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vepqjjophogryvbkfgcu.supabase.co; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Private page</title>
+<script src="/error-report.js?v=1"></script>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/f-772c98bb.css" />
+<link rel="stylesheet" href="../deal/deal.css?v=1">
+<link rel="stylesheet" href="room.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span id="rHead">Private page</span><button type="button" class="lang" id="rLang">العربية</button></div>
+  <div id="rLoad" class="card"><p class="muted" data-t="Loading…">Loading…</p></div>
+  <div id="rGone" class="card" hidden><h1 data-t="This page is no longer available">This page is no longer available</h1><p class="muted" data-t="The link was turned off or has expired. Ask the person who sent it for a new one.">The link was turned off or has expired. Ask the person who sent it for a new one.</p></div>
+
+  <article id="rRoom" hidden>
+    <div class="card"><p class="pill" data-t="Documents for closing">Documents for closing</p><h1 id="rTitle" dir="auto"></h1><p class="muted" id="rPlace" dir="auto"></p><p class="muted" id="rFacts"></p></div>
+    <div class="card" id="rNoteC" hidden><h2 data-t="Note">Note</h2><p class="pre" id="rNote" dir="auto"></p></div>
+    <div class="card"><h2 data-t="Files">Files</h2><ul class="files" id="rFiles"></ul><p class="muted small" data-t="Files are unlocked on your device. Keep this link private.">Files are unlocked on your device. Keep this link private.</p></div>
+    <p class="muted small" id="rUntil"></p>
+  </article>
+
+  <article id="rSurvey" hidden>
+    <div class="card"><p class="pill" data-t="Two minute survey">Two minute survey</p><h1 data-t="How did we do?">How did we do?</h1><p class="muted" id="rSurveyP" dir="auto"></p></div>
+    <form class="card" id="rForm" novalidate>
+      <fieldset><legend data-t="How was it working with us?">How was it working with us?</legend>
+        <div class="stars"><label><input type="radio" name="s" value="1"><span>1</span></label><label><input type="radio" name="s" value="2"><span>2</span></label><label><input type="radio" name="s" value="3"><span>3</span></label><label><input type="radio" name="s" value="4"><span>4</span></label><label><input type="radio" name="s" value="5"><span>5</span></label></div>
+        <p class="muted small" data-t="1 is poor, 5 is great.">1 is poor, 5 is great.</p></fieldset>
+      <label><span data-t="What went well?">What went well?</span><textarea id="rGood" maxlength="1000" dir="auto"></textarea></label>
+      <label><span data-t="What could we do better?">What could we do better?</span><textarea id="rBetter" maxlength="1000" dir="auto"></textarea></label>
+      <label class="check"><input type="checkbox" id="rShare"><span data-t="You may share my words with my first name.">You may share my words with my first name.</span></label>
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" id="rWebsite" tabindex="-1" autocomplete="off"></label></div>
+      <p><button class="btn" type="submit" id="rSend" data-t="Send">Send</button></p>
+      <p class="err" id="rErr" role="alert" hidden></p>
+    </form>
+    <div class="card" id="rThanks" hidden><h2 data-t="Thank you!">Thank you!</h2><p class="muted" data-t="Your answers were sent.">Your answers were sent.</p></div>
+  </article>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="/tracker/config.js?v=4"></script>
+<script src="room.js?v=1"></script>
+</body>
+</html>
