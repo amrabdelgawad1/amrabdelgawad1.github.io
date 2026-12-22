@@ -113,6 +113,7 @@
     if (type === 'select') return f(label, '<select name="' + k + '">' + choices.map(([x, l]) => opt(x, l, String(v) === String(x))).join('') + '</select>');
     if (type === 'area') return f(label, '<textarea name="' + k + '" rows="5" dir="ltr">' + esc(v) + '</textarea>', 'px-wide');
     if (type === 'text') return f(label, '<input type="text" name="' + k + '" value="' + esc(v) + '" maxlength="80">');
+    if (type === 'date') return f(label, '<input type="date" name="' + k + '" value="' + esc(v) + '">');
     if (type === 'month') return f(label, '<input type="month" name="' + k + '" value="' + esc(v) + '">');
     return f(label, '<input type="number" inputmode="decimal" name="' + k + '" value="' + esc(v) + '" step="any" min="0">');
   };
