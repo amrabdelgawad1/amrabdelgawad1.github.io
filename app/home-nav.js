@@ -1,6 +1,6 @@
 // Home, search and navigation tools (Dec 22 2026). Portal checklist, "New ideas: Home, search and navigation".
 //   Command bar (Ctrl+K): actions on every page, plain sentences ("add expense 200 EGP lunch"), search by voice, jump back.
-//   ? key: shortcut list. Focus mode, split screen, kept tabs, favorite pages bar, section switcher, theme by time of day.
+//   ? key: shortcut list. Focus mode, split screen, kept tabs, favorite pages bar, theme by time of day.
 //   Tables: filter, columns, saved filters, select rows, copy, CSV export, print. Ask Atlas with the open page as context.
 // Everything is kept on this device (localStorage), except pins, which come from portal_user_prefs (r59-home.js).
 // Nothing here sends anything: "add" sentences open Quick add filled in, and you press Save.
@@ -139,24 +139,8 @@
     store.set('tabs', tabs().filter(t => t.href !== h).concat({ href:h, label:pageName() }).slice(-6)); drawBar();
   }
 
-  // ---------- the bar under the header: section switcher, favorites, kept tabs ----------
+  // ---------- the bar under the header: favorite pages and kept tabs ----------
   let pins = [];
-  function siblings(){
-    const d = $('drawer'); if (!d) return null;
-    const here = route().split('/')[0], a = [...d.querySelectorAll('.mi[href]')].find(x => x.getAttribute('href') === here);
-    if (!a) return null;
-    let row = a.closest('.mi-row') || a, n = row, sec = null, grp = null;
-    while ((n = n.previousElementSibling)) { if (!grp && n.matches('.grp[data-grp]')) grp = n; if (n.matches('.sec')) { sec = n; break; } }
-    const start = grp || sec; if (!start) return null;
-    const out = []; let m = start;
-    const can = new Set(links().map(x => x.href));
-    while ((m = m.nextElementSibling) && !m.matches('.sec, .grp, .bottom')) {
-      const l = m.matches('.mi') ? m : m.querySelector('.mi[href]'); if (!l) continue;
-      const hit = links().find(x => x.href === l.getAttribute('href')); if (hit && can.has(hit.href)) out.push(hit);
-    }
-    const name = x => { const c = x.cloneNode(true); c.querySelectorAll('svg,button,.cnt').forEach(y => y.remove()); return c.textContent.trim(); };
-    return { title:[sec && name(sec), grp && name(grp)].filter(Boolean).join(' › '), list:out, here };
-  }
   function drawBar(){
     const main = $('pView') && $('pView').parentNode; if (!main) return;
     let bar = $('nxBar');
@@ -167,12 +151,10 @@
       bar.addEventListener('click', e => {
         const x = e.target.closest('[data-nx-close]'); if (x) { store.set('tabs', tabs().filter(t => t.href !== x.dataset.nxClose)); drawBar(); }
       });
-      bar.addEventListener('change', e => { if (e.target.matches('select')) location.hash = e.target.value; });
     }
-    const s = siblings(), here = route();
+    const here = route();
     const chip = (x, extra) => '<span class="nx-chip' + (x.href === here ? ' is-on' : '') + '"><a href="' + esc(x.href) + '">' + esc(x.label) + '</a>' + (extra || '') + '</span>';
     const html =
-      (s && s.list.length > 1 ? '<label class="nx-crumb"><span>' + esc(s.title) + '</span><select aria-label="Other pages in this section">' + s.list.map(x => '<option value="' + esc(x.href) + '"' + (x.href === s.here ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</select></label>' : '') +
       pins.slice(0, 5).map(x => chip(x)).join('') +
       tabs().map(x => chip(x, '<button type="button" data-nx-close="' + esc(x.href) + '" aria-label="Close tab ' + esc(x.label) + '">×</button>')).join('');
     if (bar.dataset.sig !== html) { bar.innerHTML = html; bar.dataset.sig = html; }
@@ -245,7 +227,7 @@
   function scan(){ document.querySelectorAll('main:not([hidden]) table').forEach((t, i) => enhance(t, i)); }
 
   // ---------- shortcuts ----------
-  const KEYS = [['Ctrl K', 'Command bar: go to a page, run an action, or type a sentence'], ['?', 'This list'], ['F', 'Focus mode on or off'], ['/', 'Search the portal'], ['Esc', 'Close a panel, leave focus mode']];
+  const KEYS = [['Ctrl K', 'Command bar: go to a page, run an action, or type a sentence'], ['?', 'This list'], ['F', 'Focus mode on or off'], ['/', 'Find a page'], ['Esc', 'Close a panel, leave focus mode']];
   let sheet = null;
   function keys(){
     if (sheet) { sheet.remove(); sheet = null; return; }
@@ -262,7 +244,6 @@
     if (typing(e.target)) return;
     if (e.key === '?') { e.preventDefault(); keys(); }
     else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); focusMode(); }
-    else if (e.key === '/') { e.preventDefault(); location.hash = '#search'; }
   });
 
   // ---------- command bar entries ----------
