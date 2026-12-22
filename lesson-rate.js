@@ -53,3 +53,5 @@
   // the box's look lives in /lesson-rate.css (a file, so pages without inline styles in their CSP still get it)
   if (!document.querySelector('link[href^="/lesson-rate.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/lesson-rate.css?v=1'; document.head.appendChild(l); }
 })();
+// Lane 7: difficulty rating and "I’m stuck" ride on the same hook; loaded from here so every course player gets them.
+(function(){ const s = document.createElement('script'); s.src = '/app/l7b2-lesson.js?v=1'; document.head.appendChild(s); })();

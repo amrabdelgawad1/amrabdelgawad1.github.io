@@ -1,0 +1,8 @@
+/* Lane 7 batch 2: Study club (#studyclub), see l7b2-club.js. Tabs and bars reuse the l7b1 study plan styles. */
+#pView .l7-check{ display:flex; gap:10px; align-items:center; min-height:40px; grid-column:1 / -1; cursor:pointer; }
+#pView .l7-check input{ width:20px; height:20px; flex:none; }
+#pView .l7-match{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:8px; }
+#pView .l7-match > div, #pView .l7-answers{ display:grid; gap:8px; align-content:start; }
+#pView .l7-tile{ min-height:44px; padding:10px 12px; text-align:start; font:inherit; font-size:14px; color:var(--p-ink); background:transparent; border:1px solid var(--p-line); border-radius:12px; cursor:pointer; overflow-wrap:anywhere; }
+#pView .l7-tile.is-pick{ border-color:var(--p-accent); box-shadow:0 0 0 2px var(--p-accent); }
+#pView .l7-tile:disabled{ opacity:.35; cursor:default; }
