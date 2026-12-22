@@ -5,7 +5,7 @@
 // No Supabase library needed: one fetch to the RPC with the public key from /tracker/config.js.
 (function(){
   'use strict';
-  const TOPICS = ['Hiring me', 'Hiring a team', 'Courses', 'Something else'];
+  const TOPICS = ['Hiring me', 'Hiring a team', 'Courses', 'Selling a house', 'Partnerships', 'Something else'];
   // Arabic pages (html lang="ar") get Arabic labels; the topic values sent to the server stay in English.
   const AR = document.documentElement.lang === 'ar';
   const L = AR ? {
@@ -16,7 +16,7 @@
     eLoad:'لم يتم تحميل النموذج. حدّث الصفحة أو راسلني على amr@amrabdelgawad.site.',
     eSend:'حدث خطأ أثناء الإرسال. حاول بعد دقيقة، أو راسلني على amr@amrabdelgawad.site.',
     eNet:'تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.',
-    topics:{ 'Hiring me':'توظيفي', 'Hiring a team':'توظيف فريق', 'Courses':'الدورات', 'Something else':'شيء آخر' }
+    topics:{ 'Hiring me':'توظيفي', 'Hiring a team':'توظيف فريق', 'Courses':'الدورات', 'Selling a house':'بيع بيت', 'Partnerships':'شراكات', 'Something else':'شيء آخر' }
   } : {
     name:'Name', email:'Email', phone:'Phone', opt:'(optional)', topic:'What’s this about?', msg:'Message',
     ph:'A few lines about what you need.', fine:'Your message goes only to me. I keep it to reply to you, as the <a href="/privacy/">privacy policy</a> explains.',
@@ -34,7 +34,8 @@
     if (box.dataset.ready) return;
     box.dataset.ready = '1';
     const id = 'cf' + (++n), started = new Date().toISOString();
-    const pre = TOPICS.includes(box.dataset.contact) ? box.dataset.contact : 'Hiring me';
+    const asked = new URLSearchParams(location.search).get('topic');
+    const pre = TOPICS.includes(asked) ? asked : TOPICS.includes(box.dataset.contact) ? box.dataset.contact : 'Hiring me';
     box.innerHTML =
       '<form class="cf" novalidate>' +
         '<div class="cf-row">' +
