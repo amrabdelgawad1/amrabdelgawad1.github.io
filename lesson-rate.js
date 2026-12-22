@@ -55,3 +55,5 @@
 })();
 // Lane 7: difficulty rating and "I’m stuck" ride on the same hook; loaded from here so every course player gets them.
 (function(){ const s = document.createElement('script'); s.src = '/app/l7b2-lesson.js?v=1'; document.head.appendChild(s); })();
+// Lane 7: Listen, Print lesson and video speed on every lesson.
+(function(){ const s = document.createElement('script'); s.src = '/app/l7b3-lesson.js?v=1'; document.head.appendChild(s); })();

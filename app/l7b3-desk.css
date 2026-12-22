@@ -1,0 +1,2 @@
+/* Lane 7 batch 3: Study desk (#studydesk), see l7b3-desk.js. Tabs, tiles and posts reuse the l7b1 and l7b2 styles. */
+#pView .l7-qrow span:first-child{ min-width:0; overflow-wrap:anywhere; }
