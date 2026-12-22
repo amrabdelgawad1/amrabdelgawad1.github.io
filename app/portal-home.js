@@ -126,6 +126,7 @@
     box().innerHTML = '<div class="p-wrap' + (simple ? ' is-simple' : '') + '">' +
       hero('Portal', 'Hi, ' + first(prof.name), clockLine(), '<div class="p-hero-act" id="pvClockBox">' + clockBtn() + '</div>') +
       '<div id="pvAnnc"></div>' +
+      '<div id="pvCards"></div>' +
       '<section aria-labelledby="pvToday" class="p-today-wrap"><h2 class="p-h2" id="pvToday">Today <small>' + esc(new Date().toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric' })) + '</small></h2>' +
         '<div class="p-today" id="pvTodayNums"><p class="p-loading">Loading…</p></div>' +
         (has('deals') ? '<div class="p-grid p-today-lists"><section class="p-card" aria-labelledby="pvDueH"><div class="p-card-head"><h2 id="pvDueH">Callbacks due</h2><span id="pvDueN"></span></div><div id="pvDue"><p class="p-loading">Loading…</p></div></section>' +
@@ -154,6 +155,7 @@
     }));
     board(T.db, my);
     announcement(T.db, my);
+    if (window.HomeCards) window.HomeCards.mount($('pvCards'), { lesson:() => continueLearning(T.db, open) });
     today(T.db, my, has('deals'));
     r39(T.db, my, { uid:T.user.id, deals:has('deals') });
     myCommissions(T.db, my);
@@ -296,6 +298,7 @@
     box().innerHTML = '<div class="p-wrap">' +
       hero('Portal', greet + ', Amr', '6 areas · ' + plural(waitN, 'thing') + ' waiting for you',
         '<div class="p-stats">' + stat(revs.length, 'to review', '#review') + stat(live == null ? '–' : live, 'clocked in now', '#live') + stat(r.length, r.length === 1 ? 'shift request' : 'shift requests', '#requests') + '</div>') +
+      '<div id="pvCards"></div>' +
       '<section aria-labelledby="pvAreas"><h2 class="p-h2" id="pvAreas">Your areas</h2><div class="p-grid p-acards">' + [
         acard({ band:'Learning Hub', icon:'bookBig', kick:'3 courses', name:'Courses', sub:'Acquisitions, Marketing, and Psychology and Therapy, with progress for everyone learning.', meta:metaN(learning, 'learning'), href:'/app/learn/', btn:'Open Learning Hub' }),
         acard({ band:'Deals', icon:'house', kick:'Everyone’s deals', name:'Deal CRM', sub:'Every seller lead and deal, from first call to closing, with follow-ups.',
@@ -307,6 +310,7 @@
       ].join('') + '</div></section>' +
       '<section aria-labelledby="pvWait"><h2 class="p-h2" id="pvWait">Waiting for you</h2>' + waitingList(revs, r, names) + '</section>' +
       '</div>';
+    if (window.HomeCards) window.HomeCards.mount($('pvCards'));
   }
   function waitingList(revs, reqs, names, extra){
     const items = revs.slice(0, 6).map(x => ({ tag:'Review', text:x.title + ', from ' + (names[x.who] || 'a learner'), href:x.drill ? '/course/#/admin' : '#review/' + encodeURIComponent(x.who), act:'Score it' }))
@@ -479,6 +483,7 @@
       hero('Admin', 'Overview', need ? plural(need, 'thing') + (need === 1 ? ' needs' : ' need') + ' you today' : 'Nothing needs you right now',
         '<div class="p-stats">' + stat(revs.length, 'to review', '#review') + stat(r.length, r.length === 1 ? 'shift request' : 'shift requests', '#requests') + stat(live == null ? '–' : live, 'clocked in now', '#live') + '</div>') +
       flagged + au8 +
+      '<div id="pvCards"></div>' +
       '<section aria-labelledby="pvWaitA"><h2 class="p-h2" id="pvWaitA">Waiting for you</h2>' + waitingList(revs, r, names, cc.waits) + '</section>' +
       '<div id="r39Tl"></div><div id="r39Wk"></div>' +
       cc.html +
@@ -497,6 +502,7 @@
           row('Zoho Campaigns', muted('Open'), 'https://campaigns.zoho.com/', true)]) +
       '</div>' + gate1(g1.data) + callsToday(ct) + eodSection(eod.data) + annForm(ann.data) + '</div>';
     wireAnnForm(db);
+    if (window.HomeCards) window.HomeCards.mount($('pvCards'));
     if (window.AU1Flags) window.AU1Flags.wire(document.getElementById('au1Box'));
     if (window.AU8Admin) window.AU8Admin.wire(document.getElementById('au8Box'));
     wireEod(db, my);
