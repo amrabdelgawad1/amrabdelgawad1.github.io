@@ -1,0 +1,7 @@
+/* Lane 4 batch 3: market and deal tools (uses the l4- classes from l4b1-calc.css and l4b2-research.css) */
+#pView .l4-best{ color:var(--p-ok); }
+#pView .l4-meter{ display:inline-block; width:80px; height:8px; border-radius:99px; background:var(--p-soft); overflow:hidden; vertical-align:middle; }
+#pView .l4-meter i{ display:block; height:100%; background:var(--p-accent); }
+#pView .l4-hook summary{ cursor:pointer; font-weight:700; }
+#pView .l4-out .px-tools{ flex-wrap:wrap; }
+@media print{ #pView .l4-nav{ display:none !important; } }
