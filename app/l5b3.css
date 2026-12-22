@@ -1,0 +1,15 @@
+/* Lane 5 batch 3: charts. Layout classes (.l5, .l5-item, .l5-tools) come from l5b1.css. */
+#pView .l5-chart{ display:block; width:100%; height:auto; direction:ltr; }
+#pView .l5-chart text{ fill:var(--p-muted); font-size:12px; }
+#pView .l5-axis{ stroke:var(--p-line2); }
+#pView .l5-line{ stroke:var(--p-accent); stroke-width:3; }
+#pView .l5-c0{ fill:var(--p-accent); background:var(--p-accent); }
+#pView .l5-c1{ fill:#2f6f8f; background:#2f6f8f; }
+#pView .l5-c2{ fill:#5b8c3e; background:#5b8c3e; }
+#pView .l5-c3{ fill:#b08900; background:#b08900; }
+#pView .l5-c4{ fill:#7a5ea8; background:#7a5ea8; }
+#pView .l5-c5{ fill:#8b857a; background:#8b857a; }
+#pView .l5-neg{ fill:#b3261e; }
+#pView .l5-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin:8px 0; }
+#pView .l5-legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-inline-end:6px; }
+#pView .l5-say{ margin:6px 0; overflow-wrap:anywhere; }
