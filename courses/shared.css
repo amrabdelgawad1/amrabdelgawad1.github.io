@@ -133,3 +133,6 @@ table.cmp tbody th{ color:var(--ink); font-weight:600; white-space:nowrap; }
 .clist li{ margin:6px 0; }
 .meta .tag + .tag{ margin-inline-start:4px; }
 .hero .btn.inline{ margin:6px 6px 0 0; }
+
+/* Keeps the sections below from jumping while the course cards load */
+#kCards:has(.note){ min-height:100vh; }
