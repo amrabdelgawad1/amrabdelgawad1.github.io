@@ -104,7 +104,7 @@
     '<a href="#' + k + '"' + (k === here ? ' aria-current="page"' : '') + '>' + esc(t) + '</a>').join('') + '</nav>';
 
   V.calcs = { title:'More calculators', sec:'deals', open(el, ok){
-    const body = page(el, 'Deals', 'More calculators', 'Ten more tools beside the Land and House calculators. Your numbers stay on this device.');
+    const body = page(el, 'Deals', 'More calculators', 'More tools beside the Land and House calculators. Your numbers stay on this device.');
     if (!ok()) return;
     body.innerHTML = '<div class="l4-hub">' + PAGES.map(([k, t, d]) => '<a class="p-card" href="#' + k + '"><b>' + esc(t) + '</b><span>' + esc(d) + '</span></a>').join('') + '</div>';
   }};
@@ -147,6 +147,7 @@
       if (o.wire) o.wire(body, S, draw, () => V[o.key].open(el, ok));
     }};
   }
+  Object.assign(window.L4Calc, { make, pages:PAGES });   // batch 4 adds its pages here
   const stateChoices = [['', 'Pick a state']].concat(CODES.map(c => [c, c]));
 
   // ---------------------------------------------------------------- 1 wholesale
