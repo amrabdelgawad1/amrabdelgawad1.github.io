@@ -139,7 +139,7 @@
         grp('Direct messages', threads.filter(t => !isCh(t)));
     }
     const bubble = (m, mark) => '<div class="wk-bubble' + (m.sender === uid() ? ' is-me' : '') + '">' + ((cur.key === 'team' || cur.channel) && m.sender !== uid() ? '<b>' + esc(m.sender_name || 'Team') + '</b>' : '') +
-      '<p>' + esc(m.body) + '</p><time>' + esc(when(m.created_at)) + '</time>' + (mark || '') + '</div>';
+      '<p>' + esc(m.body) + '</p><time>' + esc(when(m.created_at)) + '</time>' + (mark || '') + '<button type="button" class="wk-reply" data-mktask="' + m.id + '">Make a task</button></div>';
     function drawLog(){
       $('msHead').innerHTML = '<span><b>' + esc(cur.name) + '</b><small>' + (cur.channel ? esc(cur.desc || 'Only the members of this channel see it') : cur.key === 'team' ? 'Everyone on the team sees this thread' : owner ? 'Only you and ' + esc(cur.name) : 'Only you and Amr') + '</small></span>' +
         (owner ? '<span class="wk-head-acts">' + (cur.channel ? '<button type="button" class="p-btn is-ghost" data-chmanage="' + cur.channel + '">Members</button>' : '') + '<button type="button" class="p-btn is-ghost" data-channew>New channel</button></span>' : '');
@@ -166,6 +166,9 @@
     }
     if (!await load()) return;
     drawThreads(); drawLog();
+    el.querySelector('#msLog').parentNode.addEventListener('click', e => { const b = e.target.closest('[data-mktask]'); if (!b) return; const m = msgs.find(x => String(x.id) === b.dataset.mktask); if (!m) return;
+      try { sessionStorage.setItem('r22NewTask', JSON.stringify({ title:m.body.replace(/\s+/g, ' ').trim().slice(0, 120), notes:(m.body + '\n\nFrom a message by ' + (m.sender === uid() ? 'me' : m.sender_name || 'the team')).slice(0, 4000), link:'#messages/' + encodeURIComponent(cur.key) })); } catch(x) {}
+      location.hash = '#tasks'; });
     $('msThreads').addEventListener('click', e => { if (e.target.closest('[data-channew]')) { const h = $('msHead').querySelector('[data-channew]'); if (h) h.click(); return; } const b = e.target.closest('[data-th]'); if (!b) return; cur = threads.find(t => t.key === b.dataset.th) || cur; history.replaceState(null, '', '#messages/' + encodeURIComponent(cur.key)); drawThreads(); drawLog(); $('msBody').focus(); });
     $('msLog').addEventListener('click', e => { const b = e.target.closest('[data-reply]'); if (!b) return; openThr = +b.dataset.reply; drawThr(); const t = $('msReply'); if (t) { t.focus(); $('msThr').scrollIntoView({ block:'nearest' }); } });
     $('msThr').addEventListener('click', e => { if (e.target.closest('[data-thrclose]')) { openThr = null; drawThr(); } });

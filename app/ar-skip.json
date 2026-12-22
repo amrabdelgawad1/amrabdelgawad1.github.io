@@ -595,6 +595,7 @@
     "{}: {}, {} {} to",
     "Voice notes waiting for Atlas: {}",
     "Recording {}",
-    "{}: {} County"
+    "{}: {} County",
+    "[data-tpname] input"
   ]
 }
