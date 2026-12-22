@@ -12,7 +12,7 @@ const CHECK = process.argv.includes('--check');
 
 // ---- the one place to edit the menu and footer ---------------------------------------------------------------
 const EN_MENU = [ // [label, href]; the CV and language links are filled in per page
-  ['Services', '/#services'], ['About', '/about/'], ['Free Tools', '/free-calculators/'],
+  ['Services', '/#services'], ['About', '/about/'], ['Free Tools', '/resources/'],
   ['Hire a Team', '/team/'], ['Contact', '/contact/'], ['CV', '/cv/'],
 ];
 const AR_MENU = [
@@ -20,8 +20,8 @@ const AR_MENU = [
   ['تواصل', '/ar/#talk'], ['السيرة الذاتية', '/cv/'],
 ];
 const EN_FOOT = [
-  ['Work with me', [['Hire a Team', '/team/'], ['Join the team', '/join/'], ['Cash buyers list', '/buyers/'], ['Contact', '/contact/']]],
-  ['Learn', [['About', '/about/'], ['Watch and listen', '/watch/'], ['Free tools', '/free-calculators/'], ['Deal of the week', '/deal-of-the-week/'], ['The Acquisitions Playbook', '/courses/acquisitions/'], ['Course access', '/signup/']]],
+  ['Work with me', [['Hire a Team', '/team/'], ['Join the team', '/join/'], ['Cash buyers list', '/buyers/'], ['Contact', '/contact/'], ['Links', '/links/']]],
+  ['Learn', [['About', '/about/'], ['Watch and listen', '/watch/'], ['Start here', '/start/'], ['Free tools', '/resources/'], ['Deal of the week', '/deal-of-the-week/'], ['The Acquisitions Playbook', '/courses/acquisitions/'], ['Course access', '/signup/']]],
   ['Site', [['Site status', '/status/'], ['@LANG', ''], ['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Refunds', '/refunds/'], ['Accessibility', '/accessibility/']]],
 ];
 const AR_FOOT = [
