@@ -116,6 +116,7 @@
       const ai = $('w1hAddI'); if (ai) ai.onclick = () => { keep(); const t = $('w1hI').value.trim(); if (!t) return; const p = S.people.find(x => x.id === $('w1hP').value); S.edit.items.push({ text:t, who:p ? p.id : null, name:p ? p.name : null, done:false }); draw(); };
       const nw = $('w1hNew'); if (nw) nw.onclick = () => { S.edit = null; draw(); };
       const sv = $('w1hSave'); if (sv) sv.onclick = save;
+      if (window.L2Huddle) L2Huddle.after(body, { S, lead, me });
     }
     function keep(){
       const e = S.edit || { items:[] };

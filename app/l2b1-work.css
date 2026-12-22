@@ -1,0 +1,17 @@
+/* Lane 2 batch 1: tasks, messages, huddle and kudos extras */
+.l2-prefs{margin-top:16px}
+.l2-grid{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
+.l2-row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}
+.l2-row .l2-grow{flex:1 1 220px}
+.l2-row input,.l2-row select,.l2-grid select,.l2-list select{max-width:100%;font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:8px;padding:7px 9px}
+.l2-list{list-style:none;margin:8px 0;padding:0}
+.l2-list li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.l2-list li>*{min-width:0;overflow-wrap:anywhere}
+.l2-list small{display:block;opacity:.75}
+.l2-done{text-decoration:line-through;opacity:.7}
+.l2-later{padding:4px 12px 8px}
+.l2-dnd{display:block;font-size:.75rem;opacity:.75}
+.l2-board{margin:8px 0 0;padding-inline-start:20px}
+.l2-board li{padding:6px 0}
+.l2-board li>div{display:inline-block;width:calc(100% - 52px);vertical-align:middle;overflow-wrap:anywhere}
+.l2-board small{display:flex;flex-wrap:wrap;gap:0 10px;opacity:.75}
