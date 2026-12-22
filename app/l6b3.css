@@ -1,0 +1,4 @@
+/* Lane 6 batch 3: trackers. Rows, forms, chips and bars come from l6b1.css and l6b2.css. */
+#pView .l6-acts{ display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; max-width:55%; }
+#pView .l6-big{ font-size:24px; margin:4px 0 10px; overflow-wrap:anywhere; }
+#pView .l6-grow .p-btn{ margin:6px 6px 0 0; }
