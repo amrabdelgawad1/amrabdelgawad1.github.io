@@ -1,0 +1,28 @@
+.l2v,.l2v-notes,.l2v-own,.l2v-rec{margin-top:10px}
+.l2v fieldset{border:1px solid var(--border,#ddd);border-radius:10px;margin:8px 0;padding:8px 10px;min-width:0}
+.l2v textarea,.l2v-notes textarea{width:100%;box-sizing:border-box}
+.l2v-own video{width:100%;max-height:420px;background:#000;border-radius:10px}
+.l2v-ch,.l2f-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.l2v-tx{white-space:pre-wrap;overflow-wrap:anywhere}
+.l2v-rec [data-screen]{margin:10px 0}
+.l2v-rec label:has([data-srwhere]){display:none}
+.l2f{display:grid;gap:12px;margin-bottom:12px;min-width:0}
+.l2f>*{min-width:0}
+.l2f-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.l2f-folder{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.l2f-folder>button:first-child{display:flex;align-items:center;gap:8px;width:100%;background:none;border:1px solid var(--border,#ddd);border-radius:10px;padding:10px;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.l2f-folder span{overflow-wrap:anywhere;min-width:0}
+.l2f-folder svg{flex:none}
+.l2f-list{list-style:none;padding:0;margin:8px 0}
+.l2f-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0;overflow-wrap:anywhere}
+.l2f summary{cursor:pointer;font-weight:600}
+.l2f-pick{margin-inline-end:8px}
+.l2f-dlg{margin:auto;width:min(760px,calc(100vw - 24px));max-height:85vh;border:1px solid var(--border,#ddd);border-radius:14px;background:var(--panel,Canvas);color:inherit;padding:0}
+.l2f-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:0;background:var(--panel,Canvas);border-bottom:1px solid var(--border,#ddd)}
+.l2f-bar b{overflow-wrap:anywhere;min-width:0}
+.l2f-in{padding:12px 14px;overflow-wrap:anywhere}
+.l2f-in input[type=text],.l2f-in input[type=file]{max-width:100%;min-width:0}
+.l2f-in [data-url]{width:100%;box-sizing:border-box;margin-top:8px}
+.l2f-scroll{overflow-x:auto;max-width:100%}
+.l2f-grid{border-collapse:collapse;font-size:13px}
+.l2f-grid td{border:1px solid var(--border,#ddd);padding:3px 7px;vertical-align:top;white-space:pre-wrap;min-width:40px}
