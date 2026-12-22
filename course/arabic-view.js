@@ -9,10 +9,8 @@
   const on = () => { try { return localStorage.getItem(KEY) === '1'; } catch(e){ return false; } };
   const setOn = v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch(e){} };
   const cache = new Map();
-  // Pen marks sit on the English text, so the pen tools hide while the Arabic is showing.
-  const st = document.createElement('style');
-  st.textContent = 'body.ar-reading .fabs{display:none} .ar-view-btn{margin-inline-end:14px}';
-  document.head.appendChild(st);
+  // Pen marks sit on the English text, so the pen tools hide while the Arabic is showing (rules in course.css:
+  // this page's security rules block a style tag added by a script).
   let busy = false;
 
   function route(){ const m = location.hash.match(/^#\/m\/([^/]+)\/l\/([^/?]+)/); return m ? { mod:decodeURIComponent(m[1]), item:decodeURIComponent(m[2]) } : null; }

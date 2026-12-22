@@ -550,3 +550,7 @@ html.vfill-lock, html.vfill-lock body{ overflow:hidden; }
 .drill-back{ display:inline-flex; align-items:center; min-height:44px; }
 ul.plain{ list-style:none; margin:0; padding:0; }
 .card .row{ flex-wrap:wrap; }
+
+/* Arabic reading (arabic-view.js) */
+body.ar-reading .fabs{display:none}
+.ar-view-btn{margin-inline-end:14px}
