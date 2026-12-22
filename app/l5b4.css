@@ -1,0 +1,2 @@
+/* Lane 5 batch 4. Charts use the l5b3.css colours and l5b1.css layout. */
+#pView .l5-goal{ stroke:var(--p-ink2, #555); stroke-width:2; stroke-dasharray:6 5; }
