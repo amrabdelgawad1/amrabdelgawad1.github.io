@@ -1,0 +1,15 @@
+# Weekly broken link check (Mondays). A failed run makes GitHub email Amr with the list in the log.
+name: Link check
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/links.mjs

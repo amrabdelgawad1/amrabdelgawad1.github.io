@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <!-- Browser safety rules: only code from this site and the services listed here may run or load. Add a service here before using it. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev https://api.country.is; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev https://api.country.is; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
@@ -37,10 +37,12 @@
       <a class="btn btn-primary" href="/">Go to the homepage <span class="btn-arrow">&rarr;</span></a>
       <a class="btn btn-ghost" href="/cv/">View my CV</a>
     </div>
-    <p class="nf-foot">Or try: <a href="/team/">Hire a Team</a> &middot; <a href="/free-calculators/">Free tools</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="/contact/">Contact</a></p>
+    <p class="nf-foot" id="near" hidden></p>
+    <p class="nf-foot">Or <a href="/search/">search the site</a>. Or try: <a href="/team/">Hire a Team</a> &middot; <a href="/free-calculators/">Free tools</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="/contact/">Contact</a></p>
     <p class="nf-foot">Looking to talk? <a href="/#lets-talk">Book a call</a></p>
   </div>
 </main>
+<script src="/404.js?v=1"></script>
 <script src="/tracker/config.js?v=4"></script>
 <script src="/stats.js?v=4" data-page="404"></script>
 </body>

@@ -50,6 +50,9 @@ jobs:
       # Sitemap on publish (Round AU8): list today's public pages with the date each last changed
       - name: Update the sitemap
         run: node .github/sitemap.mjs "$RUNNER_TEMP/site"
+      # Site search reads this file
+      - name: Build the search index
+        run: node .github/search-index.mjs "$RUNNER_TEMP/site"
       # Automatic cache numbers: a file that changed gets a new address, so nobody sees a stale copy
       - name: Update cache numbers
         run: node .github/cache-bust.mjs "$RUNNER_TEMP/site"

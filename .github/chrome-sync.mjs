@@ -22,7 +22,7 @@ const AR_MENU = [
 const EN_FOOT = [
   ['Work with me', [['Hire a Team', '/team/'], ['Join the team', '/join/'], ['Cash buyers list', '/buyers/'], ['Contact', '/contact/'], ['Links', '/links/']]],
   ['Learn', [['About', '/about/'], ['Watch and listen', '/watch/'], ['Start here', '/start/'], ['Free tools', '/resources/'], ['Deal of the week', '/deal-of-the-week/'], ['The Acquisitions Playbook', '/courses/acquisitions/'], ['Course access', '/signup/']]],
-  ['Site', [['Site status', '/status/'], ['@LANG', ''], ['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Refunds', '/refunds/'], ['Accessibility', '/accessibility/']]],
+  ['Site', [['Search', '/search/'], ['Site status', '/status/'], ['@LANG', ''], ['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Refunds', '/refunds/'], ['Accessibility', '/accessibility/']]],
 ];
 const AR_FOOT = [
   ['تعاون معي', [['وظّف فريقًا', '/team/ar/'], ['انضم إلى الفريق', '/join/'], ['قائمة المشترين النقديين', '/buyers/'], ['تواصل', '/ar/#talk']]],

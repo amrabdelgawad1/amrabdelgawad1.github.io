@@ -149,6 +149,10 @@
     $('cEyebrow').textContent = C.status === 'waitlist' ? T('Course · coming soon', 'كورس · قريبًا') : T('Course', 'كورس');
     $('cLede').textContent = L(C, 'about') || L(C, 'tagline') || '';
     if (L(C, 'disclaimer')) { $('cDisclaimer').hidden = false; $('cDisclaimer').textContent = L(C, 'disclaimer'); }
+    // Course details for search engines
+    const ld = document.createElement('script'); ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({ '@context':'https://schema.org', '@type':'Course', name, description:L(C, 'tagline') || L(C, 'about') || name, provider:{ '@type':'Person', name:'Amr Abdelgawad', url:'https://amrabdelgawad.site/' } });
+    document.head.appendChild(ld);
     points(); outline(); preview(); reviews(); faq(); nextBox(); egpBox();
     if (C.status === 'waitlist') return waitlist(false);
     try {
