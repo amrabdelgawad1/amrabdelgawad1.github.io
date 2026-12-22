@@ -1,0 +1,13 @@
+/* Lane 4 batch 7: the public read-only numbers page */
+:root{ --bg:#f3f0e9; --card:#fbf9f4; --ink:#1f1c18; --muted:#6b655c; --line:#ddd6c9; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#141210; --card:#1e1b18; --ink:#f1ede5; --muted:#a8a196; --line:#38332c; } }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+main{ max-width:560px; margin:0 auto; padding:24px 16px; overflow-wrap:anywhere; }
+h1{ font-size:24px; margin:0 0 4px; }
+.small{ color:var(--muted); font-size:13px; }
+dl{ margin:16px 0; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:4px 16px; }
+dl div{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--line); }
+dl div:last-child{ border-bottom:0; }
+dt{ color:var(--muted); }
+dd{ margin:0; font-weight:700; }
