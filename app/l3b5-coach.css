@@ -1,0 +1,9 @@
+#pView .l3c-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+#pView .l3c-tabs a{ min-height:40px; display:inline-flex; align-items:center; padding:0 14px; border:1px solid var(--p-line); border-radius:99px; background:var(--p-card); color:var(--p-ink2); font:700 14px/1 var(--p-body); text-decoration:none; }
+#pView .l3c-tabs a[aria-current="page"]{ background:var(--p-dark); border-color:var(--p-dark); color:#fff; }
+#pView .l3c-item{ border-top:1px solid var(--p-line); padding:10px 0; overflow-wrap:anywhere; }
+#pView .l3c-item:first-of-type{ border-top:0; }
+#pView .l3c-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+#pView .l3c-row > *{ min-width:0; }
+#pView .l3c-bar{ height:12px; border-radius:99px; background:var(--p-line); overflow:hidden; margin:4px 0 8px; }
+#pView .l3c-bar i{ display:block; height:100%; background:#E0662F; }
