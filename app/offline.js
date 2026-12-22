@@ -53,8 +53,8 @@
       try {
         r = b.key === 'handbook' ? await db.rpc('portal_is_member') : b.key === 'acq' ? await db.rpc('course_state', { p_content:false }) : await db.rpc('learn_can_open', { p_course:b.key });
       } catch(e) { continue; }
-      // acq answers with an error when the course is closed to you; a network failure has no error code, so the copy stays
-      if (b.key === 'acq' ? !!(r.error && r.error.code) || (!r.error && !r.data) : !r.error && r.data !== true) await del(b.key);
+      // acq refuses with an error when the course is closed to you; any other failure leaves the copy (it still expires)
+      if (b.key === 'acq' ? /^(42501|P0001|28000)$/.test((r.error || {}).code || '') || (!r.error && !r.data) : !r.error && r.data !== true) await del(b.key);
       else if (!r.error) await put(Object.assign(b, { checked:Date.now(), owner }));
     }
   }
