@@ -60,7 +60,7 @@
   function offers(){
     const d = cur('offer');
     const one = i => '<div class="px-wide"><h3>' + esc('Offer ' + i) + '</h3><div class="px-form">' + f('Name', inp('name' + i, d['name' + i])) + f('Hourly pay in dollars', numIn('rate' + i, d['rate' + i])) + f('Paid hours a week', numIn('hours' + i, d['hours' + i])) +
-      f('Unpaid hours a week', numIn('unpaid' + i, d['unpaid' + i])) + f('Commission per deal', numIn('comm' + i, d['comm' + i])) + f('Deals a month you expect', numIn('deals' + i, d['deals' + i])) + f('Fees taken, percent', numIn('fee' + i, d['fee' + i])) + '</div></div>';
+      f('Unpaid hours a week', numIn('unpaid' + i, d['unpaid' + i])) + f('Commission per deal', numIn('comm' + i, d['comm' + i])) + f('Deals a month you expect', numIn('deals' + i, d['deals' + i])) + f('Fees taken, percent', numIn('fee' + i, d['fee' + i])) + f('Notes', area('note' + i, d['note' + i], 2), 'px-wide') + '</div></div>';
     return card('Compare offers', 'Hourly pay and commission', '<form class="px-form" data-dform="offer" data-live="offers">' + f('Name this comparison', inp('title', d.title, 'type="text" required maxlength="160"'), 'px-wide') + [1, 2, 3].map(one).join('') + acts(saveBtn) + '</form><div data-out></div>' +
       '<p class="p-hint">Commission depends on deals that may not close. The sure figure counts hourly pay only.</p>') + list('offer', 'Saved comparisons');
   }
