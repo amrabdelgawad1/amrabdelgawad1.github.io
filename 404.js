@@ -28,7 +28,8 @@
     scored.forEach(function(s, i){
       if (i) box.appendChild(document.createTextNode(" \u00B7 "));
       var a = document.createElement("a"); a.href = s[1];
-      a.textContent = s[1].replace(/\/$/, "").split("/").pop().replace(/-/g, " ");
+      var parts = s[1].replace(/\/$/, "").split("/"); if (parts[parts.length - 1].length < 3) parts.pop();
+      a.textContent = parts.pop().replace(/-/g, " ");
       box.appendChild(a);
     });
     box.hidden = false;

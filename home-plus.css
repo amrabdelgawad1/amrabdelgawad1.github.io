@@ -230,3 +230,19 @@ html[data-theme="dark"] .pv-book-side li:before{background:#E3AA35;color:#14213D
 /* Section rhythm: Services and FAQ on the sand background so cream sections don't run together */
 .services, .faq{ background:var(--bg2); }
 .faq .pv-ask{ background:var(--bg3,#fff); border:1px solid var(--border); }
+
+/* next free times, values, tools and the exit note */
+.hm-slots{ padding-block:18px 0; }
+.hm-slots div{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.hm-slots a{ border:1px solid var(--border2); border-radius:999px; padding:8px 14px; font-size:14px; text-decoration:none; color:var(--text); }
+.hm-slots a:hover{ border-color:var(--accent); }
+.hm-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:18px; }
+.hm-grid > div{ border:1px solid var(--border2); border-radius:14px; padding:18px; }
+.hm-grid h3{ margin:0 0 8px; font-size:18px; }
+.hm-grid p{ margin:0; color:var(--muted); line-height:1.6; }
+.hm-sub{ margin:30px 0 0; }
+.hm-tools{ display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:14px 0 0; }
+.hm-tools li{ border:1px solid var(--border2); border-radius:999px; padding:6px 13px; font-size:14px; }
+.hm-exit{ border:1px solid var(--border2); border-radius:18px; padding:26px; max-width:420px; width:calc(100% - 32px); background:var(--bg, #FAF7F1); color:var(--text); }
+.hm-exit::backdrop{ background:rgba(10,14,24,.6); }
+.hm-exit .row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
