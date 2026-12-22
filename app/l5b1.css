@@ -1,0 +1,44 @@
+/* Lane 5 batch 1: form and page builder, campaigns, money tools, passkeys, test-copy banner */
+#pView .l5{ display:grid; gap:14px; min-width:0; }
+#pView .l5 > *, #pView .l5 .p-card{ min-width:0; max-width:100%; box-sizing:border-box; }
+#pView .l5 .px-form{ margin-bottom:12px; }
+#pView .l5 .px-form > *{ min-width:0; }
+#pView .l5 input:not([type=checkbox]):not([type=file]), #pView .l5 select, #pView .l5 textarea{ width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:44px; padding:8px 11px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); font:400 16px/1.4 var(--p-body); }
+#pView .l5 .px-tools select{ width:auto; }
+#pView .l5 input[type=file]{ max-width:100%; color:var(--p-ink); }
+#pView .l5-list, #pView .l5-rows{ display:grid; gap:10px; min-width:0; }
+#pView .l5-item{ display:grid; gap:8px; min-width:0; padding:12px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); overflow-wrap:anywhere; }
+#pView .l5-item.is-new{ border-color:var(--p-accent); }
+#pView .l5-tools{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#pView .l5-check{ display:flex; align-items:center; gap:8px; min-height:36px; }
+#pView .l5-check input{ width:20px; height:20px; flex:none; }
+#pView .l5-sub{ display:block; opacity:.75; overflow-wrap:anywhere; }
+#pView .l5-err{ color:var(--p-no); margin:0; }
+#pView .l5-err:empty{ display:none; }
+#pView .l5-dl{ margin:0; display:grid; gap:2px; }
+#pView .l5-dl dt{ font-weight:600; }
+#pView .l5-dl dd{ margin:0 0 6px; white-space:pre-wrap; }
+#pView .l5-preview{ margin-top:12px; padding:16px; border:1px dashed var(--p-line2); border-radius:var(--p-r-sm); overflow-wrap:anywhere; }
+#pView .l5-imp{ grid-template-columns:minmax(0,1.6fr) auto minmax(0,1fr) auto; align-items:center; }
+#pView .l5-amt, #pView .l5-num{ white-space:nowrap; direction:ltr; unicode-bidi:isolate; }
+#pView .l5 .is-in{ color:var(--p-ok); }
+#pView .l5 .is-out{ color:var(--p-no); }
+#pView .l5 .p-tablewrap{ overflow-x:auto; max-width:100%; }
+#pView .l5-part{ grid-template-columns:minmax(0,1fr) minmax(0,140px); margin:10px 0 0; }
+#pView .l5-cal{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; }
+#pView .l5-dow{ font-size:12px; text-align:center; opacity:.7; }
+#pView .l5-day{ display:flex; flex-direction:column; align-items:center; gap:1px; min-height:58px; min-width:0; padding:4px 1px; border:1px solid var(--p-line2); border-radius:8px; background:var(--p-card); color:var(--p-ink); font:400 11px/1.25 var(--p-body); cursor:pointer; overflow:hidden; }
+#pView .l5-day b{ font-size:13px; }
+#pView .l5-day span{ direction:ltr; }
+#pView .l5-day.is-blank{ border:0; background:none; cursor:default; }
+#pView .l5-day.is-today{ border-color:var(--p-accent); }
+#pView .l5-day.is-on{ box-shadow:0 0 0 2px var(--p-accent) inset; }
+@media (max-width:640px){
+  #pView .l5-imp, #pView .l5-part{ grid-template-columns:minmax(0,1fr); }
+  #pView .l5 .px-form{ grid-template-columns:minmax(0,1fr); }
+}
+.l5-pk{ margin-top:18px; }
+.l5-pkrow{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; }
+.l5-pkrow small{ display:block; opacity:.7; }
+.l5-pkin{ margin-top:8px; width:100%; }
+.l5-staging{ margin:0; padding:8px 14px; text-align:center; background:#7a3b00; color:#fff; font:600 14px/1.4 system-ui, sans-serif; position:relative; z-index:1000; }
