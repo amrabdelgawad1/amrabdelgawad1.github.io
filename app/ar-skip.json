@@ -661,6 +661,17 @@
   "{}, ends {}",
   "[data-mk], [data-nt]",
   "p-hint px-wide",
-  "[data-rmc], [data-rml]"
+  "[data-rmc], [data-rml]",
+  "Register",
+  "You are registered. The join details will reach you before the event.",
+  "What you will learn",
+  "{} coming",
+  "Meeting with {}",
+  "at {}",
+  "PLA",
+  "PETG",
+  "ABS",
+  "TPU",
+  "Cost about"
  ]
 }
