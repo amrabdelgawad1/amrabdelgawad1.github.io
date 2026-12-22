@@ -1,0 +1,14 @@
+/* Lane 7 batch 3: Listen and Print lesson (l7b3-lesson.js). Uses the page's own text color. */
+.l7-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0; }
+.l7-tools button{ min-height:40px; padding:6px 16px; font:inherit; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:999px; cursor:pointer; }
+.l7-tools button[aria-pressed="true"]{ border-color:currentColor; box-shadow:0 0 0 1px currentColor; font-weight:700; }
+.l7-tools p{ flex-basis:100%; margin:0; font-size:13px; }
+.l7-tools p:empty{ display:none; }
+#l7Print{ display:none; }
+@media print{
+  .l7-tools{ display:none; }
+  body.l7-printing > *:not(#l7Print){ display:none !important; }
+  body.l7-printing #l7Print{ display:block; color:#000; background:#fff; font-size:12pt; line-height:1.5; }
+  body.l7-printing #l7Print *{ color:#000 !important; background:transparent !important; }
+  body.l7-printing #l7Print img, body.l7-printing #l7Print svg{ max-width:100%; }
+}
