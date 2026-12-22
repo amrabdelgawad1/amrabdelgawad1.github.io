@@ -1,0 +1,8 @@
+/* Lane 6 batch 6: playbook, rest and automation extras. Rows, forms, chips and tabs come from l6b1.css to l6b5.css. */
+#pView .l6-wl{ background:none; border:0; padding:6px 0; min-height:32px; color:var(--p-accent); font:600 15px var(--p-body); text-decoration:underline; cursor:pointer; text-align:start; }
+#pView .l6-miss{ border-bottom:1px dashed var(--p-line2); }
+#pView .l6-check{ display:inline-flex; gap:6px; align-items:center; min-height:44px; }
+#pView .l6-check input{ width:20px; height:20px; }
+#pView label.l6-row input[type=checkbox]{ flex:none; width:20px; height:20px; }
+#pView .l6-off, #pView .l6-drill, #pView .l6-ctl, #pView .l6-tpl{ margin-bottom:16px; }
+#pView .l6-ctl summary, #pView .l6-tpl summary{ cursor:pointer; min-height:32px; }

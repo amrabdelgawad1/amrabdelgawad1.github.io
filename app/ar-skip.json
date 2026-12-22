@@ -835,6 +835,13 @@
   "PROH-bayt",
   "KOM-per-uh-bul",
   "900 {}px \"Big Shoulders Display\", \"IBM Plex Sans Arabic\", system-ui, sans-serif",
-  "{}px \"Big Shoulders Display\", Inter, system-ui, sans-serif"
+  "{}px \"Big Shoulders Display\", Inter, system-ui, sans-serif",
+  "DTSTART:{}T130000",
+  "DURATION:PT30M",
+  "SUMMARY:Backup restore drill",
+  "DESCRIPTION:Backup restore drill",
+  "DTSTART:{}T120000",
+  "SUMMARY:Sunlight and a walk",
+  "DESCRIPTION:Sunlight and a walk"
  ]
 }
