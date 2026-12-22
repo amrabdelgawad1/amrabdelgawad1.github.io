@@ -115,6 +115,7 @@
       const out = $('rOut'); out.innerHTML = '<p>Looking up ' + esc(zip) + '…</p>';
       try {
         const r = await get('/public/rent?zip=' + encodeURIComponent(zip));
+        if (r.error && r.source) { out.innerHTML = '<p>Rent look-ups are still being set up and open soon. Until then, the Census Bureau\u2019s own data site has the same figures.</p>'; return; }
         if (r.error) { out.innerHTML = '<p>' + esc(r.error) + '</p>'; return; }
         const rows = [['All rentals (median)', r.median], ['Studio', r.studio], ['1 bedroom', r.one], ['2 bedrooms', r.two], ['3 bedrooms', r.three], ['4 bedrooms', r.four]].filter(x => x[1]);
         out.innerHTML = '<table class="w6-table"><tbody>' + rows.map(x => '<tr><th scope="row">' + x[0] + '</th><td>' + money(x[1]) + ' a month</td></tr>').join('') + '</tbody></table><p class="fine">ZIP ' + esc(r.zip) + ', Census American Community Survey ' + (r.year - 4) + ' to ' + r.year + '. Bedroom groups with too few rentals are left out.</p>';
