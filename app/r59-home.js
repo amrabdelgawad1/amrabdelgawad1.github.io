@@ -121,6 +121,7 @@
     else { if (PX.say) PX.say('Up to ' + MAX_PINS + ' pinned pages. Unpin one first.'); return; }
     queueSave();
     refresh('pins');
+    dispatchEvent(new CustomEvent('r59-pins', { detail:prefs.pins }));
   }
 
   // ---------- H4: command palette ----------
@@ -129,7 +130,7 @@
     pal = document.createElement('div');
     pal.className = 'r59-pal'; pal.hidden = true;
     pal.innerHTML = '<div class="r59-pal-box" role="dialog" aria-modal="true" aria-label="Go to a page">' +
-      '<input id="r59Q" type="search" placeholder="Go to a page..." aria-label="Go to a page" autocomplete="off" aria-controls="r59List">' +
+      '<input id="r59Q" type="search" placeholder="Go to a page, or type: add task…" aria-label="Go to a page" autocomplete="off" aria-controls="r59List">' +
       '<ul class="r59-pal-list" id="r59List" role="listbox" aria-label="Pages"></ul>' +
       '<p class="r59-pal-hint">Arrow keys move, Enter opens, the star pins a page to your home. Esc closes.</p></div>';
     document.body.appendChild(pal);
@@ -144,7 +145,8 @@
     return pal;
   }
   function navigate(x){
-    if (x.href.startsWith('#')) location.hash = x.href;
+    if (x.run) x.run();
+    else if (x.href.startsWith('#')) location.hash = x.href;
     else location.href = x.href;
   }
   function render(){
@@ -152,15 +154,16 @@
     const pins = prefs ? prefs.pins : [];
     const pinned = new Set(pins.map(p => p.href));
     const all = menuLinks();
+    const nav = window.HomeNav, q = ($('r59Q').value || '').trim();
     items = words.length
-      ? all.filter(x => words.every(w => x.label.toLowerCase().includes(w) || x.href.toLowerCase().includes(w)))
-      : pins.map(p => ({ href:p.href, label:p.label })).concat(all.filter(x => !pinned.has(x.href)));
+      ? (nav ? nav.commands(q) : []).concat(all.filter(x => words.every(w => x.label.toLowerCase().includes(w) || x.href.toLowerCase().includes(w))))
+      : pins.map(p => ({ href:p.href, label:p.label })).concat(nav ? nav.suggestions() : [], all.filter(x => !pinned.has(x.href)));
     if (sel >= items.length) sel = Math.max(0, items.length - 1);
     $('r59List').innerHTML = items.length ? items.map((x, i) => {
       const on = pinned.has(x.href);
       return '<li class="r59-pal-item" role="option" aria-selected="' + (i === sel) + '">' +
         '<button type="button" class="r59-go" data-go="' + i + '">' + esc(x.label) + '</button>' +
-        '<button type="button" class="r59-pal-pin" data-pin="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Unpin ' : 'Pin ') + esc(x.label) + '">' + (on ? '★' : '☆') + '</button></li>';
+        (x.run || /^Jump back/.test(x.label) ? '' : '<button type="button" class="r59-pal-pin" data-pin="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Unpin ' : 'Pin ') + esc(x.label) + '">' + (on ? '★' : '☆') + '</button>') + '</li>';
     }).join('') : '<li class="r59-pal-hint">No page matches. Try a shorter word.</li>';
   }
   function onKey(e){

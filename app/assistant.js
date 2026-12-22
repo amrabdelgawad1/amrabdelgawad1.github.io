@@ -1438,5 +1438,15 @@
     showUnits(0); clocks(); drawMsgs(); drawChats();
     await Promise.all([loadChats(), loadUnits(), loadMemory(), loadSet(), loadRems()]);
     if (ok() && window.matchMedia('(min-width:901px)').matches) ask.focus();
+    // From elsewhere in the portal (search, "Ask Atlas about this page"): open that chat, or put the text in the box. Never sent by itself.
+    const handoff = () => {
+      let chat = null, text = null;
+      try { chat = sessionStorage.getItem('atlas-chat'); text = sessionStorage.getItem('atlas-ask'); sessionStorage.removeItem('atlas-chat'); sessionStorage.removeItem('atlas-ask'); } catch (_) {}
+      if (!ok()) return;
+      if (chat) { if (!S.chats.some(c => c.id === chat)) safe(db().from('assistant_chats').select('id,title,updated_at,pinned,folder_id,agent_id').eq('id', chat).maybeSingle()).then(r => { if (r.data && ok()) { S.chats.push(r.data); setView('talk'); openChat(chat); } }); else { setView('talk'); openChat(chat); } }
+      else if (text) { setView('talk'); ask.value = text; grow(); ask.focus(); ask.setSelectionRange(text.length, text.length); }
+    };
+    window.addEventListener('atlas-ask', handoff);
+    handoff();
   } };
 })();

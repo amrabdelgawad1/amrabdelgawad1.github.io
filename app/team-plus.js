@@ -177,6 +177,13 @@
       (dr.data || []).forEach(x => out.push({ kind:x.kind === 'offer' ? 'Offer' : 'Interested', title:(x.kind === 'offer' ? 'Offer $' + Math.round(+x.amount).toLocaleString('en-US') + ' from ' : '') + x.name, sub:[pt[x.deal_id] || 'Deal page', x.status === 'won' ? 'Picked' : x.status === 'lost' ? 'Not picked' : 'New'].join(' · '), href:'/app/deals/#id=' + x.deal_id }));
       [['Sell a deal: buyers who fit, deal page, email buyers, offers', 'Open a deal under contract, then Sell this deal'], ['Deal page settings: business name and mailing address', 'Deal CRM, Sell this deal, Email buyers, Settings']].forEach(z => out.push({ kind:'Page', title:z[0], sub:z[1], href:'/app/deals/' }));
     }
+    // Atlas chats and memories (Amr only; private chats are left out)
+    if (owner) {
+      const [ac, am] = await Promise.all([safe(db().from('assistant_chats').select('id,title,updated_at').eq('private', false).order('updated_at', { ascending:false }).limit(300)),
+        safe(db().from('assistant_memories').select('id,text').eq('status', 'saved').limit(400))]);
+      (ac.data || []).forEach(c => out.push({ kind:'Atlas chat', title:c.title || 'Chat', sub:'Chat with Atlas · ' + fmtDay(c.updated_at), href:'#assistant', chat:c.id }));
+      (am.data || []).forEach(m => out.push({ kind:'Atlas memory', title:String(m.text || '').slice(0, 90), sub:'Atlas remembers this', text:m.text, href:'#assistant' }));
+    }
     // Round 29 (E1): lesson questions (answered ones for everyone who can read them; waiting ones too for Amr)
     if (window.R29Learn) (await window.R29Learn.search(db()).catch(() => [])).forEach(x => out.push(x));
     // Round 33 (P2): help articles (only the ones this person may read: r33-help.js filters by their pages)
@@ -216,17 +223,17 @@
   };
   // Round 67 (H7): a lesson found by words in its text shows a short snippet around the first word
   const snipOf = (x, words) => {
-    if (x.kind !== 'Lesson' || !x.text || !words.length) return '';
+    if (!x.text || !words.length || x.kind === 'Page') return '';
     const head = (x.title + ' ' + (x.sub || '')).toLowerCase(); if (words.every(w => head.includes(w))) return '';
     const flat = x.text.replace(/[#*_`>|\[\]]+/g, ' ').replace(/\s+/g, ' '), at = flat.toLowerCase().indexOf(words[0]); if (at < 0) return '';
     const a = Math.max(0, at - 60); return (a ? '…' : '') + flat.slice(a, a + 150).trim() + '…';
   };
-  const rowHl = (x, words) => '<a class="p-row tp-row" href="' + (x.file ? '#search' : esc(x.href)) + '"' + (x.file ? ' data-ftopen="' + esc(x.bucket + '|' + x.path) + '"' : '') + '><span class="tp-row-t"><b>' + hlText(x.title, words) + '</b>' +
-    (x.file ? (x.sub ? '<small data-no-ar>' + hlMark(x.sub, words) + '</small>' : '') : (snipOf(x, words) ? '<small data-no-ar>' + hlMark(snipOf(x, words), words) + '</small>' : (x.sub ? '<small>' + hlText(x.sub, words) + '</small>' : ''))) + '</span><span class="p-pill is-plain">' + esc(x.kind) + '</span></a>';
+  const rowHl = (x, words) => '<a class="p-row tp-row" href="' + (x.file ? '#search' : esc(x.href)) + '"' + (x.file ? ' data-ftopen="' + esc(x.bucket + '|' + x.path) + '"' : '') + (x.chat ? ' data-chat="' + esc(x.chat) + '"' : '') + '><span class="tp-row-t"><b>' + hlText(x.title, words) + '</b>' +
+    (x.file ? (x.sub ? '<small data-no-ar>' + hlMark(x.sub, words) + '</small>' : '') : (snipOf(x, words) ? '<small data-no-ar>' + hlMark(snipOf(x, words), words) + '</small>' : (x.sub ? '<small>' + hlText(x.sub, words) + '</small>' : (x.text ? '<small data-no-ar>' + esc(String(x.text).replace(/[#*_`>|\[\]]+/g, ' ').replace(/\s+/g, ' ').slice(0, 110)) + '</small>' : '')))) + '</span><span class="p-pill is-plain">' + esc(x.kind) + '</span></a>';
   V.search = { title:'Search', sec:'everyone', async open(el, ok){
     const q0 = decodeURIComponent((location.hash.split('/')[1] || ''));
     el.innerHTML = '<div class="p-wrap px"><section class="p-hero"><div><span class="p-hero-bar"></span><span class="p-hero-kick">Search</span><h1>Find anything</h1><p>Pages, people, tasks, handbook pages, scripts, deals, contracts, files (and the words inside them), updates and lessons.</p></div></section>' +
-      '<div class="px-body"><input class="wk-find tp-q" id="tpQ" type="search" placeholder="Type to search" aria-label="Search the portal" value="' + esc(q0) + '"><div class="r59-chips" id="tpKinds" role="group" aria-label="Filter by type"></div><div id="tpRes" role="list"></div><div id="r67Panel"></div></div></div>';
+      '<div class="px-body"><input class="wk-find tp-q" id="tpQ" type="search" placeholder="Type to search" aria-label="Search the portal" value="' + esc(q0) + '"><button type="button" class="nx-mic" id="tpMic">Search by voice</button><div id="tpBefore"></div><div class="r59-chips" id="tpKinds" role="group" aria-label="Filter by type"></div><div id="tpRes" role="list"></div><div id="r67Panel"></div></div></div>';
     $('tpQ').focus();
     if (!index) { $('tpRes').innerHTML = PX.loading; index = await buildIndex(); if (!ok()) return; }
     let kindF = 'All', ft = { q:'', rows:[], busy:false }, ftTimer = null;
@@ -235,12 +242,39 @@
       const kinds = ['All'].concat([...new Set(index.map(x => x.kind).concat(window.R67 ? ['File text'] : []))].sort());
       $('tpKinds').innerHTML = kinds.map(k => '<button type="button" class="r59-chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === kindF) + '">' + esc(k) + '</button>').join('');
     };
+    // Before typing: recent searches, suggestions, and what you opened from here last
+    const recent = k => { try { return JSON.parse(localStorage.getItem('nx-' + k) || '[]'); } catch(e){ return []; } };
+    const remember = (k, v, same, max) => { try { localStorage.setItem('nx-' + k, JSON.stringify([v].concat(recent(k).filter(x => !same(x))).slice(0, max))); } catch(e){} };
+    const before = () => {
+      const s = recent('searches'), opened = recent('opened').filter(x => x && /^(#|\/)/.test(x.href));
+      const sug = ['due', 'callback', 'contract', 'pay'];
+      const chip = t => '<button type="button" class="r59-chip" data-s="' + esc(t) + '">' + esc(t) + '</button>';
+      const fresh = index.filter(x => x.kind === 'Deal' || x.kind === 'File').slice(0, 5);
+      $('tpBefore').innerHTML = (s.length ? '<div class="nx-recent"><b>Recent searches</b>' + s.map(chip).join('') + '</div>' : '') +
+        '<div class="nx-recent"><b>Try</b>' + sug.map(chip).join('') + '</div>' +
+        (opened.length ? '<div class="p-card tp-res"><div class="p-card-head"><h2>Opened lately</h2></div>' + opened.map(x => rowHl(x, [])).join('') + '</div>' : '') +
+        (fresh.length ? '<div class="p-card tp-res"><div class="p-card-head"><h2>Deals and files</h2></div>' + fresh.map(x => rowHl(x, [])).join('') + '</div>' : '');
+    };
+    $('tpBefore').addEventListener('click', e => {
+      const b = e.target.closest('[data-s]'); if (b) { $('tpQ').value = b.dataset.s; $('tpQ').dispatchEvent(new Event('input')); }
+    });
+    $('tpMic').hidden = !(window.SpeechRecognition || window.webkitSpeechRecognition);
+    $('tpMic').addEventListener('click', () => window.HomeNav && window.HomeNav.listen(t => { if (!ok()) return; $('tpQ').value = t; $('tpQ').dispatchEvent(new Event('input')); }));
+    el.addEventListener('click', e => {
+      const a = e.target.closest('a.tp-row'); if (!a) return;
+      const q = $('tpQ') && $('tpQ').value.trim(); if (q && q.length > 1) remember('searches', q, x => x === q, 6);
+      const hit = index.find(x => x.href === a.getAttribute('href') && a.textContent.startsWith(x.title));
+      if (hit && !hit.file && hit.kind !== 'Page') remember('opened', { kind:hit.kind, title:hit.title, sub:hit.sub || '', href:hit.href, chat:hit.chat }, x => x.href === hit.href && x.title === hit.title, 6);
+      if (a.dataset.chat) { try { sessionStorage.setItem('atlas-chat', a.dataset.chat); } catch(er){} }
+    });
     const draw = () => {
       const q = $('tpQ').value.trim(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      $('tpBefore').hidden = !!q;
       const res = find(q, kindF).concat(ft.q === q && (kindF === 'All' || kindF === 'File text') ? ft.rows : []);
       $('tpRes').innerHTML = !q ? empty('Start typing. Try a name, “pay”, “callback” or a county.') : res.length ? '<div class="p-card tp-res">' + res.map(x => rowHl(x, words)).join('') + '</div>' : ft.busy && ft.q === q ? empty('Searching inside files…') : empty('Nothing found for “' + q + '”.');
     };
     chips();
+    before();
     draw();
     $('tpKinds').addEventListener('click', e => {
       const b = e.target.closest('[data-kind]'); if (!b) return;
