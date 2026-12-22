@@ -60,7 +60,8 @@
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'false'); panel.setAttribute('aria-labelledby', 'qaH');
     document.body.append(panel);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel && !panel.hidden) close(true); });
-    document.addEventListener('click', e => { if (panel && !panel.hidden && !e.target.closest('.qa-panel, .p-qadd')) close(false); });
+    // composedPath, not target.closest: picking a kind redraws the panel, so the clicked button is already gone by now
+    document.addEventListener('click', e => { if (panel && !panel.hidden && !e.composedPath().some(n => n.classList && (n.classList.contains('qa-panel') || n.classList.contains('p-qadd')))) close(false); });
     panel.addEventListener('click', onClick);
     panel.addEventListener('submit', onSubmit);
   }
