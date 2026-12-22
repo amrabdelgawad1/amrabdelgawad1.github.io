@@ -74,7 +74,7 @@
   async function added(fm, id, row){
     let subs = []; try { subs = JSON.parse(fm.dataset.subs || '[]'); } catch(e) {}
     if (!id || !subs.length) return;
-    await safe(db().from('portal_tasks').insert(subs.map(s => ({ title:s.title, parent_id:id, assigned_to:row.assigned_to || null, created_by:uid(), due_on:s.due_in == null ? null : addDays(today(), s.due_in) }))));
+    await safe(db().from('portal_tasks').insert(subs.map(s => ({ title:s.title, status:'todo', priority:'normal', parent_id:id, assigned_to:row.assigned_to || null, created_by:uid(), due_on:s.due_in == null ? null : addDays(today(), s.due_in) }))));
   }
 
   function meta(t, all){
@@ -181,7 +181,7 @@
     if (sub) { e.preventDefault();
       const title = sub.elements.title.value.trim(); if (!title) return true;
       const up = ctx.all().find(x => x.id === +sub.dataset.tpsub); if (!up) return true;
-      const row = { title, parent_id:up.id, due_on:sub.elements.due.value || null, created_by:uid(), assigned_to:ctx.owner ? up.assigned_to : uid() };
+      const row = { title, status:'todo', priority:'normal', parent_id:up.id, due_on:sub.elements.due.value || null, created_by:uid(), assigned_to:ctx.owner ? up.assigned_to : uid() };
       safe(db().from('portal_tasks').insert(row)).then(async x => { if (x.error) { say('Couldn’t save it. Try again.'); return; } await ctx.reload(); });
       return true; }
     const n = e.target.closest('[data-tpname]');
