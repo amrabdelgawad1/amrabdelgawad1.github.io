@@ -332,7 +332,7 @@
   // ======================================================================
   const money = (n, cur) => cur === 'EGP' ? Math.round(+n).toLocaleString('en-US') + ' EGP' : usd(n);
   PX.money = money;
-  const annHtml = (a, mine) => '<article class="px-post px-ann' + (a.kind === 'pay' ? ' is-pay' : '') + (mine && !a.is_read ? ' is-new' : '') + '"><div class="px-post-head">' +
+  const annHtml = (a, mine) => '<article data-ann="' + a.id + '" class="px-post px-ann' + (a.kind === 'pay' ? ' is-pay' : '') + (mine && !a.is_read ? ' is-new' : '') + '"><div class="px-post-head">' +
     pill(a.kind === 'pay' ? 'Pay extra' : 'Announcement', a.kind === 'pay' ? 'ok' : 'plain') +
     '<span class="px-for">' + (a.user_id ? (mine ? 'Just for you' : 'For ' + esc(a.for_name || 'one person')) : 'Whole team') + '</span>' + (a.pinned ? '<span class="px-for">Pinned</span>' : '') +
     '<time>' + esc(fmtDay(a.at, { month:'short', day:'numeric' })) + '</time></div>' +
@@ -351,7 +351,7 @@
       // The tracker box: calm amber, short lines; tap one to read it all
       const show = list.slice(0, 3);
       box.innerHTML = '<div class="ann-top"><b>From Amr</b>' + (unread ? '<span class="ann-new">' + unread + ' new</span>' : '') + '</div>' +
-        show.map(a => '<details class="ann-item' + (a.is_read ? '' : ' is-new') + (a.kind === 'pay' ? ' is-pay' : '') + '"><summary><span class="ann-t">' + esc(a.title) + '</span>' +
+        show.map(a => '<details data-ann="' + a.id + '" class="ann-item' + (a.is_read ? '' : ' is-new') + (a.kind === 'pay' ? ' is-pay' : '') + '"><summary><span class="ann-t">' + esc(a.title) + '</span>' +
           (a.kind === 'pay' && a.amount != null ? '<span class="ann-amt">+' + esc(money(a.amount, a.currency)) + '</span>' : '') +
           '<time>' + esc(fmtDay(a.at, { month:'short', day:'numeric' })) + '</time></summary>' +
           (a.body ? '<p class="px-pre">' + esc(a.body) + '</p>' : '') + (a.user_id ? '<small>Just for you</small>' : '') + '</details>').join('') +
