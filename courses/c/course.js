@@ -159,6 +159,11 @@
     $('cName').textContent = name; document.title = name + ' · Amr Abdelgawad';
     $('cEyebrow').textContent = C.status === 'waitlist' ? T('Course · coming soon', 'كورس · قريبًا') : T('Course', 'كورس');
     $('cLede').textContent = L(C, 'about') || L(C, 'tagline') || '';
+    // A link can name who it is for (?for=new, caller, investor) and the page opens with a line for them
+    const forWho = { new:T('New to real estate? Start from zero and learn the seat step by step.', 'جديد على المجال؟ ابدأ من الصفر وتعلّم الدور خطوة بخطوة.'),
+      caller:T('Already on the phone? Turn more of your calls into real next steps.', 'تعمل على الهاتف بالفعل؟ حوّل مكالمات أكثر إلى خطوات حقيقية.'),
+      investor:T('Running your own deals or team? Give yourself and your callers one clear way to work.', 'تدير صفقاتك أو فريقك؟ اعتمدوا طريقة عمل واحدة واضحة.') }[new URLSearchParams(location.search).get('for')];
+    if (forWho) { const h = document.createElement('p'); h.className = 'lede'; const b = document.createElement('b'); b.textContent = forWho; h.appendChild(b); $('cName').after(h); }
     if (L(C, 'disclaimer')) { $('cDisclaimer').hidden = false; $('cDisclaimer').textContent = L(C, 'disclaimer'); }
     // Course details for search engines
     const ld = document.createElement('script'); ld.type = 'application/ld+json';
