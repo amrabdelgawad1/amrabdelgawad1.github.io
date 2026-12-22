@@ -1,0 +1,24 @@
+/* Lane 5 batch 2: invoice paper, net worth chart, messages. Layout classes (.l5, .l5-item, .l5-tools) come from l5b1.css. */
+.l5-paper{ background:#fff; color:#14213D; border:1px solid #d9d4c7; border-radius:10px; padding:18px; margin:12px 0; font:400 14px/1.5 system-ui, sans-serif; overflow-x:auto; overflow-wrap:anywhere; text-align:left; }
+.l5-paper h2, .l5-paper h4, .l5-paper p, .l5-paper b, .l5-paper a, .l5-paper td, .l5-paper th{ color:#14213D !important; }
+.l5-paper h2{ margin:14px 0 6px; font-size:22px; }
+.l5-paper h4{ margin:14px 0 2px; }
+.l5-paper table{ width:100%; border-collapse:collapse; margin:10px 0; }
+.l5-paper th, .l5-paper td{ border-bottom:1px solid #d9d4c7; padding:6px 4px; text-align:left; vertical-align:top; overflow-wrap:normal; }
+.l5-ph{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.l5-ph img{ max-width:160px; max-height:70px; }
+.l5-pfrom{ text-align:right; }
+.l5-pfoot{ margin-top:16px; font-size:12px; }
+#l5Print{ display:none; }
+@media print{
+  body.l5-printing > *:not(#l5Print){ display:none !important; }
+  body.l5-printing #l5Print{ display:block !important; position:absolute; left:0; top:0; width:100%; }
+  body.l5-printing #l5Print, body.l5-printing #l5Print *{ visibility:visible !important; }
+  #l5Print .l5-paper{ border:0; margin:0; padding:0; overflow:visible; }
+}
+#pView .l5-msg{ white-space:pre-wrap; margin:0; overflow-wrap:anywhere; }
+#pView .l5-spark{ display:block; width:100%; height:auto; max-height:160px; }
+#pView .l5-spark polyline{ stroke:var(--p-accent); stroke-width:3; }
+#pView .l5-prog{ width:100%; height:14px; accent-color:var(--p-accent); }
+#pView .l5-cats{ border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px; min-width:0; }
+#pView .l5-cats legend{ font-weight:600; }

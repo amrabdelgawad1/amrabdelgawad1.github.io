@@ -296,7 +296,7 @@ html[dir=rtl] #pView .px-slot{ padding:6px 8px 6px 22px; }
 #pView tr.np-total td{ border-top:2px solid var(--p-line2); }
 #pView .np-inv-note{ color:var(--p-ink2); }
 @media print{
-  body *{ visibility:hidden !important; }
+  body:where(:has(#pView:not([hidden]) #ivPaper)) *{ visibility:hidden !important; }
   #ivPaper, #ivPaper *{ visibility:visible !important; }
   #ivPaper{ position:absolute; left:0; top:0; width:100%; border:0; box-shadow:none; }
   #ivPaper .px-noprint{ display:none !important; }
