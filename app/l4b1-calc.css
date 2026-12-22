@@ -1,0 +1,14 @@
+/* Lane 4 batch 1: more calculators */
+#pView .l4-nav{ display:flex; gap:6px; overflow-x:auto; margin:0 0 14px; padding-bottom:6px; max-width:100%; }
+#pView .l4-nav a{ flex:0 0 auto; padding:7px 12px; border:1px solid var(--p-line); border-radius:99px; font-size:13px; color:var(--p-ink2); text-decoration:none; background:var(--p-card); }
+#pView .l4-nav a[aria-current="page"]{ border-color:var(--p-accent); color:var(--p-accent); font-weight:700; }
+#pView .l4-hub{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap:12px; }
+#pView .l4-hub a{ text-decoration:none; color:var(--p-ink); margin:0; }
+#pView .l4-hub b{ display:block; margin-bottom:4px; }
+#pView .l4-hub span{ display:block; font-size:13px; color:var(--p-muted); }
+#pView .l4-set{ border:0; margin:0 0 14px; padding:0; min-width:0; }
+#pView .l4-set legend{ font-weight:700; margin:0 0 8px; padding:0; color:var(--p-ink); }
+#pView .l4-out{ min-width:0; }
+#pView .l4-out .px-tiles{ margin:0 0 14px; }
+#pView textarea[name="rates"], #pView textarea[name="comps"]{ width:100%; font-family:var(--p-mono); }
+@media print{ #pView .l4-noprint{ display:none !important; } }
