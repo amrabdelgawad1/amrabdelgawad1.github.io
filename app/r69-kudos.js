@@ -30,12 +30,13 @@
       '</div><div>' + card('Give kudos', 'Up to 10 a day', form) +
       card('Most thanked this month', '', top.length ? top.map(t => '<div class="p-row"><span>' + esc(t[0]) + '</span><span class="p-pill">' + t[1] + '</span></div>').join('') : empty('Nobody yet this month.')) + '</div></div>';
     const form$ = $('r69kForm');
+    if (window.L2Kudos) L2Kudos.after(body, list);
     if (form$) form$.addEventListener('submit', async e => {
       e.preventDefault(); say('r69kMsgOut', '');
       const to = $('r69kTo').value, msg = $('r69kMsg').value.trim();
       if (!to) return say('r69kMsgOut', 'Pick who to thank.');
       if (msg.length < 3) return say('r69kMsgOut', 'Say what they did, in a few words.');
-      const x = await safe(db().rpc('kudos_give', { p_to:to, p_msg:msg }));
+      const x = await safe(window.L2Kudos ? L2Kudos.give(to, msg) : db().rpc('kudos_give', { p_to:to, p_msg:msg }));
       if (x.error) return say('r69kMsgOut', errText(x, 'Couldn’t send it. Try again.'));
       V.kudos.open(el, ok);
     });
