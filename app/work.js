@@ -101,7 +101,7 @@
     el.innerHTML = '<div class="p-wrap px"><section class="p-hero"><div><span class="p-hero-bar"></span><span class="p-hero-kick">Work</span><h1>Messages</h1><p>' +
       (owner ? 'Talk to each person here instead of WhatsApp. One conversation per person, the whole team, and channels for a topic. Reply under any message to keep a thread together.' : 'Talk to Amr here, to the whole team, or in your channels. Reply under a message to keep a thread together.') + '</p></div></section>' +
       '<section class="p-card wk-msg"><div class="wk-threads" id="msThreads"></div><div class="wk-chat"><div class="wk-chat-head" id="msHead"></div>' +
-      '<div class="wk-log" id="msLog" aria-live="polite"></div><div class="wk-thr" id="msThr" hidden></div><div class="wk-chform" id="msChForm" hidden></div><form class="wk-send" id="msForm" novalidate><label class="wk-sr" for="msBody">Message</label>' +
+      '<div class="mp-box" data-mpbox hidden></div><div class="wk-log" id="msLog" aria-live="polite"></div><div class="wk-thr" id="msThr" hidden></div><div class="wk-chform" id="msChForm" hidden></div>' + MsgPlus.composer() + '<form class="wk-send" id="msForm" novalidate><label class="wk-sr" for="msBody">Message</label>' +
       '<textarea id="msBody" rows="2" maxlength="4000" placeholder="Write a message"></textarea><button class="p-btn" type="submit">Send</button></form><p class="p-empty" id="msMsg" role="status"></p></div></section></div>';
     const ppl = owner ? await people() : [];
     const chR = await safe(db().from('portal_channels').select('id,name,description,archived').order('name'));
@@ -116,7 +116,7 @@
     let cur = (location.hash.split('/')[1] && threads.find(t => t.key === decodeURIComponent(location.hash.split('/')[1]))) || threads[0];
     let msgs = [], reads = {};
     async function load(){
-      const [r, rd] = await Promise.all([safe(db().from('portal_messages').select('*').order('created_at', { ascending:false }).limit(600)), safe(db().from('portal_message_reads').select('*'))]);
+      const [r, rd] = await Promise.all([safe(db().from('portal_messages').select('*').order('created_at', { ascending:false }).limit(600)), safe(db().from('portal_message_reads').select('*')), MsgPlus.load()]);
       if (!ok()) return false;
       if (r.error) { $('msLog').innerHTML = failed(r.error); return false; }
       msgs = (r.data || []).reverse(); reads = {}; (rd.data || []).forEach(x => reads[x.thread_key] = x.read_at);
@@ -139,10 +139,10 @@
         grp('Direct messages', threads.filter(t => !isCh(t)));
     }
     const bubble = (m, mark) => '<div class="wk-bubble' + (m.sender === uid() ? ' is-me' : '') + '">' + ((cur.key === 'team' || cur.channel) && m.sender !== uid() ? '<b>' + esc(m.sender_name || 'Team') + '</b>' : '') +
-      '<p>' + esc(m.body) + '</p><time>' + esc(when(m.created_at)) + '</time>' + (mark || '') + '<button type="button" class="wk-reply" data-mktask="' + m.id + '">Make a task</button></div>';
+      '<p>' + esc(m.body) + '</p>' + MsgPlus.extras(m) + '<time>' + esc(when(m.created_at)) + '</time>' + (mark || '') + '<button type="button" class="wk-reply" data-mktask="' + m.id + '">Make a task</button></div>';
     function drawLog(){
       $('msHead').innerHTML = '<span><b>' + esc(cur.name) + '</b><small>' + (cur.channel ? esc(cur.desc || 'Only the members of this channel see it') : cur.key === 'team' ? 'Everyone on the team sees this thread' : owner ? 'Only you and ' + esc(cur.name) : 'Only you and Amr') + '</small></span>' +
-        (owner ? '<span class="wk-head-acts">' + (cur.channel ? '<button type="button" class="p-btn is-ghost" data-chmanage="' + cur.channel + '">Members</button>' : '') + '<button type="button" class="p-btn is-ghost" data-channew>New channel</button></span>' : '');
+        MsgPlus.headTools(cur) + (owner ? '<span class="wk-head-acts">' + (cur.channel ? '<button type="button" class="p-btn is-ghost" data-chmanage="' + cur.channel + '">Members</button>' : '') + '<button type="button" class="p-btn is-ghost" data-channew>New channel</button></span>' : '');
       const all = msgs.filter(m => keyOf(m) === cur.key), list = all.filter(m => !m.parent_id), reps = {};
       all.forEach(m => { if (m.parent_id) (reps[m.parent_id] = reps[m.parent_id] || []).push(m); });
       const log = $('msLog');
@@ -220,15 +220,25 @@
     $('msBody').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('msForm').requestSubmit(); } });
     $('msForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const txt = $('msBody').value.trim(); if (!txt) return;
+      const txt = $('msBody').value.trim(); if (!txt && !MsgPlus.hasPending()) return;
       say('msMsg', '');
-      const x = await safe(db().from('portal_messages').insert({ thread:cur.id, channel_id:cur.channel || null, body:txt }));
-      if (x.error) return say('msMsg', errText(x, 'Couldn’t send it. Try again.'));
-      $('msBody').value = '';
+      const btn = $('msForm').querySelector('button[type=submit]'); btn.disabled = true;
+      const file = await MsgPlus.take(); if (!file) { btn.disabled = false; return; }
+      const id = await send(Object.assign({ body:txt || file.file_name }, file));
+      btn.disabled = false; if (!id) return;
+      $('msBody').value = ''; MsgPlus.sent(el);
       if (await load()) { drawThreads(); drawLog(); }
     });
+    async function send(extra){
+      const x = await safe(db().from('portal_messages').insert(Object.assign({ thread:cur.id, channel_id:cur.channel || null }, extra)).select('id').single());
+      if (x.error) { say('msMsg', errText(x, 'Couldn’t send it. Try again.')); return null; }
+      return x.data && x.data.id;
+    }
+    MsgPlus.bind(el.querySelector('.wk-msg'), { msgs:() => msgs, cur:() => cur, keyOf, send, redraw:() => { const t = $('msLog').scrollTop; drawLog(); $('msLog').scrollTop = t; },
+      reload:async () => { if (await load()) { drawThreads(); drawLog(); } },
+      go:key => { const t = threads.find(x => x.key === key); if (!t) return; cur = t; history.replaceState(null, '', '#messages/' + encodeURIComponent(cur.key)); drawThreads(); drawLog(); } });
     // new messages arrive every 20 seconds while the page is open
-    msgTimer = setInterval(async () => { if (!ok() || !document.getElementById('msLog')) return clearInterval(msgTimer); if (document.hidden) return; const n = msgs.length; if (await load() && msgs.length !== n) { drawThreads(); drawLog(); } }, 20000);
+    msgTimer = setInterval(async () => { if (!ok() || !document.getElementById('msLog')) return clearInterval(msgTimer); if (document.hidden) return; const n = msgs.length; if (await load() && msgs.length !== n && !document.querySelector('#msLog audio')) { drawThreads(); drawLog(); } }, 20000);
   }};
 
   // ======================================================================
