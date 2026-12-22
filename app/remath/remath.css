@@ -1,0 +1,6 @@
+/* Real Estate Math for Callers: colors only; lesson pieces come from /app/close/close.css and /course-ix.css */
+:root{ --accent:#123B5D; --accent-hi:#1B527F; --accent-soft:#EAF4FB; --on-accent:#FFFFFF; --dsp-mint:#CDEBD9; --dsp-gold:#F2B134; }
+.cp-logo{ background:#F2B134; color:#123B5D; }
+.cp-box.case{ border-color:#BFDCEF; }
+.cp-page table{ width:100%; border-collapse:collapse; margin:12px 0; }
+.cp-page th, .cp-page td{ padding:6px 8px; border:1px solid var(--line); text-align:start; overflow-wrap:anywhere; }
