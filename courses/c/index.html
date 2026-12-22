@@ -23,6 +23,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://amrabdelgawad.site/"}, {"@type": "ListItem", "position": 2, "name": "Course", "item": "https://amrabdelgawad.site/courses/c/"}]}</script>
 <script src="/scheme.js?v=1"></script>
 <script src="/prefs.js?v=1"></script>
+<style>.flip{display:block;width:100%;padding:22px;border-radius:12px;border:1px solid currentColor;background:none;color:inherit;font:inherit;cursor:pointer;text-align:start}.flip span{display:block;opacity:.75;margin-top:8px}</style>
 </head>
 <body>
 <div class="wrap" role="main">
@@ -93,6 +94,21 @@
     <h2 class="sub" data-ar="محتوى الكورس">What's inside</h2>
     <p class="fine" id="cOutlineNote"></p>
     <div class="outline" id="cOutline"></div>
+    <p><a class="btn inline ghost" id="cSyll" data-ar="تنزيل المنهج (PDF)">Download the syllabus (PDF)</a></p>
+  </div>
+
+  <div id="cTry">
+    <h2 class="sub" data-ar="جرّب تمرينًا">Try a drill</h2>
+    <p class="fine" data-ar="من التمارين داخل الكورسات. التمرين بالإنجليزية.">The kind of practice used inside the courses.</p>
+    <div class="panel"><button type="button" class="flip" id="cFlip" aria-live="polite"><b>Seller says: "Send me an offer."</b><span>Tap to see a good reply</span></button>
+      <p style="margin:14px 0 6px"><b>A seller says they need to think about it. What do you do first?</b></p>
+      <div id="cDrill"><button type="button" class="btn inline ghost" data-ok="0">Push for a yes today</button> <button type="button" class="btn inline ghost" data-ok="1">Ask what they want to think through</button> <button type="button" class="btn inline ghost" data-ok="0">Say you will call next month</button></div>
+      <p class="fine" id="cDrillSay" role="status"></p></div>
+  </div>
+
+  <div id="cCertBox" hidden>
+    <h2 class="sub" data-ar="شكل الشهادة">What the certificate looks like</h2>
+    <p><img src="/assets/certificate-sample.svg" width="800" height="560" alt="Sample certificate marked SAMPLE, with a placeholder name and code" style="max-width:100%;height:auto;border-radius:10px" loading="lazy"></p>
   </div>
 
   <div id="cPreviewBox" hidden>
@@ -130,6 +146,6 @@
 <script src="/tracker/config.js?v=4"></script>
 <script src="/beacon.js?v=1"></script>
 <script src="/courses/shared.js?v=1"></script>
-<script src="/courses/c/course.js?v=4"></script>
+<script src="/courses/c/course.js?v=5"></script>
 </body>
 </html>
