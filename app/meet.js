@@ -21,7 +21,7 @@
       rooms = r.data || []; draw();
     }
     function draw(){
-      body.innerHTML = (rooms.length ? rooms.map(r => card(r.name, r.note, '<div class="px-tools"><a class="p-btn" href="' + esc(link(r)) + '" target="_blank" rel="noopener">Join</a>' +
+      body.innerHTML = (rooms.length ? rooms.map(r => card(r.name, esc(r.note), '<div class="px-tools"><a class="p-btn" href="' + esc(link(r)) + '" target="_blank" rel="noopener">Join</a>' +
           '<button type="button" class="p-btn is-ghost" data-mcopy="' + r.id + '">Copy link</button>' +
           (owner() ? '<button type="button" class="p-btn is-ghost" data-mnew="' + r.id + '">New address</button><button type="button" class="p-btn is-ghost" data-mrm="' + r.id + '">Delete</button>' : '') + '</div>')).join('') : empty('No rooms yet.')) +
         (owner() ? card('Add a room', '', '<form class="px-form r17-row" id="mrForm" novalidate>' + f('Name', '<input type="text" id="mrName" maxlength="60">') + f('What it is for', '<input type="text" id="mrNote" maxlength="200">', 'px-wide') +
