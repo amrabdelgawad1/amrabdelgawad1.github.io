@@ -130,8 +130,9 @@
       const list = r.data || [];
       (COUNTS[thing] || (COUNTS[thing] = new Map())).set(String(id), list.length);
       box.innerHTML = '<div class="r22-comments">' + (list.length ? list.map(c => '<div class="r22-c' + (c.author === uid() ? ' is-me' : '') + '"><div class="r22-c-head"><b>' + esc(nameOf(c.author)) + '</b><time>' + esc(when(c.created_at)) + '</time>' +
-          ((c.author === uid() || isOwner()) ? '<button type="button" class="r22-link" data-r22cdel="' + c.id + '">Delete</button>' : '') + '</div><p>' + withMentions(c.body) + '</p></div>').join('') : '<p class="p-hint">No comments yet.</p>') + '</div>' +
+          ((c.author === uid() || isOwner()) ? '<button type="button" class="r22-link" data-r22cdel="' + c.id + '">Delete</button>' : '') + '</div><p>' + withMentions(c.body) + '</p>' + (window.MsgPlus ? MsgPlus.fileHtml(c) : '') + '</div>').join('') : '<p class="p-hint">No comments yet.</p>') + '</div>' +
         '<form class="r22-cform" data-thing="' + thing + '" data-id="' + esc(String(id)) + '" novalidate><label class="r22-sr" for="r22CBody">Comment</label><textarea id="r22CBody" rows="2" maxlength="4000" placeholder="Write a comment"></textarea>' +
+        (window.MsgPlus ? '<label class="r22-cfile"><span>Attach a file (optional)</span><input type="file" name="file"></label>' : '') +
         '<button type="submit" class="p-btn">Comment</button><span class="p-hint r22-cmsg" role="status"></span></form>';
       R22Mention.attach(box.querySelector('textarea'));
     }
@@ -140,9 +141,11 @@
     const fm = e.target.closest('.r22-cform'); if (!fm) return;
     e.preventDefault();
     const ta = fm.querySelector('textarea'), body = ta.value.trim(), msg = fm.querySelector('.r22-cmsg');
-    if (!body) { msg.textContent = 'Write something first.'; return; }
+    const fi = fm.querySelector('input[type=file]'), pick = fi && fi.files[0];
+    if (!body && !pick) { msg.textContent = 'Write something first.'; return; }
     const b = fm.querySelector('button[type=submit]'); b.disabled = true;
-    const x = await safe(db().from('portal_comments').insert({ thing:fm.dataset.thing, thing_id:fm.dataset.id, body }));
+    const file = pick ? await MsgPlus.upload(pick) : {}; if (!file) { b.disabled = false; return; }
+    const x = await safe(db().from('portal_comments').insert(Object.assign({ thing:fm.dataset.thing, thing_id:fm.dataset.id, body:body || file.file_name }, file)));
     b.disabled = false;
     if (x.error) { msg.textContent = errText(x, 'Couldn’t save it. Try again.'); return; }
     const box = fm.parentElement; await R22Comments.thread(box, fm.dataset.thing, fm.dataset.id);
