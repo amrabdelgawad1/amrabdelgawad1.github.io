@@ -117,7 +117,7 @@
     scan();
     document.addEventListener('keydown', function(e){
       var t = e.target, typing = t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
-      if((e.key==='k'||e.key==='K') && (e.ctrlKey||e.metaKey)){ e.preventDefault(); openSearch(); }
+      if((e.key==='k'||e.key==='K') && (e.ctrlKey||e.metaKey)){ if(window.R59Home) return; e.preventDefault(); openSearch(); }   // signed in, r59-home.js's command bar has Ctrl K
       else if(e.key==='/' && !typing && !e.ctrlKey && !e.metaKey && (!ov || ov.hidden)){ e.preventDefault(); openSearch(); }
     });
     var d = document.getElementById('drawer');
