@@ -123,7 +123,7 @@
             rows.map(r => tr([esc(r.d.name), usd(n(r.d.arv)), r.sold ? usd(n(r.d.sale)) : 'not sold yet',
               r.arvErr == null ? '-' : money(r.arvErr), pct(r.arvPct), usd(n(r.d.rep)),
               r.repErr == null ? '-' : usd(n(r.d.actrep)), r.repErr == null ? '-' : money(r.repErr), pct(r.repPct),
-              '<button type="button" class="p-btn is-ghost" data-r46del="' + esc(r.d.id) + '">Delete</button>'])))) : empty('No deals yet. Add one above.'));
+              '<button type="button" class="p-btn is-ghost" data-r46del="' + esc(r.d.id) + '">Delete</button>'])))) : empty('No deals yet. Add one above.')) + (window.L4Accuracy ? window.L4Accuracy(list) : '');
     };
     draw('');
 

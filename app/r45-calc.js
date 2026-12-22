@@ -39,6 +39,7 @@
     body.innerHTML = form() + '<section class="p-card r45-out" id="r45Out">' + o.calc(S) + '</section>' +
       '<div class="px-tools r45-noprint"><button type="button" class="p-btn is-ghost" data-r45reset>Start over</button></div>' +
       '<p class="p-hint r45-noprint">' + esc(o.note) + '</p>';
+    if (window.L4Hook) window.L4Hook({ key:o.key, body, out:$('r45Out'), values:() => Object.assign({}, S), reload:() => V[o.viewKey].open(el, ok) });
     body.addEventListener('input', e => {
       const fm = e.target.closest('[data-r45]'); if (!fm || !e.target.name) return;
       S[e.target.name] = e.target.value; keep();

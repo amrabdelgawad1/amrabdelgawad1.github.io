@@ -135,6 +135,7 @@
       const draw = () => { const h = o.calc(S, extra); if (h !== last) { last = h; out.innerHTML = h; } };
       draw();
       const form = body.querySelector('[data-l4]');
+      if (window.L4Hook) window.L4Hook({ key:o.key, body, out, values:() => Object.assign({}, S), reload:() => V[o.key].open(el, ok) });
       const change = e => {
         const t = e.target; if (!t.name) return;
         S[t.name] = t.value; if (o.after) o.after(form, S, t.name); put(o.key, S); draw();
