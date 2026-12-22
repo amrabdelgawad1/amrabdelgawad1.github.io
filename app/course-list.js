@@ -419,6 +419,32 @@
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M30 140V96h40v44M30 116h40M130 140V96h40v44M130 116h40\" fill=\"none\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M100 120c-30-20-30-60 0-90 30 30 30 70 0 90z\" fill=\"#A8DADC\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M100 120V56\" stroke=\"#EAF4F4\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>",
 "live": false
+},
+{
+"key": "remath",
+"id": "remath1",
+"title": "Real Estate Math for Callers",
+"short": "Real Estate Math",
+"switchName": "Real Estate Math course",
+"code": "MATH",
+"letter": "M",
+"modules": 4,
+"path": "/app/remath/",
+"sub": "The numbers a caller needs on a live call: percentages, after repair value, repairs, the maximum offer and rental cap rate.",
+"tags": [
+"Worked examples",
+"Practice drills"
+],
+"pass": 85,
+"v": 1,
+"look": {
+"bg": "#123B5D",
+"accent": "#F2B134",
+"soft": "#EAF4FB",
+"disc": "#1B527F"
+},
+"emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"52\" y=\"14\" width=\"96\" height=\"132\" rx=\"12\" fill=\"#F2B134\" stroke=\"#111\" stroke-width=\"4\"/><rect x=\"66\" y=\"28\" width=\"68\" height=\"30\" rx=\"4\" fill=\"#EAF4FB\"/><path d=\"M70 76h12M94 76h12M118 76h12M70 100h12M94 100h12M118 100h12M70 124h12M94 124h12M118 124h12\" stroke=\"#123B5D\" stroke-width=\"11\" stroke-linecap=\"round\"/></svg>",
+"live": false
 }
 ];
   window.ALL_EXTRA_COURSES = ALL;

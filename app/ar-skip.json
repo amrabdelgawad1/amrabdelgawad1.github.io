@@ -842,6 +842,7 @@
   "DESCRIPTION:Backup restore drill",
   "DTSTART:{}T120000",
   "SUMMARY:Sunlight and a walk",
-  "DESCRIPTION:Sunlight and a walk"
+  "DESCRIPTION:Sunlight and a walk",
+  "MATH"
  ]
 }
