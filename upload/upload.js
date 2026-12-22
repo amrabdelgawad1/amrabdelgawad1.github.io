@@ -48,12 +48,26 @@
     e.target.value = ''; draw();
   });
   $('uList').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; files.splice(+b.dataset.rm, 1); draw(); });
+  // Checklist round 6 (Dec 22 2026): big photos are shrunk in the browser before sending (up to 2560 px, good quality JPEG),
+  // so uploads finish faster on phone data. Videos, PDFs and HEIC photos go as they are. If shrinking fails, the original goes.
+  async function shrink(file){
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1.5e6 || !window.createImageBitmap) return file;
+    try {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close();
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[a-z0-9]+$/i, '') + '.jpg', { type:'image/jpeg', lastModified:file.lastModified });
+    } catch (_) { return file; }
+  }
   $('uForm').addEventListener('submit', async e => {
     e.preventDefault(); say('');
     const todo = files.filter(f => !f.done && !f.err); if (!todo.length) return;
     $('uGo').disabled = true; $('uGo').textContent = 'Sending…';
     let sent = 0;
     for (const f of todo) {
+      f.pct = 5; draw(); f.file = await shrink(f.file);
       const path = token + '/' + uuid() + '-' + clean(f.file.name);
       const type = f.file.type || (/\.(heic|heif)$/i.test(f.file.name) ? 'image/heic' : 'application/octet-stream');
       f.pct = 15; draw();

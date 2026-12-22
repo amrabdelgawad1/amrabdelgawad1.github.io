@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vepqjjophogryvbkfgcu.supabase.co; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vepqjjophogryvbkfgcu.supabase.co https://amr-assistant.amrabdelgawad423.workers.dev; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="index, follow">
 <script src="/error-report.js?v=1"></script>
@@ -135,6 +135,13 @@
   <h2 class="sub" data-ar="آراء الطلاب">What students say</h2>
   <div class="reviews" id="cReviews"><p class="fine">Loading…</p></div>
 
+  <div id="cLogBox" hidden>
+    <h2 class="sub" data-ar="آخر التحديثات">Latest updates</h2>
+    <p class="fine" data-ar="الكورس يُحدَّث باستمرار. هذه آخر التغييرات فيه.">This course is kept up to date. These are its latest changes.</p>
+    <ul class="faq" id="cLog"></ul>
+    <p class="fine"><a href="/changelog/" data-ar="سجل التحديثات لكل الكورسات">Every course's changelog</a></p>
+  </div>
+
   <h2 class="sub" data-ar="أسئلة">Questions</h2>
   <div class="faq" id="cFaq"></div>
 
@@ -146,6 +153,6 @@
 <script src="/tracker/config.js?v=4"></script>
 <script src="/beacon.js?v=1"></script>
 <script src="/courses/shared.js?v=1"></script>
-<script src="/courses/c/course.js?v=6"></script>
+<script src="/courses/c/course.js?v=7"></script>
 </body>
 </html>
