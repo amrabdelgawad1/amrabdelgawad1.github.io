@@ -189,6 +189,9 @@
         (S.err ? '<p class="p-empty">' + esc(S.err) + '</p>' : '') +
         card('Summary by trade', S.zip && zipOk(S.zip) ? 'ZIP ' + S.zip : 'all ZIPs',
           sum.length ? table(['Trade', 'Bids', 'Lowest', 'Median', 'Highest'], sum.map(x => tr([esc(x.t), x.n, usd(x.lo), usd(x.med), usd(x.hi)]))) : empty('No bids yet. Add the first one above.')) +
+        card('Averages by ZIP and trade', S.zip && zipOk(S.zip) ? 'ZIP ' + S.zip : 'all ZIPs', inZip.length ? table(['ZIP', 'Trade', 'Bids', 'Average', 'Median', 'Latest bid'],
+          [...new Set(inZip.map(x => x.zip + '|' + x.trade))].sort().map(k => { const [z, t] = k.split('|'), g = inZip.filter(x => x.zip === z && x.trade === t), s = stats(g);
+            return tr([esc(z), esc(t), s.n, usd(r2(g.reduce((a, x) => a + Number(x.amount), 0) / s.n)), usd(s.med), mdy(g.map(x => String(x.bid_on)).sort().pop())]); })) : empty('No bids yet. Add the first one above.')) +
         card('Bids', plural(shown.length, 'bid'),
           shown.length ? table(['Date', 'ZIP', 'Trade', 'Contractor', 'Amount', 'Note', ''], shown.slice(0, 400).map(x => tr([mdy(x.bid_on), esc(x.zip), esc(x.trade), esc(x.contractor || '–'), usd(x.amount), esc(x.note || ''),
             '<button type="button" class="p-btn is-ghost" data-r45del="' + esc(x.id) + '">Delete</button>']))) : empty('Nothing to show for these filters.'));
