@@ -82,7 +82,7 @@
       const list = files.filter(x => (!S.place || placeOf(x) === S.place) && (!S.kind || kindOf(x.name, x.mime) === S.kind) && (!S.q || x.name.toLowerCase().includes(S.q)));
       const tot = {}; files.forEach(x => { const p = placeOf(x); (tot[p] = tot[p] || { n:0, b:0 }).n++; tot[p].b += +x.size || 0; });
       const kinds = [...new Set(files.map(x => kindOf(x.name, x.mime)))].sort();
-      body.innerHTML = (owner ? card('Upload', 'up to 50 MB a file', '<form class="px-form r17-row" id="fuForm" novalidate>' +
+      body.innerHTML = (owner ? '<div data-screenrec></div>' : '') + (owner ? card('Upload', 'up to 50 MB a file', '<form class="px-form r17-row" id="fuForm" novalidate>' +
           f('Put it in', '<select id="fuWhere">' + opt('files', 'My files (only you)') + opt('shared', 'Team shared (your team can open it)') + '</select>') +
           f('Folder (optional)', '<input type="text" id="fuFolder" maxlength="40" placeholder="e.g. Contracts 2026">') +
           f('Files', '<input type="file" id="fuFile" multiple>', 'px-wide') +
@@ -100,7 +100,18 @@
             (owner && x.bucket === 'files' ? '<button type="button" class="p-btn is-ghost" data-rm="' + esc(x.name) + '">Delete</button>' : '') + '</td></tr>';
         })) + (list.length > 400 ? '<p class="p-hint">Showing the newest 400. Search to find others.</p>' : '') : empty(files.length ? 'No files match.' : owner ? 'No files yet. Upload the first one above.' : 'Nothing shared yet.')) +
         (owner ? '<p class="p-hint">Only My files and Team shared can be deleted here. Other files keep their delete buttons on their own pages. Encrypted Deal CRM files open only inside the CRM.</p>' : '');
+      placeRec();
     }
+    // The screen recorder card sits above Upload and is mounted once; redraws move the same element back
+    const recBox = document.createElement('div');
+    const placeRec = () => { const slot = body.querySelector('[data-screenrec]'); if (slot) slot.replaceWith(recBox); recBox.setAttribute('data-screenrec', ''); };
+    if (owner && window.ScreenRec) window.ScreenRec.mount(recBox, async (blob, name, where) => {
+      if (blob.size > 50 * 1048576) return 'This recording is over 50 MB.';
+      const path = where + '/recordings/' + Date.now().toString(36) + '-' + safeName(name);
+      const x = await safe(db().storage.from('files').upload(path, blob, { contentType:blob.type || 'video/webm', upsert:false }));
+      if (x.error) return errText(x, 'Couldn’t save the recording.');
+      reload(); return '';
+    });
     draw();
     async function reload(){ const x = await safe(db().rpc(owner ? 'portal_files' : 'portal_shared_files')); if (!x.error) { files = (x.data || []).map(y => Object.assign({ bucket:'files' }, y)); keepMime(); } draw(); }
     body.addEventListener('change', e => {
