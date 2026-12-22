@@ -1,0 +1,5 @@
+/* Lane 6 batch 4: notes and plans. Rows, forms, chips, bars and buttons come from l6b1.css to l6b3.css. */
+#pView .l6-form input[type=file]{ padding-top:10px; }
+#pView .l6-row input[type=checkbox]{ width:20px; height:20px; vertical-align:middle; }
+#pView .l6-row select{ min-height:44px; min-width:0; max-width:55%; padding:6px 10px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); font:400 16px/1.4 var(--p-body); }
+#pView .l6-nums{ margin-bottom:16px; }
