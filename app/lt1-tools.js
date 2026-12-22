@@ -267,7 +267,8 @@
           '<span>' + (done ? pill('Certified', 'ok') : op ? '<a class="p-btn is-ghost" href="/app/#coursehome/' + id + '">Open</a>' : pill('Locked')) + '</span></li>';
       }).join('') + '</ol>');
     }).join('') + (pl ? '' : '<p class="p-hint">Not sure where to start? <a href="#studytools/placement">Take the placement test</a>.</p>') +
-      '<p class="p-hint">A step counts as done when you hold that course’s certificate. Ask Amr to open a locked course.</p>';
+      '<p class="p-hint">A step counts as done when you hold that course’s certificate. Ask Amr to open a locked course.</p>' +
+      '<p class="p-hint"><a href="#studyplan/paths">See a path for each job, with path certificates</a></p>';
   };
 
   // ======================================================================

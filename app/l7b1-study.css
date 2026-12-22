@@ -1,0 +1,23 @@
+/* Lane 7 batch 1: My study plan (#studyplan), see l7b1-study.js */
+#pView .l7-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+#pView .l7-big{ font:800 22px/1.35 var(--p-display); margin:4px 0 10px; overflow-wrap:anywhere; }
+#pView .l7-bar{ height:10px; border-radius:99px; background:var(--p-line); overflow:hidden; margin:6px 0 12px; }
+#pView .l7-bar i{ display:block; height:100%; background:var(--p-accent); }
+#pView .l7-mini{ min-width:60px; margin:0; }
+#pView .l7-path{ list-style:decimal inside; padding:0; margin:0 0 10px; display:grid; gap:8px; }
+#pView .l7-path li{ display:flex; gap:10px; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--p-line); border-radius:12px; }
+#pView .l7-path li.is-done{ border-color:var(--p-accent); }
+#pView .l7-path li span small{ color:var(--p-muted); }
+#pView .l7-hit{ display:block; text-decoration:none; color:inherit; overflow-wrap:anywhere; }
+#pView .l7-snip{ font-size:14px; color:var(--p-muted); }
+#pView .l7-clock{ font:800 24px/1.2 var(--p-display); margin:0 0 8px; }
+#pView .l7-people{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+#pView .l7-who{ padding:5px 12px; border:1px solid var(--p-line); border-radius:99px; font-size:14px; overflow-wrap:anywhere; }
+#pView .l7-post{ padding:6px 0; overflow-wrap:anywhere; }
+#pView .l7-post h3{ margin:6px 0 2px; }
+#pView .l7-post small{ color:var(--p-muted); }
+#pView .l7-post.is-owner{ border-inline-start:3px solid var(--p-accent); padding-inline-start:10px; }
+#pView .l7-replies{ margin-inline-start:14px; }
+#pView .l7-acts{ display:flex; flex-wrap:wrap; gap:6px; }
+#pView .l7-thread{ margin-bottom:12px; padding:14px 16px; }
+#pView .l7-tabs a{ display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:99px; line-height:1.2; text-decoration:none; }
