@@ -1,0 +1,11 @@
+/* Lane 4 batch 2: research tools (uses the l4- classes from l4b1-calc.css) */
+#pView .l4-room{ border:1px solid var(--p-line); border-radius:12px; margin:0 0 12px; padding:10px 12px; min-width:0; }
+#pView .l4-room legend{ font-weight:700; padding:0 6px; }
+#pView .l4-checks{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-top:8px; }
+#pView .l4-check{ display:inline-flex; align-items:center; gap:6px; min-height:36px; }
+#pView .l4-check input{ width:18px; height:18px; flex:0 0 auto; }
+#pView .l4-chart{ display:block; width:100%; height:auto; color:var(--p-muted); }
+#pView .l4-out summary{ cursor:pointer; font-weight:700; }
+#pView .l4-out textarea{ width:100%; }
+#pView .l4-out .p-row{ flex-wrap:wrap; }
+#pView .l4-out .p-row > span{ min-width:0; overflow-wrap:anywhere; }
