@@ -33,6 +33,10 @@
       renew:'It is renewed by passing the Module ' + x.modules + ' checkpoint again at 85% or more.',
       fine:'A course certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential.' + extra + ' Certificates are valid for one year and are renewed by passing the last module\u2019s checkpoint again.' };
   });
+  // Path certificates (a whole job path finished): codes start PATH- and the title comes from the check itself
+  COURSES.PATH = { title:'Learning path', short:'Learning path',
+    lead:'has completed every course in this job path:',
+    renew:'', fine:'A path certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential.' };
   CODE_RE = new RegExp('^(' + Object.keys(COURSES).join('|') + ')-[0-9A-F]{5}-[0-9A-F]{5}$');
   var courseOf = function(code){ return COURSES[String(code || '').split('-')[0]] || COURSES.ACQ; };
 
@@ -51,10 +55,11 @@
     $('cert').hidden = false; $('actions').hidden = false;
     $('certName').textContent = c.name || '';
     $('fIssued').textContent = fmt(c.issued_on);
-    $('fValid').textContent = fmt(c.valid_until);
+    $('fValid').textContent = c.valid_until ? fmt(c.valid_until) : 'No expiry';
     $('fRenewed').textContent = c.renewed_on ? fmt(c.renewed_on) : 'Not yet';
     $('fCode').textContent = c.code;
     var k = courseOf(c.code);
+    if (c.code.indexOf('PATH-') === 0) k = { title:c.course, short:c.course, lead:k.lead, fine:k.fine, renew:k.renew };
     $('brandCourse').textContent = k.short; $('certCourse').textContent = k.title;
     $('certLead').textContent = k.lead; $('certFine').textContent = k.fine;
     document.title = (c.name ? c.name + ' · ' : '') + k.short + ' certificate';
@@ -103,7 +108,7 @@
     if (!URL_ || !KEY) { status('err', 'Couldn’t check right now', 'The checker isn’t connected. Try again later.'); return; }
     if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course code (like ACQ, COLD or CLOSE), then two groups of five letters and numbers.'); return; }
     status('warn', 'Checking…', '');
-    fetch(URL_ + '/rest/v1/rpc/certificate_check', {
+    fetch(URL_ + '/rest/v1/rpc/' + (code.indexOf('PATH-') === 0 ? 'learn_path_check' : 'certificate_check'), {
       method:'POST',
       headers:{ 'apikey':KEY, 'Authorization':'Bearer ' + KEY, 'Content-Type':'application/json' },
       body:JSON.stringify({ p_code:code })
@@ -119,7 +124,7 @@
           status('warn', 'Renewal due', 'This certificate was valid until ' + fmt(c.valid_until) + '. ' + courseOf(c.code).renew);
         } else {
           $('fValidLabel').textContent = 'Valid until';
-          status('ok', 'Valid certificate', 'Issued to ' + c.name + ' and current until ' + fmt(c.valid_until) + '.');
+          status('ok', 'Valid certificate', 'Issued to ' + c.name + (c.valid_until ? ' and current until ' + fmt(c.valid_until) : '') + '.');
         }
       })
       .catch(function(){ status('err', 'Couldn’t check right now', 'Check your connection and try again.'); });
