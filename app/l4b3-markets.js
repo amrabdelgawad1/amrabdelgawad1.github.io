@@ -114,7 +114,7 @@
       await open(body.querySelector('.l4-out'), ok, () => V[key].open(el, ok));
     }};
   }
-  window.L4Tools = { pages:PAGES, make, deals, list, save, drop };   // batch 5 adds its owner tools here
+  window.L4Tools = { pages:PAGES, make, deals, list, save, drop, crmKey, dec, enc };   // batch 5 adds its owner tools here
 
   // ======================================================================
   // County market score

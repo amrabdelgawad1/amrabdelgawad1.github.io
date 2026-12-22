@@ -1,0 +1,7 @@
+/* Lane 4 batch 7: buyer tools and the share link box */
+#pView .l4-script{ margin:0; padding-inline-start:22px; }
+#pView .l4-script li{ margin-bottom:6px; }
+#pView [data-c7url]{ width:100%; box-sizing:border-box; margin-bottom:10px; }
+#pView .l4-out .p-row{ flex-wrap:wrap; }
+#pView .l4-out .p-row > span{ min-width:0; overflow-wrap:anywhere; }
+#pView .l4-out .p-row select{ max-width:100%; }
