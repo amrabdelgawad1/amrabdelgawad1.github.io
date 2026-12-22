@@ -672,6 +672,21 @@
   "PETG",
   "ABS",
   "TPU",
-  "Cost about"
+  "Cost about",
+  "' + u.replace(/\"",
+  "not loaded",
+  "[your price]",
+  "Questions people ask",
+  "How long do I have access? [answer]",
+  "Do I need experience? [answer]",
+  "What if it is not for me? [your refund rule]",
+  "Join the course",
+  "Case study: {}",
+  "Questions for the learner",
+  "1. What would you have asked first, and why?",
+  "2. Which line from the seller showed their real reason?",
+  "3. What would you do differently?",
+  "Coaching session: {}",
+  "Next session: {}"
  ]
 }
