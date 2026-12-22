@@ -231,11 +231,12 @@
     const r = await q(marks().select('id,label,href,note,due_at').eq('kind', 'reminder').is('done_at', null).lte('due_at', new Date().toISOString()).order('due_at').limit(5));
     let bar = $('ihDue');
     const list = r.data || [];
+    document.body.classList.toggle('ih-has-due', !!list.length);
     if (!list.length) { if (bar) bar.remove(); return; }
     if (!bar) { bar = document.createElement('div'); bar.id = 'ihDue'; bar.className = 'ih-due'; bar.setAttribute('role', 'status'); document.body.appendChild(bar);
       bar.addEventListener('click', async e => {
         const d = e.target.closest('[data-due]'); if (!d) return;
-        if (d.dataset.due === 'later') return bar.remove();
+        if (d.dataset.due === 'later') { document.body.classList.remove('ih-has-due'); return bar.remove(); }
         d.disabled = true;
         const x = await q(marks().update({ done_at:new Date().toISOString() }).eq('id', d.dataset.due));
         if (x.error) { d.disabled = false; return; }
