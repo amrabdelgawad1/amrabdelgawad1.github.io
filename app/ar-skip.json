@@ -697,6 +697,20 @@
   "First hire: {}",
   "Hours a week: {}",
   "Hourly pay: {}",
-  "{} Cairo)"
+  "{} Cairo)",
+  "Location: {}",
+  "What you need: {}",
+  "Open phone roles with real estate companies. Pick the role in the form below to apply.",
+  "There are no open roles right now. You can still leave your details in the form below.",
+  "Any role",
+  "Your phone and real estate experience",
+  "Link to a voice recording (optional)",
+  "open job post",
+  "Apply for a role",
+  "Your details are used only to consider you for these roles.",
+  "Apply",
+  "Thank you. Your application arrived.",
+  "Real estate phone jobs",
+  "Remote roles for callers and lead managers."
  ]
 }
