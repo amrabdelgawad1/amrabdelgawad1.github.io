@@ -18,3 +18,6 @@
 .wp-dl{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:0 0 18px; }
 .wp-dl span{ opacity:.75; font-size:14px; }
 @media print{ .site-header, .site-footer, .wp-more, .wp-dl, .wp-hero .hero-actions{ display:none !important; } .wp-article{ border:0; padding:0; } }
+.wp-toc{ border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin:0 0 22px; }
+.wp-toc ul{ margin:8px 0 0; padding-left:18px; }
+.wp-article h2[id]{ scroll-margin-top:90px; }
