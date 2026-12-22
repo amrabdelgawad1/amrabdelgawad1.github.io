@@ -1,0 +1,11 @@
+/* Lane 7 batch 4: Course lab (#courselab), see l7b4-lab.js. Tabs reuse the l7b1 styles. */
+.l7-lab table td{ overflow-wrap:anywhere; vertical-align:top; }
+.l7-lab .l7-tag{ width:100%; min-width:90px; min-height:36px; font:inherit; }
+.l7-lab .l7-dep{ white-space:nowrap; }
+#l7Export{ display:none; }
+@media print{
+  body.l7-exporting > *:not(#l7Export){ display:none !important; }
+  body.l7-exporting #l7Export{ display:block; color:#000; background:#fff; font-size:11pt; line-height:1.5; }
+  body.l7-exporting #l7Export *{ color:#000; }
+  body.l7-exporting #l7Export section{ break-before:page; }
+}
