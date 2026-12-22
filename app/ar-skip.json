@@ -753,6 +753,16 @@
   "When do you want to start",
   "Your market and what the callers should do",
   "Add a {}",
-  "Thank you. Your request arrived."
+  "Thank you. Your request arrived.",
+  "USA",
+  "FAQ",
+  "NOT",
+  "YES",
+  "AND",
+  "THE",
+  "ONE",
+  "NEW",
+  "\\\\({}\\\\)|\\\\b{} \\\\(|\\\\b{},? (means|stands for)",
+  "ABCDEF"
  ]
 }
