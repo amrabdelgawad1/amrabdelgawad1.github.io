@@ -1,0 +1,14 @@
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
+.cal-h{text-align:center;font-size:12px;opacity:.7;overflow:hidden}
+.cal-d{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:58px;padding:6px 2px;border:1px solid rgba(128,128,128,.28);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.cal-d i{font-style:normal;font-size:11px;min-width:18px;padding:1px 5px;border-radius:9px;background:rgba(128,128,128,.22)}
+.cal-d.is-today{border-width:2px;border-color:currentColor}
+.cal-d.on{background:rgba(128,128,128,.18)}
+.cal-title{min-width:140px;text-align:center}
+.cal-day{margin:14px 0 6px;font-size:14px}
+.cal-list{list-style:none;margin:0;padding:0}
+.cal-list li{border-bottom:1px solid rgba(128,128,128,.2)}
+.cal-list a{display:block;padding:8px 0;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.cal-list li.is-done a{opacity:.55}
+.cal-k{font-weight:600}
+.cal-t{opacity:.75;white-space:nowrap}
