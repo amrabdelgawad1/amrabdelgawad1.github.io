@@ -712,6 +712,9 @@
   "Apply",
   "Thank you. Your application arrived.",
   "Real estate phone jobs",
-  "Remote roles for callers and lead managers."
+  "Remote roles for callers and lead managers.",
+  "Demo and trash out, 15\nRoof and exterior, 25\nPlumbing, electrical and HVAC, 25\nKitchen and bath, 25\nPaint, floors and punch list, 10",
+  "Permits, 5\nDemo and trash out, 3\nRoof, 3, same\nRough plumbing and electrical, 6\nDrywall, 5\nKitchen and bath, 8\nPaint, 4\nFloors, 3\nPunch list and clean, 2",
+  "Roof per square, 350, 450, 700, 0\nInterior paint per sq ft, 1.5, 2.25, 3.5, 1400\nFlooring per sq ft, 2.5, 4.5, 9, 1100\nKitchen each, 5000, 11000, 24000, 1\nBathroom each, 3000, 7000, 15000, 2\nWindow each, 300, 500, 900, 0\nHVAC system each, 4500, 6500, 10000, 0\nWater heater each, 900, 1400, 2800, 0\nElectrical panel each, 1500, 2200, 3500, 0\nInterior door each, 180, 280, 500, 0"
  ]
 }
