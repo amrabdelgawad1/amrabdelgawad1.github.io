@@ -1,0 +1,26 @@
+# Weekly page speed check (Mondays). The score history is speed-history.csv on the speed-history branch.
+name: Page speed
+on:
+  schedule:
+    - cron: '47 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check speed and save the history
+        run: |
+          mkdir -p /tmp/h
+          git fetch -q origin speed-history && git show FETCH_HEAD:speed-history.csv > /tmp/h/speed-history.csv || true
+          node .github/speed.mjs /tmp/h/speed-history.csv
+          cd /tmp/h
+          git init -q -b speed-history
+          git config user.name "speed check"
+          git config user.email "actions@users.noreply.github.com"
+          git add speed-history.csv
+          git commit -qm "Page speed $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" speed-history
