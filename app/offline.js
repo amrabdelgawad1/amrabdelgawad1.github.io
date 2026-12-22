@@ -20,6 +20,7 @@
     'Saved':'تم الحفظ', 'Sign in to the portal first, then come back here to save.':'سجّل الدخول إلى البوابة أولًا ثم عد هنا للحفظ.',
     'Could not save. Check your internet and try again.':'تعذر الحفظ. تحقق من الإنترنت وحاول مرة أخرى.', 'Previous':'السابق', 'Next':'التالي', 'Contents':'المحتويات',
     'This page is not saved on this device.':'هذه الصفحة غير محفوظة على هذا الجهاز.', 'Courses save only the modules you have reached.':'تُحفظ من الكورسات الوحدات التي وصلت إليها فقط.',
+    'Open this page with internet once every 7 days to keep your saved copies.':'افتح هذه الصفحة مع وجود الإنترنت مرة كل 7 أيام للاحتفاظ بالنسخ المحفوظة.',
     'Key terms':'المصطلحات الأساسية', 'Example':'مثال', 'Loading…':'جارٍ التحميل…' };
   const t = s => (ar && AR[s]) || s;
   const $ = id => document.getElementById(id);
@@ -38,7 +39,25 @@
   // ---------- device store ----------
   const open = () => new Promise((res, rej) => { const r = indexedDB.open('talents-offline', 1); r.onupgradeneeded = () => r.result.createObjectStore('books', { keyPath:'key' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   async function tx(mode, fn){ const d = await open(); return new Promise((res, rej) => { const q = d.transaction('books', mode), out = fn(q.objectStore('books')); q.oncomplete = () => { d.close(); res(out && out.result); }; q.onerror = () => { d.close(); rej(q.error); }; }); }
-  const books = () => tx('readonly', s => s.getAll());
+  // Access can end, so a copy does not last for ever: it is removed once the database says you can no longer open it,
+  // and everyone but the owner must go online at least once every 7 days to keep it.
+  const KEEP = 7 * 86400000;
+  async function books(){
+    const all = await tx('readonly', s => s.getAll()) || [], old = all.filter(b => !b.owner && Date.now() - (b.checked || b.at) > KEEP);
+    for (const b of old) await del(b.key);
+    return all.filter(b => !old.includes(b));
+  }
+  async function recheck(){
+    for (const b of await tx('readonly', s => s.getAll()) || []) {
+      let r;
+      try {
+        r = b.key === 'handbook' ? await db.rpc('portal_is_member') : b.key === 'acq' ? await db.rpc('course_state', { p_content:false }) : await db.rpc('learn_can_open', { p_course:b.key });
+      } catch(e) { continue; }
+      // acq answers with an error when the course is closed to you; a network failure has no error code, so the copy stays
+      if (b.key === 'acq' ? !!(r.error && r.error.code) || (!r.error && !r.data) : !r.error && r.data !== true) await del(b.key);
+      else if (!r.error) await put(Object.assign(b, { checked:Date.now(), owner }));
+    }
+  }
   const put = b => tx('readwrite', s => s.put(b));
   const del = k => tx('readwrite', s => s.delete(k));
   const clearAll = () => tx('readwrite', s => s.clear());
@@ -58,7 +77,8 @@
       if (!me) return false;
       const a = await db.rpc('is_tracker_admin'); owner = a.data === true;
       // another person signed in on this device: the earlier person's copies go
-      const all = await books(); if (all.some(b => b.uid !== me.id)) await clearAll();
+      const all = await tx('readonly', s => s.getAll()) || []; if (all.some(b => b.uid !== me.id)) await clearAll();
+      await recheck();
       return true;
     } catch(e) { db = null; return false; }
   }
@@ -116,13 +136,14 @@
   async function save(key){
     const c = COURSES.find(x => x[0] === key);
     const items = key === 'handbook' ? await fetchHandbook() : key === 'acq' ? await fetchAcq() : await fetchCourse(c);
-    await put({ key, uid:me.id, title:key === 'handbook' ? 'Handbook' : c[1], items, at:Date.now() });
+    await put({ key, uid:me.id, title:key === 'handbook' ? 'Handbook' : c[1], items, at:Date.now(), checked:Date.now(), owner });
   }
 
   // ---------- screens ----------
   const when = ms => new Date(ms).toLocaleString(ar ? 'ar-EG' : 'en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
   function net(){ $('ofNet').textContent = t(navigator.onLine ? 'Online' : 'No internet'); }
   async function home(){
+    if (navigator.onLine) await connect();
     const saved = await books();
     let html = '<section class="of-card"><h2>' + t('Saved on this device') + '</h2>' + (saved.length ? '<ul class="of-list">' + saved.map(b =>
       '<li><span><a href="#/' + b.key + '">' + esc(t(b.title)) + '</a><br><span class="of-note">' + esc(when(b.at)) + ' · ' + b.items.length + '</span></span><button class="of-btn ghost" data-del="' + b.key + '">' + t('Remove') + '</button></li>').join('') + '</ul>'
@@ -134,7 +155,7 @@
     if (!ok) { box.innerHTML = '<p class="of-note">' + t('Sign in to the portal first, then come back here to save.') + '</p>'; return; }
     const list = await available();
     const have = new Set((await books()).map(b => b.key));
-    box.innerHTML = '<section class="of-card"><h2>' + t('Save for offline') + '</h2><p class="of-note">' + t('Courses save only the modules you have reached.') + '</p><p class="of-note" id="ofErr" role="alert"></p><ul class="of-list">' +
+    box.innerHTML = '<section class="of-card"><h2>' + t('Save for offline') + '</h2><p class="of-note">' + t('Courses save only the modules you have reached.') + (owner ? '' : ' ' + t('Open this page with internet once every 7 days to keep your saved copies.')) + '</p><p class="of-note" id="ofErr" role="alert"></p><ul class="of-list">' +
       list.map(c => '<li><span>' + esc(t(c[1])) + '</span><button class="of-btn' + (have.has(c[0]) ? ' ghost' : '') + '" data-save="' + c[0] + '">' + t(have.has(c[0]) ? 'Update' : 'Save') + '</button></li>').join('') + '</ul></section>';
   }
   async function read(key, n){
