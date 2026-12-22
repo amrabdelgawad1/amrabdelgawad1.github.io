@@ -1,0 +1,15 @@
+/* Lane 7 batch 2: difficulty and "I’m stuck" under each lesson (l7b2-lesson.js). Uses the page's own text color. */
+.l7-lesson{ margin:14px 0; padding:12px 14px; border:1px solid rgba(127,127,127,.35); border-radius:14px; }
+.l7-lesson .l7l-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.l7-lesson .l7l-q{ font-weight:600; margin-inline-end:4px; }
+.l7-lesson .l7l-btn{ min-height:40px; padding:6px 14px; font:inherit; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:999px; cursor:pointer; }
+.l7-lesson .l7l-btn[aria-pressed="true"]{ border-color:currentColor; box-shadow:0 0 0 1px currentColor; font-weight:700; }
+.l7-lesson .l7l-stuck{ margin-inline-start:auto; }
+.l7-lesson .l7l-form{ display:grid; gap:8px; margin-top:10px; }
+.l7-lesson .l7l-form[hidden]{ display:none; }
+.l7-lesson label{ display:grid; gap:4px; font-size:14px; min-width:0; }
+.l7-lesson select, .l7-lesson textarea{ width:100%; min-width:0; box-sizing:border-box; min-height:40px; padding:8px; font:inherit; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:10px; }
+.l7-lesson option{ color:#111; background:#fff; }
+.l7-lesson .l7l-msg{ margin:6px 0 0; font-size:14px; }
+.l7-lesson .l7l-msg:empty{ display:none; }
+@media print{ .l7-lesson{ display:none; } }
