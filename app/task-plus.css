@@ -34,3 +34,4 @@
   #pView .tp-matrix{ grid-template-columns:1fr; }
   #pView .tp-ticks span:nth-child(even){ visibility:hidden; }
 }
+#pView .r22-seg{ flex-wrap:wrap; max-width:100%; }
