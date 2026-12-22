@@ -1,0 +1,9 @@
+/* Lane 6 batch 2: personal logs. Rows, forms, chips and bars come from l6b1.css. */
+#pView .l6-form textarea, #pView .l6-search{ flex:1 1 100%; width:100%; min-width:0; padding:8px 11px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); font:400 16px/1.4 var(--p-body); }
+#pView .l6-search{ min-height:44px; margin-bottom:8px; }
+#pView .l6-when{ display:grid; gap:4px; flex:1 1 180px; min-width:0; font-size:13px; font-weight:600; }
+#pView .l6-when input{ width:100%; }
+#pView .l6-pre{ white-space:pre-wrap; }
+#pView .l6-link{ border:0; background:none; padding:6px 4px; color:var(--p-accent); font:600 13px/1 var(--p-body); text-decoration:underline; }
+#pView .l6-skill[data-depth="1"], #pView .l6-skill[data-depth="2"], #pView .l6-skill[data-depth="3"]{ margin-inline-start:14px; }
+#pView .l6-row[hidden]{ display:none; }
