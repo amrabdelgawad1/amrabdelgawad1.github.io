@@ -1,0 +1,11 @@
+/* Lane 9 batch 2: Property management and Content studio (uses the l9b1 row, tab and calendar styles) */
+#pView .l9-doc select, #pView .l9-acts select{ min-height:44px; padding:8px 11px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); font:400 16px/1.4 var(--p-body); }
+#pView .l9-was{ display:block; font-weight:400; font-size:12px; color:var(--p-ink2); }
+#pView .l9-photos, #pView .l9-swatches{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; margin:8px 0; }
+#pView .l9-photos figure, #pView .l9-swatches figure{ margin:0; border:1px solid var(--p-line); border-radius:var(--p-r-sm); padding:8px; min-width:0; }
+#pView .l9-photos img{ width:100%; aspect-ratio:4/3; object-fit:contain; background:var(--p-line); border-radius:6px; }
+#pView .l9-photos figcaption, #pView .l9-swatches figcaption{ display:grid; font-size:13px; margin:4px 0; overflow-wrap:anywhere; }
+#pView .l9-sw{ display:block; height:56px; border-radius:6px; border:1px solid var(--p-line2); }
+#pView .l9-seg{ margin-bottom:12px; }
+#pView .l9-main details summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--p-ink2); font-weight:700; font-size:14px; }
+#pView input[type="file"], #pView input[type="color"]{ max-width:100%; }

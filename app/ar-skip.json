@@ -633,6 +633,22 @@
   "END:VCALENDAR",
   "Assignment fee summary: {}",
   "{}: fee {}, my share",
-  "sold {}"
+  "sold {}",
+  "{} past due",
+  "Rent due {}, collected",
+  "Maintenance: {}",
+  "Monthly report for {}",
+  "the owner",
+  "prepared by {}",
+  "Rent due: {}",
+  "Rent collected: {}",
+  "Management fee: {}",
+  "Maintenance paid: {}",
+  "Net to owner: {}",
+  "Lease renewal: {}",
+  "{}, ends {}",
+  "[data-mk], [data-nt]",
+  "p-hint px-wide",
+  "[data-rmc], [data-rml]"
  ]
 }
