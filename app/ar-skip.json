@@ -715,6 +715,20 @@
   "Remote roles for callers and lead managers.",
   "Demo and trash out, 15 Roof and exterior, 25 Plumbing, electrical and HVAC, 25 Kitchen and bath, 25 Paint, floors and punch list, 10",
   "Permits, 5 Demo and trash out, 3 Roof, 3, same Rough plumbing and electrical, 6 Drywall, 5 Kitchen and bath, 8 Paint, 4 Floors, 3 Punch list and clean, 2",
-  "Roof per square, 350, 450, 700, 0 Interior paint per sq ft, 1.5, 2.25, 3.5, 1400 Flooring per sq ft, 2.5, 4.5, 9, 1100 Kitchen each, 5000, 11000, 24000, 1 Bathroom each, 3000, 7000, 15000, 2 Window each, 300, 500, 900, 0 HVAC system each, 4500, 6500, 10000, 0 Water heater each, 900, 1400, 2800, 0 Electrical panel each, 1500, 2200, 3500, 0 Interior door each, 180, 280, 500, 0"
+  "Roof per square, 350, 450, 700, 0 Interior paint per sq ft, 1.5, 2.25, 3.5, 1400 Flooring per sq ft, 2.5, 4.5, 9, 1100 Kitchen each, 5000, 11000, 24000, 1 Bathroom each, 3000, 7000, 15000, 2 Window each, 300, 500, 900, 0 HVAC system each, 4500, 6500, 10000, 0 Water heater each, 900, 1400, 2800, 0 Electrical panel each, 1500, 2200, 3500, 0 Interior door each, 180, 280, 500, 0",
+  "BEGIN:VEVENT",
+  "UID:{}",
+  "DTSTAMP:{}",
+  "DTSTART:{}",
+  "DURATION:PT5M",
+  "BEGIN:VALARM",
+  "ACTION:DISPLAY",
+  "TRIGGER:PT0M",
+  "END:VALARM",
+  "Wind down: the shift ends soon",
+  "Tickets Place to stay ID and papers Chargers Clothes",
+  "{}: {} of",
+  "{} prayer",
+  "What does your sheet say about wholesaling in {}?"
  ]
 }
