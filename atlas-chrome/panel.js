@@ -72,6 +72,21 @@ async function ask(q) {
   } finally { S.busy = false; $('send').disabled = false; }
 }
 
+// Keep the open page in the Atlas Library (Knowledge tab). Only when he presses the button.
+async function savePage() {
+  if (S.busy) return;
+  S.busy = true; $('save').disabled = true;
+  const wait = add('note', 'Reading the page…');
+  try {
+    await currentTab();
+    const page = await readTab();
+    const r = await api('/ext/save', { url: page.url, title: page.title, text: page.text, hasPassword: page.hasPassword });
+    wait.textContent = 'Saved to your Library: ' + (r.title || page.title);
+  } catch (e) { wait.textContent = e.message || 'Something went wrong.'; }
+  finally { S.busy = false; $('save').disabled = false; }
+}
+$('save').addEventListener('click', savePage);
+
 function clearStep() { S.step = null; $('step').hidden = true; $('step').textContent = ''; }
 function describe(s) {
   if (s.do === 'click') return 'Click "' + s.target + '"';
