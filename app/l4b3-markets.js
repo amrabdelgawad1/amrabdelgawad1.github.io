@@ -352,7 +352,8 @@
     mobilehome:'Mobile home value estimator', netsheet:'Seller net sheet', closecost:'Closing cost estimator', transfertax:'Transfer tax by state', rental:'Rental and DSCR calculator', holding:'Holding cost calculator', equity:'Equity and payoff estimator',
     novation:'Novation calculator', subtocash:'Subject-to cash flow', wrap:'Wrap mortgage calculator', leaseoption:'Lease option calculator', noteyield:'Note investor yield',
     lotrent:'Mobile home park calculator', selfstorage:'Self-storage calculator', multifamily:'Small multifamily calculator', caprate:'Cap rate calculator', sellercompare:'Seller financing or cash',
-    assigndc:'Assignment or double close', vacutil:'Vacant home utility costs', taxjump:'Property tax after a sale', closedate:'Closing date estimator', inspremium:'Insurance premium estimate', draws:'Contractor draw schedule', renoplan:'Renovation timeline', repairlib:'Repair line library' };
+    assigndc:'Assignment or double close', vacutil:'Vacant home utility costs', taxjump:'Property tax after a sale', closedate:'Closing date estimator', inspremium:'Insurance premium estimate', draws:'Contractor draw schedule', renoplan:'Renovation timeline', repairlib:'Repair line library',
+    buyermax:'Buyer max price', investorret:'Investor return', reservecalc:'Vacancy and repair reserve', section8:'Section 8 rent limits' };
   const storeKey = k => (['rental', 'holding', 'equity'].includes(k) ? 'r45-' : 'l4-') + k;
   // h: { key, body, out (the result element), values() -> current inputs, reload() }
   window.L4Hook = async h => {

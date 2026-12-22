@@ -96,7 +96,7 @@
         if (n(v.payoff)) steps.push(['Payoff letter received', payoff]); if (n(v.hoa)) steps.push(['HOA letter received', hoa]);
         if (n(v.liens) + n(v.probate)) steps.push(['Title problems cleared', fixes]);
         steps.push(['Estimated closing', close]); steps.sort((a, b) => a[1] - b[1]);
-        return tiles([tile(ltr(show(close)), 'Estimated closing', ''), tile(String(between(start, close)), 'Days from signing', ''),
+        return tiles([tile(show(close), 'Estimated closing', ''), tile(String(between(start, close)), 'Days from signing', ''),
             tile(promised ? String(between(close, promised)) : '-', 'Spare days before the contract date', '')]) +
           card('Steps', '', table(['Step', 'Date'], steps.map(([l, d]) => tr([esc(l), ltr(show(d))])))) +
           (promised && close > promised ? hint('The estimate is after the contract date. Ask for an extension in writing early.') : '');
@@ -151,7 +151,7 @@
         });
         let work = 1, x = toWork(start); while (x < lastEnd && work < 2000) { x = addWork(x, 1); work++; }
         const safeEnd = addWork(lastEnd, Math.ceil(work * n(v.buffer) / 100));
-        return tiles([tile(ltr(show(lastEnd)), 'Finish if nothing slips', ''), tile(ltr(show(safeEnd)), 'Finish with the cushion', ''), tile(String(work), 'Working days', '')]) +
+        return tiles([tile(show(lastEnd), 'Finish if nothing slips', ''), tile(show(safeEnd), 'Finish with the cushion', ''), tile(String(work), 'Working days', '')]) +
           card('Timeline', '', table(['Job', 'Days', 'Starts', 'Ends'], rows));
       } });
 
