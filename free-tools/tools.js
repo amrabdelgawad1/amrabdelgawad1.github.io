@@ -34,3 +34,7 @@
     if (window.countEvent) window.countEvent('dl-' + name.replace(/\.[^.]+$/, ''), 'Downloaded ' + name);
   };
 })();
+;(function(){
+  // After a free download starts, show that item's thank-you page
+  document.querySelectorAll('a[download][data-thanks]').forEach(a => a.addEventListener('click', () => setTimeout(() => { location.href = a.dataset.thanks; }, 1200)));
+})();
