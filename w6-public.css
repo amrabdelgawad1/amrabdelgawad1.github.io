@@ -1,0 +1,33 @@
+/* Checklist round 6 (Dec 22 2026): the new public pages (ask me anything, numbers, changelog, now, reading, why Egypt, uses, two free tools) */
+.w6-form label{ display:block; font-weight:600; color:var(--text); margin:0 0 6px; }
+.w6-form textarea, .w6-form input, .w6-form select, #w6Tz{ width:100%; max-width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font:inherit; }
+.w6-form p input{ width:auto; max-width:10ch; }
+.w6-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
+.w6-grid label{ font-weight:500; font-size:14px; color:var(--light); }
+.w6-grid label input, .w6-grid label select{ margin-top:6px; }
+.w6-answer{ border-left:3px solid var(--accent2, #E3AA35); padding:4px 0 4px 14px; margin-top:16px; }
+.w6-answer p{ color:var(--text); }
+.w6-list{ margin:8px 0 0; padding-left:20px; color:var(--light); line-height:1.7; }
+.w6-log{ list-style:none; margin:0; padding:0; }
+.w6-log li{ padding:8px 0; border-bottom:1px solid var(--border); color:var(--light); line-height:1.5; }
+.w6-log li:last-child{ border-bottom:0; }
+.w6-log time{ display:inline-block; min-width:110px; color:var(--text); font-weight:600; font-size:14px; }
+.w6-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.w6-chips span{ border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:14px; color:var(--text); background:var(--bg); }
+.w6-clock{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+.w6-clock div{ border:1px solid var(--border); border-radius:12px; padding:12px; }
+.w6-clock b{ display:block; font-family:var(--font-display); font-weight:400; font-size:24px; color:var(--text); }
+.w6-clock span{ color:var(--light); font-size:13px; }
+.w6-result{ margin-top:18px; }
+.w6-table{ width:100%; border-collapse:collapse; margin-top:12px; }
+.w6-table th, .w6-table td{ text-align:left; padding:9px 4px; border-bottom:1px solid var(--border); color:var(--light); font-weight:400; }
+.w6-table td{ text-align:right; color:var(--text); font-variant-numeric:tabular-nums; }
+.w6-total th, .w6-total td{ font-weight:700; color:var(--text); border-bottom:0; }
+.w6-bars{ list-style:none; margin:12px 0 0; padding:0; }
+.w6-bars li{ display:grid; grid-template-columns:minmax(120px, 34%) 1fr auto; gap:10px; align-items:center; padding:6px 0; color:var(--light); font-size:15px; }
+.w6-bars i{ display:block; height:10px; border-radius:6px; background:var(--accent2, #E3AA35); min-width:6px; }
+.w6-bars b{ color:var(--text); font-weight:600; font-size:14px; }
+.w6-faq details{ border-bottom:1px solid var(--border); padding:10px 0; }
+.w6-faq summary{ cursor:pointer; font-weight:600; color:var(--text); }
+.w6-faq p{ margin:8px 0 0; }
+@media (max-width:700px){ .w6-grid, .w6-clock{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); } .w6-grid{ grid-template-columns:minmax(0, 1fr); } }

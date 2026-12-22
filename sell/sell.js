@@ -22,6 +22,11 @@
     document.querySelectorAll('.sB').forEach(e => { e.textContent = info.brand; });
     if (info.phone) { const a = document.createElement('a'); a.href = 'tel:+1' + info.phone; a.textContent = prettyPhone(info.phone); $('sFoot').append(' Rather talk now? Call ', a, '.'); }
     $('sOpen').hidden = false;
+    if ($('sFaq')) $('sFaq').hidden = false;
+    // Checklist round 6 (Dec 22 2026): numbers carried over from the free investor offer tool fill the form (they still press Send)
+    const qp = new URLSearchParams(location.search), cond = qp.get('cond'), arv = +qp.get('arv'), rep = +qp.get('rep');
+    if (cond && [...$('sCond').options].some(o => o.value === cond)) $('sCond').value = cond;
+    if (arv > 0 && !$('sWhy').value) $('sWhy').value = ('From the investor offer tool: value fully fixed up about $' + Math.round(arv).toLocaleString('en-US') + (rep >= 0 ? ', repairs about $' + Math.round(rep).toLocaleString('en-US') : '') + '.').slice(0, 300);
   }
 
   $('sForm').addEventListener('submit', async e => {

@@ -136,6 +136,14 @@
     ];
     $('cFaq').innerHTML = Q.map(q => '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + (/refund/i.test(q[0]) || /استرداد/.test(q[0]) ? ' <a href="/refunds/">' + esc(T('Refund policy', 'سياسة الاسترداد')) + '</a>' : '') + '</p></details>').join('');
   }
+  // Checklist round 6 (Dec 22 2026): the course's own update log, from the site's public update history (read by Atlas' public door)
+  function updates(){
+    fetch('https://amr-assistant.amrabdelgawad423.workers.dev/public/changelog?course=' + encodeURIComponent(C.key)).then(r => r.ok ? r.json() : null).then(j => {
+      const c = j && j.courses && j.courses[0]; if (!c || !c.items || !c.items.length) return;
+      $('cLogBox').hidden = false;
+      $('cLog').innerHTML = c.items.slice(0, 6).map(i => '<li><b>' + esc(new Date(i.day + 'T12:00:00Z').toLocaleDateString(window.CS.lang === 'ar' ? 'ar-EG' : 'en-US', { month:'short', day:'numeric', year:'numeric' })) + '</b> ' + esc(i.what) + '</li>').join('');
+    }).catch(() => {});
+  }
   function egpBox(){
     $('cEgp').hidden = false;
     $('cEgpP').textContent = C.egp_price ? T('Price in Egypt: ' + egp(C.egp_price) + '. Send your details and I’ll reply with how to pay; the course opens once the payment arrives.', 'السعر في مصر: ' + egp(C.egp_price) + '. أرسل بياناتك وسأرد عليك بطريقة الدفع، ويفتح الكورس بمجرد وصول المبلغ.')
@@ -169,7 +177,7 @@
     const ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context':'https://schema.org', '@type':'Course', name, description:L(C, 'tagline') || L(C, 'about') || name, provider:{ '@type':'Person', name:'Amr Abdelgawad', url:'https://amrabdelgawad.site/' } });
     document.head.appendChild(ld);
-    points(); outline(); extras(); preview(); reviews(); faq(); nextBox(); egpBox();
+    points(); outline(); extras(); preview(); reviews(); faq(); nextBox(); egpBox(); updates();
     if (C.status === 'waitlist') return waitlist(false);
     try {
       const i = await fn({ action:'info', course:C.key });
