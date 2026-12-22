@@ -179,7 +179,6 @@
   // ======================================================================
   // #tasks  N1  Task manager
   // ======================================================================
-  const REPEAT = { daily:'Every day', weekdays:'Weekdays', weekly:'Every week', monthly:'Every month' };
   const PRI = { high:['High', 'no'], normal:['Normal', 'plain'], low:['Low', 'plain'] };
   const STATUS = [['todo', 'To do'], ['doing', 'Doing'], ['done', 'Done']];
   const safeLink = u => /^(#|\/(?![\/\\])|https?:\/\/)/i.test(u || '') ? u : '';
@@ -188,10 +187,10 @@
   V.tasks = { title:'Tasks', sec:'everyone', async open(el, ok){
     const owner = isOwner();
     const body = PX.page(el, 'Work', 'Tasks', owner ? 'Give anyone a task with a due date, see it as a list or a board, and talk about it in its comments. Repeating tasks come back on their own when done.' : 'What you need to do, from Amr or from you. Move it to Doing, tick it when it’s done, and comment if you need something. Type @ to mention someone.');
-    const S = { view:viewPref, who:'', showDone:false, open:+(location.hash.split('/')[1] || 0) || null, edit:false, adding:false };
+    const S = { view:viewPref, label:'', lane:'', who:'', showDone:false, open:+(location.hash.split('/')[1] || 0) || null, edit:false, adding:false };
     let all = [];
     async function load(){
-      const [r] = await Promise.all([safe(db().from('portal_tasks').select('*').order('due_on', { ascending:true, nullsFirst:false }).order('sort').order('created_at').limit(1000)), people(), R22Comments.load('task')]);
+      const [r] = await Promise.all([safe(db().from('portal_tasks').select('*').order('due_on', { ascending:true, nullsFirst:false }).order('sort').order('created_at').limit(1000)), people(), R22Comments.load('task'), TaskPlus.load()]);
       if (!ok()) return false;
       if (r.error) { body.innerHTML = failed(r.error); return false; }
       all = r.data || [];
@@ -200,11 +199,11 @@
     const who = t => t.assigned_to ? (t.assigned_to === uid() ? (owner ? 'You' : 'You') : nameOf(t.assigned_to)) : owner ? 'You' : 'Amr';
     const late = t => t.status !== 'done' && t.due_on && t.due_on < today();
     const duePill = t => t.due_on ? pill(t.status !== 'done' && t.due_on === today() ? 'Today' : late(t) ? 'Late · ' + day(t.due_on) : fmtDay(t.due_on, { weekday:'short', month:'short', day:'numeric' }), late(t) ? 'no' : t.due_on === today() && t.status !== 'done' ? '' : 'plain') : '';
-    const mine = t => S.who === '' ? true : S.who === 'me' ? (t.assigned_to === uid() || (owner && !t.assigned_to)) : t.assigned_to === S.who;
+    const mine = t => TaskPlus.match(t, S) && (S.who === '' ? true : S.who === 'me' ? (t.assigned_to === uid() || (owner && !t.assigned_to)) : t.assigned_to === S.who);
     function meta(t){
       const n = R22Comments.count('task', t.id);
       return '<span class="wk-meta">' + (owner ? '<span>' + esc(who(t)) + '</span>' : t.created_by && t.created_by !== uid() ? '<span>From ' + esc(nameOf(t.created_by)) + '</span>' : '') + duePill(t) +
-        (t.priority !== 'normal' ? pill(PRI[t.priority][0] + ' priority', PRI[t.priority][1]) : '') + (t.repeat ? pill(REPEAT[t.repeat] || t.repeat, 'plain') : '') +
+        (t.priority !== 'normal' ? pill(PRI[t.priority][0] + ' priority', PRI[t.priority][1]) : '') + (t.repeat ? pill(TaskPlus.repeatName(t.repeat), 'plain') : '') + TaskPlus.meta(t, all) +
         (t.status === 'doing' ? pill('Doing', 'ok') : '') + (n ? '<span class="r22-cn">' + plural(n, 'comment') + '</span>' : '') + '</span>';
     }
     function row(t){
@@ -227,9 +226,10 @@
         f('Task', '<input type="text" name="title" maxlength="300" value="' + esc(v.title) + '" placeholder="e.g. Send the weekly numbers">', 'px-wide') +
         (canAssign ? f('For', '<select name="who">' + opt('', 'Me', !v.assigned_to || v.assigned_to === uid()) + (PEOPLE || []).filter(p => p.name !== 'Amr').map(p => opt(p.user_id, p.name, v.assigned_to === p.user_id)).join('') + '</select>') : '') +
         f('Due', '<input type="date" name="due" value="' + esc(v.due_on || '') + '">') +
-        f('Repeats', '<select name="repeat">' + opt('', 'No', !v.repeat) + Object.entries(REPEAT).map(([k, l]) => opt(k, l, v.repeat === k)).join('') + '</select>') +
+        f('Repeats', '<select name="repeat">' + TaskPlus.repeatOptions(v.repeat) + '</select>') +
         f('Priority', '<select name="priority">' + Object.entries(PRI).map(([k, l]) => opt(k, l[0], v.priority === k)).join('') + '</select>') +
         (t ? f('Status', '<select name="status">' + STATUS.map(([k, l]) => opt(k, l, v.status === k)).join('') + '</select>') : '') +
+        TaskPlus.fields(v, all) +
         f('Link (optional)', '<input type="text" name="link" maxlength="500" value="' + esc(v.link || '') + '" placeholder="A deal, lesson or page address">', 'px-wide') +
         f('Notes (optional)', '<textarea name="notes" rows="3" maxlength="4000" data-mention placeholder="Details. Type @ to mention someone">' + esc(v.notes || '') + '</textarea>', 'px-wide') +
         '<div class="px-tools px-wide"><button type="submit" class="p-btn">' + (t ? 'Save task' : 'Add task') + '</button>' + (t || S.adding ? '<button type="button" class="p-btn is-ghost" data-r22tx>Cancel</button>' : '') + '<span class="p-hint r22-tmsg" role="status"></span></div></form>';
@@ -243,7 +243,7 @@
           (link ? '<a class="p-btn is-ghost" href="' + esc(link) + '"' + (/^https?:/i.test(link) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(linkName(link)) + '</a>' : '') + '</div>' +
           '<div class="r22-dacts">' + STATUS.map(([k, l]) => '<button type="button" class="p-btn' + (t.status === k ? '' : ' is-ghost') + '" data-r22mv="' + t.id + '" data-to="' + k + '" aria-pressed="' + (t.status === k) + '">' + l + '</button>').join('') +
             (canEdit ? '<button type="button" class="p-btn is-ghost" data-r22edit="' + t.id + '">Edit</button>' : '') +
-            ((owner || t.created_by === uid()) ? '<button type="button" class="p-btn is-ghost" data-r22del="' + t.id + '">Delete</button>' : '') + '</div></div>') +
+            ((owner || t.created_by === uid()) ? '<button type="button" class="p-btn is-ghost" data-r22del="' + t.id + '">Delete</button>' : '') + '</div></div>' + TaskPlus.detail(t, all, canEdit)) +
         '<h3 class="r22-h">Comments</h3><div class="r22-tthread" data-tid="' + t.id + '"><p class="p-hint">Loading…</p></div></div>';
     }
     function draw(){
@@ -251,24 +251,27 @@
       const wk = addDays(today(), 7);
       const lateN = open.filter(late).length, todayN = open.filter(t => t.due_on === today()).length, doingN = open.filter(t => t.status === 'doing').length;
       const doneWeek = done.filter(t => t.done_at && t.done_at.slice(0, 10) >= addDays(today(), -6)).length;
-      const tools = '<div class="px-tools r22-ttools"><div class="r22-seg" role="group" aria-label="View">' + [['list', 'List'], ['board', 'Board']].map(([k, l]) => '<button type="button" class="p-btn' + (S.view === k ? '' : ' is-ghost') + '" data-r22view="' + k + '" aria-pressed="' + (S.view === k) + '">' + l + '</button>').join('') + '</div>' +
+      const tools = '<div class="px-tools r22-ttools"><div class="r22-seg" role="group" aria-label="View">' + [['list', 'List'], ['board', 'Board'], ['matrix', 'Priority'], ['gantt', 'Timeline']].concat(owner ? [['load', 'Workload']] : []).map(([k, l]) => '<button type="button" class="p-btn' + (S.view === k ? '' : ' is-ghost') + '" data-r22view="' + k + '" aria-pressed="' + (S.view === k) + '">' + l + '</button>').join('') + '</div>' +
         (owner ? f('Show', '<select id="r22Who">' + opt('', 'Everyone', S.who === '') + opt('me', 'Mine', S.who === 'me') + (PEOPLE || []).filter(p => p.name !== 'Amr').map(p => opt(p.user_id, p.name, S.who === p.user_id)).join('') + '</select>') : '') +
         (S.view === 'list' ? '<label class="px-check"><input type="checkbox" id="r22ShowDone"' + (S.showDone ? ' checked' : '') + '> Show done</label>' : '') +
-        '<button type="button" class="p-btn" data-r22add>+ New task</button></div>';
+        TaskPlus.tools(S, all) + '<button type="button" class="p-btn" data-r22add>+ New task</button></div>' + TaskPlus.extra(S);
       let main;
       if (S.view === 'board') {
         const col = (k, l, list) => '<section class="r22-col" data-col="' + k + '" aria-label="' + l + '"><h3>' + l + ' <span>' + list.length + '</span></h3><ul class="r22-cards" data-col="' + k + '">' + (list.length ? list.map(cardHtml).join('') : '<li class="r22-none">' + (k === 'done' ? 'Done tasks from the last 14 days show here.' : 'Nothing here. Drag a card here.') + '</li>') + '</ul></section>';
         const byDue = (a, b) => (a.due_on || '9999').localeCompare(b.due_on || '9999') || (a.priority === 'high' ? -1 : 0) - (b.priority === 'high' ? -1 : 0);
-        main = '<div class="r22-board">' + col('todo', 'To do', open.filter(t => t.status === 'todo').sort(byDue)) + col('doing', 'Doing', open.filter(t => t.status === 'doing').sort(byDue)) +
-          col('done', 'Done', done.filter(t => t.done_at && t.done_at.slice(0, 10) >= addDays(today(), -13))) + '</div>';
-        const sel = S.open && all.find(t => t.id === S.open);
-        if (sel) main += card(sel.title, esc(who(sel)) + ' · ' + (STATUS.find(s => s[0] === sel.status) || [0, ''])[1], detail(sel), 'r22Sel');
+        const board = (o, d) => '<div class="r22-board">' + col('todo', 'To do', o.filter(t => t.status === 'todo').sort(byDue)) + col('doing', 'Doing', o.filter(t => t.status === 'doing').sort(byDue)) + col('done', 'Done', d) + '</div>';
+        const recent = done.filter(t => t.done_at && t.done_at.slice(0, 10) >= addDays(today(), -13));
+        main = S.lane ? TaskPlus.lanes(S, open.concat(recent), who).map(([name, list]) => '<h3 class="tp-lane">' + esc(name) + '</h3>' + board(list.filter(t => t.status !== 'done'), list.filter(t => t.status === 'done'))).join('') || empty('No tasks.') : board(open, recent);
+      } else if (S.view === 'matrix') { main = TaskPlus.matrix(open);
+      } else if (S.view === 'gantt') { main = TaskPlus.gantt(open);
+      } else if (S.view === 'load' && owner) { main = TaskPlus.workload(open, who);
       } else {
         const groups = [['Today and late', open.filter(t => t.due_on && t.due_on <= today())], ['This week', open.filter(t => t.due_on && t.due_on > today() && t.due_on <= wk)],
           ['Later', open.filter(t => t.due_on && t.due_on > wk)], ['No date', open.filter(t => !t.due_on)]];
         main = groups.filter(([h, list]) => list.length || h === 'Today and late').map(([h, list]) => card(h, list.length ? list.length + ' open' : '', list.length ? list.map(row).join('') : empty('Nothing due today.'))).join('') +
           (S.showDone ? card('Done', plural(done.length, 'task'), done.length ? done.slice(0, 60).map(row).join('') : empty('Ticked tasks show here.')) : '');
       }
+      if (S.view !== 'list') { const sel = S.open && all.find(t => t.id === S.open); if (sel) main += card(sel.title, esc(who(sel)) + ' · ' + (STATUS.find(s => s[0] === sel.status) || [0, ''])[1], detail(sel), 'r22Sel'); }
       body.innerHTML = tiles([tile(lateN, 'late', lateN ? 'past their due date' : 'nothing late', lateN > 0), tile(todayN, 'due today', ''), tile(doingN, 'in progress', ''), tile(doneWeek, 'done this week', '')]) +
         tools + (S.adding ? card('New task', '', form(null)) : '') + main;
       const th = body.querySelector('.r22-tthread'); if (th) R22Comments.thread(th, 'task', th.dataset.tid);
@@ -278,20 +281,27 @@
       const t = all.find(x => x.id === id); if (!t || t.status === status) return;
       const was = t.status; t.status = status; draw();
       const x = await safe(db().from('portal_tasks').update({ status }).eq('id', id));
-      if (x.error) { t.status = was; draw(); return; }
+      if (x.error) { t.status = was; draw(); if (x.error.code === '23514' && T().toast) T().toast('Finish the task this one waits for first.'); return; }
       if (status === 'done' && t.repeat) { await load(); draw(); }   // the next one comes back from the database
     }
     if (!await load()) return;
+    const ctx = { S, owner, all:() => all, draw:() => draw(), reload:async () => { await load(); draw(); } };
+    // "Make a task" from a message: open the form filled in.
+    let from = null; try { from = JSON.parse(sessionStorage.getItem('r22NewTask') || 'null'); sessionStorage.removeItem('r22NewTask'); } catch(e) {}
+    if (from) S.adding = true;
     if (S.open && !all.find(t => t.id === S.open)) S.open = null;
     draw();
+    if (from) { const fm = body.querySelector('.r22-tform'); if (fm) { TaskPlus.fill(fm, from); fm.scrollIntoView({ block:'center' }); } }
     if (S.open) { const d = $('r22Detail'); if (d) d.scrollIntoView({ block:'center' }); }
     const keep = () => history.replaceState(null, '', '#tasks' + (S.open ? '/' + S.open : ''));
     body.addEventListener('change', e => {
+      if (TaskPlus.change(e, ctx)) return;
       const c = e.target.closest('[data-r22done]'); if (c) { setStatus(+c.dataset.r22done, c.checked ? 'done' : 'todo'); return; }
       if (e.target.id === 'r22Who') { S.who = e.target.value; draw(); return; }
       if (e.target.id === 'r22ShowDone') { S.showDone = e.target.checked; draw(); }
     });
     body.addEventListener('click', async e => {
+      if (TaskPlus.click(e, ctx)) return;
       const v = e.target.closest('[data-r22view]'); if (v) { S.view = v.dataset.r22view; try { localStorage.setItem('r22TaskView', S.view); } catch(x) {} draw(); return; }
       if (e.target.closest('[data-r22add]')) { S.adding = true; draw(); const i = body.querySelector('.r22-tform input[name=title]'); if (i) i.focus(); return; }
       if (e.target.closest('[data-r22tx]')) { S.adding = false; S.edit = false; draw(); return; }
@@ -299,10 +309,11 @@
       const m = e.target.closest('[data-r22mv]'); if (m) { setStatus(+m.dataset.r22mv, m.dataset.to); return; }
       const ed = e.target.closest('[data-r22edit]'); if (ed) { S.edit = true; draw(); return; }
       const dl = e.target.closest('[data-r22del]');
-      if (dl && window.PortalUI && PortalUI.del) { const id = +dl.dataset.r22del; PortalUI.del(dl, { text:'Task deleted.', label:'Delete', rows:[$('r22Detail')].concat([...body.querySelectorAll('[data-r22open="' + id + '"]')]), run:() => safe(db().from('portal_tasks').delete().eq('id', id)), after:async () => { S.open = null; keep(); await load(); draw(); } }); return; }
+      if (dl && window.PortalUI && PortalUI.del) { const id = +dl.dataset.r22del; PortalUI.del(dl, { text:all.some(k => k.parent_id === id) ? 'Task and its subtasks deleted.' : 'Task deleted.', label:'Delete', rows:[$('r22Detail')].concat([...body.querySelectorAll('[data-r22open="' + id + '"]')]), run:() => safe(db().from('portal_tasks').delete().eq('id', id)), after:async () => { S.open = null; keep(); await load(); draw(); } }); return; }
       if (dl) { if (!sure(dl, 'Sure? Delete', 'Delete')) return; dl.disabled = true; const x = await safe(db().from('portal_tasks').delete().eq('id', +dl.dataset.r22del)); if (!x.error) { S.open = null; keep(); await load(); draw(); } return; }
     });
     body.addEventListener('submit', async e => {
+      if (TaskPlus.submit(e, ctx)) return;
       const fm = e.target.closest('.r22-tform'); if (!fm) return;
       e.preventDefault();
       const g = n => fm.elements[n] ? fm.elements[n].value.trim() : '';
@@ -310,6 +321,7 @@
       const link = g('link');
       if (link && !safeLink(link)) return say2(fm, 'A link starts with #, /app/ or https://');
       const row = { title, due_on:g('due') || null, repeat:g('repeat') || null, priority:g('priority') || 'normal', link:link || null, notes:g('notes') || null };
+      TaskPlus.read(fm, row);
       if (owner) row.assigned_to = g('who') || null;
       if (fm.elements.status) row.status = g('status');
       const id = +fm.dataset.id;
@@ -318,6 +330,7 @@
       if (id) x = await safe(db().from('portal_tasks').update(row).eq('id', id));
       else { if (!owner) row.assigned_to = uid(); row.created_by = uid(); x = await safe(db().from('portal_tasks').insert(row).select('id').single()); }
       if (x.error) return say2(fm, errText(x, 'Couldn’t save it. Try again.'));
+      if (!id && x.data) await TaskPlus.added(fm, x.data.id, row);
       S.adding = false; S.edit = false; if (!id && x.data) S.open = null;
       await load(); draw();
     });
