@@ -306,6 +306,7 @@
       body.innerHTML = head() + cbsHtml() + '<div class="r28-wrap' + (S.panel ? ' has-panel' : '') + '"><div class="r28-main">' + main + '</div>' +
         (S.panel ? '<aside class="p-card r28-panel" aria-label="Script and objection answers">' + panelHtml(S.list.kind) + '</aside>' : '') + '</div>';
       drawGoal($('r28Goal'));
+      if (window.L2Queue) L2Queue.after(body, r, S);
       const form = body.querySelector('[data-r28cb]'); if (form && r) cbCheck(form, String(r.state || S.list.state || '').toUpperCase());
     }
     async function setOutcome(o){
@@ -324,6 +325,7 @@
       if (TALKED.has(o)) await logTap('conversation', S.list.id);
       if (o === 'Appointment set') await logTap('appointment', S.list.id);
       const off = body.querySelector('[data-r28offer]'); if (off && off.checked) await logTap('offer', S.list.id);
+      if (window.L2Queue) await L2Queue.saved(r, o);
       S.done++; S.msg = S.retiredNote ? S.retiredNote.trim() : 'Saved: ' + o + '.'; S.retiredNote = '';
       next();
     }
@@ -406,6 +408,7 @@
       const w = await safe(db().rpc('lead_record_outcome', { p_id:r.id, p_outcome:'Callback' }));
       if (!w.error) r.outcome = 'Callback';
       await logTap('conversation', S.list.id);
+      if (window.L2Queue) await L2Queue.saved(r, 'Callback');
       S.done++; S.msg = 'Callback saved for ' + fmtTime(c.at, form.z.value) + ' their time (' + fmtTime(c.at, CAIRO) + ' Cairo). You get a bell 10 minutes before.';
       next();
     });
