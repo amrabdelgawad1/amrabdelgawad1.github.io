@@ -1,0 +1,14 @@
+.l2w,.l2d,.l2d-fill{display:grid;gap:12px;margin-top:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.l2w>*,.l2d>*{min-width:0}
+.l2w:empty,.l2d:empty,.l2d-fill:empty{display:none}
+.l2w summary,.l2d summary{cursor:pointer;font-weight:600}
+.l2w-board,.l2d-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px;margin:10px 0}
+.l2w-board article,.l2d-gallery article{border:1px solid var(--border,#ddd);border-radius:10px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.l2w-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.l2w-days{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0;min-width:0}
+.l2w-rec{margin:6px 0}
+.l2w audio{width:100%}
+.l2w textarea,.l2w input,.l2w select,.l2d input,.l2d select{max-width:100%}
+.l2w .p-row>span,.l2d li{min-width:0;overflow-wrap:anywhere}
+.l2d-req{border-top:1px solid var(--border,#ddd);padding-top:8px;margin-top:8px}
+.l2w-shut>:not(#msHead):not(.mp-box):not(#msLog):not(#msThr):not(#msMsg):not(.l2w-note),.l2w-shut #msReplyForm{display:none!important}

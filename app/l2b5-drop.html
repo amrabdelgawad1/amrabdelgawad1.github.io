@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/; style-src 'self' 'unsafe-inline'; connect-src https://vepqjjophogryvbkfgcu.supabase.co; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Send files</title>
+<style>
+:root{ --bg:#f4f5f7; --card:#fff; --text:#101828; --light:#475467; --border:#e7e9ee; --accent:#2563eb; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#0e1626; --card:#16213a; --text:#eef1f6; --light:#a8b0be; --border:#2a3756; --accent:#60a5fa; } }
+*{ box-sizing:border-box } [hidden]{ display:none !important }
+body{ margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, sans-serif }
+main{ max-width:560px; margin:0 auto; padding:32px 16px }
+section{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px }
+h1{ font-size:24px; margin:0 0 8px; overflow-wrap:anywhere }
+p{ color:var(--light); overflow-wrap:anywhere }
+input{ display:block; max-width:100%; margin:12px 0; color:var(--text) }
+button{ font:600 16px system-ui, sans-serif; background:var(--accent); color:#fff; border:0; border-radius:99px; padding:12px 24px; cursor:pointer }
+button[disabled]{ opacity:.6 }
+li{ overflow-wrap:anywhere }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1 id="dTitle">Send files</h1>
+    <p id="dLede">Choose the files and press Send. You don’t need an account. Up to 10 MB each. Only the person who sent you this link can see them.</p>
+    <p dir="rtl" lang="ar">اختر الملفات ثم اضغط إرسال. لا تحتاج إلى حساب. الحد 10 ميغابايت للملف. لا يراها إلا من أرسل لك هذا الرابط.</p>
+    <div id="dForm">
+      <input type="file" id="dFiles" multiple aria-label="Choose files">
+      <button type="button" id="dGo">Send / إرسال</button>
+    </div>
+    <ul id="dList"></ul>
+    <p id="dMsg" role="status"></p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="/tracker/config.js?v=4"></script>
+<script src="l2b5-drop.js?v=1"></script>
+</body>
+</html>
