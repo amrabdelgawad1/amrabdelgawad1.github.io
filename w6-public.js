@@ -109,6 +109,21 @@
     setTax();
   }
 
+  // ---------------------------------------------------------------- deal of the week archive (checklist round 7)
+  if ($('w6Past')) {
+    const PHOTOS = 'https://vepqjjophogryvbkfgcu.supabase.co/storage/v1/object/public/deal-pages/';
+    get('/public/dotw-archive').then(r => {
+      const list = (r.deals || []).filter(d => /^[\w-]+$/.test(d.slug || ''));
+      if (!list.length) return;
+      $('w6Past').hidden = false;
+      $('w6PastList').innerHTML = list.map(d => {
+        const facts = [d.beds ? d.beds + ' bd' : '', d.baths ? d.baths + ' ba' : '', d.sqft ? num(d.sqft) + ' sq ft' : '', d.acres ? num(d.acres) + ' acres' : ''].filter(Boolean).join(' · ');
+        const img = typeof d.photo === 'string' && /^[\w\/.-]+$/.test(d.photo) ? '<img src="' + esc(PHOTOS + d.photo) + '" alt="" loading="lazy" style="width:100%;border-radius:10px;margin-bottom:10px">' : '';
+        return '<a class="wp-card wp-post" href="/deal/#s=' + esc(d.slug) + '">' + img + '<h2>' + esc(d.title || 'Deal') + '</h2><p>' + esc([d.place, d.price ? money(d.price) : '', facts].filter(Boolean).join(' · ')) + '</p><p class="fine">Deal of the week from ' + day(d.week) + '</p></a>';
+      }).join('');
+    }).catch(() => {});
+  }
+
   // ---------------------------------------------------------------- rent estimate
   if ($('w6Rent')) {
     const show = async zip => {
