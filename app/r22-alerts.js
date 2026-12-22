@@ -118,7 +118,7 @@
   // ======================================================================
   const COUNTS = { task:new Map(), file:new Map() };
   const R22Comments = window.R22Comments = {
-    count(thing, id){ return COUNTS[thing].get(String(id)) || 0; },
+    count(thing, id){ return (COUNTS[thing] && COUNTS[thing].get(String(id))) || 0; },
     async load(thing){
       const r = await safe(db().from('portal_comments').select('thing_id').eq('thing', thing).limit(5000));
       COUNTS[thing] = new Map(); (r.data || []).forEach(x => COUNTS[thing].set(x.thing_id, (COUNTS[thing].get(x.thing_id) || 0) + 1));
@@ -128,7 +128,7 @@
       const r = await safe(db().from('portal_comments').select('*').eq('thing', thing).eq('thing_id', String(id)).order('created_at'));
       if (r.error) { box.innerHTML = notSetUp(r.error) ? '<p class="p-hint">Comments aren’t set up in the database yet.</p>' : '<p class="p-hint">Couldn’t load the comments.</p>'; return; }
       const list = r.data || [];
-      COUNTS[thing].set(String(id), list.length);
+      (COUNTS[thing] || (COUNTS[thing] = new Map())).set(String(id), list.length);
       box.innerHTML = '<div class="r22-comments">' + (list.length ? list.map(c => '<div class="r22-c' + (c.author === uid() ? ' is-me' : '') + '"><div class="r22-c-head"><b>' + esc(nameOf(c.author)) + '</b><time>' + esc(when(c.created_at)) + '</time>' +
           ((c.author === uid() || isOwner()) ? '<button type="button" class="r22-link" data-r22cdel="' + c.id + '">Delete</button>' : '') + '</div><p>' + withMentions(c.body) + '</p></div>').join('') : '<p class="p-hint">No comments yet.</p>') + '</div>' +
         '<form class="r22-cform" data-thing="' + thing + '" data-id="' + esc(String(id)) + '" novalidate><label class="r22-sr" for="r22CBody">Comment</label><textarea id="r22CBody" rows="2" maxlength="4000" placeholder="Write a comment"></textarea>' +
