@@ -1,0 +1,26 @@
+:root{ --bg:#fff; --card:#f6f6f4; --ink:#151515; --mut:#5d5d57; --line:#e4e4de; --on:#151515; --onInk:#fff; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#0f0f0f; --card:#1a1a1a; --ink:#eee; --mut:#a5a59e; --line:#2c2c2a; --on:#eee; --onInk:#111; } }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 Inter, system-ui, sans-serif; overflow-wrap:anywhere; }
+.of-top{ display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; max-width:820px; margin:0 auto; padding:16px 16px 0; }
+.of-top h1{ font-size:22px; margin:0; flex:1; }
+.of-back, .of-crumb{ color:var(--mut); }
+.of-back{ width:100%; font-size:14px; }
+.of-net{ font-size:13px; border:1px solid var(--line); border-radius:99px; padding:2px 10px; color:var(--mut); }
+#ofMain{ max-width:820px; margin:0 auto; padding:12px 16px 64px; }
+.of-card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; }
+.of-card h2{ font-size:17px; margin:0 0 6px; }
+.of-note{ color:var(--mut); font-size:14px; margin:6px 0; }
+.of-list{ list-style:none; margin:0; padding:0; }
+.of-list li{ display:flex; gap:10px; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding:9px 0; }
+.of-list li:first-child{ border-top:0; }
+.of-list a{ color:var(--ink); }
+.of-btn{ font:inherit; font-size:14px; border:0; border-radius:10px; padding:7px 14px; background:var(--on); color:var(--onInk); cursor:pointer; white-space:nowrap; }
+.of-btn.ghost{ background:transparent; color:var(--ink); border:1px solid var(--line); }
+.of-btn[disabled]{ opacity:.55; cursor:default; }
+.of-read img{ max-width:100%; height:auto; }
+.of-read table{ display:block; overflow-x:auto; border-collapse:collapse; }
+.of-read td, .of-read th{ border:1px solid var(--line); padding:4px 8px; text-align:start; }
+.of-read h2{ font-size:19px; } .of-read h3{ font-size:17px; }
+.of-read dt{ font-weight:600; margin-top:8px; } .of-read dd{ margin:0; }
+.of-nav{ display:flex; justify-content:space-between; gap:12px; margin-top:20px; }

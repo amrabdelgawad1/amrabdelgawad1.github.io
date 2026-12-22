@@ -4,6 +4,8 @@
   'use strict';
   const L = window.AppLang;
   if (!L || !L.AR) return;
+  // H12 offline reading (Dec 2026)
+  Object.assign(L.AR, {"Offline library": "مكتبة بدون إنترنت", "Back to the portal": "العودة إلى البوابة", "No internet": "لا يوجد إنترنت", "Saved on this device": "المحفوظ على هذا الجهاز", "Nothing is saved yet. Save pages while you have internet, then read them anywhere.": "لا يوجد شيء محفوظ بعد. احفظ الصفحات وأنت متصل ثم اقرأها في أي مكان.", "Save for offline": "حفظ بدون إنترنت", "Courses save only the modules you have reached.": "تُحفظ من الكورسات الوحدات التي وصلت إليها فقط.", "Sign in to the portal first, then come back here to save.": "سجّل الدخول إلى البوابة أولًا ثم عد هنا للحفظ.", "Could not save. Check your internet and try again.": "تعذر الحفظ. تحقق من الإنترنت وحاول مرة أخرى.", "This page is not saved on this device.": "هذه الصفحة غير محفوظة على هذا الجهاز."});
   // Round LT1 (Dec 15 2026): Study tools (#studytools, lt1-tools.js), call grades, Learning Hub trailers
   Object.assign(L.AR, {
     'Answer 12 questions and get the course to start with.':'أجب عن 12 سؤالًا واعرف الكورس الذي تبدأ به.',
