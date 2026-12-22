@@ -12,7 +12,7 @@
   const addDays = (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return isoDay(d); };
   const short = d => fmtDay(d, { month:'short', day:'numeric' });
   const opt = (v, l, sel) => '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(l) + '</option>';
-  const fld = (l, html, cls) => '<label class="px-f' + (cls ? ' ' + cls : '') + '"><span>' + esc(l) + '</span>' + html + '</label>';
+  const fld = (l, html, cls) => PX.f(l, html, cls);
   const say = t => { if (T().toast) T().toast(t); };
   const pill = (t, c) => '<span class="p-pill' + (c ? ' is-' + c : '') + '">' + esc(t) + '</span>';
   const mins = n => n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? ' ' + (n % 60) + 'm' : '') : n + 'm';
