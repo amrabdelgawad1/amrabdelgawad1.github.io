@@ -1,0 +1,16 @@
+/* Lane 7 batch 5: Practice room (#practicelab), see l7b5-practice.js. Tabs reuse the l7b1 styles. */
+.l7-room table td{ overflow-wrap:anywhere; vertical-align:top; }
+.l7-room .l7-tag{ width:100%; min-width:70px; min-height:36px; font:inherit; }
+.l7-room .l7-chart{ display:block; width:100%; max-width:560px; height:auto; }
+.l7-room .l7-chart .l7-grid{ stroke:currentColor; opacity:.15; }
+.l7-room .l7-chart .l7-line{ fill:none; stroke:currentColor; stroke-width:2; }
+.l7-room .l7-chart .l7-dot{ fill:currentColor; }
+.l7-room .p-row > span:first-child{ min-width:0; overflow-wrap:anywhere; }
+.l7-room audio{ width:100%; margin-top:10px; }
+#l7Cert{ display:none; }
+@media print{
+  body.l7-certing > *:not(#l7Cert){ display:none !important; }
+  body.l7-certing #l7Cert{ display:block; color:#000; background:#fff; text-align:center; padding:40px; border:6px double #000; }
+  body.l7-certing #l7Cert ul{ list-style:none; padding:0; }
+  body.l7-certing #l7Cert .l7-cname{ font-size:28pt; font-weight:700; }
+}
