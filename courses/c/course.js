@@ -96,6 +96,17 @@
       (m.about ? '<p class="about">' + esc(m.about) + '</p>' : '') +
       '<ul>' + (m.lessons || []).map(l => '<li>' + esc(l) + '</li>').join('') + '</ul></details>').join('');
   }
+  function extras(){
+    $('cSyll').href = '/courses/syllabus/?id=' + encodeURIComponent(C.key);
+    if (C.has_cert) $('cCertBox').hidden = false;
+    if (C.key === 'mkt' || C.key === 'psy') $('cTry').hidden = true;
+    let back = false;
+    $('cFlip').onclick = () => { back = !back; $('cFlip').innerHTML = back
+      ? '<b>"Happy to. So the number is fair to you, can I ask a few quick things about the house?"</b><span>Tap to flip back</span>'
+      : '<b>Seller says: "Send me an offer."</b><span>Tap to see a good reply</span>'; };
+    $('cDrill').querySelectorAll('button').forEach(b => b.onclick = () => { $('cDrillSay').textContent = b.dataset.ok === '1'
+      ? 'Yes. Find the real question first, then agree a time to talk again.' : 'Not first. You still do not know what is holding them back.'; });
+  }
   function preview(){
     const p = C.preview;
     if (!p || !p.lessons || !p.lessons.length) return;
@@ -153,7 +164,7 @@
     const ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context':'https://schema.org', '@type':'Course', name, description:L(C, 'tagline') || L(C, 'about') || name, provider:{ '@type':'Person', name:'Amr Abdelgawad', url:'https://amrabdelgawad.site/' } });
     document.head.appendChild(ld);
-    points(); outline(); preview(); reviews(); faq(); nextBox(); egpBox();
+    points(); outline(); extras(); preview(); reviews(); faq(); nextBox(); egpBox();
     if (C.status === 'waitlist') return waitlist(false);
     try {
       const i = await fn({ action:'info', course:C.key });
