@@ -97,6 +97,7 @@
           return '<tr><td>' + (pk ? '<button type="button" class="r63-name" data-prev="' + key + '" title="Preview">' + esc(shownName(x)) + '</button>' : '<b>' + esc(shownName(x)) + '</b>') + (folder ? '<br><small>' + esc(folder) + '</small>' : '') + '</td><td>' + esc(placeName(placeOf(x))) + '</td><td>' + esc(kindOf(x.name, x.mime)) + '</td><td>' + size(x.size) + '</td>' +
             '<td>' + esc(fmtDay(x.at, { month:'short', day:'numeric', year:'numeric' }) + ', ' + fmtTime(x.at)) + '</td><td class="r17-acts">' + (pk ? '<button type="button" class="p-btn is-ghost" data-prev="' + key + '">Preview</button>' : '') + '<button type="button" class="p-btn is-ghost" data-dl="' + key + '">Download</button>' +
             (x.bucket === 'files' && window.R22Comments ? '<button type="button" class="p-btn is-ghost" data-r22fnote="' + esc(x.name) + '" data-r22ftitle="' + esc(base(x.name).replace(/^[a-z0-9]{6,10}-/, '')) + '">Notes' + (window.R22Comments.count('file', 'files|' + x.name) ? ' (' + window.R22Comments.count('file', 'files|' + x.name) + ')' : '') + '</button>' : '') +
+            '<button type="button" class="p-btn is-ghost" data-link="' + key + '">Copy link</button>' +
             (owner && x.bucket === 'files' ? '<button type="button" class="p-btn is-ghost" data-rm="' + esc(x.name) + '">Delete</button>' : '') + '</td></tr>';
         })) + (list.length > 400 ? '<p class="p-hint">Showing the newest 400. Search to find others.</p>' : '') : empty(files.length ? 'No files match.' : owner ? 'No files yet. Upload the first one above.' : 'Nothing shared yet.')) +
         (owner ? '<p class="p-hint">Only My files and Team shared can be deleted here. Other files keep their delete buttons on their own pages. Encrypted Deal CRM files open only inside the CRM.</p>' : '');
@@ -113,6 +114,9 @@
       reload(); return '';
     });
     draw();
+    let wanted = ''; try { wanted = decodeURIComponent(location.hash.split('/')[1] || ''); } catch(e) {}
+    if (wanted && files.some(x => x.bucket + '|' + x.name === wanted)) preview(wanted);
+    else if (wanted) body.insertAdjacentHTML('afterbegin', '<p class="p-hint" role="status">That file isn’t shared with you, or it was deleted.</p>');
     async function reload(){ const x = await safe(db().rpc(owner ? 'portal_files' : 'portal_shared_files')); if (!x.error) { files = (x.data || []).map(y => Object.assign({ bucket:'files' }, y)); keepMime(); } draw(); }
     body.addEventListener('change', e => {
       if (e.target.id === 'fPlace') { S.place = e.target.value; draw(); } else if (e.target.id === 'fKind') { S.kind = e.target.value; draw(); }
@@ -122,6 +126,10 @@
       const pl = e.target.closest('[data-place]'); if (pl) { S.place = S.place === pl.dataset.place ? '' : pl.dataset.place; draw(); return; }
       const dl = e.target.closest('[data-dl]');
       if (dl) { await download(dl.dataset.dl, dl); return; }
+      const ln = e.target.closest('[data-link]');
+      // A portal link to this file: it opens the preview, and only for someone who may see the file. Paste it into a lesson or a task.
+      if (ln) { const url = location.origin + location.pathname + '#files/' + encodeURIComponent(ln.dataset.link);
+        try { await navigator.clipboard.writeText(url); ln.textContent = 'Link copied'; } catch(err) { window.prompt('Copy this link', url); } return; }
       const pv = e.target.closest('[data-prev]');
       if (pv) { await preview(pv.dataset.prev, pv); return; }
       const rm = e.target.closest('[data-rm]');
