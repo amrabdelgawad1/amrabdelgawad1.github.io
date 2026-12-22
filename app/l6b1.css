@@ -1,0 +1,32 @@
+/* Lane 6 batch 1: since last time, undo, shared, tips, life dashboard, year, vision board, quarterly plan */
+#pView .l6-row{ display:flex; gap:10px; align-items:center; justify-content:space-between; }
+#pView .l6-grow{ flex:1; min-width:0; overflow-wrap:anywhere; }
+#pView .l6-side{ flex:none; max-width:45%; font-size:12px; opacity:.75; text-align:end; }
+#pView .l6-tabs, #pView .l6-chips{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+#pView .l6-form{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+#pView .l6-form input:not([type=checkbox]), #pView .l6-form select{ flex:1 1 180px; min-width:0; max-width:100%; min-height:44px; padding:8px 11px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); font:400 16px/1.4 var(--p-body); }
+#pView .l6-full{ flex:1 1 100%; margin:0; }
+#pView .l6-hit{ margin:0 6px 6px 0; }
+#pView .l6-tip{ border-inline-start:4px solid var(--p-accent); }
+#pView .l6-tip p{ margin:0 0 8px; }
+#pView .l6-tipk{ font-size:12px; font-weight:700; text-transform:uppercase; }
+#pView .l6-bar{ display:grid; grid-template-columns:minmax(0,1fr) minmax(60px,1fr) auto; gap:10px; align-items:center; }
+#pView .l6-bar > span:first-child{ overflow-wrap:anywhere; }
+#pView .l6-year{ display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:16px; }
+#pView .l6-month h3{ margin:0 0 6px; font-size:13px; }
+#pView .l6-grid{ display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
+#pView .l6-grid i{ display:block; aspect-ratio:1; border-radius:3px; }
+#pView .l6-d{ background:var(--p-line); }
+#pView .l6-l1{ background:color-mix(in srgb, var(--p-accent) 30%, var(--p-card)); }
+#pView .l6-l2{ background:color-mix(in srgb, var(--p-accent) 52%, var(--p-card)); }
+#pView .l6-l3{ background:color-mix(in srgb, var(--p-accent) 75%, var(--p-card)); }
+#pView .l6-l4{ background:var(--p-accent); }
+#pView .l6-d.is-today{ outline:2px solid var(--p-ink); }
+#pView .l6-d.is-next{ opacity:.45; }
+#pView .l6-board{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+#pView .l6-vis{ margin:0; display:flex; flex-direction:column; gap:8px; }
+#pView .l6-vis img{ width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:var(--p-r-sm); }
+#pView .l6-vis figcaption{ display:flex; flex-direction:column; gap:2px; overflow-wrap:anywhere; }
+#pView .l6-month, #pView .l6-plan .l6-row{ min-width:0; }
+#pView .l6-plan .l6-plan{ margin-inline-start:14px; }
+#pView .l6-plan input[type=checkbox]{ width:20px; height:20px; vertical-align:middle; }
