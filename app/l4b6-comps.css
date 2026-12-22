@@ -1,0 +1,10 @@
+/* Lane 4 batch 6: comps, county shading and calculator notes */
+#pView .l4-heat{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap:8px; }
+#pView .l4-heat > div{ border:1px solid var(--p-line); border-radius:12px; padding:10px; color:var(--p-ink); min-width:0; }
+#pView .l4-heat b, #pView .l4-heat span, #pView .l4-heat small{ display:block; overflow-wrap:anywhere; }
+#pView .l4-heat small span{ display:inline; }
+#pView .l4-photos{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+#pView .l4-photos figure{ margin:0; max-width:200px; }
+#pView .l4-photos img{ display:block; width:100%; border-radius:10px; margin-bottom:6px; }
+#pView [data-l4extra] textarea{ width:100%; box-sizing:border-box; }
+#pView label.l4-check{ display:flex; gap:8px; align-items:flex-start; padding:4px 0; }
