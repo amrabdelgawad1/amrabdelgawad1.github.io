@@ -1,0 +1,18 @@
+/* Lane 8, batch 1: Seller finder */
+#pView .l8sf { display:grid; gap:14px; min-width:0; }
+#pView .l8sf [data-sfpane] { display:grid; gap:14px; min-width:0; }
+#pView .l8sf .p-card { min-width:0; }
+#pView .l8sf-tabs, #pView .l8sf-acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+#pView .l8sf-tabs .p-btn, #pView .l8sf-acts .p-btn { min-height:40px; display:inline-flex; align-items:center; text-decoration:none; }
+#pView .l8sf-acts select { min-height:40px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); font-size:16px; }
+#pView .l8sf-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:12px 0; border-top:1px solid var(--p-line2); overflow-wrap:anywhere; }
+#pView .l8sf-row.is-col { flex-direction:column; }
+#pView .l8sf-row small { display:block; color:var(--p-ink2); margin-top:2px; }
+#pView .l8sf summary { cursor:pointer; padding:8px 0; color:var(--p-accent); }
+#pView .l8sf-check { display:flex; gap:8px; align-items:center; min-height:36px; color:var(--p-ink); }
+#pView .l8sf-check input { width:20px; height:20px; flex:none; }
+#pView .l8sf-photo { max-width:min(320px, 100%); height:auto; border-radius:var(--p-r-sm); }
+#pView .l8sf-big { font-size:16px; color:var(--p-ink); }
+#pView .l8sf-big b { font-size:32px; }
+#pView .l8sf-say { padding:12px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); background:var(--p-card); color:var(--p-ink); margin:10px 0 8px; }
+#pView .l8sf input[type="file"] { padding:8px; }

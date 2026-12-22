@@ -605,6 +605,18 @@
   "{} in your list",
   "{}, {} open",
   "Leads, contracts, closings and revenue come from the Deal CRM and received fees. Appointments are typed below{}",
-  "{} logged on calls this month, including client work)."
+  "{} logged on calls this month, including client work).",
+  "{} County {}",
+  "probate court public notices",
+  "delinquent property tax list download",
+  "code violations open cases list",
+  "expired property listings",
+  "’-]+(?:\\s+[A-Z][A-Za-z.",
+  "Representative: {}.",
+  "{} property appraiser owner search",
+  "{} recorder deed search",
+  "{} secretary of state business search {}",
+  "\"{}\" obituary",
+  "your property"
  ]
 }
