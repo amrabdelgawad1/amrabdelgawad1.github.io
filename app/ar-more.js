@@ -7763,6 +7763,7 @@
     'Connect Google':'اربط Google',
     'Connected':'متصل',
     'Connected, read only':'متصل، قراءة فقط',
+    'Connected: reads, plus Gmail drafts and Sheets':'متصل: قراءة، مع مسودات جيميل والجداول',
     'Couldn’t check just now.':'تعذّر الفحص الآن.',
     'Couldn’t restore that file':'تعذّرت استعادة هذا الملف',
     'Couldn’t save that setting. Try again in a minute.':'تعذّر حفظ هذا الإعداد. حاول مرة أخرى بعد دقيقة.',

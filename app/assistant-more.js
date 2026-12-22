@@ -189,7 +189,7 @@
     const deep = (s.deep || []).map(d => dot(d.ready, SERVICES[d.service] || d.service, d.ready ? t('Key saved, free') : t('No key'))).join('');
     const stats = '<ul class="am-stats">' + dot(true, 'Quick brain', t('Workers AI, free 10,000 units a day')) + deep +
       dot(s.claude.key && s.claude.on, 'Claude', !s.claude.key ? t('No key (optional)') : s.claude.on ? t('On, capped at ${} a month').replace('{}', s.claude.cap) : t('Key saved, off')) +
-      dot(true, 'Web search', s.search) + dot(s.google.connected, 'Google (Gmail, Calendar, Drive)', s.google.connected ? t('Connected, read only') : s.google.ready ? t('Ready to connect') : t('Needs a free Google sign-in client')) +
+      dot(true, 'Web search', s.search) + dot(s.google.connected, 'Google (Gmail, Calendar, Drive)', s.google.connected ? (s.google.drafts || s.google.sheets ? t('Connected: reads, plus Gmail drafts and Sheets') : t('Connected, read only')) : s.google.ready ? t('Ready to connect') : t('Needs a free Google sign-in client')) +
       dot(s.slack, 'Slack', s.slack ? t('Read only') : t('No token (optional)')) + dot(s.telegram.linked, 'Telegram', s.telegram.linked ? t('Linked to your phone') : s.telegram.bot ? t('Bot ready, link your phone below') : t('No bot')) +
       dot(s.files, 'Library storage', s.files ? t('Ready, 50 MB a file') : t('Not connected')) + dot(s.offline, 'Your PC (offline brain)', s.offline ? t('Connected') : t('Not set up (optional)')) + '</ul>';
     const g = !s.google.connected ? (s.google.ready ? b('data-x-gstart="1"', 'Connect Google', 'as-go') : '<p class="am-hint">' + e(t('Google needs a free sign-in client from Google Cloud first. The steps are in the final report.')) + '</p>')

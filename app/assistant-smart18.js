@@ -22,7 +22,7 @@
       'Google Sheets':'جداول جوجل', 'Sheet link':'رابط الجدول', 'Read':'اقرأ', 'Add rows':'أضف صفوفًا', 'New row, one value per box':'صف جديد، قيمة في كل خانة',
       'Atlas only saves a draft. You send it yourself from Gmail.':'أطلس يحفظ مسودة فقط، وأنت ترسلها بنفسك من جيميل.',
       'Connect Google again in Tools to turn on drafts and Sheets.':'اربط جوجل مرة أخرى من الأدوات لتشغيل المسودات والجداول.',
-      'Added to the sheet.':'تمت الإضافة إلى الجدول.', 'Nothing to add.':'لا يوجد ما يُضاف.', 'Google Sheets: read a tab and add a row':'جداول جوجل: اقرأ ورقة وأضف صفًا', 'Loading…':'جارٍ التحميل…', 'Tab':'الورقة', 'Rows':'الصفوف' }, L.AR));
+      'Added to the sheet.':'تمت الإضافة إلى الجدول.', 'Nothing to add.':'لا يوجد ما يُضاف.', 'Google Sheets: read a tab and add a row':'جداول جوجل: اقرأ ورقة وأضف صفًا', 'Loading…':'جارٍ التحميل…', 'Tab':'الورقة', 'Rows':'الصفوف', 'Connected: reads, plus Gmail drafts and Sheets':'متصل: قراءة، مع مسودات جيميل والجداول' }, L.AR));
   })();
 
   // Google status, read once: the buttons show only when the new permissions were granted
