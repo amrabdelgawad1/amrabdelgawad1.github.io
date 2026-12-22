@@ -1,6 +1,9 @@
 {
  "note": "Text in the portal scripts that is not shown as words to translate: names, brands, codes, copied messages. The Arabic check (.github/smoke.mjs) ignores these.",
  "skip": [
+  "{} zoning ordinance",
+  "{} GIS parcel map",
+  "p-card l4-noprint l4-hook",
   "course search",
   "main:not([hidden]) h1",
   "About the portal page \"{}\". What is on it now: {} My question",
