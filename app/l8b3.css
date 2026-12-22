@@ -1,0 +1,27 @@
+/* Lane 8, batch 3: Study kit and Course care */
+#pView .l8k, #pView .l8k [data-kpane], #pView .l8k [data-cpane] { display:grid; gap:14px; grid-template-columns:minmax(0, 1fr); min-width:0; }
+#pView .l8k .p-card { min-width:0; }
+#pView .l8k-tabs, #pView .l8k-acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+#pView .l8k-tabs .p-btn, #pView .l8k-acts .p-btn { min-height:40px; display:inline-flex; align-items:center; }
+#pView .l8k-doc { overflow-wrap:anywhere; color:var(--p-ink); }
+#pView .l8k-doc h3 { margin:14px 0 4px; }
+#pView .l8k-doc ul { padding-inline-start:20px; }
+#pView .l8k-doc dt { font-weight:700; margin-top:8px; }
+#pView .l8k-line { border-bottom:1px solid var(--p-line2); height:30px; }
+#pView .l8k-big { font-size:22px; font-weight:700; color:var(--p-ink); margin:10px 0; }
+#pView .l8k-clock { font-size:44px; font-weight:800; color:var(--p-accent); }
+#pView .l8k-say { padding:12px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); color:var(--p-ink); margin:8px 0; white-space:pre-wrap; }
+#pView .l8k-say small { display:block; margin-top:8px; color:var(--p-ink2); }
+#pView .l8k-two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:22px; color:var(--p-ink); overflow-wrap:anywhere; }
+#pView .l8k-col p { margin:0 0 10px; }
+@media (max-width:700px) { #pView .l8k-two { grid-template-columns:minmax(0, 1fr); } }
+#pView .l8k-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid var(--p-line2); }
+#pView .l8k-row small { display:block; color:var(--p-ink2); }
+#pView .l8k-picks { max-height:280px; overflow:auto; }
+#pView .l8k-check { display:flex; gap:8px; align-items:center; min-height:36px; color:var(--p-ink); }
+#pView .l8k-check input { width:20px; height:20px; flex:none; }
+@media print {
+  body.l8k-printing * { visibility:hidden; }
+  body.l8k-printing .l8k-sheet, body.l8k-printing .l8k-sheet * { visibility:visible; }
+  body.l8k-printing .l8k-sheet { position:absolute; left:0; top:0; width:100%; border:0; box-shadow:none; background:#fff; color:#000; }
+}
