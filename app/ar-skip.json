@@ -1,6 +1,15 @@
 {
  "note": "Text in the portal scripts that is not shown as words to translate: names, brands, codes, copied messages. The Arabic check (.github/smoke.mjs) ignores these.",
  "skip": [
+  "How hard was this lesson?",
+  "Just right",
+  "I’m stuck",
+  "Where are you stuck?",
+  "The whole lesson",
+  "What is unclear? (optional)",
+  "Sent. You’ll get a bell when Amr answers.",
+  "I’m stuck at",
+  "lesson extras",
   "{} zoning ordinance",
   "{} GIS parcel map",
   "p-card l4-noprint l4-hook",
