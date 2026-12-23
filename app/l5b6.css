@@ -1,0 +1,6 @@
+.l5-idle{position:fixed;left:12px;right:12px;bottom:12px;z-index:200;max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--p-card,#fff);color:var(--p-ink,#111);border:2px solid var(--p-accent,#C2410C);border-radius:10px}
+.l5-wrap{overflow-wrap:anywhere;white-space:normal}
+.l5-qr{width:180px;height:180px;background:#fff;padding:8px}
+.l5-key{font-family:ui-monospace,monospace;overflow-wrap:anywhere;user-select:all}
+.l5-ends{display:flex;justify-content:space-between;gap:8px}
+.l5-ver{font-size:11px;opacity:.6;margin:6px 12px}
