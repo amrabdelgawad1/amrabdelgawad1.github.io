@@ -1,0 +1,7 @@
+/* Lane 6 batch 13. Tabs, rows, forms and bars come from l6b1.css. */
+#pView .l6-cols{ list-style:none; margin:8px 0; padding:0; }
+#pView .l6-cols li{ display:flex; align-items:center; gap:6px; min-height:44px; padding:4px 0; border-bottom:1px solid var(--p-line); cursor:grab; }
+#pView .l6-cols li > span{ flex:1; min-width:0; }
+#pView .l6-cols li .p-btn{ min-width:44px; }
+#pView .l6-kpi, #pView .l6-season{ margin-top:16px; margin-bottom:16px; }
+#pView .px-body > .p-card{ margin-bottom:16px; }
