@@ -1,0 +1,11 @@
+/* Lane 6 batch 9: client pulse and automation health. Tabs, rows and bars come from l6b1.css, pages to print from l6b8.css. */
+#pView .l6-slide{ margin-bottom:16px; }
+#pView .l6-risk, #pView .l6-health, #pView .l6-rules{ margin-bottom:16px; }
+@media print{ #pView .l6-noprint{ display:none !important; } #pView .l6-slide{ break-inside:avoid; page-break-inside:avoid; } }
+@media print{
+  .p-wrap.l6-clientreport > :not(.px-body){ display:none !important; }
+  body:has(#pView:not([hidden]) .l6-clientreport) .p-crumbs, body:has(#pView:not([hidden]) .l6-clientreport) #ihFab, body:has(#pView:not([hidden]) .l6-clientreport) [class*="fab"], body:has(#pView:not([hidden]) .l6-clientreport) .af-btn{ display:none !important; }
+  #pView .l6-clientreport .p-tiles{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+}
+/* bars are backgrounds, which browsers leave out of print unless told */
+@media print{ #pView .l6-clientreport .l6-slide, #pView .l6-clientreport .l6-slide *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
