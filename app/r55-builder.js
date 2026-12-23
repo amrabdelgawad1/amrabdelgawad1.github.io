@@ -350,7 +350,12 @@
   // CB8: media library (pictures and thumbnails in R2)
   // ======================================================================
   const IMG_RE = /\.(png|jpe?g|webp|gif)$/i;
-  const ML = { pick:null, filter:'all', q:'' };
+  const ML = { pick:null, filter:'all', q:'', tags:{} };
+  // your own tags on pictures, kept in your notes (lane 7)
+  async function mediaTags(){
+    const r = await safe(db().from('learn_notes').select('data').eq('user_id', (T().user || {}).id).eq('course', 'tools').eq('tool', 'cl_media').maybeSingle());
+    ML.tags = (r.data && r.data.data && r.data.data.v) || {}; ML.tagsOk = !r.error;
+  }
   async function mediaFiles(){
     const M = window.AmrMedia(db());
     let rows = await M.list('course/content/');
@@ -382,17 +387,17 @@
   async function drawMedia(box, pickMode){
     box.innerHTML = PX.loading;
     let files, used;
-    try { [files, used] = await Promise.all([mediaFiles(), mediaUsage()]); } catch(e) { box.innerHTML = failed(e); return; }
+    try { [files, used] = await Promise.all([mediaFiles(), mediaUsage(), mediaTags()]); } catch(e) { box.innerHTML = failed(e); return; }
     ML.files = files; ML.used = used;
     paintMedia(box, pickMode);
   }
   function paintMedia(box, pickMode){
-    const q = ML.q.toLowerCase(), files = ML.files.filter(f => (ML.filter === 'all' || f.course === ML.filter || (ML.filter === 'thumbs' && f.kind === 'Thumbnail') || (ML.filter === 'unused' && !(ML.used[f.key] || []).length)) && (!q || f.key.toLowerCase().includes(q)))
+    const q = ML.q.toLowerCase(), files = ML.files.filter(f => (ML.filter === 'all' || f.course === ML.filter || (ML.filter === 'thumbs' && f.kind === 'Thumbnail') || (ML.filter === 'unused' && !(ML.used[f.key] || []).length)) && (!q || (f.key + ' ' + (ML.tags[f.key] || '')).toLowerCase().includes(q)))
       .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
     const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
     box.innerHTML = '<div class="r55-mltools"><div class="p-seg" role="group" aria-label="Show">' + [['all', 'All'], ['acq', 'Acquisitions'], ['mkt', 'Marketing'], ['psy', 'Psychology'], ['thumbs', 'Thumbnails'], ['unused', 'Not used']]
         .map(([k, l]) => '<button type="button" class="wk-seg' + (ML.filter === k ? ' on' : '') + '" data-mf="' + k + '">' + esc(l) + '</button>').join('') + '</div>' +
-        '<input type="search" class="r55-mlq" data-mq="1" placeholder="Search by name or module" value="' + esc(ML.q) + '" aria-label="Search the media library">' +
+        '<input type="search" class="r55-mlq" data-mq="1" placeholder="Search by name, module or tag" value="' + esc(ML.q) + '" aria-label="Search the media library">' +
         '<label class="p-btn is-ghost">Upload a picture<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-mup="1" hidden></label>' +
         '<label class="sc-f px-inline">Into module<select data-mmod="1">' + mlModules().map(id => opt(id, id, id === ML.upMod)).join('') + '</select></label></div>' +
       '<p class="p-empty">' + plural(files.length, 'file') + ' of ' + ML.files.length + '. Lesson videos are in the <a href="#videos">Video library</a>.</p>' +
@@ -400,6 +405,7 @@
         return '<li class="r55-mi"><img alt="" loading="lazy" data-r2="' + esc(f.key) + '"><div class="r55-mm"><b title="' + esc(f.key) + '">' + esc(f.name) + '</b>' +
           '<small>' + esc((NAMES[f.course] || 'Course') + ' · ' + f.kind + (f.mid ? ' · ' + f.mid : '') + ' · ' + kb(f.size) + (f.at ? ' · ' + when(f.at) : '')) + '</small>' +
           '<small>' + (u.length ? 'Used in ' + esc(u.slice(0, 3).join(', ')) + (u.length > 3 ? ' and ' + (u.length - 3) + ' more' : '') : 'Not used in any lesson') + '</small>' +
+          '<input class="r55-tag" data-mtag="' + esc(f.key) + '" maxlength="120" placeholder="Add tags" aria-label="Tags" value="' + esc(ML.tags[f.key] || '') + '">' +
           '<span class="r55-ma">' + (pickMode ? '<button type="button" class="p-btn" data-mpick="' + esc(f.key) + '">Use this picture</button>' : '') +
             '<button type="button" class="p-btn is-ghost" data-mcopy="' + esc(f.key) + '">Copy name</button>' +
             (!u.length && !pickMode ? '<button type="button" class="p-btn is-ghost" data-mdel="' + esc(f.key) + '">Delete</button>' : '') + '</span></div></li>'; }).join('') + '</ul>'
@@ -425,6 +431,13 @@
     box.onchange = async e => {
       const t = e.target;
       if (t.dataset.mmod) { ML.upMod = t.value; return; }
+      if (t.dataset.mtag) {
+        // never write over tags that could not be read
+        if (!ML.tagsOk) return toast('Couldn’t save that tag.');
+        const v = t.value.trim(); if (v) ML.tags[t.dataset.mtag] = v; else delete ML.tags[t.dataset.mtag];
+        const w = await safe(db().from('learn_notes').upsert({ user_id:(T().user || {}).id, course:'tools', tool:'cl_media', data:{ v:ML.tags, at:Date.now() }, updated_at:new Date().toISOString() }));
+        return toast(w.error ? 'Couldn’t save that tag.' : 'Saved.');
+      }
       if (!t.dataset.mup) return;
       const f = t.files && t.files[0]; t.value = ''; if (!f) return;
       if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return toast('Use a PNG, JPG, WebP or GIF picture.');
