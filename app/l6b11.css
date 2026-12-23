@@ -1,0 +1,8 @@
+/* Lane 6 batch 11. Tabs, rows and bars come from l6b1.css; printing rules from l6b9.css. */
+#pView .l6-eleven{ margin-top:16px; margin-bottom:16px; }
+#pView .l6-full{ flex:1 1 100%; }
+#pView .l6-full textarea{ width:100%; box-sizing:border-box; }
+#pView .l6-doc h3{ margin:14px 0 4px; }
+#pView .l6-doc p{ overflow-wrap:anywhere; }
+#pView .l6-sign{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; line-height:2.4; margin-top:24px; }
+@media print{ #pView .l6-doc{ border:0; box-shadow:none; } #pView .l6-sign{ break-inside:avoid; } }
