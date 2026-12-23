@@ -1,0 +1,9 @@
+.l2x{margin-top:12px;min-width:0}
+.l2x summary{cursor:pointer;font-weight:600}
+.l2x-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px;margin-top:10px}
+.l2x-list{border:1px solid var(--border,#ddd);border-radius:10px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.l2x-bar{height:8px;border-radius:99px;background:var(--border,#ddd);overflow:hidden}
+.l2x-bar i{display:block;height:100%;background:var(--accent,#2563eb)}
+.l2x-warn{color:var(--red,#c01c28)}
+.l2x td,.l2x th{overflow-wrap:normal;word-break:normal;padding-left:6px;padding-right:6px}
+.l2x-list td:first-child{text-align:start}
