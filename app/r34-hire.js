@@ -328,7 +328,7 @@
       const prev = a.stage; a.stage = to; a.stage_at = new Date().toISOString(); draw();
       const x = await safe(db().from('job_applications').update({ stage:to }).eq('id', id));
       if (x.error) { a.stage = prev; draw(); say('r34bMsg', errText(x, 'Couldn’t move it. Try again.')); return; }
-      if (to === 'rejected') { S.open = id; draw(); const w = $('r34aWhy'); if (w) w.focus(); say('r34bMsg', 'Moved to Rejected. Nothing was sent to them.'); }
+      if (to === 'rejected') { S.open = id; draw(); const w = $('r34aWhy'); if (w) w.focus(); say('r34bMsg', 'Moved to Rejected. If rejection emails are on, one is now waiting on the Rejection emails page.'); }
       // Round 52 (R5): moving a card to Roleplay opens the 50-point roleplay score
       if (to === 'roleplay' && window.R52) { S.open = id; S.hire = null; S.r52focus = 'roleplay'; history.replaceState(null, '', '#hiring/' + id); draw(); say('r34bMsg', 'Moved to Roleplay. Score the roleplay below when it is done.'); }
     }
