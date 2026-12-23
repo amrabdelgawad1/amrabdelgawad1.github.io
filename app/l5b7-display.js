@@ -32,6 +32,7 @@
         f('Text size', '<select data-k="size">' + [[100, 'Normal'], [112, 'Bigger'], [125, 'Biggest']].map(([v, t]) => opt(v, t, +S.size === v)).join('') + '</select>') +
         f('Date order', '<select data-k="date">' + opt('us', 'Month first (Dec 22)', S.date === 'us') + opt('dmy', 'Day first (22 Dec)', S.date === 'dmy') + '</select>') +
         '<label class="px-check"><input type="checkbox" data-k="digits"' + (S.digits ? ' checked' : '') + '> <span>Arabic numbers in the Arabic view</span></label>' +
+        '<label class="px-check"><input type="checkbox" data-l5dark' + (window.PortalDark && window.PortalDark.on ? ' checked' : '') + '> <span>Dark mode</span></label>' +
         '<label class="px-check"><input type="checkbox" data-k="contrast"' + (S.contrast ? ' checked' : '') + '> <span>High contrast</span></label></div>' +
         '<p class="p-hint">Saved on this device. Courses have their own reading settings behind the Aa button.</p>');
     };
