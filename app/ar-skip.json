@@ -1141,6 +1141,15 @@
   "Absentee",
   "Out of state",
   "Hi{}",
-  "{}, it is me again{}. We spoke a while ago. Has anything changed with your plans to sell? Reply STOP to opt out"
+  "{}, it is me again{}. We spoke a while ago. Has anything changed with your plans to sell? Reply STOP to opt out",
+  "not selling",
+  "listed with agent",
+  "bad timing",
+  "other buyer",
+  "did not trust",
+  "\\\\b(?:(?:in|on|until|till|after|around|early|late) ({}",
+  "label, div",
+  "Sent: {}_sent",
+  "Replies: {}_replies"
  ]
 }
