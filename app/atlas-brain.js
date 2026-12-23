@@ -458,7 +458,9 @@
 #ab-gl,#ab-ov{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ab-ov{touch-action:none;cursor:grab}#ab-ov:active{cursor:grabbing}
 #abRoot .ab-glass{background:rgba(12,14,20,.72);border:1px solid rgba(255,255,255,.11);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#ab-head{position:absolute;left:16px;top:14px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+#ab-head{position:absolute;left:16px;top:14px;display:flex;gap:10px;align-items:flex-start;pointer-events:none;max-width:calc(100% - 520px)}
+#ab-head h1{min-width:0}#ab-head small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ab-stage.tall #ab-head{max-width:calc(100% - 20px)}
 #ab-back{pointer-events:auto;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.08)!important;font-size:22px!important;line-height:1;color:#eef1f6}
 #ab-back:hover{background:rgba(255,255,255,.18)!important}
 #abRoot h1{font:700 22px/1.1 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.01em;margin-top:4px}
