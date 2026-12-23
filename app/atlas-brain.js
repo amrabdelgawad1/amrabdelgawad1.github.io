@@ -86,12 +86,31 @@
       const r = 1 + lift + .13 * bump(ax, [.75, -.5, .35], .16) - .13 * bump(ax, [.7, -.12, .65], .03) - .1 * bump(ax, [0, 1, 0], .02) + .05 * bump(ax, [.2, .1, 1], .3);
       let x = n[0] * .8 * r; const y = n[1] * (n[1] < 0 ? .66 : .84) * r, z = n[2] * 1.04 * r;
       x += (x < 0 ? -1 : 1) * .075; return [x, y + .1, z]; }
+    // cerebellum: two flattened lobes tucked under the back of the brain, joined by a narrow middle ridge, covered in
+    // fine curved folds that run side to side (seen from behind they read as thin stacked arcs, not rings)
+    function cerebellumPt(){
+      // folds are rings around an axis that points forward and up to where the stem joins, so the pole stays hidden
+      const vermis = R() < .1, sd = R() < .5 ? -1 : 1, ax = nz([vermis ? 0 : sd * .22, .5, .84]), n = rnd();
+      const d = n[0] * ax[0] + n[1] * ax[1] + n[2] * ax[2], pp = nz([n[0] - d * ax[0], n[1] - d * ax[1], n[2] - d * ax[2]]);
+      const step = Math.PI / 34, psi = Math.acos(Math.max(-1, Math.min(1, d))), pq = Math.round(psi / step) * step + G() * .004;
+      if (pq < .95) return null;                                   // front and top: hidden under the brain and behind the stem
+      const m = [ax[0] * Math.cos(pq) + pp[0] * Math.sin(pq), ax[1] * Math.cos(pq) + pp[1] * Math.sin(pq), ax[2] * Math.cos(pq) + pp[2] * Math.sin(pq)];
+      if (m[1] > .55) return null;
+      const lob = 1 + .03 * Math.sin(pq * 9 + sd);                  // gentle lobules
+      if (vermis) return [m[0] * .075, -.44 + m[1] * .16 * lob, -.6 + m[2] * .3 * lob];
+      let ex = m[0] * .27; if (m[0] * sd < 0) ex *= .7;            // inner sides lean in toward the middle groove
+      return [sd * .255 + ex, -.45 + m[1] * .165 * lob, -.57 + m[2] * .31 * lob]; }
+    // brain stem: pons bulge at the top, tapering into the medulla, with lengthwise fibres
+    function stemPt(){
+      const t = R(), a0 = R() * 6.2832, lines = 18, a = Math.round(a0 / (6.2832 / lines)) * (6.2832 / lines) + G() * .02;
+      const pons = Math.exp(-(((t - .22) / .16) ** 2)), r = .07 + .055 * pons;
+      const cy = -.26 - t * .72, cz = -.17 - t * .16 + .04 * pons;
+      return [r * Math.cos(a) * 1.15, cy, cz + r * Math.sin(a) * (Math.sin(a) > 0 ? 1.25 : .9)]; }
     function brainPt(){
       const u = R();
-      if (u < .1) { const n = rnd(), y = Math.round(n[1] * 8) / 8 + G() * .008, q = Math.sqrt(Math.max(0, 1 - y * y)), a = Math.atan2(n[2], n[0]); if (n[2] > .45) return brainPt();
-        const sd = R() < .5 ? -1 : 1; return [sd * .27 + q * Math.cos(a) * .23, -.52 + y * .25, -.6 + q * Math.sin(a) * .34]; }   // cerebellum, two lobes
-      if (u < .125) { const t = Math.round(R() * 6) / 6, a = R() * 6.2832, r = .12 - .035 * t; return [r * Math.cos(a), -.6 - t * .5 + G() * .008, -.16 - t * .1 + r * Math.sin(a)]; }   // stem
-      if (u < .2) { const k = .3 + R() * .65, q = cortex(rnd(), 0).map(v => v * k); q[0] += (q[0] < 0 ? -1 : 1) * .075 * (1 - k); return q; }
+      if (u < .13) { const q = cerebellumPt(); if (!q) return brainPt(); q.part = 'cb'; return q; }
+      if (u < .155) { const q = stemPt(); q.part = 'stem'; return q; }
+      if (u < .23) { const k = .3 + R() * .65, q = cortex(rnd(), 0).map(v => v * k); q[0] += (q[0] < 0 ? -1 : 1) * .075 * (1 - k); q.part = 'deep'; return q; }
       const faint = R() < .2, n = onLine(8.2, 1.5, faint ? (R() < .5 ? -.75 : .75) : 0);
       if (R() > .35 + .65 * Math.max(0, .5 + .7 * gyr(n, 2.6, .8))) return brainPt();
       return cortex(n, faint ? .02 : -.015 + G() * .006); }
@@ -119,7 +138,7 @@
     for (let i = NM; i < NT; i++) P.push({ k:-1, born:R(), la:0 });
     const owner = q => { let k = 0, d = 9; const n = [q[0] / .8, (q[1] - .05) / .8, q[2] / 1.04]; SEA.forEach((s, i) => { const e = dst(n, s) + BIAS[i]; if (e < d) { d = e; k = i; } }); return k; };
     const pool = AREAS.map(() => []);
-    for (let i = NM; i < NT; i++) { const p = P[i]; p.brain = brainPt(); p.c = owner(p.brain); pool[p.c].push(p.brain); }
+    for (let i = NM; i < NT; i++) { const p = P[i]; p.brain = brainPt(); p.part = p.brain.part; p.c = owner(p.brain); if (!p.part) pool[p.c].push(p.brain); }
     const clump = pool.map(l => [...Array(7)].map(() => l[R() * l.length | 0] || [0, 0, 0]));
     for (let i = 0; i < NM; i++) { const p = P[i]; p.c = p.k;
       if (p.hub) { p.brain = cortex(SEA[p.k], 0); continue; }
@@ -166,7 +185,7 @@
       const mat = new THREE.ShaderMaterial({ uniforms:U, vertexShader:vs, fragmentShader:fs, transparent:true, depthTest:false, depthWrite:false, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneFactor });
       const o = new THREE.Points(g, mat); o.frustumCulled = false; scene.add(o); owned.push(g, mat); return g.attributes; }
     const NH = NA + 3, haze = cloud(NH, HV, HF), STAR = 500, dots = cloud(NT + STAR, VS, FS);
-    const col = AREAS.map(a => new THREE.Color(a[3])), soft = col.map(c => c.clone().lerp(new THREE.Color('#ffffff'), .1)), dimc = col.map(c => c.clone().lerp(new THREE.Color('#7d8796'), .35)), WHITE = new THREE.Color('#e8f0ff');
+    const col = AREAS.map(a => new THREE.Color(a[3])), soft = col.map(c => c.clone().lerp(new THREE.Color('#ffffff'), .1)), dimc = col.map(c => c.clone().lerp(new THREE.Color('#7d8796'), .35)), WHITE = new THREE.Color('#e8f0ff'), cbc = soft.map(c => c.clone().lerp(new THREE.Color('#d7dee9'), .38));
     P.forEach((p, i) => { dots.sd.array[i] = p.s; dots.kind.array[i] = p.mem ? 1 : 0; });
     for (let i = NT; i < NT + STAR; i++) { const n = rnd(), r = 4 + R() * 7; dots.position.array.set(n.map(q => q * r), i * 3); dots.tint.array.set([.75, .82, 1], i * 3); dots.size.array[i] = 1.2 + R() * 1.5; dots.alpha.array[i] = .25 + R() * .35; dots.sd.array[i] = R(); }
     // faint threads between neighbours in the same area, seen from inside
@@ -201,7 +220,7 @@
           s += lit ? 4.5 : 0; a = ty === 'refpage' || (it.row && it.row.kind === 'reference') ? .62 : .95;
           if (ty === 'refpage' || (it.row && it.row.kind === 'reference')) c = dimc[kc];
           if (lit || it.recent || ty === 'agent' || ty === 'memory') c = c.clone().lerp(WHITE, lit ? .6 : it.recent ? .45 : .2); if (lit) a = 1; }
-        else { s = .85 + p.s * .65; a = (.7 + p.s * .4) * (light && p.s > .45 ? 0 : 1); }
+        else { s = .85 + p.s * .65; a = (.7 + p.s * .4) * (light && p.s > .45 ? 0 : 1); if (p.part === 'cb' || p.part === 'stem') { c = cbc[kc]; s *= .9; } }
         if (dim) a *= .1;
         if (sel && !sel.hub) { if (p === sel) { a = 1; s += 5; } else if (rel.has(p)) { a = 1; s += 2.5; } else a *= p.mem ? .2 : .3; } else if (sel && kc !== sel.c) a *= .18;
         if (p.born > grow) a = 0;
@@ -444,7 +463,7 @@
     raf = requestAnimationFrame(frame);
     // a first ripple from whatever Atlas touched most lately
     const fresh = P.slice(NA, NM).filter(p => p.it.recent).sort((a, b) => (b.it.last || b.it.saved) - (a.it.last || a.it.saved))[0]; if (fresh) setTimeout(() => { if (!dead && !sel) { pop = fresh; popT = 0; wave(fresh); } }, 1800);
-    const api = { close, pick:id => { const p = P.find(q => q.it && q.it.id === id); if (p) pick(p); }, test:{ P, items, NA, proj, pick:p => pick(p), state:() => ({ shape, sel, hits, only }) } };
+    const api = { close, pick:id => { const p = P.find(q => q.it && q.it.id === id); if (p) pick(p); }, test:{ P, items, NA, proj, pick:p => pick(p), state:() => ({ shape, sel, hits, only }), view:(yaw, pitch, d, quiet) => { opt2['Auto spin'] = false; Z.yaw = C.yaw = yaw; Z.pitch = C.pitch = pitch; Z.d = C.d = d; if (quiet) { opt2['Area labels'] = false; popT = -1e9; pop = null; } } } };
     AB.live = api;
     return api;
   };
