@@ -19,7 +19,7 @@
     const body = PX.page(el, 'Voice', 'Video library', 'Every live lesson video in one place. Play one, jump to a chapter, or copy a link to share it for 7 days.');
     if (!window.AmrMedia) { body.innerHTML = failed({ message:'Media storage isn’t loaded.' }); return; }
     const M = window.AmrMedia(db());
-    const S = { q:'', mod:'', open:null, list:[], mods:[], covers:new Map() };
+    const S = { q:'', mod:'', open:null, list:[], mods:[], covers:new Map(), said:new Map(), reading:false };
     body.innerHTML = '<p class="p-hint">Loading the videos…</p>';
 
     const st = await safe(db().rpc('course_state'));
@@ -42,7 +42,30 @@
 
     function shown(){
       const q = S.q.toLowerCase();
-      return S.list.filter(v => (!S.mod || v.mod === S.mod) && (!q || (v.id + ' ' + v.title + ' ' + v.modTitle).toLowerCase().includes(q)));
+      return S.list.filter(v => (!S.mod || v.mod === S.mod) && (!q || (v.id + ' ' + v.title + ' ' + v.modTitle).toLowerCase().includes(q) || saidAt(v) != null));
+    }
+    // words spoken: the first caption line (English or Arabic) that holds the search
+    function saidAt(v){
+      const q = S.q.toLowerCase(); if (q.length < 3) return null;
+      const hit = (S.said.get(v.key) || []).find(r => r[1].includes(q));
+      return hit ? hit[0] : null;
+    }
+    // captions are read once, the first time there is a search long enough to need them
+    async function readWords(){
+      if (S.reading) return;
+      S.reading = true;
+      const todo = S.list.filter(v => v.json && !S.said.has(v.key));
+      for (let i = 0; i < todo.length && ok(); i += 6) {
+        await Promise.all(todo.slice(i, i + 6).map(async v => {
+          try {
+            const c = (await (await fetch(await M.url(v.json, false))).json()).captions || {};
+            S.said.set(v.key, ['en', 'ar'].flatMap(k => Array.isArray(c[k]) ? c[k] : []).filter(r => Array.isArray(r) && r[1] != null).map(r => [+r[0] || 0, String(r[1]).toLowerCase()]));
+          } catch (er) { /* a video without readable captions is still found by its title */ }
+        }));
+        const box = $('r56VQ');
+        if (box && ok() && S.q.length >= 3) { const had = document.activeElement === box, pos = box.selectionStart; draw(); if (had) { const q = $('r56VQ'); q.focus(); q.setSelectionRange(pos, pos); } }
+      }
+      S.reading = false;
     }
     function draw(){
       const list = shown(), total = S.list.reduce((s, v) => s + v.size, 0);
@@ -51,11 +74,11 @@
           '<div class="p-tile"><b>' + num(S.mods.length) + '</b><span>modules</span></div>' +
           '<div class="p-tile"><b>' + esc((total / 1073741824).toFixed(1) + ' GB') + '</b><span>in Cloudflare</span></div></div>' +
         card('Videos', list.length === S.list.length ? '' : list.length + ' of ' + S.list.length,
-          '<div class="px-form r20-row">' + f('Search', '<input type="search" id="r56VQ" placeholder="Lesson number or title, e.g. 4.2 or objections" value="' + esc(S.q) + '">', 'px-wide') +
+          '<div class="px-form r20-row">' + f('Search', '<input type="search" id="r56VQ" placeholder="Lesson number, title or words spoken" value="' + esc(S.q) + '">', 'px-wide') +
             f('Module', '<select id="r56VM">' + opt('', 'All modules', !S.mod) + S.mods.map(m => opt(m.id, (m.number ? m.number + '. ' : '') + (m.title || m.id), S.mod === m.id)).join('') + '</select>') + '</div>' +
           (list.length ? '<ul class="r56-vgrid">' + list.map(v => '<li class="r56-vcard' + (S.open === v.key ? ' on' : '') + '"><button type="button" class="r56-vopen" data-r56v="' + esc(v.key) + '">' +
               '<span class="r56-vcover">' + (v.cover ? '<img alt="" loading="lazy" data-r56cover="' + esc(v.cover) + '">' : '') + '<i aria-hidden="true">▶</i></span>' +
-              '<b>' + esc(v.id + ' ' + v.title) + '</b><small>' + esc(v.modTitle + ' · ' + mb(v.size)) + '</small></button></li>').join('') + '</ul>'
+              '<b>' + esc(v.id + ' ' + v.title) + '</b><small>' + esc(v.modTitle + ' · ' + mb(v.size)) + '</small>' + (saidAt(v) != null ? '<small>' + esc('Said at ' + clock(saidAt(v))) + '</small>' : '') + '</button></li>').join('') + '</ul>'
             : empty(S.list.length ? 'No video matches that search.' : 'No lesson videos are live yet.'))) +
         '<div id="r56VP"></div>';
       covers();
@@ -86,7 +109,7 @@
     }
 
     body.addEventListener('input', e => {
-      if (e.target.id === 'r56VQ') { S.q = e.target.value.trim(); const pos = e.target.selectionStart; draw(); const q = $('r56VQ'); q.focus(); q.setSelectionRange(pos, pos); }
+      if (e.target.id === 'r56VQ') { S.q = e.target.value.trim(); const pos = e.target.selectionStart; draw(); const q = $('r56VQ'); q.focus(); q.setSelectionRange(pos, pos); if (S.q.length >= 3) readWords(); }
     });
     body.addEventListener('change', e => { if (e.target.id === 'r56VM') { S.mod = e.target.value; draw(); } });
     body.addEventListener('click', async e => {
