@@ -1,0 +1,17 @@
+/* Lane 7 batch 11: video notes and flip cards on lessons (l7b11-lesson.js). Uses the page's own text color. */
+.l7n{ display:block; margin:18px 0; padding:14px; border:1px solid rgba(127,127,127,.4); border-radius:12px; }
+.l7n h3{ margin:0 0 10px; }
+.l7n form{ display:flex; flex-wrap:wrap; gap:8px; }
+.l7n input{ flex:1 1 200px; min-width:0; min-height:40px; font:inherit; padding:6px 10px; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:8px; }
+.l7n button, .l7f-go{ min-height:40px; padding:6px 14px; font:inherit; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:999px; cursor:pointer; }
+.l7n ul{ list-style:none; margin:10px 0 0; padding:0; }
+.l7n li{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 0; border-top:1px solid rgba(127,127,127,.25); }
+.l7n li span{ flex:1 1 180px; min-width:0; overflow-wrap:anywhere; }
+.l7n-none{ opacity:.75; }
+.l7f-go{ margin-bottom:10px; }
+.l7f{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px; }
+.l7f[hidden], .cp-terms[hidden]{ display:none; }
+.l7f-hint{ grid-column:1 / -1; margin:0; opacity:.75; }
+.l7f button{ min-height:120px; padding:12px; font:inherit; font-weight:700; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:12px; cursor:pointer; overflow-wrap:anywhere; }
+.l7f button[aria-pressed="true"]{ font-weight:400; border-style:dashed; }
+@media print{ .l7n, .l7f, .l7f-go{ display:none !important; } .cp-terms[hidden]{ display:grid !important; } }

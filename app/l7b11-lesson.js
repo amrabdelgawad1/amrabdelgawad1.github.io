@@ -1,0 +1,98 @@
+// Lane 7 batch 11, on lessons: notes pinned to a second of the video, and the lesson's key terms as flip cards.
+// Rides on LessonQA.mount like the other lesson add-ons; lesson-rate.js loads this file.
+// Notes are the learner's own row in learn_notes (course "tools", tool "vnotes").
+(function(){
+  'use strict';
+  const QA = window.LessonQA; if (!QA || QA.__l711) return;
+  QA.__l711 = true;
+  const W = { notes:['Video notes', 'ملاحظات الفيديو'], add:['Pin a note at', 'ثبّت ملاحظة عند'], ph:['Your note for this moment', 'ملاحظتك على هذه اللحظة'], save:['Save', 'احفظ'],
+    none:['No notes on this video yet. Pause where it matters and write one.', 'لا توجد ملاحظات على هذا الفيديو بعد. أوقفه عند النقطة المهمة واكتب ملاحظة.'], drop:['Delete', 'احذف'],
+    fail:['Couldn’t save. Try again.', 'تعذر الحفظ. حاول مرة أخرى.'], flip:['Study these as flip cards', 'ادرسها كبطاقات'], list:['Show the list', 'اعرض القائمة'], tap:['Tap a card to turn it.', 'اضغط على البطاقة لقلبها.'] };
+  const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const make = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+  const button = (text, fn) => { const b = make('button', text); b.type = 'button'; b.onclick = () => fn(b); return b; };
+
+  function cards(o, w){
+    const list = document.querySelector('[data-a="terms"] dl.cp-terms');
+    if (!list || list.parentNode.querySelector('.l7f-go')) return;
+    const terms = [...list.querySelectorAll('dt')].map(dt => [dt.textContent, (dt.nextElementSibling || {}).textContent || '']);
+    if (!terms.length) return;
+    const grid = make('div', null, 'l7f'); grid.hidden = true;
+    grid.appendChild(make('p', w('tap'), 'l7f-hint'));
+    terms.forEach(([term, def]) => {
+      const c = button(term, b => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? def : term; });
+      c.setAttribute('aria-pressed', 'false'); c.setAttribute('aria-live', 'polite'); grid.appendChild(c);
+    });
+    const go = button(w('flip'), b => { grid.hidden = !grid.hidden; list.hidden = !grid.hidden; b.textContent = w(grid.hidden ? 'flip' : 'list'); });
+    go.className = 'l7f-go';
+    list.before(go); list.after(grid);
+  }
+
+  async function notes(box, o, w){
+    if (!o.db || o.item == null) return;
+    // the video is put on the page after its own checks, so look for it for a while
+    let v = null;
+    for (let i = 0; i < 40 && box.isConnected && !(v = document.getElementById('lv')); i++) await new Promise(r => setTimeout(r, 500));
+    if (!v || !box.isConnected) return;
+    const s = await o.db.auth.getSession(), uid = s && s.data && s.data.session && s.data.session.user.id;
+    if (!uid) return;
+    const key = o.course + '|' + o.module + '|' + o.item;
+    const read = async () => {
+      const r = await o.db.from('learn_notes').select('data').eq('user_id', uid).eq('course', 'tools').eq('tool', 'vnotes').maybeSingle();
+      if (r.error) throw r.error;
+      return (r.data && r.data.data && r.data.data.items) || {};
+    };
+    let mine;
+    try { mine = (await read())[key] || []; } catch (e) { return; }
+    if (!box.isConnected || box.parentNode.querySelector(':scope > .l7n')) return;
+    const el = make('nav', null, 'l7n'); el.setAttribute('aria-label', w('notes')); if (o.lang === 'ar') el.dir = 'rtl';
+    const form = make('form'), input = make('input'), send = make('button'), list = make('ul'), msg = make('p');
+    input.maxLength = 500; input.placeholder = w('ph'); input.setAttribute('aria-label', w('ph')); input.dir = 'auto'; msg.setAttribute('role', 'status');
+    send.type = 'submit';
+    let at = 0;
+    const label = () => { send.textContent = w('add') + ' ' + clock(at); };
+    const mark = () => { if (!input.value) { at = Math.floor(v.currentTime || 0); label(); } };
+    v.addEventListener('timeupdate', mark); input.addEventListener('focus', mark); mark(); label();
+    // read again before writing, so notes made on another lesson or device are kept
+    async function change(fn){
+      try {
+        const all = await read(), next = fn(all[key] || []);
+        if (next.length) all[key] = next; else delete all[key];
+        const r = await o.db.from('learn_notes').upsert({ user_id:uid, course:'tools', tool:'vnotes', data:{ items:all }, updated_at:new Date().toISOString() }, { onConflict:'user_id,course,tool' });
+        if (r.error) throw r.error;
+        mine = next; msg.textContent = ''; draw(); return true;
+      } catch (e) { msg.textContent = w('fail'); return false; }
+    }
+    function draw(){
+      list.textContent = '';
+      if (!mine.length) { list.appendChild(make('li', w('none'), 'l7n-none')); return; }
+      mine.forEach(n => {
+        const li = make('li'), go = button(clock(n.t), () => { v.currentTime = n.t; v.scrollIntoView({ block:'center', behavior:'smooth' }); }), text = make('span', n.text), x = button(w('drop'), () => change(a => a.filter(y => y.id !== n.id)));
+        text.dir = 'auto'; li.append(go, text, x); list.appendChild(li);
+      });
+    }
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const text = input.value.trim(); if (!text) return;
+      send.disabled = true;
+      if (await change(a => a.concat({ id:Date.now().toString(36), t:at, text }).sort((p, q) => p.t - q.t))) { input.value = ''; mark(); }
+      send.disabled = false;
+    };
+    form.append(input, send);
+    el.append(make('h3', w('notes')), form, list, msg);
+    box.parentNode.insertBefore(el, box);
+  }
+
+  const orig = QA.mount;
+  QA.mount = function(box, o){
+    const r = orig.apply(this, arguments);
+    const opts = o || {}, ar = opts.lang === 'ar' ? 1 : 0, w = k => W[k][ar];
+    if (box && box.parentNode) {
+      box.parentNode.querySelectorAll(':scope > .l7n').forEach(x => x.remove());
+      try { cards(opts, w); } catch (e) { console.warn('flip cards', e); }
+      notes(box, opts, w).catch(e => console.warn('video notes', e));
+    }
+    return r;
+  };
+  if (!document.querySelector('link[href^="/app/l7b11-lesson.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/app/l7b11-lesson.css?v=1'; document.head.appendChild(l); }
+})();
