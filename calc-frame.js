@@ -30,6 +30,42 @@ window.CalcFrame = async function (o) {
     };
     window.addEventListener('error', e => { if (e && e.message) send(e.message, e.filename, e.lineno, e.error && e.error.stack); });
     window.addEventListener('unhandledrejection', e => { const r = e && e.reason; send(r && r.message ? r.message : String(r), '', null, r && r.stack); });
+    if (/calculator/.test(o.file)) explain();
+  }
+  // Checklist 561 (Dec 23 2026): an Explain button beside the calculator's verdict. It says in plain words why the deal
+  // passed or failed, from the numbers the calculator is showing right now (nothing is saved or sent). On the owner's
+  // portal, "Ask Atlas about this deal" puts the same summary in Atlas's ask box; he presses Send himself.
+  function explain(){
+    const box = document.getElementById('verdictBox'); if (!box || document.getElementById('cfExplain')) return;
+    const seen = el => !!(el && (el.offsetParent || el.getClientRects().length));
+    const txt = el => String(el && el.textContent || '').replace(/\s+/g, ' ').trim();
+    const wrap = document.createElement('div'); wrap.id = 'cfExplain'; wrap.style.cssText = 'margin:0 24px 16px;font-size:14px';
+    wrap.innerHTML = '<button type="button" class="btn ghost sm" data-cfx="go">Explain this verdict</button> <span data-cfx="atlas" hidden><button type="button" class="btn ghost sm" data-cfx="ask">Ask Atlas about this deal</button></span><div data-cfx="out" hidden style="margin-top:10px;line-height:1.5"></div>';
+    box.insertAdjacentElement('afterend', wrap);
+    let owner = false; try { const me = window.top.document.getElementById('me'); owner = !!(me && me.classList.contains('owner')); } catch (e) {}
+    if (owner) wrap.querySelector('[data-cfx="atlas"]').hidden = false;
+    const summary = () => {
+      const stamp = txt(document.getElementById('stamp')), why = txt(document.getElementById('verdict')).replace(/^[\u2713\u2715]\s*/, '');
+      const ask = document.getElementById('ask'), askV = ask && ask.value ? Number(ask.value) : 0;
+      const rows = [...document.querySelectorAll('.row')].filter(seen).map(r => { const k = txt(r.querySelector('span')), v = txt(r.querySelector('b')); return k && v && v !== '-' ? k + ': ' + v : ''; }).filter(Boolean).slice(0, 14);
+      return { stamp, why, askV, rows };
+    };
+    const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+    wrap.addEventListener('click', e => {
+      const b = e.target.closest('[data-cfx]'); if (!b) return;
+      const s = summary();
+      if (b.dataset.cfx === 'go') {
+        const out = wrap.querySelector('[data-cfx="out"]'); out.hidden = false;
+        if (!s.stamp) { out.textContent = 'Fill in the deal first, and the calculator will give a verdict to explain.'; return; }
+        const st = s.stamp.toLowerCase();
+        const lead = st === 'offer' ? 'This deal passes your targets, so the calculator says make the offer.' : st === 'negotiate' ? 'This deal only works if you get the price down.' : st === 'hold' ? 'The calculator needs more before it can judge this deal.' : 'This deal misses your targets, so the calculator says pass.';
+        out.innerHTML = '<b>' + esc(lead) + '</b> ' + esc(s.why) + (s.askV ? ' The seller is asking $' + esc(s.askV.toLocaleString('en-US')) + '.' : '') +
+          (s.rows.length ? '<br><span style="opacity:.8">The numbers behind it:</span><ul style="margin:6px 0 0 18px;padding:0">' + s.rows.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '');
+      } else if (b.dataset.cfx === 'ask') {
+        const text = 'Explain this ' + (/house/.test(o.file) ? 'house' : 'land') + ' deal from my calculator in plain words, and tell me what would change the verdict. Verdict: ' + (s.stamp || 'none yet') + '. ' + s.why + (s.askV ? ' Seller asking $' + s.askV + '.' : '') + (s.rows.length ? ' Numbers: ' + s.rows.join('; ') + '.' : '');
+        try { window.top.sessionStorage.setItem('atlas-ask', text.slice(0, 1800)); window.top.location.href = '/app/#assistant'; } catch (er) {}
+      }
+    });
   }
   const inFrame = (() => { try { return window.self !== window.top && window.top.location.origin === location.origin; } catch (e) { return false; } })();
   if (inFrame) {
