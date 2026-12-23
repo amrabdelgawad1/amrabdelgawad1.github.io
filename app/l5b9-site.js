@@ -183,16 +183,23 @@
   V.services = { title:'Services and costs', sec:'owner', async open(el, ok){
     const body = PX.page(el, 'Site', 'Services and costs', 'Every outside service, what it costs, its free limit, which secrets the database holds for it, and whether each Worker answers.');
     async function load(){
-      const [c, s, z] = await Promise.all([safe(db().from('service_costs').select('*').order('id')), safe(db().rpc('secret_names')), safe(db().from('db_size_log').select('day,db_bytes,storage_bytes').order('day', { ascending:false }).limit(1))]);
+      const [c, s, u, ai] = await Promise.all([safe(db().from('service_costs').select('*').order('id')), safe(db().rpc('secret_names')), safe(db().rpc('portal_tool_usage')),
+        safe(db().from('assistant_usage').select('neurons').eq('day', new Date().toISOString().slice(0, 10)))]);
       if (!ok()) return;
       if (c.error || s.error) { body.innerHTML = failed(c.error || s.error); return; }
-      const list = c.data || [], total = list.reduce((n, x) => n + Number(x.monthly_usd || 0), 0), now = (z.data || [])[0];
-      const mb = n => Math.round(n / 1048576) + ' MB';
+      const list = c.data || [], total = list.reduce((n, x) => n + Number(x.monthly_usd || 0), 0), d = u.data || {}, st = d.storage || {};
+      // one row per free limit, marked from 80 percent
+      const lim = (label, used, max, unit) => { const share = Number(used || 0) / max; return '<div class="p-row"><span style="min-width:0">' + label + '</span><span><b>' + Math.round(used || 0).toLocaleString('en-US') + ' / ' + max.toLocaleString('en-US') + unit + '</b> ' + (share >= 1 ? pill('Used up', 'bad') : share >= 0.8 ? pill('Close', 'bad') : pill('Fine', 'ok')) + '</span></div>'; };
       body.innerHTML =
         card('Costs', '$' + total.toFixed(2) + ' a month', list.map(x => '<div class="p-row" style="flex-wrap:wrap"><span style="min-width:0;flex:1;overflow-wrap:anywhere"><b translate="no">' + esc(x.name) + '</b><br><small translate="no">' + esc([x.used_for, x.free_limit].filter(Boolean).join(' · ')) + '</small></span>' +
           '<label><span>USD a month</span> <input type="number" min="0" step="0.01" style="width:90px" data-cost="' + x.id + '" value="' + esc(x.monthly_usd) + '"></label></div>').join('') +
           '<form id="l5Svc" class="px-form" novalidate>' + f('New service', '<input type="text" name="name" maxlength="80">') + f('Used for', '<input type="text" name="used_for" maxlength="200">') + '<button class="p-btn is-ghost" type="submit">Add</button></form>') +
-        card('Free limits now', '', now ? '<div class="p-row"><span>Database</span><b>' + mb(now.db_bytes) + ' / 500 MB</b></div><div class="p-row"><span>Stored files</span><b>' + mb(now.storage_bytes) + ' / 1024 MB</b></div>' : '<p class="p-hint"><a href="#sizegrowth">Record the size first</a></p>') +
+        card('Free limits now', '', (u.error || !u.data ? '<p class="p-hint">Couldn’t read the limits just now.</p>' :
+          lim('Database', st.database_mb, 500, ' MB') + lim('Stored files', st.files_mb, 1024, ' MB') +
+          lim('RentCast lookups this month', (d.rentcast || {}).requests, 48, '') +
+          lim('Team email recipients this month', (d.resend || {}).recipients, 3000, '')) +
+          (ai.error ? '' : lim('Atlas free units today', (ai.data || []).reduce((n, x) => n + Number(x.neurons || 0), 0), 10000, '')) +
+          '<p class="p-hint">Automatic system emails are not counted, and Resend also allows only 100 emails a day. GitHub and Cloudflare request counts are not available here. <a href="#sizegrowth">Size and growth</a></p>') +
         card('Secrets in the database', plural((s.data || []).length, 'secret'), (s.data || []).map(x => '<div class="p-row"><span style="min-width:0;overflow-wrap:anywhere"><b translate="no">' + esc(x.name) + '</b><br><small>' + esc(day(x.updated_at)) + '</small></span>' + (x.is_set ? pill('Set', 'ok') : pill('Empty', 'bad')) + '</div>').join('') +
           '<p class="p-hint">Names only; values are never sent to the browser. Secrets kept inside Cloudflare or GitHub are not listed here.</p>') +
         card('Workers', '', WORKERS.map(([n], i) => '<div class="p-row"><span>' + esc(n) + '</span><span data-w="' + i + '">Checking…</span></div>').join('') + '<p class="p-hint"><a href="#status">Scheduled jobs are on Status</a></p>');
