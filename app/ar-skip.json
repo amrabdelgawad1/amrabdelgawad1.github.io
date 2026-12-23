@@ -1158,6 +1158,11 @@
   "I am coming",
   "I cannot come",
   "ADL SCORM",
-  "Mark as done"
+  "Mark as done",
+  "EXT_color_buffer_float",
+  "Inter,system-ui,sans-serif",
+  "\"Space Grotesk\"",
+  "Inter",
+  "Space Grotesk"
  ]
 }
