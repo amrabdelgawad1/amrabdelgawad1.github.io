@@ -1,0 +1,5 @@
+#pView .l3j-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+#pView .l3j-tabs a{ min-height:40px; display:inline-flex; align-items:center; padding:0 14px; border:1px solid var(--p-line); border-radius:99px; background:var(--p-card); color:var(--p-ink2); font:700 14px/1 var(--p-body); text-decoration:none; }
+#pView .l3j-tabs a[aria-current="page"]{ background:var(--p-dark); border-color:var(--p-dark); color:#fff; }
+#pView .l3j-item{ border-top:1px solid var(--p-line); padding:10px 0; overflow-wrap:anywhere; }
+#pView .l3j-item:first-of-type{ border-top:0; }
