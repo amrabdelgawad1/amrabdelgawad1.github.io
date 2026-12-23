@@ -48,5 +48,46 @@ var AtlasPage = {
       return { ok: true };
     }
     el.click(); return { ok: true };
+  },
+  // Fills the empty visible fields of the page's forms with the details he saved in this panel. Never a password, card,
+  // ID or bank field, never a form that has one, and never presses Send or Submit: he checks and sends it himself.
+  fillDetails: function (d) {
+    var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+    var seen = function (el) { return !!(el.offsetParent || el.getClientRects().length); };
+    var KEYS = [
+      ['email', /\be-?mail\b/, ['email']], ['phone', /\b(phone|mobile|tel|whatsapp)\b/, ['tel', 'tel-national']],
+      ['first', /\b(first|given) ?name\b|\bfname\b/, ['given-name']], ['last', /\b(last|family|sur) ?name\b|\blname\b/, ['family-name']],
+      ['full', /\b(full ?name|your name|^name$|name)\b/, ['name']], ['company', /\b(company|organi[sz]ation|business)\b/, ['organization']],
+      ['title', /\b(job ?title|position|role)\b/, ['organization-title']], ['city', /\b(city|town)\b/, ['address-level2']],
+      ['country', /\bcountry\b/, ['country-name', 'country']], ['website', /\b(website|portfolio|url|site)\b/, ['url']],
+      ['linkedin', /\blinkedin\b/, []]
+    ];
+    var BAD = /pass|card|cvv|cvc|iban|routing|account ?(no|number)|ssn|social security|national id|passport|licen[cs]e|tax|otp|code|pin\b|secret|captcha/;
+    var filled = 0, skipped = 0;
+    var fields = Array.prototype.slice.call(document.querySelectorAll('input, textarea')).filter(seen);
+    fields.forEach(function (el) {
+      var type = String(el.type || 'text').toLowerCase(), ac = norm(el.autocomplete);
+      if (['hidden', 'submit', 'button', 'checkbox', 'radio', 'file', 'password', 'date', 'number', 'range', 'color', 'image', 'reset'].indexOf(type) >= 0) return;
+      if (el.disabled || el.readOnly || String(el.value || '').trim()) return;
+      var f = el.closest('form');
+      if (f && f.querySelector('input[type=password], input[autocomplete^="cc-"]')) { skipped++; return; }
+      var lab = norm([el.name, el.id, el.placeholder, el.getAttribute('aria-label'), el.labels && el.labels[0] && (el.labels[0].innerText || el.labels[0].textContent)].join(' '));
+      if (ac.indexOf('cc-') === 0 || BAD.test(lab)) { skipped++; return; }
+      var key = null;
+      for (var i = 0; i < KEYS.length && !key; i++) { if (KEYS[i][2].indexOf(ac) >= 0) key = KEYS[i][0]; }
+      if (!key && type === 'email') key = 'email';
+      if (!key && type === 'tel') key = 'phone';
+      if (!key && type === 'url') key = /linkedin/.test(lab) ? 'linkedin' : 'website';
+      for (var j = 0; j < KEYS.length && !key; j++) { if (KEYS[j][1].test(lab)) key = KEYS[j][0]; }
+      if (!key) return;
+      var full = norm(d.full) ? d.full : '';
+      var v = key === 'first' ? (d.full || '').split(' ')[0] : key === 'last' ? (d.full || '').split(' ').slice(1).join(' ') : key === 'full' ? full : d[key];
+      if (!v) return;
+      var desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value');
+      if (desc && desc.set) desc.set.call(el, v); else el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      filled++;
+    });
+    return { filled: filled, skipped: skipped };
   }
 };

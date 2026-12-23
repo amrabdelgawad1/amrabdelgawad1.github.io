@@ -42,6 +42,8 @@
   const safeUrl = (u, host) => { try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === host ? x.href : ''; } catch (_) { return ''; } };
 
   async function call(path, body, raw, headers){
+    // checklist 446: helper results come back in Arabic when the portal is in Arabic
+    if (path === '/helper' && body && typeof body === 'object' && !raw && document.documentElement.lang === 'ar') body = Object.assign({}, body, { lang:'ar' });
     const tk = await C.token(); if (!tk) throw new Error(t('Your sign-in ended. Sign in again with your authenticator code.'));
     const opt = body === undefined ? { headers:{ Authorization:'Bearer ' + tk } }
       : { method:'POST', headers:Object.assign({ Authorization:'Bearer ' + tk }, raw ? headers : { 'Content-Type':'application/json' }), body:raw ? body : JSON.stringify(body) };
