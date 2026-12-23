@@ -1,0 +1,11 @@
+/* Lane 7 batch 10: Learning extras and Team call review (l7b10-extras.js). Tabs reuse the l7b1 styles. */
+.l7x .l7x-item{ display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; justify-content:space-between; padding:10px 0; border-top:1px solid rgba(127,127,127,.25); }
+.l7x .l7x-item > div:first-child{ flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
+.l7x .l7x-item p{ margin:4px 0 0; white-space:pre-line; }
+.l7x .l7x-acts{ display:flex; flex-wrap:wrap; gap:6px; }
+.l7x .l7x-text{ white-space:pre-line; overflow-wrap:anywhere; }
+.l7x .l7x-faq{ padding:10px 0; border-top:1px solid rgba(127,127,127,.25); overflow-wrap:anywhere; }
+.l7x .l7x-faq summary{ cursor:pointer; font-weight:600; min-height:32px; }
+.l7x textarea{ width:100%; }
+.l7x audio{ width:100%; margin-bottom:10px; }
+.l7x table td{ overflow-wrap:anywhere; vertical-align:top; }
