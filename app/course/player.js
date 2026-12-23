@@ -181,8 +181,12 @@
     return !!(s.parts[+k - 1] && s.parts[+k - 1].got);
   }
   const modDone = m => items(m).filter(x => itemDone(m, x.k)).length;
+  // Modules with an opening day (l7_module_dates): the latest of everyone's date and this learner's cohort date
+  const HOLD = {};
+  const held = id => !!HOLD[id] && HOLD[id] > new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date());
   function isOpen(m){
     if (owner && !asLearner) return true;
+    if (held(m.id)) return false;
     const list = C.plan.map(p => p.id), i = list.indexOf(m.id);
     if (i <= 0) return true;
     const prev = C.modules[list[i - 1]];
@@ -291,6 +295,8 @@
   }
 
   function locked(m){
+    if (held(m.id)) return `<div class="cp-wrap"><span class="cp-thumb">${modThumb(m)}</span><div class="cp-card"><h1 class="cp-h1">${t('lockedH', m.n)}</h1>
+      <p class="cp-sub">${PL === 'ar' ? 'تفتح هذه الوحدة يوم ' : 'This module opens on '}<bdi>${esc(HOLD[m.id])}</bdi></p><p><a class="btn" href="#/">←</a></p></div></div>`;
     const prev = C.plan[C.plan.findIndex(p => p.id === m.id) - 1];
     return `<div class="cp-wrap"><span class="cp-thumb">${modThumb(m)}</span><div class="cp-card"><h1 class="cp-h1">${t('lockedH', m.n)}</h1>
       <p class="cp-sub">${t('lockedP', m.n - 1, C.pass)}</p><p><a class="btn" href="#/${prev.id}/quiz">${t('lockedBtn', m.n - 1)}</a></p></div></div>`;
@@ -887,7 +893,8 @@
           db.rpc('learn_can_open', { p_course:C.access }),       // Learning Hub plus this course's own switch (always true for Amr)
           content(),
           pull(),
-          db.rpc('course_exam_settings_get', { p_course:C.access || 'mkt' }).then(r => { EXS = (r && r.data) || {}; }, () => {})
+          db.rpc('course_exam_settings_get', { p_course:C.access || 'mkt' }).then(r => { EXS = (r && r.data) || {}; }, () => {}),
+          db.from('l7_module_dates').select('module_id,opens_on').eq('course', C.access || 'mkt').then(r => { ((r && r.data) || []).forEach(x => { if (!HOLD[x.module_id] || x.opens_on > HOLD[x.module_id]) HOLD[x.module_id] = x.opens_on; }); }, () => {})
         ]);
       } catch(e) { return msg('loadFail'); }   // a dropped connection mid-request: say so instead of hanging on "Checking"
       owner = own.data === true;
