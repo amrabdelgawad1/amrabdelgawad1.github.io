@@ -6,6 +6,7 @@
   const QA = window.LessonQA; if (!QA || QA.__l73) return;
   QA.__l73 = true;
   const W = { listen:['Listen', 'استمع'], stop:['Stop listening', 'أوقف الاستماع'], print:['Print lesson', 'اطبع الدرس'], none:['This browser can’t read aloud.', 'هذا المتصفح لا يدعم القراءة الصوتية.'],
+    link:['Copy lesson link', 'انسخ رابط الدرس'], copied:['Link copied. It opens for people who have this course.', 'تم نسخ الرابط. يفتح لمن لديه هذه الدورة.'],
     hint:['Read aloud by your device. Keep the screen on while you walk.', 'يقرأ جهازك النص بصوت عالٍ. أبقِ الشاشة مضاءة أثناء المشي.'] };
   const orig = QA.mount;
   QA.mount = function(box, o){
@@ -96,6 +97,11 @@
     });
     listen.dataset.listen = w('listen'); listen.dataset.stop = w('stop'); listen.setAttribute('aria-pressed', 'false');
     button(w('print'), () => printLesson(box));
+    button(w('link'), () => {
+      const url = o.link ? new URL(o.link, location.origin).href : location.href;
+      const show = () => { note.textContent = url; };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { note.textContent = w('copied'); }, show); else show();
+    });
     const note = document.createElement('p'); note.setAttribute('role', 'status'); el.appendChild(note);
     box.parentNode.insertBefore(el, box);
   }

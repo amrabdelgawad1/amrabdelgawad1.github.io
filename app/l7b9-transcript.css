@@ -1,0 +1,11 @@
+/* Lane 7 batch 9: lesson transcript (l7b9-transcript.js). Uses the page's own text color. */
+.l7-script{ display:flex; flex-wrap:wrap; gap:8px; }
+.l7-script button{ min-height:40px; padding:6px 16px; font:inherit; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:999px; cursor:pointer; }
+#l7Script{ display:none; }
+@media print{
+  .l7-script{ display:none; }
+  body.l7-scripting > *:not(#l7Script){ display:none !important; }
+  body.l7-scripting #l7Script{ display:block; color:#000; background:#fff; font-size:11pt; line-height:1.55; }
+  body.l7-scripting #l7Script *{ color:#000; }
+  body.l7-scripting #l7Script b{ display:inline-block; min-width:44px; font-weight:600; }
+}
