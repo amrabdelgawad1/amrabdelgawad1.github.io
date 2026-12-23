@@ -9,6 +9,10 @@ html.rc-l1 body :is(p, li){ margin-bottom:.6em; }
 html.rc-l2 body :is(p, li){ margin-bottom:.8em; letter-spacing:.01em; }
 html.rc-f body :is(p, li, dd, dt, td, th, blockquote, figcaption, h1, h2, h3, h4, h5, label, small, span, a, button, input, textarea, summary):not(:lang(ar)):not(.rc-ui *):not(code):not(kbd){
   font-family:'Atkinson Hyperlegible', Verdana, system-ui, sans-serif !important; }
+/* high contrast: soft and faint text takes the main text color, links are underlined, fields get a clear edge */
+html.rc-c body *:not(.rc-ui):not(.rc-ui *){ --muted:var(--ink, var(--text, var(--p-ink, currentColor))); --faint:var(--muted); --ink-2:var(--muted); --ink2:var(--muted); --light:var(--muted); --body:var(--muted); --p-muted:var(--p-ink); --p-ink2:var(--p-ink); }
+html.rc-c body :is(p, li, td, dd) a{ text-decoration:underline; }
+html.rc-c body :is(input, select, textarea, button):not(.rc-ui *){ border-color:currentColor; }
 
 .rc-btn{ position:fixed; inset-inline-end:16px; bottom:16px; z-index:9998; width:48px; height:48px; border-radius:50%; border:1px solid rgba(0,0,0,.15);
   background:#14161B; color:#fff; font:700 17px/1 system-ui, sans-serif; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.25); }

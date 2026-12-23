@@ -9,20 +9,21 @@
   const root = document.documentElement;
   const ar = () => root.lang === 'ar' || root.dir === 'rtl' || (function(){ try { return localStorage.getItem('appLang') === 'ar' || localStorage.getItem('lang') === 'ar'; } catch(e) { return false; } })();
   const T = {
-    'Reading comfort':'راحة القراءة', 'Text size':'حجم النص', 'Line spacing':'تباعد الأسطر', 'Easy-read font':'خط سهل القراءة', 'Reset':'إعادة الضبط', 'Close':'إغلاق',
+    'Reading comfort':'راحة القراءة', 'Text size':'حجم النص', 'Line spacing':'تباعد الأسطر', 'Easy-read font':'خط سهل القراءة', 'High contrast':'تباين عالٍ', 'Reset':'إعادة الضبط', 'Close':'إغلاق',
     'Smaller':'أصغر', 'Bigger':'أكبر', 'Normal':'عادي', 'Roomy':'واسع', 'Extra roomy':'واسع جداً', 'Saved on this device and your account.':'محفوظ على هذا الجهاز وفي حسابك.',
     'Saved on this device.':'محفوظ على هذا الجهاز.', 'Arabic text keeps its own font.':'النص العربي يحتفظ بخطه.'
   };
   const t = s => ar() ? (T[s] || s) : s;
-  let S = { size:1, line:0, font:false };
+  let S = { size:1, line:0, font:false, contrast:false };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
-  const clamp = () => { const n = Number(S.size); S.size = Number.isFinite(n) ? Math.max(0, Math.min(SIZES.length - 1, Math.round(n))) : 1; S.line = LINES.includes(+S.line) ? +S.line : 0; S.font = !!S.font; };
+  const clamp = () => { const n = Number(S.size); S.size = Number.isFinite(n) ? Math.max(0, Math.min(SIZES.length - 1, Math.round(n))) : 1; S.line = LINES.includes(+S.line) ? +S.line : 0; S.font = !!S.font; S.contrast = !!S.contrast; };
   let fontLoaded = false;
   function apply(){
     clamp();
     SIZES.forEach((v, i) => root.classList.toggle('rc-s' + i, i === S.size && i !== 1));
     root.classList.toggle('rc-l1', S.line === 1); root.classList.toggle('rc-l2', S.line === 2);
     root.classList.toggle('rc-f', S.font);
+    root.classList.toggle('rc-c', S.contrast);
     if (S.font && !fontLoaded) { fontLoaded = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap'; document.head.appendChild(l); }
     const p = document.getElementById('rcPanel'); if (p) draw(p);
   }
@@ -61,6 +62,7 @@
       '<div class="rc-row"><span>' + t('Text size') + '</span><div class="rc-size"><button type="button" data-rc="size:-1" aria-label="' + t('Smaller') + '"' + (S.size <= 0 ? ' disabled' : '') + '>A−</button><output>' + SIZES[S.size] + '%</output><button type="button" data-rc="size:+1" aria-label="' + t('Bigger') + '"' + (S.size >= SIZES.length - 1 ? ' disabled' : '') + '>A+</button></div></div>' +
       '<div class="rc-row"><span>' + t('Line spacing') + '</span>' + seg('Line spacing', [[0, 'Normal'], [1, 'Roomy'], [2, 'Extra roomy']], S.line) + '</div>' +
       '<label class="rc-row rc-chk"><span>' + t('Easy-read font') + '<small>' + t('Arabic text keeps its own font.') + '</small></span><input type="checkbox" data-rc="font"' + (S.font ? ' checked' : '') + '></label>' +
+      '<label class="rc-row rc-chk"><span>' + t('High contrast') + '</span><input type="checkbox" data-rc="contrast"' + (S.contrast ? ' checked' : '') + '></label>' +
       '<div class="rc-foot"><button type="button" data-rc="reset">' + t('Reset') + '</button><small>' + t(uid ? 'Saved on this device and your account.' : 'Saved on this device.') + '</small></div>';
   }
   function mount(){
@@ -74,15 +76,15 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { toggle(false); b.focus(); } });
     document.addEventListener('click', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) toggle(false); });
     p.addEventListener('click', e => {
-      const x = e.target.closest('[data-rc]'); if (!x || x.dataset.rc === 'font') return;
+      const x = e.target.closest('[data-rc]'); if (!x || x.dataset.rc === 'font' || x.dataset.rc === 'contrast') return;
       const [k, v] = x.dataset.rc.split(':');
       if (k === 'close') { toggle(false); b.focus(); return; }
-      if (k === 'reset') S = { size:1, line:0, font:false };
+      if (k === 'reset') S = { size:1, line:0, font:false, contrast:false };
       if (k === 'size') S.size += +v;
       if (k === 'Line spacing') S.line = +v;
       apply(); save();
     });
-    p.addEventListener('change', e => { if (e.target.dataset.rc === 'font') { S.font = e.target.checked; apply(); save(); } });
+    p.addEventListener('change', e => { const k = e.target.dataset.rc; if (k === 'font' || k === 'contrast') { S[k] = e.target.checked; apply(); save(); } });
   }
   apply();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { mount(); pull(); }); else { mount(); pull(); }
