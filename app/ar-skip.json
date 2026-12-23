@@ -1130,6 +1130,17 @@
   "{} ## How to use it 1. Open [{}",
   "{}](#{}). 2. Write the steps.",
   "If you would rather not get these, reply \"stop\" and I will take you off the list.",
-  "{} · day {}"
+  "{} · day {}",
+  "Hi",
+  ", it is me again",
+  ". We spoke a while ago. Has anything changed with your plans to sell? Reply STOP to opt out",
+  "Mailing city",
+  "Last sale date",
+  "Other properties",
+  "Years owned",
+  "Absentee",
+  "Out of state",
+  "Hi{}",
+  "{}, it is me again{}. We spoke a while ago. Has anything changed with your plans to sell? Reply STOP to opt out"
  ]
 }
