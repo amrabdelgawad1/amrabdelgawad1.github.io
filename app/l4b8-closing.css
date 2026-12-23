@@ -1,0 +1,6 @@
+/* Lane 4 batch 8: closing tools */
+#pView .l4-diff p{ margin:0 0 6px; color:var(--p-muted); }
+#pView .l4-diff del, #pView .l4-diff ins{ display:block; margin:0 0 6px; padding:6px 8px; border-radius:8px; overflow-wrap:anywhere; text-decoration:none; }
+#pView .l4-diff del{ background:color-mix(in srgb, #d9480f 18%, transparent); text-decoration:line-through; }
+#pView .l4-diff ins{ background:color-mix(in srgb, var(--p-ok) 20%, transparent); }
+#pView textarea[data-c8old], #pView textarea[data-c8new]{ width:100%; box-sizing:border-box; }
