@@ -1,0 +1,6 @@
+/* Lane 7 batch 6: floating mini player (l7b6-player.js). Sits above the reading comfort button. */
+.vwrap.l7-mini{ position:fixed; inset-inline-end:12px; bottom:84px; width:min(300px, 62vw); z-index:9990; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+.vwrap.l7-mini .wm, .vwrap.l7-mini .vcap, .vwrap.l7-mini .vresume, .vwrap.l7-mini .vbar{ display:none; }
+.l7-mini-x{ position:absolute; top:4px; inset-inline-end:4px; z-index:6; width:34px; height:34px; border:0; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font:700 20px/1 system-ui, sans-serif; cursor:pointer; }
+.l7-mini-x[hidden]{ display:none; }
+@media print{ .l7-mini-x{ display:none; } }
