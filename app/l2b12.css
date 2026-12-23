@@ -1,0 +1,5 @@
+.l2f,.l2f [data-in],.l2f label{min-width:0;max-width:100%}
+.l2f input,.l2f select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.l2f .p-row{flex-wrap:wrap;gap:8px}
+.l2f small,.l2f-link{overflow-wrap:anywhere}
+.l2f-note{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto}
