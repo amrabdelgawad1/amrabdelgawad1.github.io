@@ -1,0 +1,5 @@
+/* Lane 6 batch 15. Tabs, rows and forms come from l6b1.css; printing rules from l6b9.css and l6b11.css. */
+#pView .l6-history, #pView .l6-grad{ margin-top:16px; margin-bottom:16px; }
+#pView .l6-grad > .p-card, #pView .px-body > .p-card{ margin-bottom:16px; }
+#pView .l6-history .l6-row, #pView .l6-grad .l6-row, #pView .px-body .l6-row{ flex-wrap:wrap; }
+#pView .l6-history .l6-grow, #pView .l6-grad .l6-grow, #pView .px-body .l6-row > .l6-grow{ flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }

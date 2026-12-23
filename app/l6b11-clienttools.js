@@ -208,6 +208,7 @@
       btn.disabled = true; out.innerHTML = '<p class="p-hint">Checking…</p>';
       const list = SERVICES_UP(), got = await Promise.all(list.map(s => time(s[1])));
       btn.disabled = false;
+      document.dispatchEvent(new CustomEvent('l6:services', { detail:list.map((s, i) => [s[0], got[i]]) }));
       out.innerHTML = list.map((s, i) => '<div class="p-row l6-row"><span class="l6-grow">' + s[0] + '</span><span class="p-pill ' + (got[i] == null ? 'is-no' : got[i] > 2000 ? 'is-plain' : 'is-ok') + '">' + (got[i] == null ? 'No answer' : got[i] + ' ms') + '</span></div>').join('');
     });
   }
