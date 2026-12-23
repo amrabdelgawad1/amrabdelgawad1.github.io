@@ -375,11 +375,10 @@
   // ======================================================================
   // Checklists on Tasks (Amr)
   // ======================================================================
-  const origTasks = V.tasks && V.tasks.open;
-  if (origTasks) V.tasks.open = async function(el, ok){
-    await origTasks.call(this, el, ok);
+  // r22-alerts.js replaces the tasks page after this file loads, so l2b7-work.js adds this card to the new one
+  window.R5Checklists = async function(el, ok){
     if (!ok() || !isOwner()) return;
-    const body = el.querySelector('.px-body'); if (!body) return;
+    const body = el.querySelector('.p-wrap'); if (!body) return;
     const [c, p] = await Promise.all([safe(db().from('portal_checklists').select('*').order('title')), safe(db().from('members').select('user_id,name').eq('active', true).order('name'))]);
     if (!ok() || c.error) return;
     const lists = c.data || [], ppl = p.data || [];

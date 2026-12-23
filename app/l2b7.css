@@ -1,0 +1,9 @@
+.l2y{margin-top:12px;min-width:0}
+.l2y summary{cursor:pointer;font-weight:600}
+.l2y h3{margin:14px 0 6px}
+.l2y [data-out]{min-width:0;overflow-x:auto}
+.l2y-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:10px;margin-top:10px}
+.l2y-list{border:1px solid var(--border,#ddd);border-radius:10px;padding:10px 12px;min-width:0;overflow-wrap:anywhere;overflow-x:auto}
+.l2y td,.l2y th{overflow-wrap:normal;word-break:normal;padding-left:6px;padding-right:6px}
+.l2y input[type=number]{width:6em;margin-inline-start:8px}
+.l2y td:first-child{min-width:7em}
