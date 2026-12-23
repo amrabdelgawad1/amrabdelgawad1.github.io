@@ -10778,3 +10778,8 @@
   Object.assign(L.AR, {});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l9b7 course list (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Probate Leads A to Z": "عملاء الإرث (Probate) من الألف إلى الياء", "Probate Leads": "عملاء الإرث", "Probate Leads course": "كورس عملاء الإرث", "How probate works, how to find and reach families with care, and how to hand over a clean deal. Training only, not legal advice.": "إزاي إجراءات الإرث بتمشي، وإزاي توصل للعائلات باحترام، وإزاي تسلّم صفقة نضيفة. للتدريب فقط وليس استشارة قانونية.", "Call practice": "تدريب على المكالمات", "Plain words": "كلام بسيط"});
+})();
