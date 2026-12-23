@@ -278,7 +278,7 @@
     body.addEventListener('change', async e => {
       const s = e.target.closest('[data-rf]'); if (!s) return; s.disabled = true;
       const x = await safe(db().rpc('referral_set', { p_id:+s.dataset.rf, p_status:s.value })); s.disabled = false;
-      if (x.error) say('rbMsg', errText(x, 'Couldn’t change it.')); else if (s.value === 'paid') say('rbMsg', 'Marked paid. Add it to their next payslip or in Cash › Expenses.');
+      if (x.error) say('rbMsg', errText(x, 'Couldn’t change it.')); else if (s.value === 'paid') say('rbMsg', 'Marked paid. If you did not add it from Pay plans and bonuses, add it to their next payslip or in Cash › Expenses.');
     });
   }
 

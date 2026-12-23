@@ -64,12 +64,14 @@
     const d = await get(c, [db().from('audit_log').select('at,area,target,target_name,what,before,after').order('at', { ascending:false }).limit(1000),
       db().from('person_docs').select('*').eq('user_id', id), db().from('rep_certs').select('*').eq('user_id', id), db().from('time_off').select('*').eq('user_id', id)]); if (!d) return;
     const [log, docs, certs, off] = d, rows = [];
-    log.filter(r => r.target === id || r.target_name === w.p.name).forEach(r => rows.push(ev(r.at, r.area + ': ' + r.what, [show(r.before), show(r.after)].filter(Boolean).join(' → ').slice(0, 240))));
+    const REC = { rep_people:'Personal details', rep_profiles:'Skills', person_docs:'File', rep_certs:'Certification', rep_equipment:'Equipment' }, OP = { insert:'added', update:'changed', delete:'removed' };
+    const label = r => { const [t, o] = String(r.what).split(':'); return r.area === 'Person' && REC[t] ? REC[t] + ' ' + (OP[o] || o) : r.area + ': ' + r.what; };
+    log.filter(r => (r.target === id || r.target_name === w.p.name) && !/^(person_docs|rep_certs):insert$/.test(r.what)).forEach(r => rows.push(ev(r.at, label(r), [show(r.before), show(r.after)].filter(Boolean).join(' → ').slice(0, 240))));
     docs.forEach(x => x.created_at && rows.push(ev(x.created_at, 'File added', x.title)));
     certs.forEach(x => { const at = x.issued_on || x.created_at; if (at) rows.push(ev(at, 'Certification', x.name, true)); });
     off.forEach(x => x.created_at && rows.push(ev(x.created_at, 'Time off requested', dayOnly(x.starts_on) + ' - ' + dayOnly(x.ends_on) + ' · ' + x.status)));
     paint(c, w.pick + card('Person timeline', String(rows.length), list(rows, 'Nothing recorded for this person yet.')) +
-      '<p class="p-hint">Shows logged access, role, certificate and pay changes (from the latest 1,000), files, certifications and time off. Edits to other details are not logged.</p>');
+      '<p class="p-hint">Shows logged changes to access, pay and personal records (from the latest 1,000), files, certifications and time off.</p>');
   }
 
   // ---------- sign-ins ----------
