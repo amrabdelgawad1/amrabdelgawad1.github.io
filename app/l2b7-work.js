@@ -53,8 +53,9 @@
       return { l, s, mine, usable, left:usable.filter(isNew), called, set:mine.filter(x => x.outcome === 'Appointment set').length,
         size:mine.length || +l.records || 0, back:mine.map(x => x.recycle_on).filter(Boolean).sort()[0] || '' };
     });
-    const costs = table(['List', 'Cost', 'Cost per record', 'Cost per appointment', 'Cost per deal', 'Appointment rate', 'Profit'], info.map(i => tr(['<b dir="auto">' + esc(i.l.name) + '</b>',
-      i.l.cost != null ? usd(i.l.cost) : '-', i.l.cost && i.size ? '$' + (i.l.cost / i.size).toFixed(2) : '-', per(i.l.cost, +i.s.appointments), per(i.l.cost, +i.s.deals),
+    const costs = table(['List', 'Cost', 'Cost per record', 'Dials', 'Conversations', 'Appointments', 'Deals', 'Contracts', 'Closed', 'Cost per appointment', 'Cost per deal', 'Appointment rate', 'Profit'], info.map(i => tr(['<b dir="auto">' + esc(i.l.name) + '</b>',
+      i.l.cost != null ? usd(i.l.cost) : '-', i.l.cost && i.size ? '$' + (i.l.cost / i.size).toFixed(2) : '-',
+      num(+i.s.dials || 0), num(+i.s.conversations || 0), num(+i.s.appointments || 0), num(+i.s.deals || 0), num(+i.s.contracts || 0), num(+i.s.closed || 0), per(i.l.cost, +i.s.appointments), per(i.l.cost, +i.s.deals),
       i.called ? Math.round(i.set / i.called * 100) + '%' : '-', i.s.profit != null ? usd(i.s.profit) : '-'])));
     const groups = {};
     info.forEach(i => {
