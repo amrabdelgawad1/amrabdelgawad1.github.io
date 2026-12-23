@@ -1,0 +1,9 @@
+/* Lane 6 batch 10. Rows and bars come from l6b1.css. */
+/* #status at 375px: a long DNS record name in a row's small print must be allowed to wrap */
+#pView .p-row > span > small{ overflow-wrap:anywhere; }
+#pView .l6-ten{ margin-top:16px; margin-bottom:16px; }
+#pView .l6-ten > .p-card{ margin-bottom:16px; }
+#pView .l6-unusual{ margin-bottom:16px; }
+#pView .l6-wait{ flex-wrap:wrap; }
+#pView .l6-wait > span{ flex:1 1 140px; min-width:0; }
+#pView .l6-ten .l6-when input{ max-width:110px; }
