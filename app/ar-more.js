@@ -10865,3 +10865,9 @@
 (function(){ const L = window.AppLang; if (!L || !L.AR) return;
   Object.assign(L.AR, {"Opening Atlas…": "جارٍ فتح أطلس…", "Atlas couldn’t load. Check your connection and try again.": "تعذّر تحميل أطلس. تحقّق من اتصالك وحاول مرة أخرى."});
 })();
+
+// l7b9 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Lesson preview": "معاينة الدرس", "See a lesson the way it looks on a phone and on a computer. You are signed in as yourself, so learner locks do not show.": "شاهد الدرس كما يظهر على الهاتف وعلى الكمبيوتر. أنت مسجل الدخول بحسابك، لذلك لا تظهر أقفال المتعلمين.", "Learning": "التعلّم", "Course": "الدورة", "Lesson": "الدرس", "Screen": "الشاشة", "Phone": "هاتف", "Computer": "كمبيوتر", "Preview": "معاينة", "Open full page": "افتح الصفحة كاملة", "Loading…": "جارٍ التحميل…", "Transcript (PDF)": "النص المكتوب (PDF)", "Copy lesson link": "انسخ رابط الدرس", "Link copied. It opens for people who have this course.": "تم نسخ الرابط. يفتح لمن لديه هذه الدورة."});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();

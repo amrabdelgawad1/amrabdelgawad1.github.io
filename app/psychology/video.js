@@ -127,6 +127,7 @@
     const wrap = $('vwrap'), v = $('lv'), bar = $('vbar'), seek = $('vseek'), big = $('vbig'),
           playB = $('vplay'), muteB = $('vmute'), timeEl = $('vtime'), spB = $('vspeed'), menu = $('vmenu'), fsBtn = $('vfs');
     v.src = url;
+    if (window.L7Transcript) window.L7Transcript(box, CAP);
     wrap.addEventListener('contextmenu', ev => ev.preventDefault());
     const alive = () => document.contains(wrap);
     // Controls fade out while playing and come back on any touch, click or mouse move.
