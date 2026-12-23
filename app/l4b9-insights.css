@@ -1,0 +1,7 @@
+/* Lane 4 batch 9: demand tile map */
+.l4-map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;max-width:560px}
+.l4-sq{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;border:1px solid rgba(128,128,128,.4);border-radius:4px;overflow:hidden;font-size:11px;line-height:1.15;min-width:0}
+.l4-sq i{position:absolute;inset:0;background:#3b82f6;opacity:var(--a,0)}
+.l4-sq b,.l4-sq small{position:relative}
+.l4-sq:not(.is-on) b{opacity:.55;font-weight:400}
+.l4-out textarea[data-c9tpl]{width:100%;box-sizing:border-box}
