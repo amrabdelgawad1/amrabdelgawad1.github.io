@@ -1,0 +1,6 @@
+/* Lane 6 batch 12: client book. Tabs, rows and forms come from l6b1.css and l6b2.css. */
+#pView .l6-add > summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; gap:8px; }
+#pView .l6-add .l6-pre{ overflow-wrap:anywhere; }
+#pView .px-body > .p-card{ margin-bottom:16px; }
+#pView .l6-full{ flex:1 1 100%; }
+#pView .l6-full textarea{ width:100%; box-sizing:border-box; }
