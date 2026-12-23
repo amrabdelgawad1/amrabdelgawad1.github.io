@@ -445,6 +445,32 @@
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"52\" y=\"14\" width=\"96\" height=\"132\" rx=\"12\" fill=\"#F2B134\" stroke=\"#111\" stroke-width=\"4\"/><rect x=\"66\" y=\"28\" width=\"68\" height=\"30\" rx=\"4\" fill=\"#EAF4FB\"/><path d=\"M70 76h12M94 76h12M118 76h12M70 100h12M94 100h12M118 100h12M70 124h12M94 124h12M118 124h12\" stroke=\"#123B5D\" stroke-width=\"11\" stroke-linecap=\"round\"/></svg>",
 "live": false
+},
+{
+"key": "probate",
+"id": "probate1",
+"title": "Probate Leads A to Z",
+"short": "Probate Leads",
+"switchName": "Probate Leads course",
+"code": "PROB",
+"letter": "P",
+"modules": 3,
+"path": "/app/probate/",
+"sub": "How probate works, how to find and reach families with care, and how to hand over a clean deal. Training only, not legal advice.",
+"tags": [
+"Call practice",
+"Plain words"
+],
+"pass": 85,
+"v": 1,
+"look": {
+"bg": "#3A2E4F",
+"accent": "#D9A441",
+"soft": "#F2EEF7",
+"disc": "#524170"
+},
+"emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M36 76L100 24l64 52v66H36z\" fill=\"#D9A441\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"70\" y=\"70\" width=\"60\" height=\"60\" rx=\"6\" fill=\"#F2EEF7\"/><path d=\"M82 88h36M82 101h36M82 114h22\" stroke=\"#3A2E4F\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>",
+"live": false
 }
 ];
   window.ALL_EXTRA_COURSES = ALL;
