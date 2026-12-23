@@ -9,10 +9,12 @@
   const root = document.documentElement;
   const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
-  const S = Object.assign({ size:100, contrast:false, date:'us' }, get(KEY) || {});
+  const S = Object.assign({ size:100, contrast:false, date:'us', digits:false }, get(KEY) || {});
   function apply(){
     SIZES.forEach(n => root.classList.toggle('l5-fs-' + n, n !== 100 && +S.size === n));
     root.classList.toggle('l5-hc', !!S.contrast);
+    // a digits-only font (l5b10-digits.woff): the page text stays as it is, so sorting and copying still work
+    root.classList.toggle('l5-arnum', !!S.digits && !!(window.AppLang && window.AppLang.lang === 'ar'));
   }
   apply();
 
@@ -29,12 +31,13 @@
       body.innerHTML = card('Display', '', '<div class="px-form">' +
         f('Text size', '<select data-k="size">' + [[100, 'Normal'], [112, 'Bigger'], [125, 'Biggest']].map(([v, t]) => opt(v, t, +S.size === v)).join('') + '</select>') +
         f('Date order', '<select data-k="date">' + opt('us', 'Month first (Dec 22)', S.date === 'us') + opt('dmy', 'Day first (22 Dec)', S.date === 'dmy') + '</select>') +
+        '<label class="px-check"><input type="checkbox" data-k="digits"' + (S.digits ? ' checked' : '') + '> <span>Arabic numbers in the Arabic view</span></label>' +
         '<label class="px-check"><input type="checkbox" data-k="contrast"' + (S.contrast ? ' checked' : '') + '> <span>High contrast</span></label></div>' +
         '<p class="p-hint">Saved on this device. Courses have their own reading settings behind the Aa button.</p>');
     };
     body.addEventListener('change', e => {
       const k = e.target.dataset.k; if (!k) return;
-      S[k] = k === 'contrast' ? e.target.checked : k === 'size' ? +e.target.value : e.target.value;
+      S[k] = k === 'contrast' || k === 'digits' ? e.target.checked : k === 'size' ? +e.target.value : e.target.value;
       put(KEY, S); apply();
     });
     draw();

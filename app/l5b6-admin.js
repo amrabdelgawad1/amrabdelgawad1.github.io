@@ -186,7 +186,11 @@
       if (!ok()) return;
       if (r.error) { body.innerHTML = failed(r.error); return; }
       const rows = r.data || [];
+      const t = await safe(db().from('page_timings').select('ms,phone').gte('at', new Date(Date.now() - days * 864e5).toISOString()).order('at', { ascending:false }).limit(1000));
+      if (!ok()) return;
+      const goal = (phone, ms) => { const list = (t.data || []).filter(x => !!x.phone === phone), n = list.filter(x => x.ms <= ms).length; return list.length ? Math.round(n / list.length * 100) + '% (' + n + '/' + list.length + ')' : '-'; };
       body.innerHTML = card('Period', '', '<div class="px-form l5-tools">' + f('Show', '<select id="l5Days">' + [1, 7, 14, 30].map(d => opt(d, plural(d, 'day'), d === days)).join('') + '</select>') + '</div>') +
+        card('Load time goal', '', '<div class="p-row"><span>Computer, within 1 second</span><b>' + goal(false, 1000) + '</b></div><div class="p-row"><span>Phone, within 3 seconds</span><b>' + goal(true, 3000) + '</b></div>') +
         card('Slowest first', plural(rows.length, 'page'), rows.length ? table(['Page', 'Visits', 'Typical', 'Slowest 1 in 10', 'On phones'], rows.map(x => tr(['<a href="#' + esc(x.page) + '" translate="no">' + esc(x.page) + '</a>', num(x.visits), esc(sec(x.median_ms)), (x.p90_ms > 3000 ? pill(sec(x.p90_ms), 'bad') : esc(sec(x.p90_ms))), x.phone_p90_ms == null ? '' : esc(sec(x.phone_p90_ms))]))) : empty('No visits measured yet. Numbers appear as people use the portal.'));
     }
     body.addEventListener('change', e => { if (e.target.id === 'l5Days') { days = +e.target.value; load(); } });

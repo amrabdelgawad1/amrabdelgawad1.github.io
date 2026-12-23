@@ -1121,6 +1121,15 @@
   "Opendoor",
   "Offerpad",
   "flip cards",
-  "video notes"
+  "video notes",
+  "Page guides",
+  "## What it is for {}",
+  "Write one or two lines about this page.",
+  "{} ## On this page {}",
+  "List the main things here.",
+  "{} ## How to use it 1. Open [{}",
+  "{}](#{}). 2. Write the steps.",
+  "If you would rather not get these, reply \"stop\" and I will take you off the list.",
+  "{} · day {}"
  ]
 }
