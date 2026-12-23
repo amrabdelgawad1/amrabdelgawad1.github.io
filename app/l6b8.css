@@ -1,0 +1,9 @@
+/* Lane 6 batch 8: business planner. Tabs, rows and fields come from l6b1.css to l6b3.css. */
+#pView .l6-role{ flex:1 1 100%; display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:8px 10px; border:1px solid var(--p-line2); border-radius:var(--p-r-sm); min-width:0; }
+#pView .l6-role legend{ font-weight:700; font-size:13px; }
+#pView .l6-slide{ margin-bottom:16px; }
+@media print{ #pView .l6-noprint{ display:none !important; } #pView .l6-slide{ break-inside:avoid; page-break-inside:avoid; } }
+#pView .l6-bench{ flex-wrap:wrap; }
+#pView .l6-bench .l6-grow{ flex:1 1 200px; }
+#pView .l6-bench form{ flex:0 1 260px; }
+#pView .l6-bench input{ flex:1 1 100px; }
