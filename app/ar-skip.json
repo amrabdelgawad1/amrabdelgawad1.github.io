@@ -1156,6 +1156,8 @@
   "You said you are coming.",
   "You said you cannot come.",
   "I am coming",
-  "I cannot come"
+  "I cannot come",
+  "ADL SCORM",
+  "Mark as done"
  ]
 }
