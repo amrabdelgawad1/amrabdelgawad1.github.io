@@ -1,0 +1,13 @@
+.l2g,.l2g [data-in],.l2g label{min-width:0;max-width:100%}
+.l2g input:not([type=checkbox]),.l2g select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.l2g .p-row{flex-wrap:wrap;gap:8px;justify-content:space-between}
+.l2g p,.l2g small,.l2g b,.l2g a{overflow-wrap:anywhere}
+.l2g .px-tools a,.l2g .px-tools button{max-width:100%}
+.l2g-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.l2g-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.l2g-check{display:flex;gap:8px;align-items:center;margin:8px 0}
+.l2g-why{display:inline-block;margin-inline-end:6px}
+.l2g-why:not(:last-child)::after{content:","}
+.l2g-dup{border-top:1px solid currentColor;padding:4px 0}
+.l2g-tabs{margin:8px 0}
+article.l2g{margin-block:8px}
