@@ -10990,3 +10990,8 @@
 (function(){ const L = window.AppLang; if (!L || !L.AR) return;
   Object.assign(L.AR, {"Marked paid. If you did not add it from Pay plans and bonuses, add it to their next payslip or in Cash › Expenses.":"تم تحديدها كمدفوعة. إن لم تكن أضفتها من صفحة خطط الأجر والمكافآت، فأضفها إلى قسيمة الأجر القادمة أو من النقدية ‹ المصروفات."});
 })();
+
+// l3b11 person timeline labels (Dec 23 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Personal details":"البيانات الشخصية","Personal details added":"تمت إضافة البيانات الشخصية","Personal details changed":"تم تغيير البيانات الشخصية","Personal details removed":"تم حذف البيانات الشخصية","Skills added":"تمت إضافة المهارات","Skills changed":"تم تغيير المهارات","Skills removed":"تم حذف المهارات","File changed":"تم تغيير الملف","File removed":"تم حذف الملف","Certification changed":"تم تغيير الشهادة","Certification removed":"تم حذف الشهادة","Equipment added":"تمت إضافة المعدات","Equipment changed":"تم تغيير المعدات","Equipment removed":"تم حذف المعدات"});
+})();
