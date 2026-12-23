@@ -210,5 +210,23 @@ notes.push(pub + ' public pages report their errors');
 }
 
 console.log(notes.map(n => '✓ ' + n).join('\n'));
+// 12. Atlas scripts load only when Atlas opens (Dec 23 2026, checklist 423): every Atlas script tag in app/index.html
+// (assistant*.js, or any file that uses window.AtlasX) must be type="atlas/lazy" and come before atlas-lazy.js, which runs them.
+{
+  const tags = [...appHtml.matchAll(/<script([^>]*)\ssrc="([^"]+)"[^>]*><\/script>/g)].map(m => ({ attrs:m[1], src:m[2], at:m.index }));
+  const loader = tags.find(t => /^atlas-lazy\.js/.test(t.src));
+  let n = 0;
+  for (const t of tags) {
+    const f = t.src.split('?')[0]; if (/^(https?:)?\/\//.test(f) || f.startsWith('/') || f.startsWith('..')) continue;
+    const file = join(ROOT, 'app', f); if (!existsSync(file)) continue;
+    const atlas = /^assistant[\w-]*\.js$/.test(f) || /window\.AtlasX\b/.test(readFileSync(file, 'utf8'));
+    if (!atlas) continue;
+    n++;
+    if (!/type="atlas\/lazy"/.test(t.attrs)) err('app/index.html: ' + f + ' is an Atlas script, so its tag needs type="atlas/lazy" (atlas-lazy.js runs it when Atlas opens)');
+    else if (!loader || t.at > loader.at) err('app/index.html: ' + f + ' must come before atlas-lazy.js');
+  }
+  notes.push(n + ' Atlas scripts load only when Atlas opens');
+}
+
 if (errors.length) { console.error('\n' + errors.length + ' problem(s):\n- ' + errors.join('\n- ')); process.exit(1); }
 console.log('\nAll smoke tests passed.');

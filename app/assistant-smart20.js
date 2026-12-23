@@ -1,4 +1,6 @@
-// Atlas 6.6, page side (Dec 22 2026): Atlas picks the right helper from your words.
+// Atlas 6.6 and 6.9, page side (Dec 22-23 2026): Atlas picks the right helper from your words, and shows the Quick
+// brain's first take while the Deep brain works.
+// Helper picker:
 // While you type a question (not a "/" command), Atlas matches your words to its helpers. When one fits clearly, a small
 // "Use helper" chip shows above the box; press it to open that helper, or just send your question as usual.
 // Loaded after assistant-smart19.js and before assistant.js. Nothing is sent or opened by itself.
@@ -58,4 +60,16 @@
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'asAsk') { clearTimeout(timer); timer = setTimeout(chip, 250); } });
   document.addEventListener('submit', e => { if (e.target && e.target.id === 'asForm') { const el = document.getElementById('ahPick'); if (el) el.hidden = true; } }, true);
+  // checklist 411: the Quick brain's one-sentence first take shows on the status line while the Deep brain works.
+  // The real answer replaces it as soon as its first words arrive (the page then says "Writing…").
+  function wrapFirst(){
+    const S = window.AtlasSmart; if (!S || S.__first) return !!S;
+    const orig = S.onEvent;
+    S.onEvent = function (j, ans, setState){
+      if (j && typeof j.first === 'string') { if (!ans.first && !ans.content) setState('thinking', String(j.first).slice(0, 180)); return true; }
+      return orig ? orig.apply(this, arguments) : false;
+    };
+    S.__first = true; return true;
+  }
+  if (!wrapFirst() && typeof setInterval === 'function') { let n = 0; const iv = setInterval(() => { if (wrapFirst() || ++n > 40) clearInterval(iv); }, 500); }
 })();
