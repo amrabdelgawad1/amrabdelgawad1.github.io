@@ -1170,6 +1170,11 @@
   "Parcel",
   "Years owed",
   "^|[^A-Za-z0-9]){}",
-  "The course builder is not loaded on this page."
+  "The course builder is not loaded on this page.",
+  "Placement fee invoice {}",
+  "Billed to",
+  "Placement fee",
+  "Total: {}",
+  "Paid on {}. Thank you."
  ]
 }
