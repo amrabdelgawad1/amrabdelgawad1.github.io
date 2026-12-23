@@ -1,0 +1,10 @@
+/* Lane 5 batch 7: display settings. Sizes zoom the page area only, so menus and bars keep their place. */
+html.l5-fs-112 #vApp main{ zoom:1.12; }
+html.l5-fs-125 #vApp main{ zoom:1.25; }
+html.l5-hc{
+  --p-ink:#000; --p-ink2:#000; --p-muted:#2B2822; --p-line:#6E695E; --p-line2:#4A463D; --p-accent:#8F2F06; --p-ok:#0B4F2E; --p-no:#8A1108;
+  --text:#000; --light:#111827; --muted:#1F2937; --border:#6B7280; --border2:#4B5563; --accent:#1E3A8A; --accent2:#172554; --green:#05472A; --gold:#7A2E05; --red:#8A0F18;
+}
+html.l5-hc :focus-visible{ outline:3px solid #000; outline-offset:2px; }
+.l5-install{ position:fixed; left:12px; right:12px; bottom:84px; z-index:150; max-width:520px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 14px; background:var(--p-card,#fff); color:var(--p-ink,#111); border:1px solid var(--p-line2,#ccc); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+.l5-install span{ flex:1 1 100%; }

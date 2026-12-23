@@ -1,0 +1,32 @@
+# Weekly: accessibility and right-to-left check of the public pages. Monthly: outside libraries and their advisories.
+name: Quality checks
+on:
+  schedule:
+    - cron: '23 6 * * 2'
+    - cron: '41 6 3 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  accessibility:
+    if: github.event_name != 'schedule' || github.event.schedule == '23 6 * * 2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the browser
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node .github/a11y.mjs
+  libraries:
+    if: github.event_name != 'schedule' || github.event.schedule == '41 6 3 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node .github/deps.mjs
