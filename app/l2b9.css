@@ -1,0 +1,8 @@
+.l2n{margin-top:12px;margin-bottom:12px;min-width:0;overflow-wrap:anywhere}
+.l2n summary{cursor:pointer;font-weight:600}
+.l2n[hidden]{display:none}
+.l2n-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--border,#ddd)}
+.l2n-row b{flex:1 1 100%}
+.l2n-row input{flex:1 1 200px;min-width:0;min-height:44px}
+.l2n-tags{display:flex;flex-wrap:wrap;gap:4px}
+.l2n-price{text-align:end}
