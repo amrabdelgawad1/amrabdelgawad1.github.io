@@ -1,0 +1,5 @@
+/* Lane 4 batch 12: month bars */
+.l4-bar{display:block;height:6px;border-radius:3px;margin-top:3px;max-width:160px}
+.l4-bar.is-a{background:#3b82f6}
+.l4-bar.is-b{background:#e3aa35}
+.l4-out textarea[name=body]{width:100%;box-sizing:border-box}
