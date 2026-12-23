@@ -16,7 +16,14 @@
   <div id="grant" class="bar" hidden><span id="grantText"></span><button id="grantBtn" type="button">Allow</button></div>
   <ol id="log" aria-live="polite"></ol>
   <div id="step" class="step" hidden></div>
-  <div class="quick"><button type="button" data-q="Sum up this page in a few lines.">Sum up</button><button type="button" data-q="What matters on this page for my work?">What matters</button><button type="button" data-q="What should I do next on this page?">Next step</button><button type="button" id="save">Save to Library</button></div>
+  <div class="quick"><button type="button" data-q="Sum up this page in a few lines.">Sum up</button><button type="button" data-q="What matters on this page for my work?">What matters</button><button type="button" data-q="What should I do next on this page?">Next step</button><button type="button" id="save">Save to Library</button><button type="button" id="fill">Fill my details</button><button type="button" id="mine" class="link">My details</button></div>
+  <form id="detailsForm" class="details" hidden>
+    <p>Saved only in this browser. Atlas fills empty fields with these and never presses Send. Passwords, cards and ID numbers are never filled.</p>
+    <label>Full name <input name="full" autocomplete="off"></label><label>Email <input name="email" type="email" autocomplete="off"></label><label>Phone <input name="phone" autocomplete="off"></label>
+    <label>Company <input name="company" autocomplete="off"></label><label>Job title <input name="title" autocomplete="off"></label><label>City <input name="city" autocomplete="off"></label>
+    <label>Country <input name="country" autocomplete="off"></label><label>Website <input name="website" autocomplete="off"></label><label>LinkedIn <input name="linkedin" autocomplete="off"></label>
+    <button>Save details</button>
+  </form>
   <form id="askForm"><textarea id="ask" rows="2" placeholder="Ask about this page"></textarea><button id="send">Ask</button></form>
   <footer><span id="who"></span><button id="unlink" type="button" class="link">Unlink</button></footer>
 </section>

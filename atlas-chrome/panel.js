@@ -159,3 +159,32 @@ $('unlink').addEventListener('click', async () => { await chrome.storage.local.r
 chrome.tabs.onActivated.addListener(() => { clearStep(); currentTab(); });
 chrome.tabs.onUpdated.addListener((id, info) => { if (S.tab && id === S.tab.id && (info.url || info.status === 'complete')) currentTab(); });
 start();
+
+// Form helper (checklist 355): his own details, kept in this browser only, filled into empty fields on the open page.
+const DKEYS = ['full', 'email', 'phone', 'company', 'title', 'city', 'country', 'website', 'linkedin'];
+$('mine').addEventListener('click', async () => {
+  const f = $('detailsForm'); f.hidden = !f.hidden; if (f.hidden) return;
+  const { details } = await chrome.storage.local.get('details');
+  DKEYS.forEach(k => { f.elements[k].value = (details && details[k]) || ''; });
+});
+$('detailsForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const f = ev.target, d = {};
+  DKEYS.forEach(k => { d[k] = String(f.elements[k].value || '').trim().slice(0, 200); });
+  await chrome.storage.local.set({ details: d }); f.hidden = true; add('note', 'Saved your details in this browser.');
+});
+$('fill').addEventListener('click', async () => {
+  const { details } = await chrome.storage.local.get('details');
+  if (!details || !DKEYS.some(k => details[k])) { add('note', 'Add your details first under My details.'); $('mine').click(); return; }
+  try {
+    await currentTab();
+    const h = S.tab ? hostOf(S.tab.url) : '';
+    if (!h) throw new Error('Open a normal web page first.');
+    if (AtlasPage.NEVER.test(h)) throw new Error('I do not fill forms on bank, payment or password sites.');
+    const [r] = await chrome.scripting.executeScript({ target: { tabId: S.tab.id }, func: AtlasPage.fillDetails, args: [details] });
+    const o = r.result || { filled: 0, skipped: 0 };
+    add('note', o.filled ? 'Filled ' + o.filled + ' field' + (o.filled === 1 ? '' : 's') + '. Check them, then send the form yourself.' + (o.skipped ? ' I left ' + o.skipped + ' private field' + (o.skipped === 1 ? '' : 's') + ' for you.' : '') : 'I found no empty field I could fill on this page.');
+  } catch (e) {
+    add('note', /Cannot access|permission/i.test(String(e.message)) ? 'Press Allow above first, so I can use this page.' : e.message);
+  }
+});

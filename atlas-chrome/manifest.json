@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Atlas side panel",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Ask Atlas, your portal assistant, about the page you are on. It suggests one step at a time and you press Allow.",
   "minimum_chrome_version": "116",
   "action": { "default_title": "Open Atlas" },
