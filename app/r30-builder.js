@@ -32,7 +32,9 @@
     new Date(at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
   const bucket = () => window.AmrCourseFiles ? window.AmrCourseFiles(db()) : db().storage.from('course-content');   // psy text files: R2
   const hooks = { quiz:null, makeVideo:null, afterDraw:null };
-  window.CourseBuilder = { hooks };
+  window.CourseBuilder = { hooks,
+    // read only, for the find and replace and backup tools (l7b13-safe.js): the same module list and copy the builder edits
+    modules:course => C[course].modules(), live:(course, id) => C[course].live(id) };
 
   // ======================================================================
   // Small parsers: Markdown lessons (Acquisitions) and HTML lessons (Marketing, Psychology) as blocks

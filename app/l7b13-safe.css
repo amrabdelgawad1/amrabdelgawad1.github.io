@@ -1,0 +1,4 @@
+/* Lane 7 batch 13: Course safety tools and module certificates (l7b13-safe.js). Tabs reuse the l7b1 styles. */
+.l7s table td{ overflow-wrap:anywhere; vertical-align:top; }
+.l7s del{ opacity:.6; }
+.l7s ins{ font-weight:700; text-decoration:underline; }
