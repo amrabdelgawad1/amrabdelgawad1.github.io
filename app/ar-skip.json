@@ -889,6 +889,24 @@
   "Waiting sign-up",
   "Yes, Sign-up form",
   "No, Sign-up form",
-  "\\uFEFF"
+  "\\uFEFF",
+  "\\uFEFF{}",
+  "your area",
+  "{} bed{}",
+  "{} bath",
+  "{} {}, {} under estimated value",
+  "New off market {} in {}, want first look?",
+  "[Beds] bed, [baths] bath house in [area], about [sqft] sq ft, built [year]. Condition: [roof, HVAC, plumbing, electrical, kitchen, baths]. Estimated repairs: [amount]. Estimated value after repairs: [amount], based on [number] nearby sales. Occupancy: [vacant or occupied]. Asking [price]. Cash or hard money. Close by [date]. Earnest money [amount], non refundable after [terms]. Do your own checks. We hold a contract on this property and may assign it.",
+  "[Acres] acres in [county], [state]. Parcel [number]. Road access: [paved, gravel, easement or none]. Utilities: [power, water, sewer or septic, none]. Zoning: [zoning]. Flood zone: [zone]. Wetlands: [yes, no or unchecked]. Taxes: [amount] a year, [paid or owed]. Asking [price]. Comparable land sold for [range]. Close by [date]. Do your own checks. We hold a contract on this property and may assign it.",
+  "[Year] [single or double] wide, [beds] bed, [baths] bath, in [area]. Home and land, or home only: [which]. Title: [status]. Foundation and tie downs: [condition]. Water and septic: [details]. Park rules and lot rent, if in a park: [details]. Asking [price]. Estimated repairs [amount]. Close by [date]. Do your own checks. We hold a contract on this property and may assign it.",
+  "[Units] units in [area]. Unit mix: [mix]. Current rent: [amount] a month. Market rent: [amount] a month. Occupied: [number] of [units]. Metered separately: [which]. Big items: [roof, sewer line, HVAC]. Yearly taxes [amount], insurance [amount]. Asking [price]. Close by [date]. Showings only with notice to tenants. Do your own checks. We hold a contract on this property and may assign it.",
+  "Hi, this is Amr. You asked for deal alerts by text. I will only send properties that fit what you buy. Reply STOP to opt out",
+  "Audit trail",
+  "Document fingerprint (SHA-256)",
+  "Signed copy fingerprint (SHA-256)",
+  "Created",
+  "Signers",
+  "Agreed to sign online",
+  "IP address"
  ]
 }
