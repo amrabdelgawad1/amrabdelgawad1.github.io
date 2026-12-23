@@ -1078,6 +1078,16 @@
   "Either side may end this agreement with {} days written notice. Hours worked up to the end date are payable.",
   "Provider: ________________",
   "Date: ________________",
-  "Client: ________________"
+  "Client: ________________",
+  "Offers are due",
+  "The offer deadline has passed. You can still ask about this property.",
+  "Buyer questions",
+  "Fecha límite para ofertas",
+  "La fecha límite para ofertas ya pasó. Aún puede preguntar por esta propiedad.",
+  "Preguntas de compradores",
+  "Saved ★",
+  "Save ☆",
+  "Show all deals",
+  "Not saved. Try again."
  ]
 }
