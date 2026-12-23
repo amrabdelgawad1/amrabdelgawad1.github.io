@@ -1,0 +1,9 @@
+/* Lane 6 batch 14. Tabs, rows, forms and bars come from l6b1.css and l6b12.css. */
+#pView .l6-fourteen{ margin-top:16px; margin-bottom:16px; }
+#pView .px-body > .p-card{ margin-bottom:16px; }
+#pView .l6-fourteen .l6-row{ flex-wrap:wrap; }
+#pView .l6-fourteen .l6-form{ flex:1 1 260px; margin:0; align-items:flex-end; }
+#pView .l6-fourteen .l6-add > summary{ min-height:44px; cursor:pointer; }
+#pView .l6-fourteen textarea{ width:100%; box-sizing:border-box; }
+#pView .l6-fourteen .l6-full{ flex:1 1 100%; }
+#pView .l6-fourteen .l6-row > .l6-grow{ flex:1 1 100%; min-width:0; overflow-wrap:break-word; }
