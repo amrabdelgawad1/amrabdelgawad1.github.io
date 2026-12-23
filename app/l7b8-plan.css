@@ -1,0 +1,11 @@
+/* Lane 7 batch 8: course outline board (#outline), see l7b8-plan.js. */
+#pView .l7-board{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap:12px; align-items:start; margin:12px 0; }
+#pView .l7-col{ min-width:0; margin:0; }
+#pView .l7-colhead{ display:flex; gap:8px; align-items:center; cursor:grab; }
+#pView .l7-col ol{ list-style:none; padding:0; margin:10px 0; }
+#pView .l7-col li{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 0; border-top:1px solid rgba(127,127,127,.25); cursor:grab; }
+#pView .l7-col input{ flex:1 1 150px; min-width:0; }
+#pView .l7-col li input{ flex-basis:calc(100% - 30px); }
+#pView .l7-col li .p-btn{ min-width:36px; padding-inline:8px; }
+#pView .l7-col li select{ width:auto; min-height:36px; }
+.r55-mm .r55-tag{ width:100%; min-height:36px; font:inherit; font-size:13px; }
