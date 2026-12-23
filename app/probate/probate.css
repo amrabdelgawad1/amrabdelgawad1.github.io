@@ -1,0 +1,4 @@
+/* Probate Leads A to Z: colors only; lesson pieces come from /app/close/close.css and /course-ix.css */
+:root{ --accent:#3A2E4F; --accent-hi:#524170; --accent-soft:#F2EEF7; --on-accent:#FFFFFF; --dsp-mint:#E3D9EF; --dsp-gold:#D9A441; }
+.cp-logo{ background:#D9A441; color:#3A2E4F; }
+.cp-box.case{ border-color:#D5C7E6; }
