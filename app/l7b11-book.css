@@ -1,0 +1,21 @@
+/* Lane 7 batch 11: Printables (#workbook), see l7b11-book.js. */
+#pView .l7w{ margin-top:12px; max-height:70vh; overflow:auto; overflow-wrap:anywhere; }
+.l7w-page{ padding:10px 0 20px; border-top:1px solid rgba(127,127,127,.35); }
+.l7w-page h4{ margin:14px 0 4px; }
+.l7w-terms{ font-size:.92em; }
+.l7w-ask{ margin:0; opacity:.7; font-size:.9em; }
+.l7w-lines i{ display:block; height:28px; border-bottom:1px solid rgba(127,127,127,.55); }
+#l7Book{ display:none; }
+@media print{
+  body.l7-booking > *:not(#l7Book){ display:none !important; }
+  body.l7-booking #l7Book{ display:block; color:#000; background:#fff; font-size:10pt; line-height:1.35; }
+  body.l7-booking #l7Book *{ color:#000; }
+  body.l7-booking #l7Book .l7w-page{ break-after:page; border:0; padding:0; }
+  body.l7-booking #l7Book .l7w-page:last-child{ break-after:auto; }
+  body.l7-booking #l7Book h2{ font-size:15pt; margin:0 0 6px; }
+  body.l7-booking #l7Book h3{ font-size:11.5pt; margin:8px 0 3px; break-after:avoid; }
+  body.l7-booking #l7Book ul{ margin:0; padding-inline-start:18px; }
+  body.l7-booking #l7Book p{ margin:3px 0; }
+  body.l7-booking #l7Book .l7w-q{ break-inside:avoid; }
+  body.l7-booking #l7Book .l7w-q li{ list-style:"\2610  "; }
+}
