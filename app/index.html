@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <!-- Browser safety rules: only code from this site and the services listed here may run or load. Add a service here before using it. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com 'self' https://api.github.com https://open.er-api.com https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev https://amr-assistant.amrabdelgawad423.workers.dev wss://vepqjjophogryvbkfgcu.supabase.co https://cloudflare-dns.com; media-src 'self' blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; frame-src 'self' https://vepqjjophogryvbkfgcu.supabase.co https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com 'self' https://api.github.com https://open.er-api.com https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev https://amr-assistant.amrabdelgawad423.workers.dev https://amr-roleplay.amrabdelgawad423.workers.dev wss://vepqjjophogryvbkfgcu.supabase.co https://cloudflare-dns.com; media-src 'self' blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; frame-src 'self' https://vepqjjophogryvbkfgcu.supabase.co https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <script src="../guard.js?v=2"></script>
 <script src="offline-go.js?v=1"></script>
@@ -761,6 +761,14 @@
     <a class="mi" href="#cleanup" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Data cleanup</a>
     <a class="mi" href="#consents" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13l2 2 4-4"/></svg>Agreements</a>
     <a class="mi" href="#logs" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Logs</a>
+    <a class="mi" href="#recycle" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Recycle bin</a>
+    <a class="mi" href="#restorerow" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>Restore one row</a>
+    <a class="mi" href="#tables" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg>Import and delete</a>
+    <a class="mi" href="#usage" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/></svg>Usage</a>
+    <a class="mi" href="#privacy" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Privacy requests</a>
+    <a class="mi" href="#services" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8"/></svg>Services and costs</a>
+    <a class="mi" href="#theme" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1"/><circle cx="8" cy="13" r="1"/></svg>Portal colours</a>
+    <a class="mi" href="#shots" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM8 14l3-3 3 3 2-2 3 3"/></svg>Report screenshots</a>
     <a class="mi" href="#audit" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8"/></svg>Audit log</a>
     <a class="mi" href="#errorgroups" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/></svg>Error groups</a>
     <a class="mi" href="#sizegrowth" data-sec="owner"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/></svg>Size and growth</a>
@@ -1034,12 +1042,14 @@
 <script src="l3b9-journey.js?v=1"></script>
 <script src="l4b11-partners.js?v=1"></script>
 <script src="l2b9-work.js?v=1"></script>
+<script src="l5b9-data.js?v=1"></script>
+<script src="l5b9-site.js?v=1"></script>
 <script src="l3b10-room.js?v=1"></script>
 <script src="l6b12-clientbook.js?v=1"></script>
 <script src="l7b10-extras.js?v=1"></script>
 <script src="l4b12-buyers.js?v=1"></script>
 <script src="autosave.js?v=2"></script>
-<script type="text/x-lazy-ar" id="arMoreLazy" src="ar-more.js?v=239"></script>
+<script type="text/x-lazy-ar" id="arMoreLazy" src="ar-more.js?v=240"></script>
 <script src="ar-load.js?v=1"></script>
 <script src="r23-ar.js?v=2"></script>
 <script src="signin.js?v=1"></script>
