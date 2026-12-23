@@ -1,0 +1,11 @@
+/* Lane 5 batch 10: Arabic-Indic digits, only when chosen on #display in the Arabic view. The font holds digits only. */
+@font-face{ font-family:'L5Digits'; src:url('l5b10-digits.woff') format('woff'); unicode-range:U+30-39; }
+html.l5-arnum{
+  --p-body:'L5Digits','Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --p-display:'L5Digits','Bricolage Grotesque','Arial Black',system-ui,sans-serif;
+  --p-serif:'L5Digits','Instrument Serif',Georgia,serif;
+  --sans:'L5Digits','Inter',system-ui,sans-serif;
+  --serif:'L5Digits','DM Serif Display',Georgia,serif;
+}
+html.l5-arnum body, html.l5-arnum button, html.l5-arnum input, html.l5-arnum select{ font-family:var(--sans); }
+html.l5-arnum #vApp .p-wrap{ font-family:var(--p-body); }
