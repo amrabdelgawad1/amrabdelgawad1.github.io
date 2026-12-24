@@ -130,11 +130,14 @@
     const opt2 = { Trails:!phone, 'Auto spin':true, 'Names up close':true, 'Area labels':true, 'Light mode':phone };
     // ideas 85, 86 (Dec 24 2026): turn the brain by tilting the phone, and all the buttons in reach of one thumb
     if (phone) { opt2['Tilt to turn'] = false; opt2['One hand'] = false; }
-    opt2.Sound = false; opt2['Wall display'] = false;   // ideas 107, 108 (Dec 24 2026): soft tones, off until he turns them on, and a wall display mode
+    opt2.Sound = false; opt2['Wall display'] = false; if (!phone && opt.split) opt2['Next to the chat'] = false;   // idea 79: brain on the right, Atlas's chat on the left   // ideas 107, 108 (Dec 24 2026): soft tones, off until he turns them on, and a wall display mode
     const P = [], DUST = phone ? 7000 : 14000;
     const byTime = items.slice().sort((a, b) => a.saved - b.saved);   // Grow plays them in the order they were saved
     byTime.forEach((it, i) => { it.born = .03 + .95 * (byTime.length > 1 ? i / (byTime.length - 1) : 0) * (it.saved ? 1 : .2 + .8 * ((i * 7919) % 97) / 97); });
     AREAS.forEach((a, k) => P.push({ k, mem:1, hub:true, t:tr(a[1]), use:20, born:0, la:0 }));
+    // idea 50 (Dec 24 2026): a memory he moved to another area stays there (kept in this browser)
+    const MOVED = (() => { try { return JSON.parse(localStorage.getItem('ab-moved') || '{}'); } catch (_) { return {}; } })();
+    items.forEach(it => { if (MOVED[it.id] && AI[MOVED[it.id]] != null) it.area = MOVED[it.id]; });
     items.forEach(it => { it.k = AI[it.area]; it.recent = (it.last && now - it.last < WEEK) || (it.saved && now - it.saved < 3 * 864e5 && it.type !== 'refpage');
       P.push({ k:it.k, mem:1, it, t:it.title, use:it.uses, born:it.born, la:0 }); });
     const NM = P.length, NT = NM + DUST;
@@ -193,6 +196,9 @@
     for (let i = NT; i < NT + STAR; i++) { const n = rnd(), r = 4 + R() * 7; dots.position.array.set(n.map(q => q * r), i * 3); dots.tint.array.set([.75, .82, 1], i * 3); dots.size.array[i] = 1.2 + R() * 1.5; dots.alpha.array[i] = .25 + R() * .35; dots.sd.array[i] = R(); }
     // faint threads between neighbours in the same area, seen from inside
     const TH = []; for (let k = 0; k < NA; k++) { const m = P.filter(p => p.mem && !p.hub && p.k === k); for (let i = 0; i < Math.min(60, m.length); i++) { const a = m[R() * m.length | 0]; let b = null, bd = 9; for (let j = 0; j < 12; j++) { const q = m[R() * m.length | 0], d = dst(a.brain, q.brain); if (q !== a && d < bd) { bd = d; b = q; } } if (b) TH.push([a, b]); } }
+    // idea 25 (Dec 24 2026): threads between memories that answers used together
+    const byId = new Map(P.slice(NA, NM).map(q => [q.it.id, q])), PAIR = new Map();
+    ((opt.data && opt.data.pairs) || []).forEach(([a2, b2, n2]) => { const A = byId.get(a2), B = byId.get(b2); if (A && B && A !== B) { TH.push([A, B]); (PAIR.get(A) || PAIR.set(A, []).get(A)).push([B, n2]); (PAIR.get(B) || PAIR.set(B, []).get(B)).push([A, n2]); } });
     const tg = new THREE.BufferGeometry(), tp = new THREE.BufferAttribute(new Float32Array(Math.max(1, TH.length) * 6), 3), tc = new Float32Array(Math.max(1, TH.length) * 6); TH.forEach(([a], i) => { const c = soft[a.k]; tc.set([c.r, c.g, c.b, c.r, c.g, c.b], i * 6); });
     tg.setAttribute('position', tp); tg.setAttribute('color', new THREE.BufferAttribute(tc, 3));
     const tm = new THREE.LineBasicMaterial({ vertexColors:true, transparent:true, opacity:.1, depthTest:false, blending:THREE.AdditiveBlending }), threads = new THREE.LineSegments(tg, tm); threads.frustumCulled = false; scene.add(threads); owned.push(tg, tm);
@@ -239,7 +245,7 @@
     let L = 238; const VO = [-119, 6];
     function fit(){ const ppu = tall ? Math.min((W - 20) / 2.3, (H - 330) / 1.9) : Math.min((W - L - (W > 1000 ? 190 : 90)) / 2.25, (H - 170) / 1.85); return H / 2 / (.384 * Math.max(90, ppu)); }
     const base = () => fit();
-    function size(){ const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight; tall = w < 700 || h > w * 1.25; W = w; H = h; L = tall ? 0 : 238; stage.className = tall ? 'tall' : ''; if (!$('mem').hidden) stage.classList.add('reading');
+    function size(){ const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight; tall = w < 700 || h > w * 1.25; W = w; H = h; L = tall || root.classList.contains('split') ? 0 : 238; stage.classList.toggle('tall', tall); stage.classList.toggle('reading', !$('mem').hidden);   /* Dec 24 2026: keeps wall and one hand classes */
       DPR = Math.min(devicePixelRatio || 1, opt2['Light mode'] ? 1.5 : 2); ov.width = w * DPR; ov.height = h * DPR; buffers();
       cam.aspect = W / H; cam.setViewOffset(W, H, -L / 2, tall ? 30 : 6, W, H); cam.updateProjectionMatrix(); Z.d = C.d = base(); }
     function buffers(){ rdr.setPixelRatio(DPR * Q); rdr.setSize(W, H, false); const w = Math.round(W * DPR * Q), h = Math.round(H * DPR * Q); for (const r of [rS, rA, rB]) r.setSize(w, h); for (const r of [b1, b1t]) r.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); for (const r of [b2, b2t]) r.setSize(Math.max(1, w >> 4), Math.max(1, h >> 4)); }
@@ -261,8 +267,14 @@
     function txt(t, X, Y){ x.strokeStyle = '#000c'; x.lineWidth = 3; x.strokeText(t, X, Y); x.fillText(t, X, Y); }
     const short = (t, n) => t.length > n ? t.slice(0, n - 1).trim() + '…' : t;
     const areaCount = AREAS.map((a, k) => items.filter(it => it.k === k).length);
+    let botT = 0;
+    function bot(dt){ botT += dt; const cx = L + (W - L) / 2 + Math.sin(botT * .8) * 40, cy = H * .68 + Math.sin(botT * 2.4) * 6, w2 = 34, h2 = 26;
+      x.save(); x.globalAlpha = .92; x.shadowColor = '#7db7ff'; x.shadowBlur = 18; x.strokeStyle = '#9cc8ff'; x.lineWidth = 1.6; x.fillStyle = 'rgba(10,20,36,.75)';
+      x.beginPath(); x.roundRect ? x.roundRect(cx - w2 / 2, cy - h2 / 2, w2, h2, 9) : x.rect(cx - w2 / 2, cy - h2 / 2, w2, h2); x.fill(); x.stroke(); x.shadowBlur = 0; x.fillStyle = '#eaf3ff';
+      const blink = (botT % 3.2) < .12 ? 1.5 : 9; x.fillRect(cx - 8, cy - blink / 2, 4, blink); x.fillRect(cx + 4, cy - blink / 2, 4, blink); x.beginPath(); x.moveTo(cx, cy - h2 / 2); x.lineTo(cx, cy - h2 / 2 - 7); x.stroke(); x.restore(); }
     function overlay(dt){
       x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, W, H); x.lineJoin = 'round';
+      if (tour && !still) bot(dt);   // idea 118 (Dec 24 2026): Atlas rides along on the fly-through
       const reading = !$('mem').hidden, left = L, right = reading && !tall ? W - 372 : W, bot = tall ? (reading ? H * .43 : H - 160) : H - (W < 1000 ? 122 : 74), cp = [cam.position.x, cam.position.y, cam.position.z], near = C.d < base() * .62, placed = [], ez = 1 - Math.exp(-dt * 9);
       const hub = hubsP.filter(p => p.born <= grow && (only < 0 || p.k === only) && (!sel || p.k === sel.c)).map(p => ({ p, s:proj(p.p), d:dst(p.p, cp) })).filter(o => o.s.z && o.s.X > left + 6 && o.s.X < right - 6 && o.s.Y > 56 && o.s.Y < bot);
       hub.sort((a, b) => a.d - b.d); hub.forEach(o => placed.push([o.s.X - 9, o.s.Y - 9, 18, 18]));
@@ -348,7 +360,11 @@
     const rows = []; const offRows = () => rows.forEach((o, i) => o.classList.toggle('off', only >= 0 && i !== only));
     const cnt = t => items.filter(it => it.type === t || (t === 'source' && it.type === 'refpage')).length;
     AREAS.forEach((a, k) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i style="color:' + a[3] + '"></i><span>' + esc(tr(a[1])) + '<small>' + esc(tr(a[2])) + '</small></span><b>' + areaCount[k].toLocaleString() + '</b>';
-      b.onclick = () => { shut(); only = only === k ? -1 : k; hits = sel = pop = null; offRows(); card(); home(); dirty = true; }; rows.push(b); $('list').appendChild(b); });
+      b.onclick = () => { shut(); only = only === k ? -1 : k; hits = sel = pop = null; offRows(); card(); home(); dirty = true; if (only === k) groups(k); }; rows.push(b); $('list').appendChild(b); });
+    // idea 33 (Dec 24 2026): an area splits into its groups, like Skills under Sales
+    function groups(k){ const pts = P.slice(NA, NM).filter(q => q.k === k), g = new Map(); pts.forEach(q => { const n = q.it.type === 'skill' ? (q.it.group || tr('Skills')) : tr(q.it.tag); (g.get(n) || g.set(n, []).get(n)).push(q); });
+      if (g.size < 2) return; card(tr(AREAS[k][1]), tr('{} groups. Tap one to light it up.').replace('{}', g.size), null, AREAS[k][3]); const c = $('card'), u = el('ul', null, c);
+      [...g.entries()].sort((a2, b2) => b2[1].length - a2[1].length).slice(0, 10).forEach(([n, l]) => { const bb = el('button', n + ' · ' + l.length, el('li', null, u)); bb.type = 'button'; bb.onclick = () => { hits = new Set(l); dirty = true; if (l[0]) wave(l[0]); }; }); }
     $('list').insertAdjacentHTML('beforeend', '<div id="ab-foot">' + esc([[cnt('memory'), 'memories'], [cnt('skill'), 'skills'], [cnt('agent'), 'agents'], [cnt('source'), 'knowledge sources']].map(([n, w]) => n.toLocaleString() + ' ' + tr(w)).join(' · ')) + '.<br>' + esc(tr('Bigger dot = used, run or read more.')) + '</div>');
     const kin = p => { if (p._k) return p._k; const seen = new Set([p.t]); const pool2 = P.slice(NA, NM).filter(q => q.k === p.k && q !== p && q.it.type !== 'refpage' && (q.it.type === p.it.type || p.it.type === 'agent' || q.it.type === 'agent'));
       return p._k = pool2.sort((a, b) => dst(a.brain, p.brain) - dst(b.brain, p.brain)).filter(q => !seen.has(q.t) && seen.add(q.t)).slice(0, 4); };
@@ -458,13 +474,29 @@
               .catch(() => { if (sel === p) wait.textContent = tr('Couldn’t load them. Try again in a minute.'); });
           }
         }
+        if (it.type === 'memory') {
+          const pu = (PAIR.get(p) || []).sort((a2, b2) => b2[1] - a2[1]).slice(0, 4);
+          if (pu.length) { el('h3', tr('Often used with'), b); pu.forEach(([q, n2]) => { const r = add('button', 'row', null, b); r.type = 'button'; el('span', short(q.t, 64), r); el('em', n2 + '×', r); r.onclick = () => pick(q); }); }
+          // idea 95: a person's card shows when Atlas last talked about them
+          const nm = row.kind === 'person' && /^([^:]{2,40}):/.exec(it.text);
+          if (nm && opt.lastTalk) { const lt = add('p', 'meta', tr('Looking for the last chat about them…'), b);
+            Promise.resolve(opt.lastTalk(nm[1].trim())).then(x2 => { if (sel !== p) return; if (!x2) { lt.textContent = tr('No chat mentions them yet.'); return; } lt.textContent = tr('Last talked about: {}').replace('{}', day(Date.parse(x2.at))); if (opt.act) { const cb = add('button', 'row', null, b); cb.type = 'button'; el('span', short(String(x2.content || '').replace(/\s+/g, ' '), 80), cb); el('em', tr('Chat'), cb); cb.onclick = () => opt.act('chat', x2); } }).catch(() => { lt.remove(); }); }
+          // idea 50: move it to another area
+          const mv = add('select', 'ed', null, b); mv.setAttribute('aria-label', tr('Move to area')); mv.innerHTML = '<option value="">' + esc(tr('Move to area…')) + '</option>' + AREAS.map((a2, k2) => '<option value="' + esc(a2[0]) + '"' + (k2 === p.k ? ' disabled' : '') + '>' + esc(tr(a2[1])) + '</option>').join('');
+          mv.onchange = () => { if (!mv.value) return; MOVED[it.id] = mv.value; try { localStorage.setItem('ab-moved', JSON.stringify(MOVED)); } catch (_) {} add('p', 'meta', tr('Moved. It sits in {} from the next time you open the brain.').replace('{}', tr(AREAS[AI[mv.value]][1])), b); mv.disabled = true; };
+        }
         else if (it.type === 'skill') {
           stats([['Used', it.uses ? String(it.uses) + '×' : tr('Not yet')], ['Last used', day(it.last)], ['Steps', String(Array.isArray(row.steps) ? row.steps.length : +row.steps || 0)]]);
           if (Array.isArray(row.steps) && row.steps.length) { el('h3', tr('Its steps'), b); const ol = add('ol', 'steps flow', null, b); row.steps.slice(0, 8).forEach(st => el('li', typeof st === 'string' ? st : String(st.text || st.step || st.name || JSON.stringify(st)), ol)); }
         } else if (it.type === 'agent') stats([['Runs', String(it.uses)], ['Last run', day(it.last)], ['Next run', row.next_run ? (Date.parse(row.next_run) < Date.now() ? tr('Overdue') : day(Date.parse(row.next_run))) : '–']]);
         else if (it.type === 'source') {
-          stats([['Added', day(it.saved)], ['Parts', it.parts.toLocaleString()], ['Kind', tr(it.tag)]]);
-          el('h3', tr('First part'), b); const note = add('p', 'quote', '', b); note.dir = 'auto';
+          const host = (() => { try { return row.url ? new URL(row.url).hostname.replace(/^www\./, '') : ''; } catch (_) { return ''; } })();
+          stats([['Added', day(it.saved)], ['Parts', it.parts.toLocaleString()], ['Kind', tr(it.tag)]].concat(host ? [['Site', host]] : []).concat(row.retrieved_on ? [['Saved from site', day(Date.parse(row.retrieved_on))]] : []));
+          const ph = el('h3', tr('First part'), b); const note = add('p', 'quote', '', b); note.dir = 'auto';
+          // idea 55 (Dec 24 2026): step through the parts, so a course opens to its module and lesson
+          if (opt.part && it.parts > 1) { let pi = 1; const nav = add('div', 'mf', null, b), lab2 = el('span', '', nav);
+            const go = async d => { pi = Math.max(1, Math.min(it.parts, pi + d)); lab2.textContent = tr('Part {} of {}').replace('{}', pi).replace('{}', it.parts); ph.textContent = tr('Part {}').replace('{}', pi); note.textContent = tr('Loading…'); try { const t2 = await opt.part(it, pi); if (sel === p) { note.textContent = t2 || tr('No text saved for this one yet.'); const hd = /^(#+\s*)?((module|lesson|unit|chapter)\b[^\n]{0,80})/im.exec(t2 || ''); if (hd) ph.textContent = hd[2]; } } catch (_) { if (sel === p) note.textContent = tr('Couldn’t load the text. Try again in a minute.'); } };
+            btn('‹ ' + tr('Previous'), nav, () => go(-1)); btn(tr('Next') + ' ›', nav, () => go(1)); lab2.textContent = tr('Part {} of {}').replace('{}', 1).replace('{}', it.parts); }
           const fill = s => { note.textContent = s || tr('No text saved for this one yet.'); copyText = ab.copy + (s ? '\n\n' + s : ''); };
           if (snipCache.has(it.id)) fill(snipCache.get(it.id));
           else if (opt.snippet) { note.textContent = tr('Loading the first part…'); Promise.resolve(opt.snippet(it)).then(s => { snipCache.set(it.id, s || ''); if (sel === p) fill(s); }).catch(() => { if (sel === p) note.textContent = tr('Couldn’t load the text. Try again in a minute.'); }); }
@@ -550,13 +582,35 @@
     // ---------- shapes, buttons, search ----------
     const tabs = $('tabs');
     function setShape(s, b){ shut(); shape = s; morph = 0; dirty = true; sel = pop = null; popT = 0; idle = performance.now(); [...tabs.children].forEach(o => o.classList.toggle('on', o === b)); home(); if (s === 'body' || s === 'picture') Z.yaw = Math.round(C.yaw / 6.2832) * 6.2832; }
-    [['brain', 'brain'], ['planet', 'planet'], ['body', 'body'], ['hole', 'black hole'], ['galaxy', 'galaxy']].forEach(([s, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(n); b.dataset.s = s; b.onclick = () => setShape(s, b); if (s === 'brain') b.className = 'on'; tabs.appendChild(b); });
+    [['brain', 'brain'], ['planet', 'planet'], ['body', 'body'], ['hole', 'black hole'], ['galaxy', 'galaxy']].concat(opt.vectors ? [['meaning', 'by meaning']] : []).forEach(([s, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(n); b.dataset.s = s; b.onclick = () => s === 'meaning' ? meaning(b) : setShape(s, b); if (s === 'brain') b.className = 'on'; tabs.appendChild(b); });
     const lab = document.createElement('label'); lab.innerHTML = '+ ' + esc(tr('picture')) + '<input type="file" accept="image/*" hidden>'; tabs.appendChild(lab);
     lab.lastChild.onchange = e => { const fl = e.target.files[0]; if (!fl) return; const url = URL.createObjectURL(fl), im = new Image();
       im.onload = () => { const cv = document.createElement('canvas'), k = 170 / Math.max(im.width, im.height); cv.width = Math.max(3, im.width * k | 0); cv.height = Math.max(3, im.height * k | 0); const g = cv.getContext('2d'); g.drawImage(im, 0, 0, cv.width, cv.height); const d = g.getImageData(0, 0, cv.width, cv.height).data, w = cv.width, Lm = (X, Y) => { const i = (Y * w + X) * 4; return (d[i] + d[i + 1] + d[i + 2]) / 765 * d[i + 3] / 255; }, pts = [];
         for (let y = 1; y < cv.height - 1; y++) for (let X = 1; X < w - 1; X++) { const l = Lm(X, y), ed = Math.abs(Lm(X + 1, y) - Lm(X - 1, y)) + Math.abs(Lm(X, y + 1) - Lm(X, y - 1)), n = Math.round(ed * 14 + l * l * 1.6); for (let j = 0; j < n; j++) pts.push([X, y, l]); }
-        URL.revokeObjectURL(url); if (!pts.length) return card(tr('That picture is too flat'), tr('Try one with clear shapes.')); const s = 2.1 / Math.max(w, cv.height); P.forEach(p => { const q = pts[Math.random() * pts.length | 0]; p.picture = [(q[0] + Math.random() - w / 2) * s, (cv.height / 2 - q[1] + Math.random()) * s, (q[2] - .5) * .3]; }); setShape('picture', lab); };
+        URL.revokeObjectURL(url); if (!pts.length) return card(tr('That picture is too flat'), tr('Try one with clear shapes.')); const s = 2.1 / Math.max(w, cv.height); P.forEach(p => { const q = pts[Math.random() * pts.length | 0]; p.picture = [(q[0] + Math.random() - w / 2) * s, (cv.height / 2 - q[1] + Math.random()) * s, (q[2] - .5) * .3]; }); setShape('picture', lab); setTimeout(logoOffer, 4500); };
       im.onerror = () => card(tr('Couldn’t read that picture'), tr('Try a JPG or PNG.')); im.src = url; e.target.value = ''; };
+    // idea 29 (Dec 24 2026): memories placed by what they mean, from Atlas's own meaning vectors (first three main directions)
+    let meanDone = false, VEC = null;
+    async function meaning(b){
+      if (!meanDone) { card(tr('Placing memories by meaning…'), tr('Reading Atlas’s meaning vectors.'));
+        let vs = null; try { vs = await opt.vectors(); } catch (_) {}
+        const rows = P.slice(NA, NM).map(q => ({ q, v:vs && vs[q.it.id] })).filter(o => o.v && o.v.length);
+        if (rows.length < 4) { card(tr('Not enough memories have meaning vectors yet'), tr('Atlas adds them as memories are saved.')); return; }
+        const n = rows[0].v.length, mean = new Array(n).fill(0); rows.forEach(o => o.v.forEach((x2, i) => { mean[i] += x2 / rows.length; }));
+        const X = rows.map(o => o.v.map((x2, i) => x2 - mean[i])), comps = [];
+        for (let c = 0; c < 3; c++) { let w = Array.from({ length:n }, () => Math.random() - .5);
+          for (let it2 = 0; it2 < 40; it2++) { const sc = X.map(r => r.reduce((a, x2, i) => a + x2 * w[i], 0)); const nw = new Array(n).fill(0); X.forEach((r, j) => r.forEach((x2, i) => { nw[i] += x2 * sc[j]; }));
+            comps.forEach(cv => { const d2 = nw.reduce((a, x2, i) => a + x2 * cv[i], 0); nw.forEach((_, i) => { nw[i] -= d2 * cv[i]; }); }); const nn = Math.hypot(...nw) || 1; w = nw.map(x2 => x2 / nn); }
+          comps.push(w); }
+        const pts = X.map(r => comps.map(cv => r.reduce((a, x2, i) => a + x2 * cv[i], 0))), mx = Math.max(1e-6, ...pts.flat().map(Math.abs));
+        rows.forEach((o, j) => { o.q.meaning = pts[j].map(x2 => x2 / mx * 1.25); });
+        const got = new Set(rows.map(o => o.q));
+        hubsP.forEach(h => { const m = rows.filter(o => o.q.k === h.k); h.meaning = m.length ? [0, 1, 2].map(i => m.reduce((a, o) => a + o.q.meaning[i], 0) / m.length * 1.15) : h.brain.map(x2 => x2 * 1.6); });
+        P.forEach((q, i) => { if (q.hub || got.has(q)) return; if (i < NM) q.meaning = q.brain.map(x2 => x2 * 1.9); else { const r2 = rnd(), rr = 1.5 + R() * 1.4; q.meaning = r2.map(x2 => x2 * rr); } q.cs.meaning = q.c; });
+        rows.forEach(o => { o.q.cs.meaning = o.q.k; });
+        meanDone = true; card(tr('{} memories placed by meaning').replace('{}', rows.length), tr('Memories that mean similar things sit close together. Other dots wait around the edge.')); }
+      setShape('meaning', b);
+    }
     $('grow').onclick = () => { shut(); home(); sel = pop = hits = null; card(); grow = 0; dirty = true; };
     $('fly').onclick = () => { shut(); sel = null; hits = null; card(); dirty = true; startTour(); };
     $('recent').onclick = () => { shut(); home(); pop = sel = null; only = -1; offRows(); grow = 1; const l = P.slice(NA, NM).filter(p => p.it.recent); hits = l.length ? new Set(l) : null; dirty = true;
@@ -603,7 +657,7 @@
     };
     $('stats').onclick = () => panel('stats', d => { const mx = Math.max(1, ...areaCount); d.innerHTML = AREAS.map((a, k) => '<div><b>' + esc(tr(a[1])) + '</b><span>' + areaCount[k].toLocaleString() + '</span></div><u><i style="width:' + Math.max(2, Math.round(Math.sqrt(areaCount[k] / mx) * 100)) + '%;background:' + a[3] + '"></i></u>').join('') + '<p>' + esc(tr('Bars use a square-root scale, so small areas still show.')) + '</p>'; });
     let drawSet = function (d){ d.innerHTML = ''; for (const k in opt2) { const r = document.createElement('div'), b = document.createElement('button'); b.type = 'button'; r.append(tr(k), b); b.textContent = tr(opt2[k] ? 'on' : 'off');
-      b.onclick = () => { opt2[k] = !opt2[k]; if (k === 'Light mode') { Q = opt2[k] ? .7 : 1; if (opt2[k]) opt2.Trails = false; size(); dirty = true; } if (k === 'Tilt to turn') tilt(opt2[k]); if (k === 'One hand') stage.classList.toggle('onehand', opt2[k]); if (k === 'Wall display') wall(opt2[k]); if (k === 'Sound' && opt2[k]) tone(520); drawSet(d); }; d.appendChild(r); }
+      b.onclick = () => { opt2[k] = !opt2[k]; if (k === 'Light mode') { Q = opt2[k] ? .7 : 1; if (opt2[k]) opt2.Trails = false; size(); dirty = true; } if (k === 'Tilt to turn') tilt(opt2[k]); if (k === 'One hand') stage.classList.toggle('onehand', opt2[k]); if (k === 'Wall display') wall(opt2[k]); if (k === 'Next to the chat') { root.classList.toggle('split', opt2[k]); if (opt.split) opt.split(opt2[k]); setTimeout(size, 50); } if (k === 'Sound' && opt2[k]) tone(520); drawSet(d); }; d.appendChild(r); }
       const p = document.createElement('p'); p.textContent = tr('Light mode draws fewer dots and a smaller picture, so phones stay smooth.'); d.appendChild(p); }
     $('set').onclick = () => panel('set', drawSet);
     // ideas 30, 31, 32: same thing saved twice, memories not used in 60 days, and thin areas
@@ -654,6 +708,10 @@
     function viewName(){ return [only >= 0 ? tr(AREAS[only][1]) : tr('Everything'), tr(shape), $('q').value.trim()].filter(Boolean).join(' · '); }
     function applyView(v){ reset(); const tb = [...tabs.children].find(b => b.dataset && b.dataset.s === v.shape); if (v.shape && v.shape !== 'brain' && tb) setShape(v.shape, tb); if (v.only >= 0) { only = v.only; offRows(); }
       if (v.q) { $('q').value = v.q; $('chat').requestSubmit(); } dirty = true; }
+    // idea 110 (Dec 24 2026): the picture brain can become the Brain button's picture in Atlas (kept in this browser)
+    function logoOffer(){ if (dead || shape !== 'picture') return; card(tr('Your picture as a brain'), tr('Use it as the picture on Atlas’s Brain button?')); const bb = el('button', tr('Use as Atlas logo'), $('card')); bb.type = 'button'; bb.className = 'ab-today';
+      bb.onclick = () => { const C2 = document.createElement('canvas'); C2.width = C2.height = 96; const g = C2.getContext('2d'), gl2 = $('gl'), sq = Math.min(gl2.width, gl2.height);
+        rec = { draw(){ rec = null; g.fillStyle = '#000'; g.fillRect(0, 0, 96, 96); g.drawImage(gl2, (gl2.width - sq) / 2, (gl2.height - sq) / 2, sq, sq, 0, 0, 96, 96); try { localStorage.setItem('ab-logo', C2.toDataURL('image/png')); card(tr('Saved as your Atlas logo'), tr('It shows on the Brain button.')); if (opt.onLogo) opt.onLogo(); } catch (_) { card(tr('Couldn’t save the picture'), tr('This browser is out of room for it.')); } } }; }; }
     function picture(){ const C2 = document.createElement('canvas'); C2.width = $('gl').width; C2.height = $('gl').height; const g = C2.getContext('2d');
       rec = { draw(){ g.fillStyle = '#000'; g.fillRect(0, 0, C2.width, C2.height); g.drawImage($('gl'), 0, 0, C2.width, C2.height); g.drawImage(ov, 0, 0, C2.width, C2.height); rec = null;
         C2.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'atlas-brain-' + keyFmt.format(new Date()) + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); card(tr('Picture saved'), tr('It is in your downloads.')); }, 'image/png'); }, stop(){} }; }
@@ -667,6 +725,10 @@
       const words = q.split(/\s+/).filter(Boolean);
       const found = P.slice(0, NM).filter(p => { const it = p.it, hay = p.hub ? (p.t + ' ' + tr(AREAS[p.k][2])).toLowerCase() : (p._h || (p._h = [it.title, it.text, it.tag, it.group && it.group.join ? '' : it.group || '', (it.tags || []).join(' '), AREAS[p.k][1], tr(AREAS[p.k][1])].join(' ').toLowerCase())); return words.every(w => hay.includes(w)); });
       hits = new Set(found);
+      // idea 35 (Dec 24 2026): memories close in meaning to the best match light up too, from Atlas's meaning vectors
+      if (opt.vectors) { const seed = found.find(m => m.it && m.it.type === 'memory'); if (seed) (VEC || (VEC = Promise.resolve(opt.vectors()).catch(() => ({})))).then(vs => { const a = vs[seed.it.id]; if (!a || dead || !hits) return; const na = Math.hypot(...a) || 1;
+        const near = P.slice(NA, NM).filter(m => m !== seed && m.it.type === 'memory' && vs[m.it.id]).map(m => { const b2 = vs[m.it.id]; let d2 = 0; for (let i = 0; i < a.length; i++) d2 += a[i] * b2[i]; return [m, d2 / (na * (Math.hypot(...b2) || 1))]; }).filter(o => o[1] > .78 && !hits.has(o[0])).sort((x2, y2) => y2[1] - x2[1]).slice(0, 6);
+        if (near.length) { near.forEach(o => hits.add(o[0])); dirty = true; const c = $('card'); if (!c.hidden) { el('h3', tr('Close in meaning'), c); const u = el('ul', null, c); near.forEach(([m]) => { const bb = el('button', short(m.t, 70), el('li', null, u)); bb.type = 'button'; bb.onclick = () => pick(m); }); } } }); }
       const named = found.filter((m, n, l) => !m.it || m.it.type !== 'refpage' || l.findIndex(o => o.t === m.t) === n);
       const list = named.sort((a, b) => (b.hub - a.hub) || ((a.it && a.it.type === 'refpage') - (b.it && b.it.type === 'refpage')) || b.use - a.use).slice(0, 7);
       card(found.length ? tr('{} found').replace('{}', found.length.toLocaleString()) : tr('Nothing found'), found.length ? tr('Tap one to jump to it') : tr('Try: Slack, seller, course, invoice'), list); };
@@ -694,6 +756,8 @@
     raf = requestAnimationFrame(frame);
     // a first ripple from whatever Atlas touched most lately
     const fresh = P.slice(NA, NM).filter(p => p.it.recent).sort((a, b) => (b.it.last || b.it.saved) - (a.it.last || a.it.saved))[0]; if (fresh) setTimeout(() => { if (!dead && !sel) { pop = fresh; popT = 0; wave(fresh); } }, 1800);
+    // idea 27 (Dec 24 2026): agents that ran in the last two hours flash in turn when the brain opens
+    { const ran = P.slice(NA, NM).filter(q => q.it.type === 'agent' && q.it.last && Date.now() - q.it.last < 2 * 36e5); ran.slice(0, 5).forEach((q, i) => setTimeout(() => { if (!dead && !sel && !hits) { pop = q; popT = 0; wave(q); } }, 4200 + i * 1700)); }
     if (opt.focus) setTimeout(() => focusOn(opt.focus), 900);
     if (opt.area >= 0 && opt.area < NA) setTimeout(() => { only = opt.area; offRows(); dirty = true; }, 400);
     if (opt.panel === 'tidy') setTimeout(() => $('tidy').click(), 700);
@@ -787,6 +851,7 @@
 #ab-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:7px;color:#8b93a5;font-size:18px}
 #ab-stage.wall #ab-top,#ab-stage.wall #ab-list,#ab-stage.wall #ab-dock,#ab-stage.wall #ab-head,#ab-stage.wall #ab-card,#ab-stage.wall #ab-panel,#ab-stage.wall #ab-mem,#ab-stage.wall #ab-slider{display:none!important}#ab-stage{transition:filter 1.2s}#ab-season{position:absolute;right:26px;top:74px;font-size:30px;color:#f3d27a;text-shadow:0 0 18px rgba(243,210,122,.6);pointer-events:none}#ab-fw{position:absolute;inset:0;pointer-events:none}#ab-panel .badge{opacity:.55}#ab-panel .badge.got{opacity:1}#ab-panel .badge.got b{color:#9be7a5}
 #ab-card .ab-today{margin-top:10px;padding:7px 12px;border-radius:9px;background:rgba(255,255,255,.08);font-size:12px}
+#abRoot.split{left:50%;border-left:1px solid rgba(255,255,255,.12)}#abRoot.split #ab-list{display:none}#abRoot.split #ab-dock{left:18px}
 #ab-panel{position:absolute;right:18px;top:68px;width:250px;padding:14px;font-size:12.5px;max-height:70%;overflow:auto}
 #ab-panel div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}#ab-panel button{padding:4px 12px;border-radius:7px;background:rgba(255,255,255,.1)}
 #ab-panel u{display:block;height:3px;border-radius:3px;background:#222a38;margin-bottom:4px;text-decoration:none}#ab-panel u i{display:block;height:3px;border-radius:3px}
