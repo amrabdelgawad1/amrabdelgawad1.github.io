@@ -243,7 +243,7 @@
       const title = x.title + ' (' + mood[0] + ')';
       if (all.some(y => y.title === title)) return say(body, 'That version already exists.');
       // the mood goes into the seller's hidden side, which reps never see
-      save(body, db().from('roleplay_scenarios').insert({ title, kind:x.kind, level:x.level, seller:x.seller, know:x.know, goal:x.goal, hidden:((x.hidden || '') + ' ' + mood[1]).trim(), active:false }), again);
+      save(body, db().from('roleplay_scenarios').insert({ title, kind:x.kind, level:x.level, seller:x.seller, know:x.know, goal:x.goal, hidden:((x.hidden || '') + ' ' + mood[1]).trim(), active:false, ...(x.track ? { track:x.track } : {}) }), again);
     };
     body.onclick = e => { const b = e.target.closest('[data-on]'); if (b) save(body, db().from('roleplay_scenarios').update({ active:!!b.dataset.to }).eq('id', b.dataset.on), again); };
   };
