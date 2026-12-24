@@ -101,6 +101,12 @@
       'Its steps':'خطواتها',
       'First part':'أول جزء',
       'Brain':'المخ',
+      'Tidy':'ترتيب', 'Time':'الوقت', 'Search by voice':'دوّر بالصوت', 'Show the brain as it was on':'اعرض المخ زي ما كان يوم', 'Saved twice':'محفوظ مرتين',
+      'These say nearly the same thing. Open one to edit or forget it.':'دول بيقولوا تقريبًا نفس الحاجة. افتح واحدة عشان تعدلها أو تنساها.', 'Nothing saved twice.':'مفيش حاجة محفوظة مرتين.',
+      'Not used in 60 days':'ما اتستخدمش من 60 يوم', 'Every memory was used or saved in the last 60 days.':'كل الذكريات اتستخدمت أو اتحفظت في آخر 60 يوم.', 'Thin areas':'مناطق خفيفة',
+      'Areas with few memories and skills. Teach Atlas about them in a chat.':'مناطق فيها ذكريات ومهارات قليلة. علّم أطلس عنها في محادثة.', 'Every area has at least 5 memories or skills.':'كل منطقة فيها 5 ذكريات أو مهارات على الأقل.',
+      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت', 'It is in your downloads.':'هتلاقيها في التنزيلات.', 'Saved views':'العروض المحفوظة', 'Remove':'شيل',
+      'Save this view':'احفظ العرض ده', 'Save a picture':'احفظ صورة', 'Here is what you should know about my {} work, so you can help me better: ':'ده اللي لازم تعرفه عن شغلي في {} عشان تساعدني أحسن: ',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -187,7 +193,7 @@
     const C = X.ctx(); if (!C || busy) return;
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
-      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=3')]);
+      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=4')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -214,6 +220,7 @@
       setTimeout(() => { const b = C.panel.querySelector('[data-medit="' + String(it.id).replace(/"/g, '') + '"]'); const li = b && b.closest('li'); if (li) { li.scrollIntoView({ block:'center', behavior:'smooth' }); li.style.outline = '2px solid #7db7ff'; li.style.borderRadius = '10px'; setTimeout(() => { li.style.outline = ''; }, 2600); } }, 80);
     } else if (kind === 'agent') C.setView('team');
     else if (kind === 'chat' && it.chat_id) { C.setView('talk'); C.openChat(it.chat_id); }
+    else if (kind === 'teach') { C.setView('talk'); if (C.ask) { C.ask.value = C.tr('Here is what you should know about my {} work, so you can help me better: ').replace('{}', it.area); C.ask.focus(); if (C.grow) C.grow(); } }
     else if (kind === 'ask') {
       C.setView('talk');
       const lead = it.type === 'memory' ? 'About this rule you keep for me:' : it.type === 'skill' ? 'About your skill' : it.type === 'agent' ? 'About your agent' : 'About this in your knowledge:';

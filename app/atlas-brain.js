@@ -59,8 +59,8 @@
     root.innerHTML = '<style>' + CSS + '</style><div id="ab-stage"><canvas id="ab-gl"></canvas><canvas id="ab-ov" aria-label="' + esc(tr('3D map of what Atlas keeps')) + '"></canvas>' +
       '<div id="ab-head">' + (opt.onClose ? '<button type="button" id="ab-back" aria-label="' + esc(tr('Back to Atlas')) + '">‹</button>' : '') + '<h1>' + esc(tr('Brain view')) + '<small id="ab-sub"></small></h1></div>' +
       '<div id="ab-top" class="ab-glass"><button type="button" id="ab-fly">' + esc(tr('Fly in')) + '</button><button type="button" id="ab-grow">' + esc(tr('Grow')) + '</button><button type="button" id="ab-recent">' + esc(tr('Recent')) + '</button>' +
-      '<button type="button" id="ab-stats">' + esc(tr('Stats')) + '</button><button type="button" id="ab-video">' + esc(tr('Video')) + '</button><button type="button" id="ab-set">' + esc(tr('Settings')) + '</button><button type="button" id="ab-reset">' + esc(tr('Reset')) + '</button></div>' +
-      '<div id="ab-list" class="ab-glass"></div><div id="ab-dock"><div id="ab-tabs" class="ab-glass"></div><form id="ab-chat" class="ab-glass"><input id="ab-q" placeholder="' + esc(tr('Search everything Atlas keeps')) + '" autocomplete="off" aria-label="' + esc(tr('Search everything Atlas keeps')) + '"><button aria-label="' + esc(tr('Search')) + '">→</button></form></div>' +
+      '<button type="button" id="ab-stats">' + esc(tr('Stats')) + '</button><button type="button" id="ab-video">' + esc(tr('Video')) + '</button><button type="button" id="ab-tidy">' + esc(tr('Tidy')) + '</button><button type="button" id="ab-time">' + esc(tr('Time')) + '</button><button type="button" id="ab-set">' + esc(tr('Settings')) + '</button><button type="button" id="ab-reset">' + esc(tr('Reset')) + '</button></div>' +
+      '<div id="ab-list" class="ab-glass"></div><div id="ab-dock"><div id="ab-tabs" class="ab-glass"></div><form id="ab-chat" class="ab-glass"><input id="ab-q" placeholder="' + esc(tr('Search everything Atlas keeps')) + '" autocomplete="off" aria-label="' + esc(tr('Search everything Atlas keeps')) + '"><button type="button" id="ab-mic" aria-label="' + esc(tr('Search by voice')) + '" hidden>🎙</button><button aria-label="' + esc(tr('Search')) + '">→</button></form><div id="ab-slider" class="ab-glass" hidden><input type="range" id="ab-range" min="0" max="1000" value="1000" aria-label="' + esc(tr('Show the brain as it was on')) + '"><span id="ab-rlab"></span></div></div>' +
       '<div id="ab-panel" class="ab-glass" hidden></div><div id="ab-card" class="ab-glass" hidden></div><div id="ab-mem" class="ab-glass" hidden></div></div>';
     host.appendChild(root);
     const $ = i => root.querySelector('#ab-' + i);
@@ -206,6 +206,7 @@
     function blur(src, tmp, out){ const u = mBlur.uniforms; u.a.value = src.texture; u.o.value.set(1.4 / tmp.width, 0); run(mBlur, tmp); u.a.value = tmp.texture; u.o.value.set(0, 1.4 / tmp.height); run(mBlur, out); }
 
     // ---------- state ----------
+    const AMBER = new THREE.Color('#ffb547'); let upTo = 0;
     let shape = 'brain', morph = 9, only = -1, hits = null, sel = null, grow = 1, dirty = true, idle = -9e9, tour = null, pop = null, popT = 1.2, T = 0, raf = 0, dead = false;
     const C = { yaw:1.25, pitch:.1, d:3.6, l:[0, 0, 0] }, V = { yaw:0, pitch:0, d:0, l:[0, 0, 0] }, Z = { yaw:1.25, pitch:.1, d:3.6, l:[0, 0, 0] };
     const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -219,7 +220,12 @@
           s = ty === 'agent' ? 3.6 + Math.sqrt(p.use) * .35 : ty === 'memory' ? 2.6 + Math.sqrt(p.use) * .7 : ty === 'skill' ? 1.5 + Math.sqrt(p.use) * .9 : ty === 'source' && it.row && it.row.kind !== 'reference' ? 1.3 + Math.log10(it.parts + 1) * .9 : .95;
           s += lit ? 4.5 : 0; a = ty === 'refpage' || (it.row && it.row.kind === 'reference') ? .62 : .95;
           if (ty === 'refpage' || (it.row && it.row.kind === 'reference')) c = dimc[kc];
-          if (lit || it.recent || ty === 'agent' || ty === 'memory') c = c.clone().lerp(WHITE, lit ? .6 : it.recent ? .45 : .2); if (lit) a = 1; if (p.gone) { a = .06; s = 1; } }
+          // idea 22: a dot used lately stays bright, then fades over about a week
+          const heat = it.last ? Math.exp(-(now - it.last) / (3.5 * 864e5)) : 0;
+          if (lit || it.recent || heat > .05 || ty === 'agent' || ty === 'memory') c = c.clone().lerp(WHITE, lit ? .6 : Math.max(ty === 'agent' || ty === 'memory' ? .2 : 0, it.recent ? .45 : 0, heat * .6)); if (heat > .3 && !lit) s += heat * 1.6;
+          // idea 28: an agent that missed its run shows amber
+          if (ty === 'agent' && it.row && it.row.enabled !== false && it.row.next_run && Date.parse(it.row.next_run) < now - 36e5) c = AMBER;
+          if (lit) a = 1; if (p.gone || (upTo && (it.saved || 0) > upTo)) { a = .05; s = 1; } }
         else { s = .85 + p.s * .65; a = (.7 + p.s * .4) * (light && p.s > .45 ? 0 : 1); if (p.part === 'cb' || p.part === 'stem') { c = cbc[kc]; s *= .9; } }
         if (dim) a *= .1;
         if (sel && !sel.hub) { if (p === sel) { a = 1; s += 5; } else if (rel.has(p)) { a = 1; s += 2.5; } else a *= p.mem ? .2 : .3; } else if (sel && kc !== sel.c) a *= .18;
@@ -275,7 +281,12 @@
         icon(p.k, s.X, s.Y, r, a[3]); }
       x.globalAlpha = 1; x.textAlign = 'left';
       if (sel && !sel.hub) { const s = proj(sel.p); for (const m of kin(sel)) { const t = proj(m.p); x.strokeStyle = AREAS[sel.c][3] + '99'; x.lineWidth = 1; x.beginPath(); x.moveTo(s.X, s.Y); x.lineTo(t.X, t.Y); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(t.X, t.Y, 3.5, 0, 6.29); x.fill(); } const k = 1 + (performance.now() / 900 % 1); x.strokeStyle = '#fff'; x.globalAlpha = 2 - k; x.beginPath(); x.arc(s.X, s.Y, 9 * k * 1.4, 0, 6.29); x.stroke(); x.globalAlpha = 1; }
-      if (hov && hov !== sel) { const s = proj(hov.p), t = short(hov.t, 60); x.font = F(0, 12); const w = x.measureText(t).width + 18, bx = Math.min(W - w - 6, s.X + 12); rr(bx, s.Y + 10, w, 24, 7); x.fillStyle = '#0b0d12f2'; x.fill(); x.strokeStyle = '#ffffff33'; x.lineWidth = 1; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, bx + 9, s.Y + 26); }
+      // idea 34: pointing at an area shows its top 3 without a click
+      if (hov && hov.hub && hov !== sel) { const s = proj(hov.p), top = P.slice(NA, NM).filter(q => q.k === hov.k && q.it.type !== 'refpage').sort((m2, n) => n.use - m2.use).slice(0, 3);
+        const lines = [tr(AREAS[hov.k][1])].concat(top.map(q => '· ' + short(q.t, 48))); x.font = F(0, 12); const w = Math.max(...lines.map(l => x.measureText(l).width)) + 20, h = 12 + lines.length * 17, bx = Math.min(W - w - 6, s.X + 14), by = Math.min(H - h - 6, s.Y + 12);
+        rr(bx, by, w, h, 8); x.fillStyle = '#0b0d12f2'; x.fill(); x.strokeStyle = AREAS[hov.k][3] + '88'; x.lineWidth = 1; x.stroke();
+        lines.forEach((l, i) => { x.font = i ? F(0, 12) : F(1, 12.5); x.fillStyle = i ? '#cfd5e1' : '#fff'; x.fillText(l, bx + 10, by + 18 + i * 17); }); }
+      else if (hov && hov !== sel) { const s = proj(hov.p), t = short(hov.t, 60); x.font = F(0, 12); const w = x.measureText(t).width + 18, bx = Math.min(W - w - 6, s.X + 12); rr(bx, s.Y + 10, w, 24, 7); x.fillStyle = '#0b0d12f2'; x.fill(); x.strokeStyle = '#ffffff33'; x.lineWidth = 1; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, bx + 9, s.Y + 26); }
       const q = sel ? null : pop; if (sel) { const s = proj(sel.p); x.strokeStyle = '#fff'; x.lineWidth = 1.2; x.strokeRect(s.X - 6, s.Y - 6, 12, 12); }
       if (q) { const s = proj(q.p); if (s.z && s.X > left && s.X < W - 10 && s.Y > 70 && s.Y < bot) {
         const t = short(q.t, 46), sub = q.hub ? areaCount[q.k].toLocaleString() + ' ' + tr('things Atlas keeps here') : popSub(q.it); x.font = F(1, 13); const w = x.measureText(t).width + 26; x.font = F(0, 11); const ww = Math.max(w, x.measureText(sub).width + 22);
@@ -515,7 +526,7 @@
     // ---------- shapes, buttons, search ----------
     const tabs = $('tabs');
     function setShape(s, b){ shut(); shape = s; morph = 0; dirty = true; sel = pop = null; popT = 0; idle = performance.now(); [...tabs.children].forEach(o => o.classList.toggle('on', o === b)); home(); if (s === 'body' || s === 'picture') Z.yaw = Math.round(C.yaw / 6.2832) * 6.2832; }
-    [['brain', 'brain'], ['planet', 'planet'], ['body', 'body'], ['hole', 'black hole'], ['galaxy', 'galaxy']].forEach(([s, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(n); b.onclick = () => setShape(s, b); if (s === 'brain') b.className = 'on'; tabs.appendChild(b); });
+    [['brain', 'brain'], ['planet', 'planet'], ['body', 'body'], ['hole', 'black hole'], ['galaxy', 'galaxy']].forEach(([s, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(n); b.dataset.s = s; b.onclick = () => setShape(s, b); if (s === 'brain') b.className = 'on'; tabs.appendChild(b); });
     const lab = document.createElement('label'); lab.innerHTML = '+ ' + esc(tr('picture')) + '<input type="file" accept="image/*" hidden>'; tabs.appendChild(lab);
     lab.lastChild.onchange = e => { const fl = e.target.files[0]; if (!fl) return; const url = URL.createObjectURL(fl), im = new Image();
       im.onload = () => { const cv = document.createElement('canvas'), k = 170 / Math.max(im.width, im.height); cv.width = Math.max(3, im.width * k | 0); cv.height = Math.max(3, im.height * k | 0); const g = cv.getContext('2d'); g.drawImage(im, 0, 0, cv.width, cv.height); const d = g.getImageData(0, 0, cv.width, cv.height).data, w = cv.width, Lm = (X, Y) => { const i = (Y * w + X) * 4; return (d[i] + d[i + 1] + d[i + 2]) / 765 * d[i + 3] / 255; }, pts = [];
@@ -552,10 +563,53 @@
       vb.classList.add('on'); mr.start(500); card();
     };
     $('stats').onclick = () => panel('stats', d => { const mx = Math.max(1, ...areaCount); d.innerHTML = AREAS.map((a, k) => '<div><b>' + esc(tr(a[1])) + '</b><span>' + areaCount[k].toLocaleString() + '</span></div><u><i style="width:' + Math.max(2, Math.round(Math.sqrt(areaCount[k] / mx) * 100)) + '%;background:' + a[3] + '"></i></u>').join('') + '<p>' + esc(tr('Bars use a square-root scale, so small areas still show.')) + '</p>'; });
-    function drawSet(d){ d.innerHTML = ''; for (const k in opt2) { const r = document.createElement('div'), b = document.createElement('button'); b.type = 'button'; r.append(tr(k), b); b.textContent = tr(opt2[k] ? 'on' : 'off');
+    let drawSet = function (d){ d.innerHTML = ''; for (const k in opt2) { const r = document.createElement('div'), b = document.createElement('button'); b.type = 'button'; r.append(tr(k), b); b.textContent = tr(opt2[k] ? 'on' : 'off');
       b.onclick = () => { opt2[k] = !opt2[k]; if (k === 'Light mode') { Q = opt2[k] ? .7 : 1; if (opt2[k]) opt2.Trails = false; size(); dirty = true; } drawSet(d); }; d.appendChild(r); }
       const p = document.createElement('p'); p.textContent = tr('Light mode draws fewer dots and a smaller picture, so phones stay smooth.'); d.appendChild(p); }
     $('set').onclick = () => panel('set', drawSet);
+    // ideas 30, 31, 32: same thing saved twice, memories not used in 60 days, and thin areas
+    const words = t => new Set(String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 2));
+    function tidyLists(){
+      const mems = P.slice(NA, NM).filter(q => q.it.type === 'memory' || q.it.type === 'skill'), ws = mems.map(q => words(q.it.text || q.t)), dup = [];
+      for (let i = 0; i < mems.length; i++) for (let j = i + 1; j < mems.length; j++) { if (mems[i].it.type !== mems[j].it.type) continue; const a = ws[i], b = ws[j]; if (a.size < 3 || b.size < 3) continue; let n = 0; a.forEach(w => { if (b.has(w)) n++; }); const sc = n / (a.size + b.size - n); if (sc >= .55) dup.push([mems[i], mems[j], sc]); }
+      const old = P.slice(NA, NM).filter(q => q.it.type === 'memory' && now - (q.it.last || q.it.saved || now) > 60 * 864e5);
+      const thin = AREAS.map((a, k) => ({ k, n:P.slice(NA, NM).filter(q => q.k === k && (q.it.type === 'memory' || q.it.type === 'skill')).length })).filter(o => o.n < 5);
+      return { dup:dup.sort((a, b) => b[2] - a[2]).slice(0, 8), old, thin };
+    }
+    $('tidy').onclick = () => panel('tidy', d => { const L2 = tidyLists(); d.innerHTML = '';
+      const h = (t, sub) => { const e = el('h3', t, d); if (sub) el('p', sub, d); return e; }, row = (t, fn, tag) => { const b = el('button', t, el('div', null, d)); b.type = 'button'; b.className = 'trow'; if (tag) el('em', tag, b); b.onclick = fn; return b; };
+      h(tr('Saved twice'), L2.dup.length ? tr('These say nearly the same thing. Open one to edit or forget it.') : tr('Nothing saved twice.'));
+      L2.dup.forEach(([a, b]) => { row(short(a.t, 50), () => pick(a)); row(short(b.t, 50), () => pick(b), Math.round(L2.dup.find(x2 => x2[0] === a)[2] * 100) + '%'); });
+      h(tr('Not used in 60 days'), L2.old.length ? '' : tr('Every memory was used or saved in the last 60 days.'));
+      L2.old.slice(0, 10).forEach(q => row(short(q.t, 56), () => pick(q)));
+      h(tr('Thin areas'), L2.thin.length ? tr('Areas with few memories and skills. Teach Atlas about them in a chat.') : tr('Every area has at least 5 memories or skills.'));
+      L2.thin.forEach(o => row(tr(AREAS[o.k][1]) + ' · ' + o.n, () => opt.act ? opt.act('teach', { area:tr(AREAS[o.k][1]) }) : null, tr('Teach me')));
+      if (L2.dup.length) { hits = new Set(L2.dup.flatMap(x2 => [x2[0], x2[1]])); dirty = true; }
+    });
+    // idea 23: drag back through time and watch the brain as it was
+    const firstDay = Math.min(...items.map(it => it.saved || now).filter(Boolean)), span = Math.max(864e5, now - firstDay);
+    $('time').onclick = () => { const sl = $('slider'); sl.hidden = !sl.hidden; $('time').classList.toggle('on', !sl.hidden); if (sl.hidden) { upTo = 0; dirty = true; } else drawTime(); };
+    function drawTime(){ const v = +$('range').value, t = firstDay + span * v / 1000; upTo = v >= 1000 ? 0 : t; $('rlab').textContent = v >= 1000 ? tr('Today') : dayFmt.format(new Date(t)); dirty = true; }
+    $('range').oninput = drawTime;
+    // idea 36: say what to find
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) { const mb = $('mic'); mb.hidden = false; mb.onclick = () => { const r = new SR(); r.lang = document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US'; r.interimResults = false; mb.classList.add('on');
+      r.onresult = e => { const t = String(e.results[0][0].transcript || '').replace(/\b(show|find|open|me|my|the|please|search|for)\b/gi, ' ').replace(/\s+/g, ' ').trim(); $('q').value = t; $('chat').requestSubmit(); };
+      r.onend = () => mb.classList.remove('on'); r.onerror = () => mb.classList.remove('on'); try { r.start(); } catch (_) { mb.classList.remove('on'); } }; }
+    // idea 37: saved views; idea 39: a picture of the brain
+    const VKEY = 'ab-views', views = () => { try { return JSON.parse(localStorage.getItem(VKEY) || '[]'); } catch (_) { return []; } };
+    function viewName(){ return [only >= 0 ? tr(AREAS[only][1]) : tr('Everything'), tr(shape), $('q').value.trim()].filter(Boolean).join(' · '); }
+    function applyView(v){ reset(); const tb = [...tabs.children].find(b => b.dataset && b.dataset.s === v.shape); if (v.shape && v.shape !== 'brain' && tb) setShape(v.shape, tb); if (v.only >= 0) { only = v.only; offRows(); }
+      if (v.q) { $('q').value = v.q; $('chat').requestSubmit(); } dirty = true; }
+    function picture(){ const C2 = document.createElement('canvas'); C2.width = $('gl').width; C2.height = $('gl').height; const g = C2.getContext('2d');
+      rec = { draw(){ g.fillStyle = '#000'; g.fillRect(0, 0, C2.width, C2.height); g.drawImage($('gl'), 0, 0, C2.width, C2.height); g.drawImage(ov, 0, 0, C2.width, C2.height); rec = null;
+        C2.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'atlas-brain-' + keyFmt.format(new Date()) + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); card(tr('Picture saved'), tr('It is in your downloads.')); }, 'image/png'); }, stop(){} }; }
+    const setBase = drawSet;
+    drawSet = d => { setBase(d);
+      el('h3', tr('Saved views'), d); const vs = views();
+      vs.forEach((v, i) => { const r = el('div', null, d), b = el('button', v.name, r); b.type = 'button'; b.className = 'trow'; b.onclick = () => applyView(v); const x2 = el('button', '×', r); x2.type = 'button'; x2.setAttribute('aria-label', tr('Remove')); x2.onclick = () => { const l = views(); l.splice(i, 1); localStorage.setItem(VKEY, JSON.stringify(l)); drawSet(d); }; });
+      const sv = el('button', tr('Save this view'), el('div', null, d)); sv.type = 'button'; sv.className = 'trow'; sv.onclick = () => { const l = views(); l.push({ name:viewName(), shape, only, q:$('q').value.trim() }); localStorage.setItem(VKEY, JSON.stringify(l.slice(-8))); drawSet(d); };
+      const pb = el('button', tr('Save a picture'), el('div', null, d)); pb.type = 'button'; pb.className = 'trow'; pb.onclick = picture; };
     $('chat').onsubmit = e => { e.preventDefault(); shut(); const q = $('q').value.trim().toLowerCase(); home(); pop = sel = null; only = -1; offRows(); grow = 1; dirty = true; $('q').blur(); if (!q) { hits = null; return card(); }
       const words = q.split(/\s+/).filter(Boolean);
       const found = P.slice(0, NM).filter(p => { const it = p.it, hay = p.hub ? (p.t + ' ' + tr(AREAS[p.k][2])).toLowerCase() : (p._h || (p._h = [it.title, it.text, it.tag, it.group && it.group.join ? '' : it.group || '', (it.tags || []).join(' '), AREAS[p.k][1], tr(AREAS[p.k][1])].join(' ').toLowerCase())); return words.every(w => hay.includes(w)); });
@@ -619,7 +673,7 @@
 #ab-tabs button,#ab-tabs label{padding:7px 12px;border-radius:8px;color:#aab2c3;font-weight:500;cursor:pointer;white-space:nowrap}
 #ab-tabs .on{background:#eef1f6!important;color:#0b0d12!important;font-weight:600}
 #ab-chat{display:flex;gap:4px;padding:4px;flex:1;min-width:230px;max-width:380px;margin-left:auto}
-#ab-mem textarea.ed,#ab-mem select.ed{width:100%;box-sizing:border-box;margin:6px 0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(8,10,16,.9);color:#eef1f6;font:14px/1.5 Inter,system-ui,sans-serif}#ab-mem .edb{display:flex;gap:8px;margin-top:6px}#ab-mem .edb button,#ab-mem .undo button{padding:7px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:#eef1f6;color:#0b0d12;font:600 13px Inter,sans-serif;cursor:pointer}#ab-mem .edb button+button{background:transparent;color:#cfd5e1}#ab-mem .meta.bad{color:#ff8a7a}#ab-mem .undo{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 14px;padding:10px 12px;border-radius:10px;background:rgba(255,106,74,.12);border:1px solid rgba(255,106,74,.35);font-size:13.5px}#ab-q{flex:1;min-width:0;padding:6px 10px;outline:0}#ab-q::placeholder{color:#737b8d}
+#ab-mem textarea.ed,#ab-mem select.ed{width:100%;box-sizing:border-box;margin:6px 0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(8,10,16,.9);color:#eef1f6;font:14px/1.5 Inter,system-ui,sans-serif}#ab-mem .edb{display:flex;gap:8px;margin-top:6px}#ab-mem .edb button,#ab-mem .undo button{padding:7px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:#eef1f6;color:#0b0d12;font:600 13px Inter,sans-serif;cursor:pointer}#ab-mem .edb button+button{background:transparent;color:#cfd5e1}#ab-mem .meta.bad{color:#ff8a7a}#ab-mem .undo{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 14px;padding:10px 12px;border-radius:10px;background:rgba(255,106,74,.12);border:1px solid rgba(255,106,74,.35);font-size:13.5px}#ab-panel .trow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 9px;margin:2px 0;border-radius:8px;color:#dfe4ee;background:rgba(255,255,255,.04)}#ab-panel .trow:hover{background:rgba(255,255,255,.09)}#ab-panel .trow em{font-style:normal;color:#8b93a5;font-size:12px;white-space:nowrap}#ab-panel h3{margin:12px 0 4px;font-size:13px}#ab-panel div:has(>.trow+button){display:flex;gap:4px}#ab-mic{padding:0 8px;opacity:.8}#ab-mic.on{color:#ff8a7a;opacity:1}#ab-slider{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;display:flex;align-items:center;gap:12px;padding:8px 14px;min-width:min(520px,80vw)}#ab-slider[hidden]{display:none}#ab-stage.tall #ab-top{overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 36px)}#ab-slider input{flex:1;accent-color:#7db7ff}#ab-rlab{font-size:13px;color:#cfd5e1;white-space:nowrap;min-width:64px;text-align:right}#ab-top button.on{background:rgba(125,183,255,.16);color:#cfe3ff}#ab-top #ab-video.on{background:rgba(255,74,74,.16);color:#ff8a7a}#ab-q{flex:1;min-width:0;padding:6px 10px;outline:0}#ab-q::placeholder{color:#737b8d}
 #ab-chat button{width:34px;height:34px;border-radius:8px;background:#eef1f6;color:#0b0d12;font-size:17px;font-weight:600}
 #ab-card{position:absolute;right:18px;bottom:78px;width:310px;max-height:45%;overflow:auto;padding:14px 16px}
 #ab-card[hidden],#ab-panel[hidden],#ab-mem[hidden]{display:none}
