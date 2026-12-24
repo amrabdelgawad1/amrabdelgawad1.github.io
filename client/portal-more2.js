@@ -51,6 +51,19 @@
     };
   }
 
+  // ---------- call results for the lists shared with this company ----------
+  async function resultsButton(el){
+    const r = await db.rpc('client_lead_results');
+    if (r.error || !(r.data || []).length || el.querySelector('.more-results')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost more-results'; b.textContent = 'Download call results (CSV)';
+    el.prepend(b);
+    b.onclick = () => {
+      const rows = [['List', 'Name', 'Address', 'City', 'State', 'ZIP', 'Outcome']].concat(r.data.map(x => [x.list, x.name, x.address, x.city, x.state, x.zip, x.outcome]));
+      const a = document.createElement('a'), url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(cell).join(',')).join('\r\n')], { type:'text/csv;charset=utf-8' }));
+      a.href = url; a.download = 'call-results.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    };
+  }
+
   const load = {
     async schedule(el){
       const r = await db.rpc('client_schedule'); if (r.error) return failed(el);
@@ -76,6 +89,7 @@
       el.innerHTML = '<form class="more-form"><label>Lead list (a CSV file with a header row, up to 400 KB)<input type="file" name="file" accept=".csv,text/csv" required></label><button type="submit" class="btn">Upload</button><p class="muted small" role="status"></p></form>' +
         ((r.data || []).length ? r.data.map(u => '<article class="inv"><div class="inv-head"><b dir="auto" data-no-ar>' + esc(u.name) + '</b><span class="pill' + (u.status === 'done' ? ' ok' : '') + '">' + (LS[u.status] || '') + '</span></div><p class="muted small">' + u.rows + ' <span>rows</span> · ' + esc(when(u.at)) + '</p></article>').join('') : empty('No lists uploaded yet.'));
       const form = el.querySelector('form');
+      resultsButton(el);
       form.onsubmit = async e => {
         e.preventDefault();
         const file = form.elements.file.files[0], b = form.querySelector('button'); if (!file) return;
