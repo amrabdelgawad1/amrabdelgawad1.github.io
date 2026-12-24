@@ -420,7 +420,7 @@
       const m = $('mem'), a = AREAS[p.c], c = a[3]; m.textContent = ''; m.hidden = false; stage.classList.add('reading'); $('panel').hidden = true; pn = '';
       const add = (tag, cls, text, par) => { const e = el(tag, text, par); if (cls) e.className = cls; return e; }, btn = (text, par, fn, label) => { const b = el('button', text, par); b.type = 'button'; b.onclick = fn; b.setAttribute('aria-label', label || text); return b; };
       const h = add('div', 'mh', null, m); if (hist.length) btn('←', h, () => pick(hist.pop(), true), tr('Back'));
-      add('i', null, null, h).style.color = c; const who = el('span', null, h); el('b', tr(a[1]), who); who.append(' · ' + tr(a[2])); btn('×', h, closeMem, tr('Close'));
+      add('i', null, null, h).style.color = c; const who = el('span', null, h); el('b', tr(a[1]), who); who.append(' · ' + tr(a[2])); btn('⤢', h, () => m.classList.toggle('full'), tr('Full screen reading')); btn('×', h, closeMem, tr('Close'));
       const b = add('div', 'mb', null, m);
       const stats = list => { const g = add('div', 'stats', null, b); list.forEach(([k, v]) => { const d = el('div', tr(k), g); el('b', v, d); }); };
       let copyText = p.t;
@@ -436,7 +436,15 @@
         const wl = add('dl', 'where', null, b); ab.where.forEach(([k, v]) => { el('dt', tr(k), wl); const dd = el('dd', v, wl); dd.setAttribute('translate', 'no'); });
         el('h3', tr('How Atlas uses it'), b); add('p', 'how', ab.how, b);
         if (it.type === 'memory') {
-          stats([['Saved', day(it.saved)], ['Last used', day(it.last)], ['Used', it.uses ? it.uses.toLocaleString() + '×' : tr('Not yet')]]);
+          // idea 45: whether he said it or Atlas picked it up from a chat
+          const fromChat = row.source === 'chat'; add('p', 'badge ' + (fromChat ? 'warn' : 'ok'), tr(fromChat ? 'Picked up from a chat. Check it reads right.' : 'Stated by you.'), b);
+          const changed = row.updated_at && Date.parse(row.updated_at) - (it.saved || 0) > 120e3 ? Date.parse(row.updated_at) : 0;
+          stats([['Saved', day(it.saved)], ['Last used', day(it.last)], ['Used', it.uses ? it.uses.toLocaleString() + '×' : tr('Not yet')]].concat(changed ? [['Changed', day(changed)]] : []));
+          // idea 43: the chat it came from
+          if (row.chat_id && opt.act) { const cb = add('button', 'row', null, b); cb.type = 'button'; el('span', tr('Open the chat it came from'), cb); el('em', tr('Chat'), cb); cb.onclick = () => opt.act('chat', { chat_id:row.chat_id }); }
+          // idea 53: people named in it
+          const ppl = P.slice(NA, NM).filter(q => q !== p && q.it.type === 'memory' && q.it.row && q.it.row.kind === 'person' && (() => { const nm = /^([^:]{2,40}):/.exec(q.it.text); return nm && new RegExp('\\b' + nm[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(it.text); })());
+          if (ppl.length) { el('h3', tr('People in it'), b); ppl.slice(0, 4).forEach(q => { const r = add('button', 'row', null, b); r.type = 'button'; el('span', short(q.t, 64), r); el('em', tr('Person'), r); r.onclick = () => pick(q); }); }
           // Dec 24 2026 (idea 44): the last answers that used this memory, each one opens its chat
           if (opt.usedIn) {
             el('h3', tr('Last answers that used it'), b); const box = add('div', 'used', null, b), wait = add('p', 'meta', tr('Looking…'), box);
@@ -447,7 +455,7 @@
         }
         else if (it.type === 'skill') {
           stats([['Used', it.uses ? String(it.uses) + '×' : tr('Not yet')], ['Last used', day(it.last)], ['Steps', String(Array.isArray(row.steps) ? row.steps.length : +row.steps || 0)]]);
-          if (Array.isArray(row.steps) && row.steps.length) { el('h3', tr('Its steps'), b); const ol = add('ol', 'steps', null, b); row.steps.slice(0, 8).forEach(st => el('li', typeof st === 'string' ? st : String(st.text || st.step || st.name || JSON.stringify(st)), ol)); }
+          if (Array.isArray(row.steps) && row.steps.length) { el('h3', tr('Its steps'), b); const ol = add('ol', 'steps flow', null, b); row.steps.slice(0, 8).forEach(st => el('li', typeof st === 'string' ? st : String(st.text || st.step || st.name || JSON.stringify(st)), ol)); }
         } else if (it.type === 'agent') stats([['Runs', String(it.uses)], ['Last run', day(it.last)], ['Next run', row.next_run ? (Date.parse(row.next_run) < Date.now() ? tr('Overdue') : day(Date.parse(row.next_run))) : '–']]);
         else if (it.type === 'source') {
           stats([['Added', day(it.saved)], ['Parts', it.parts.toLocaleString()], ['Kind', tr(it.tag)]]);
@@ -473,26 +481,37 @@
       // Dec 24 2026 (idea 41): change or forget a memory right here; a forget waits 6 seconds so Undo can take it back
       if (!p.hub && p.it.type === 'memory' && opt.edit) btn(tr('Edit'), f, () => editMem(p));
       if (!p.hub && p.it.type === 'memory' && opt.forget) btn(tr('Forget'), f, () => forgetMem(p));
+      // idea 42: always use it, the way rules are used
+      if (!p.hub && p.it.type === 'memory' && opt.edit && (p.it.row || {}).kind !== 'rule') btn(tr('Always use'), f, async () => { try { await opt.edit(p.it, p.it.text, 'rule'); if (p.it.row) p.it.row.kind = 'rule'; p.it.tag = 'Rule'; reader(p); } catch (_) {} }, tr('Always use it, like a rule'));
+      // ideas 51, 52: Atlas rewrites it or puts it in Arabic, in a chat, so he sees the result first
+      if (!p.hub && p.it.type === 'memory' && opt.act) { btn(tr('Rewrite'), f, () => opt.act('rewrite', p.it), tr('Ask Atlas to rewrite it more clearly')); btn(tr('Arabic'), f, () => opt.act('arabic', p.it), tr('Show it in Arabic')); }
       if (opt.act && !p.hub) {
         if (p.it.type === 'agent') btn(tr('Open Team'), f, () => opt.act('agent', p.it));
         if (p.it.type !== 'refpage') btn(tr('Ask Atlas'), f, () => opt.act('ask', p.it));
       }
+      // idea 57: copy as a Slack line or as context for another AI
+      if (!p.hub) btn(tr('Copy for AI'), f, function (){ const t = tr('Context about me (from my assistant Atlas)') + ':' + '\n- ' + copyText.split('\n')[0]; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { this.textContent = tr('Copied'); }, () => { this.textContent = tr('Can’t copy'); }); });
       const cpb = btn(tr('Copy'), f, () => { (navigator.clipboard ? navigator.clipboard.writeText(copyText) : Promise.reject()).then(() => { cpb.textContent = tr('Copied'); }, () => { cpb.textContent = tr('Can’t copy'); }); });
     }
-    function editMem(p){
+    function add2(par, t){ const e = el('p', t, par); e.className = 'meta'; return e; }
+    function editMem(p, other, preset){
       const it = p.it, b = $('mem').querySelector('.mb'); if (!b) return;
       b.textContent = '';
-      el('h3', tr('Edit this memory'), b);
-      const ta = el('textarea', null, b); ta.className = 'ed'; ta.value = it.text; ta.maxLength = 600; ta.rows = 5; ta.dir = 'auto';
+      el('h3', tr(other ? 'Merge these two' : 'Edit this memory'), b);
+      if (other) add2(b, tr('Saving keeps this one with the text below and forgets the other one.'));
+      const ta = el('textarea', null, b); ta.className = 'ed'; ta.value = preset || it.text; ta.maxLength = 600; ta.rows = 5; ta.dir = 'auto';
       const sl = el('select', null, b); sl.className = 'ed';
       [['rule', 'Rule'], ['fact', 'Fact'], ['preference', 'Preference'], ['person', 'Person']].forEach(([v, l]) => { const o = el('option', tr(l), sl); o.value = v; if ((it.row && it.row.kind) === v) o.selected = true; });
+      add2(b, tr('Put each memory on its own line to split it into several.'));
       const err = el('p', '', b); err.className = 'meta bad';
       const row = el('div', null, b); row.className = 'edb';
       const save = el('button', tr('Save'), row); save.type = 'button'; const cancel = el('button', tr('Cancel'), row); cancel.type = 'button';
       cancel.onclick = () => reader(p);
       save.onclick = async () => {
-        const text = ta.value.trim(); if (!text) { err.textContent = tr('Write what Atlas should remember first.'); return; }
+        const lines = ta.value.split('\n').map(t => t.trim()).filter(Boolean), text = lines[0] || ''; if (!text) { err.textContent = tr('Write what Atlas should remember first.'); return; }
         save.disabled = true; err.textContent = '';
+        if (lines.length > 1 && opt.add) { try { for (const t of lines.slice(1)) await opt.add(t, sl.value); } catch (e) { save.disabled = false; err.textContent = String(e && e.message || tr('Couldn’t save it. Try again in a minute.')); return; } }
+        if (other) { try { await opt.forget(other.it); other.gone = true; dirty = true; } catch (_) {} }
         try { const r = await opt.edit(it, text, sl.value); it.text = it.title = p.t = text; if (it.row) { it.row.text = text; it.row.kind = sl.value; } it.tag = KINDLAB[sl.value] || it.tag; if (r && r.id) it.row = Object.assign(it.row || {}, r); p._h = null; reader(p); }
         catch (e) { save.disabled = false; err.textContent = String(e && e.message || tr('Couldn’t save it. Try again in a minute.')); }
       };
@@ -579,7 +598,8 @@
     $('tidy').onclick = () => panel('tidy', d => { const L2 = tidyLists(); d.innerHTML = '';
       const h = (t, sub) => { const e = el('h3', t, d); if (sub) el('p', sub, d); return e; }, row = (t, fn, tag) => { const b = el('button', t, el('div', null, d)); b.type = 'button'; b.className = 'trow'; if (tag) el('em', tag, b); b.onclick = fn; return b; };
       h(tr('Saved twice'), L2.dup.length ? tr('These say nearly the same thing. Open one to edit or forget it.') : tr('Nothing saved twice.'));
-      L2.dup.forEach(([a, b]) => { row(short(a.t, 50), () => pick(a)); row(short(b.t, 50), () => pick(b), Math.round(L2.dup.find(x2 => x2[0] === a)[2] * 100) + '%'); });
+      L2.dup.forEach(([a, b]) => { row(short(a.t, 50), () => pick(a)); row(short(b.t, 50), () => pick(b), Math.round(L2.dup.find(x2 => x2[0] === a)[2] * 100) + '%');
+        if (a.it.type === 'memory' && opt.edit && opt.forget) row(tr('Merge these two'), () => { pick(a); editMem(a, b, a.it.text.length >= b.it.text.length ? a.it.text : b.it.text); }, '⇄'); });
       h(tr('Not used in 60 days'), L2.old.length ? '' : tr('Every memory was used or saved in the last 60 days.'));
       L2.old.slice(0, 10).forEach(q => row(short(q.t, 56), () => pick(q)));
       h(tr('Thin areas'), L2.thin.length ? tr('Areas with few memories and skills. Teach Atlas about them in a chat.') : tr('Every area has at least 5 memories or skills.'));
@@ -631,7 +651,12 @@
     $('reset').onclick = reset;
     function close(){ if (dead) return; dead = true; cancelAnimationFrame(raf); offs.forEach(f => f()); owned.forEach(o => { try { o.dispose(); } catch (_) {} }); try { rdr.dispose(); rdr.forceContextLoss(); } catch (_) {} root.remove(); if (AB.live === api) AB.live = null; if (opt.onClose) opt.onClose(); }
     if (opt.onClose) $('back').onclick = close;
-    on(window, 'keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); if (!$('mem').hidden) closeMem(); else if (sel || hits || only >= 0 || !$('panel').hidden) reset(); else if (opt.onClose) close(); } else if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } }, true);
+    on(window, 'keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); if (!$('mem').hidden) closeMem(); else if (sel || hits || only >= 0 || !$('panel').hidden) reset(); else if (opt.onClose) close(); } else if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+      // idea 58: arrows move between memories, E edits, F forgets
+      else if (sel && !sel.hub && !$('mem').hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const fam = family(sel), i = fam.indexOf(sel);
+        if (e.key === 'ArrowRight' && fam[i + 1]) { e.preventDefault(); pick(fam[i + 1]); } else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); pick(fam[i - 1]); }
+        else if (sel.it.type === 'memory' && opt.edit && (e.key === 'e' || e.key === 'E')) { e.preventDefault(); editMem(sel); } else if (sel.it.type === 'memory' && opt.forget && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); forgetMem(sel); } } }, true);
     on(ov, 'wheel', e => { e.preventDefault(); tour = null; idle = performance.now(); zoom(Z.d * Math.exp(e.deltaY * .0014)); }, { passive:false });
     raf = requestAnimationFrame(frame);
     // a first ripple from whatever Atlas touched most lately
@@ -673,7 +698,7 @@
 #ab-tabs button,#ab-tabs label{padding:7px 12px;border-radius:8px;color:#aab2c3;font-weight:500;cursor:pointer;white-space:nowrap}
 #ab-tabs .on{background:#eef1f6!important;color:#0b0d12!important;font-weight:600}
 #ab-chat{display:flex;gap:4px;padding:4px;flex:1;min-width:230px;max-width:380px;margin-left:auto}
-#ab-mem textarea.ed,#ab-mem select.ed{width:100%;box-sizing:border-box;margin:6px 0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(8,10,16,.9);color:#eef1f6;font:14px/1.5 Inter,system-ui,sans-serif}#ab-mem .edb{display:flex;gap:8px;margin-top:6px}#ab-mem .edb button,#ab-mem .undo button{padding:7px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:#eef1f6;color:#0b0d12;font:600 13px Inter,sans-serif;cursor:pointer}#ab-mem .edb button+button{background:transparent;color:#cfd5e1}#ab-mem .meta.bad{color:#ff8a7a}#ab-mem .undo{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 14px;padding:10px 12px;border-radius:10px;background:rgba(255,106,74,.12);border:1px solid rgba(255,106,74,.35);font-size:13.5px}#ab-panel .trow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 9px;margin:2px 0;border-radius:8px;color:#dfe4ee;background:rgba(255,255,255,.04)}#ab-panel .trow:hover{background:rgba(255,255,255,.09)}#ab-panel .trow em{font-style:normal;color:#8b93a5;font-size:12px;white-space:nowrap}#ab-panel h3{margin:12px 0 4px;font-size:13px}#ab-panel div:has(>.trow+button){display:flex;gap:4px}#ab-mic{padding:0 8px;opacity:.8}#ab-mic.on{color:#ff8a7a;opacity:1}#ab-slider{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;display:flex;align-items:center;gap:12px;padding:8px 14px;min-width:min(520px,80vw)}#ab-slider[hidden]{display:none}#ab-stage.tall #ab-top{overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 36px)}#ab-slider input{flex:1;accent-color:#7db7ff}#ab-rlab{font-size:13px;color:#cfd5e1;white-space:nowrap;min-width:64px;text-align:right}#ab-top button.on{background:rgba(125,183,255,.16);color:#cfe3ff}#ab-top #ab-video.on{background:rgba(255,74,74,.16);color:#ff8a7a}#ab-q{flex:1;min-width:0;padding:6px 10px;outline:0}#ab-q::placeholder{color:#737b8d}
+#ab-mem textarea.ed,#ab-mem select.ed{width:100%;box-sizing:border-box;margin:6px 0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(8,10,16,.9);color:#eef1f6;font:14px/1.5 Inter,system-ui,sans-serif}#ab-mem .edb{display:flex;gap:8px;margin-top:6px}#ab-mem .edb button,#ab-mem .undo button{padding:7px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:#eef1f6;color:#0b0d12;font:600 13px Inter,sans-serif;cursor:pointer}#ab-mem .edb button+button{background:transparent;color:#cfd5e1}#ab-mem .meta.bad{color:#ff8a7a}#ab-mem .undo{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 14px;padding:10px 12px;border-radius:10px;background:rgba(255,106,74,.12);border:1px solid rgba(255,106,74,.35);font-size:13.5px}#ab-panel .trow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 9px;margin:2px 0;border-radius:8px;color:#dfe4ee;background:rgba(255,255,255,.04)}#ab-panel .trow:hover{background:rgba(255,255,255,.09)}#ab-panel .trow em{font-style:normal;color:#8b93a5;font-size:12px;white-space:nowrap}#ab-panel h3{margin:12px 0 4px;font-size:13px}#ab-panel div:has(>.trow+button){display:flex;gap:4px}#ab-mic{padding:0 8px;opacity:.8}#ab-mic.on{color:#ff8a7a;opacity:1}#ab-slider{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;display:flex;align-items:center;gap:12px;padding:8px 14px;min-width:min(520px,80vw)}#ab-slider[hidden]{display:none}#ab-stage.tall #ab-top{overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 36px)}#ab-slider input{flex:1;accent-color:#7db7ff}#ab-rlab{font-size:13px;color:#cfd5e1;white-space:nowrap;min-width:64px;text-align:right}#ab-top button.on{background:rgba(125,183,255,.16);color:#cfe3ff}#ab-top #ab-video.on{background:rgba(255,74,74,.16);color:#ff8a7a}#ab-mem .badge{display:inline-block;margin:6px 0 2px;padding:3px 9px;border-radius:99px;font-size:12px}#ab-mem .badge.ok{background:rgba(61,255,143,.1);color:#8ff0b8}#ab-mem .badge.warn{background:rgba(255,181,71,.12);color:#ffcf85}#ab-mem .steps.flow{list-style:none;margin:6px 0 0;padding:0;counter-reset:f}#ab-mem .steps.flow li{position:relative;margin:0;padding:6px 10px 10px 32px;counter-increment:f}#ab-mem .steps.flow li::before{content:counter(f);position:absolute;left:0;top:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;background:rgba(125,183,255,.16);color:#cfe3ff}#ab-mem .steps.flow li::after{content:'';position:absolute;left:10.5px;top:28px;bottom:0;width:1px;background:rgba(125,183,255,.3)}#ab-mem .steps.flow li:last-child::after{display:none}#ab-mem.full{left:5vw!important;right:5vw!important;width:auto!important;max-width:none!important;z-index:5}#ab-mem.full .mb{font-size:15.5px}#ab-q{flex:1;min-width:0;padding:6px 10px;outline:0}#ab-q::placeholder{color:#737b8d}
 #ab-chat button{width:34px;height:34px;border-radius:8px;background:#eef1f6;color:#0b0d12;font-size:17px;font-weight:600}
 #ab-card{position:absolute;right:18px;bottom:78px;width:310px;max-height:45%;overflow:auto;padding:14px 16px}
 #ab-card[hidden],#ab-panel[hidden],#ab-mem[hidden]{display:none}
