@@ -1,6 +1,7 @@
 // Lane 4 batch 13 (Dec 23 2026): buyer areas, the monthly buyer webinar and signed contracts by deal. Owner only.
 //   #buyareas     draw each buyer's buy areas on a plain coordinate map and find who covers a spot
 //   #buyerwebinar plan the monthly deal webinar; buyers answer on their private page
+//   #events       the sessions on the public /events/ page and who signed up
 //   #signedfiles  signed contracts filed under their deal
 // No street map or outside service is used. Nothing is sent or paid.
 (function(){
@@ -171,6 +172,52 @@
       reload();
     });
   });
+
+  // ---------- public events: the sessions on /events/ and who signed up ----------
+  V.events = { title:'Public events', sec:'owner', async open(el, ok){
+    const body = page(el, 'Site', 'Public events', 'Sessions on your public events page. People sign up there and you send the link yourself.');
+    if (!ok() || !isOwner()) return;
+    body.innerHTML = '<div class="l4-out"></div>';
+    const box = body.querySelector('.l4-out'), reload = () => V.events.open(el, ok);
+    const [w, r] = await Promise.all([safe(db().from('public_events').select('*').order('starts_at', { ascending:false }).limit(50)), safe(db().from('event_signups').select('event_id,email,name').order('created_at').limit(2000))]);
+    if (!ok()) return;
+    if (w.error || r.error) { box.innerHTML = loadErr(); return; }
+    const rows = w.data || [], who = id => (r.data || []).filter(x => x.event_id === id);
+    const mail = x => { const to = who(x.id).map(y => y.email); if (!to.length) return '';
+      const text = x.title + '\n' + day(x.starts_at) + ' ' + fmtTime(x.starts_at) + (x.link ? '\n\nJoin here: ' + x.link : '');
+      return '<a class="p-btn is-ghost" href="' + esc('mailto:?bcc=' + to.map(encodeURIComponent).join(',') + '&subject=' + encodeURIComponent(x.title) + '&body=' + encodeURIComponent(text)) + '">' + esc('Write the email') + '</a>'; };
+    box.innerHTML = '<section class="p-card"><form class="px-form" data-form novalidate>' +
+      f('Title', input('title', 'text', ' maxlength="120" dir="auto"')) + f('Date and time (your time)', input('starts', 'datetime-local')) +
+      '<div class="px-wide">' + f('About the session', '<textarea name="about" rows="3" maxlength="1500" dir="auto"></textarea>') + '</div>' +
+      '<div class="px-wide">' + f('Meeting link (not shown on the page)', input('link', 'url', ' maxlength="300" dir="ltr" placeholder="https://"')) + '</div>' +
+      '<div class="px-wide">' + f('Replay link (shown after the session)', input('replay', 'url', ' maxlength="300" dir="ltr" placeholder="https://"')) + '</div>' +
+      '<label class="px-wide"><input type="checkbox" name="listed"> ' + esc('Show on the events page') + '</label>' +
+      '<div class="px-wide px-tools"><button type="submit" class="p-btn">Save</button>' + (rows.length ? btn('data-repeat', 'Copy the last one, four weeks later', true) : '') + '</div><p class="p-hint px-wide" role="status" data-say></p></form></section>' +
+      card('Sessions', '', rows.length ? table(['When', 'Title', 'On the page', 'Signed up', ''], rows.map(x => tr([esc(day(x.starts_at)) + ' ' + ltr(fmtTime(x.starts_at)), esc(x.title), esc(x.listed ? 'Yes' : 'No'), ltr(String(who(x.id).length)),
+        '<span class="px-tools">' + mail(x) + btn('data-edit="' + x.id + '"', 'Change', true) + btn('data-del="' + x.id + '"', 'Remove', true) + '</span>']))) : empty('No session planned yet.')) +
+      hint('Nothing is sent for you. The email button opens your mail app with everyone in the hidden copy line.');
+    const form = box.querySelector('[data-form]'), el2 = form.elements, say = t => { form.querySelector('[data-say]').textContent = t; };
+    const fill = (x, when, id) => { el2.title.value = x.title; el2.starts.value = local(when); el2.about.value = x.about; el2.link.value = x.link; el2.replay.value = id ? x.replay : ''; el2.listed.checked = !!id && x.listed; if (id) form.dataset.id = id; else delete form.dataset.id; say(''); form.scrollIntoView({ block:'start' }); };
+    on(box, 'click', '[data-repeat]', () => fill(rows[0], nextMonth(rows[0].starts_at)));
+    on(box, 'click', '[data-edit]', (e, t) => { const x = rows.find(y => String(y.id) === t.dataset.edit); fill(x, x.starts_at, x.id); });
+    on(box, 'click', '[data-del]', async (e, t) => {
+      if (!sure(t)) return; t.disabled = true;
+      const q = await safe(db().from('public_events').delete().eq('id', +t.dataset.del)); if (!ok()) return;
+      if (q.error) { t.disabled = false; t.textContent = 'Not removed'; return; }
+      reload();
+    });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const title = el2.title.value.trim(), link = el2.link.value.trim(), replay = el2.replay.value.trim(), when = el2.starts.value ? new Date(el2.starts.value) : null;
+      if (!title || !when) return say('Enter a title and the date and time.');
+      if ([link, replay].some(u => u && !/^https:\/\/[^\s"<>]+$/.test(u))) return say('The link must start with https://');
+      const row = { title, starts_at:when.toISOString(), about:el2.about.value.trim(), link, replay, listed:el2.listed.checked };
+      const q = form.dataset.id ? await safe(db().from('public_events').update(row).eq('id', +form.dataset.id)) : await safe(db().from('public_events').insert(row));
+      if (!ok()) return;
+      if (q.error) return say('Could not save. Check the entries and try again.');
+      reload();
+    });
+  }};
 
   // ---------- signed contracts by deal ----------
   const norm = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
