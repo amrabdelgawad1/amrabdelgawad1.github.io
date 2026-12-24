@@ -11260,3 +11260,9 @@
   Object.assign(L.AR, {"Module release for buyers": "فتح الوحدات للمشترين", "Students who buy a course get the first module at once, then one more every few days.": "من يشتري دورة يحصل على الوحدة الأولى فورًا، ثم وحدة جديدة كل بضعة أيام.", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Learning": "التعلّم", "Courses": "الدورات", "Course": "الدورة", "Days between modules": "الأيام بين الوحدات", "Save": "حفظ", "0 turns it off. It applies to purchases opened after you turn it on. Team members and earlier buyers are not affected.": "0 يوقفها. تسري على المشتريات المفتوحة بعد تشغيلها. لا تتأثر بها أعضاء الفريق ولا المشترون السابقون.", "Enter a number of days from 0 to 90.": "أدخل عدد أيام من 0 إلى 90.", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى.", "Saved.": "تم الحفظ.", "Acquisitions": "الاستحواذ", ": days between modules": ": الأيام بين الوحدات"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l2b15 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
