@@ -11098,3 +11098,9 @@
   Object.assign(L.AR, {"Pre-Foreclosure and Foreclosure Calling": "مكالمات ما قبل الحجز العقاري والحجز", "Foreclosure Calling": "مكالمات الحجز العقاري", "Foreclosure Calling course": "دورة مكالمات الحجز العقاري", "How foreclosure works, what you may never promise, and how to call owners who are behind with honesty. Training only, not legal advice.": "كيف تسير إجراءات الحجز العقاري، وما لا يجوز أن تعد به أبدًا، وكيف تتصل بالملاك المتأخرين عن السداد بصدق. للتدريب فقط وليست استشارة قانونية.", "Call practice": "تدريب على المكالمات", "Plain words": "كلمات بسيطة"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l9b9 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Driving for Dollars and Direct Mail": "القيادة بحثًا عن الفرص والبريد المباشر", "Driving and Mail": "القيادة والبريد", "Driving and Mail course": "دورة القيادة والبريد المباشر", "Find houses with your own eyes, mail their owners honestly, count what it costs and follow up every reply.": "اعثر على البيوت بعينك، وراسل أصحابها بصدق، واحسب التكلفة، وتابع كل رد.", "Field routine": "روتين ميداني", "Plain words": "كلمات بسيطة"});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
