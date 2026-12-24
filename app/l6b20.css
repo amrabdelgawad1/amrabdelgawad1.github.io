@@ -1,0 +1,7 @@
+.l6b20-box summary{cursor:pointer}
+.l6b20-rule{padding:10px 0;border-top:1px solid var(--line, rgba(128,128,128,.25))}
+.l6b20-days,.l6b20-max{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin:6px 0}
+.l6b20-max input{display:block;width:7em;max-width:100%}
+.l6b20-run{padding:6px 0;overflow-wrap:anywhere}
+.l6b20-run dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}
+.l6b20-run dd{margin:0;min-width:0}

@@ -25,7 +25,8 @@
   const FIELD = { deal:'Deal', from:'From stage', to:'To stage', person:'Person', is_me:'Done by me (yes or no)', hours:'Hours', dials:'Dials', conversations:'Conversations',
     appointments:'Appointments', offers:'Offers', day:'Day', owner_name:'Lead name', outcome:'Outcome', city:'City', state:'State', callback:'Callback', due:'Due',
     note:'Note', number:'Invoice number', company:'Client', amount:'Amount', paid_on:'Paid on', name:'Name', country:'Country', english:'English level',
-    experience:'Experience', module:'Course part', lesson:'Lesson', title:'Task' };
+    experience:'Experience', module:'Course part', lesson:'Lesson', title:'Task',
+    direction:'Income or expense', what:'What it was', category:'Category', party:'Paid to or from', entered:'Amount as entered', currency:'Currency' };
   const TRIG = {
     deal_stage:['A deal moves to another stage', ['deal', 'from', 'to', 'person', 'is_me']],
     deal_closed:['A deal closes (closed, won, sold or funded)', ['deal', 'from', 'to', 'person', 'is_me']],
@@ -37,7 +38,9 @@
     payment_received:['A client payment comes in', ['number', 'company', 'amount', 'paid_on']],
     applicant_new:['Someone applies to join', ['name', 'country', 'city', 'english', 'experience']],
     lesson_done:['Someone finishes a lesson', ['person', 'module', 'lesson']],
-    task_done:['A task is finished', ['person', 'title', 'due', 'is_me']]
+    task_done:['A task is finished', ['person', 'title', 'due', 'is_me']],
+    module_done:['Someone finishes a module', ['person', 'module']],
+    cash_entry:['A Cash entry is added (amount is in dollars)', ['amount', 'direction', 'category', 'what', 'party', 'currency', 'entered', 'day']]
   };
   const OPS = [['is', 'is'], ['is_not', 'is not'], ['has', 'has the words'], ['not_has', 'doesn’t have'], ['at_least', 'is at least'], ['at_most', 'is at most']];
   const ACTS = [['alert', 'Send a bell and phone alert'], ['task', 'Make a task'], ['note', 'Add a note'], ['tag', 'Add a tag'], ['move', 'Move the card'], ['draft', 'Draft a message for my OK']];
@@ -91,7 +94,7 @@
       '<label class="r38-switch"><input type="checkbox" data-r38on="' + r.id + '"' + (r.is_on ? ' checked' : '') + ' aria-label="' + esc('Switch on: ' + r.name) + '"> ' + (r.is_on ? 'On' : 'Off') + '</label></span></div>' +
       (r.about ? '<p class="p-hint">' + esc(r.about) + '</p>' : '') +
       '<dl class="r38-dl"><dt>When</dt><dd>' + esc(t[0]) + '</dd>' +
-      (r.conditions.length ? '<dt>Only if</dt><dd>' + r.conditions.map(c => esc(condText(c))).join('<br>') + '</dd>' : '') +
+      (r.conditions.length ? '<dt>Only if</dt><dd>' + r.conditions.map((c, i) => (i && c.or ? '<b>or</b> ' : '') + '<span>' + esc(condText(c)) + '</span>').join('<br>') + '</dd>' : '') +
       '<dt>Then</dt><dd>' + r.actions.map(a => esc(actText(a))).join('<br>') + '</dd></dl>' +
       '<p class="p-hint">' + (r.runs ? 'Ran ' + plural(r.runs, 'time') + ', last ' + esc(when(r.last_run_at)) + ' Cairo time.' : 'Hasn’t run yet.') + '</p>' +
       '<div class="px-tools"><button type="button" class="p-btn is-ghost" data-r38edit="' + r.id + '">Edit</button><button type="button" class="p-btn is-ghost" data-r38test="' + r.id + '">Test on a past event</button>' +
@@ -126,7 +129,7 @@
       '<button type="button" class="p-btn is-ghost" data-r38adel="' + i + '">Remove this step</button></fieldset>';
   }
   function condRow(c, i, fields){
-    return '<div class="r38-cond px-form" data-i="' + i + '">' + f('Field', '<select data-k="field">' + fields.map(k => opt(k, FIELD[k] || k, c.field === k)).join('') + '</select>') +
+    return '<div class="r38-cond px-form" data-i="' + i + '">' + (i ? f('With the row above', '<select data-k="join">' + opt('', 'and', !c.or) + opt('or', 'or', !!c.or) + '</select>') : '') + f('Field', '<select data-k="field">' + fields.map(k => opt(k, FIELD[k] || k, c.field === k)).join('') + '</select>') +
       f('Check', '<select data-k="op">' + OPS.map(([k, l]) => opt(k, l, (c.op || 'is') === k)).join('') + '</select>') +
       f('Value', '<input type="text" data-k="value" maxlength="120" value="' + esc(c.value || '') + '">') + '<button type="button" class="p-btn is-ghost" data-r38cdel="' + i + '">Remove</button></div>';
   }
@@ -136,7 +139,7 @@
       f('Name', '<input type="text" id="r38Name" maxlength="120" value="' + esc(e.name || '') + '">', 'px-wide') +
       f('What it’s for (optional)', '<input type="text" id="r38About" maxlength="400" value="' + esc(e.about || '') + '">', 'px-wide') +
       f('When', '<select id="r38Trig">' + Object.entries(TRIG).map(([k, v]) => opt(k, v[0], k === e.trigger_kind)).join('') + '</select>', 'px-wide') + '</div>' +
-      '<h3>Only if (optional)</h3>' + (e.conditions.length ? e.conditions.map((c, i) => condRow(c, i, fields)).join('') : '<p class="p-hint">No conditions: it runs on every event of this kind.</p>') +
+      '<h3>Only if (optional)</h3><p class="p-hint">Rows joined by and must all be true. Choosing or starts another group, and any one group is enough.</p>' + (e.conditions.length ? e.conditions.map((c, i) => condRow(c, i, fields)).join('') : '<p class="p-hint">No conditions: it runs on every event of this kind.</p>') +
       '<button type="button" class="p-btn is-ghost" data-r38cadd>Add a condition</button>' +
       '<h3>Then</h3>' + e.actions.map(actRow).join('') + (e.actions.length < 5 ? '<button type="button" class="p-btn is-ghost" data-r38aadd>Add a step</button>' : '') +
       '<p class="p-hint">Fields you can use: ' + fields.map(k => '{' + k + '}').join(' ') + '</p>' +
@@ -146,7 +149,7 @@
   function readEditor(){
     const box = $('r38Edit'); if (!box || !S.edit) return;
     S.edit.name = $('r38Name').value; S.edit.about = $('r38About').value; S.edit.trigger_kind = $('r38Trig').value;
-    S.edit.conditions = [...box.querySelectorAll('.r38-cond')].map(r => ({ field:r.querySelector('[data-k="field"]').value, op:r.querySelector('[data-k="op"]').value, value:r.querySelector('[data-k="value"]').value }));
+    S.edit.conditions = [...box.querySelectorAll('.r38-cond')].map(r => ({ field:r.querySelector('[data-k="field"]').value, op:r.querySelector('[data-k="op"]').value, value:r.querySelector('[data-k="value"]').value, ...((r.querySelector('[data-k="join"]') || {}).value === 'or' ? { or:true } : {}) }));
     S.edit.actions = [...box.querySelectorAll('.r38-act')].map(r => { const a = {}; r.querySelectorAll('[data-k]').forEach(x => { a[x.dataset.k] = x.type === 'number' ? +x.value : x.value; }); return a; });
   }
   const redrawEdit = () => { const box = $('r38Edit'); if (box) box.outerHTML = editor(); };
@@ -212,7 +215,8 @@
       if (!x.name.trim()) return msg('Give the rule a name.');
       if (x.actions.some(a => (a.type === 'alert' || a.type === 'task') && !String(a.title || '').trim())) return msg('Every alert and task needs a title.');
       if (x.actions.some(a => a.type === 'draft' && !String(a.body || '').trim())) return msg('Write the draft message.');
-      x.conditions = x.conditions.filter(c => String(c.value).trim() !== '');
+      let or = false;   // a blank row hands its "or" to the next one
+      x.conditions = x.conditions.filter(c => { or = or || !!c.or; if (String(c.value).trim() === '') return false; if (or) c.or = true; or = false; return true; });
       const row = { name:x.name.trim(), about:x.about.trim() || null, trigger_kind:x.trigger_kind, conditions:x.conditions, actions:x.actions, updated_at:new Date().toISOString() };
       b.disabled = true; msg('Saving…');
       const w = x.id ? await safe(db().from('automation_rules').update(row).eq('id', x.id)) : await safe(db().from('automation_rules').insert(row));

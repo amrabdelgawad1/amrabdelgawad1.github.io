@@ -51,17 +51,19 @@
   const P = (id, i) => { const m = M(id); return m.parts[i] || (m.parts[i] = { qa:{} }); };
   const QA = (id, i) => { const s = P(id, i); return PL === 'ar' ? (s.qaAr = s.qaAr || {}) : s.qa; };           // typed answers, per language
   const ANS = id => { const s = M(id).asg; return PL === 'ar' ? (s.ansAr = s.ansAr || {}) : s.ans; };            // assignment answers, per language
-  let timer, noTable = false;
+  let timer, noTable = false, dirty = false;
   function save(){
-    D.at = Date.now();
+    D.at = Date.now(); dirty = true;
     try { localStorage.setItem(key(), JSON.stringify(D)); } catch(e){}
     clearTimeout(timer); timer = setTimeout(push, 1200);
     bar();
   }
   async function push(){
     if (!db || noTable) return;
+    const at = D.at;
     const { error } = await db.from('learn_progress').upsert({ user_id:uid, course:C.id, data:D, updated_at:new Date().toISOString() });
     if (error && /learn_progress/.test(error.message || '')) noTable = true;
+    if (!error && D.at === at) dirty = false;
   }
   async function pull(){
     try { const d = JSON.parse(localStorage.getItem(key()) || 'null'); if (d && d.m) D = d; } catch(e){}
@@ -70,7 +72,20 @@
     if (error) { if (/learn_progress/.test(error.message || '')) noTable = true; return; }
     if (row && row.data && row.data.m && (row.data.at || 0) > (D.at || 0)) { D = row.data; try { localStorage.setItem(key(), JSON.stringify(D)); } catch(e){} }
   }
-  window.addEventListener('pagehide', () => { clearTimeout(timer); push(); });
+  // Only unsaved work is sent on the way out, so a stale tab can't overwrite what another device saved since.
+  window.addEventListener('pagehide', () => { clearTimeout(timer); if (dirty) push(); });
+  // Back on this tab or phone: pick up progress saved on another device. Skipped while typing or inside a quiz.
+  async function refresh(){
+    if (!db || noTable || lastHash === null) return;
+    if (dirty) { clearTimeout(timer); await push(); return; }
+    const busy = () => Q || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    if (busy()) return;
+    const { data:row, error } = await db.from('learn_progress').select('data').eq('user_id', uid).eq('course', C.id).maybeSingle();
+    if (error || dirty || busy() || !(row && row.data && row.data.m && (row.data.at || 0) > (D.at || 0))) return;
+    D = row.data; try { localStorage.setItem(key(), JSON.stringify(D)); } catch(e){}
+    const y = window.scrollY; route(); window.scrollTo(0, y);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
 
   // ---------- course structure and progress ----------
   const built = () => C.plan.filter(p => C.modules[p.id]).map(p => C.modules[p.id]);

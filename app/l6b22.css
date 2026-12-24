@@ -1,0 +1,4 @@
+.l6b22-box summary{cursor:pointer}
+.l6b22-one{padding:8px 0;border-top:1px solid var(--line, rgba(128,128,128,.25));overflow-wrap:anywhere}
+.l6b22-pick{display:flex;gap:8px;align-items:center;padding:6px 0;overflow-wrap:anywhere}
+.l6b22-one ul{margin:6px 0;padding-left:20px;padding-inline-start:20px}

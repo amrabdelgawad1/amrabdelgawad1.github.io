@@ -63,3 +63,5 @@
 (function(){ const s = document.createElement('script'); s.src = '/app/l7b9-transcript.js?v=1'; document.head.appendChild(s); })();
 // Lane 7: video notes and key term flip cards on lessons.
 (function(){ const s = document.createElement('script'); s.src = '/app/l7b11-lesson.js?v=1'; document.head.appendChild(s); })();
+// Lane 7: "This lesson was updated" notes.
+(function(){ const s = document.createElement('script'); s.src = '/app/l7b18-lesson.js?v=1'; document.head.appendChild(s); })();
