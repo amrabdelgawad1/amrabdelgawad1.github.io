@@ -9,6 +9,9 @@
   const startedAt = new Date().toISOString();
   const cfg = window.TRACKER_CONFIG || {};
   const db = window.supabase && cfg.supabaseUrl ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth:{ persistSession:false } }) : null;
+  // /sell/es/ is the same form in Spanish
+  const ES = document.documentElement.lang === 'es';
+  const tr = (en, es) => ES ? es : en;
   const say = t => { $('sMsg').textContent = t; $('sMsg').hidden = !t; };
   const fail = (id, text) => { say(text); $(id).focus(); };
   const prettyPhone = d => d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : d;
@@ -18,9 +21,9 @@
     if (db) { const r = await db.rpc('seller_page_info'); if (!r.error && r.data) info = r.data; }
     if (!info.open) { $('sClosed').hidden = false; return; }
     $('sBrand').textContent = info.brand;
-    document.title = 'Sell your property for cash · ' + info.brand;
+    document.title = tr('Sell your property for cash · ', 'Venda su propiedad al contado · ') + info.brand;
     document.querySelectorAll('.sB').forEach(e => { e.textContent = info.brand; });
-    if (info.phone) { const a = document.createElement('a'); a.href = 'tel:+1' + info.phone; a.textContent = prettyPhone(info.phone); $('sFoot').append(' Rather talk now? Call ', a, '.'); }
+    if (info.phone) { const a = document.createElement('a'); a.href = 'tel:+1' + info.phone; a.textContent = prettyPhone(info.phone); $('sFoot').append(tr(' Rather talk now? Call ', ' ¿Prefiere hablar ahora? Llame al '), a, '.'); }
     $('sOpen').hidden = false;
     if ($('sFaq')) $('sFaq').hidden = false;
     // Checklist round 6 (Dec 22 2026): numbers carried over from the free investor offer tool fill the form (they still press Send)
@@ -38,22 +41,22 @@
     const digits = $('sPhone').value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
     const email = $('sEmail').value.trim();
     const kind = (document.querySelector('input[name=kind]:checked') || {}).value || null;
-    if ($('sName').value.trim().length < 2) return fail('sName', 'Please add your name.');
-    if (digits.length !== 10) return fail('sPhone', 'Please add a 10-digit US phone number.');
-    if (email && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return fail('sEmail', 'Please check your email.');
-    if ($('sAddr').value.trim().length < 4) return fail('sAddr', 'Please add the property address or parcel number.');
-    if (!$('sConsent').checked) return fail('sConsent', 'Please tick the first box so we can contact you about the property.');
-    if (!db) return say('The form couldn’t load. Please refresh the page and try again.');
+    if ($('sName').value.trim().length < 2) return fail('sName', tr('Please add your name.', 'Escriba su nombre.'));
+    if (digits.length !== 10) return fail('sPhone', tr('Please add a 10-digit US phone number.', 'Escriba un número de teléfono de EE. UU. de 10 dígitos.'));
+    if (email && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return fail('sEmail', tr('Please check your email.', 'Revise su correo electrónico.'));
+    if ($('sAddr').value.trim().length < 4) return fail('sAddr', tr('Please add the property address or parcel number.', 'Escriba la dirección o el número de parcela.'));
+    if (!$('sConsent').checked) return fail('sConsent', tr('Please tick the first box so we can contact you about the property.', 'Marque la primera casilla para que podamos contactarle sobre la propiedad.'));
+    if (!db) return say(tr('The form couldn’t load. Please refresh the page and try again.', 'El formulario no cargó. Actualice la página e intente de nuevo.'));
 
-    $('sGo').disabled = true; $('sGo').textContent = 'Sending…';
+    $('sGo').disabled = true; $('sGo').textContent = tr('Sending…', 'Enviando…');
     const { error } = await db.rpc('seller_lead_submit', {
       p_name: $('sName').value, p_phone: digits, p_email: email, p_address: $('sAddr').value, p_city_state: $('sCity').value,
       p_kind: kind, p_timeline: $('sWhen').value || null, p_condition: $('sCond').value || null, p_asking: $('sAsk').value,
-      p_why: campaignNote() + $('sWhy').value, p_consent: $('sConsent').checked, p_texts_ok: $('sTexts').checked, p_started_at: startedAt,
+      p_why: campaignNote() + (ES ? 'Spanish page. ' : '') + $('sWhy').value, p_consent: $('sConsent').checked, p_texts_ok: $('sTexts').checked, p_started_at: startedAt,
       p_website: $('sWebsite').value, p_ua: navigator.userAgent
     });
-    $('sGo').disabled = false; $('sGo').textContent = 'Send my details';
-    if (error) return say(error.code === '22023' ? error.message : 'Something went wrong sending this. Please try again in a minute.');
+    $('sGo').disabled = false; $('sGo').textContent = tr('Send my details', 'Enviar mis datos');
+    if (error) return say(error.code === '22023' && !ES ? error.message : tr('Something went wrong sending this. Please try again in a minute.', 'No se pudo enviar. Intente de nuevo en un minuto.'));
     if (window.pvSignup) window.pvSignup('seller');
     $('sForm').hidden = true; $('sDone').hidden = false; $('sDone').focus();
   });

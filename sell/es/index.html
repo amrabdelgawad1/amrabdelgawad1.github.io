@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Round 26 (S6, D1): the "we buy" page for Amr's own deals. It only talks to the site's own Supabase project, through
+     seller_page_info() and seller_lead_submit(). It stays closed until Amr sets the business name in the Deal CRM (Inbox),
+     so the brand on this page comes from the database, not from this file. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev">
+<link rel="alternate" hreflang="en" href="https://amrabdelgawad.site/sell/">
+<link rel="alternate" hreflang="es" href="https://amrabdelgawad.site/sell/es/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Kept out of search results until the business name is chosen and the page is opened -->
+<meta name="robots" content="noindex, nofollow">
+<title>Venda su propiedad al contado</title>
+<meta name="description" content="Venda su casa o terreno tal como está y a su ritmo. Cuéntenos sobre la propiedad y le contactaremos con una oferta justa al contado.">
+<script src="/error-report.js?v=1"></script>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/f-772c98bb.css" />
+<style>
+:root{
+  --bg:#FAF7F1; --card:#FFFFFF; --ink:#14213D; --text:#1F2733; --light:#5B6472; --border:#E4DCCB;
+  --accent:#E3AA35; --accent2:#94650C; --on-accent:#14213D; --ok:#2F7D4F; --err:#B4372A; --field:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0E1626; --card:#16213A; --ink:#F5EFE3; --text:#E7E2D8; --light:#A8B0BE; --border:#2A3756; --accent2:#E3AA35; --field:#101A2E; --ok:#5FBF86; --err:#E57A6C; }
+}
+*{ box-sizing:border-box; } [hidden]{ display:none !important; }
+html,body{ margin:0; background:var(--bg); color:var(--text); font:16px/1.55 Inter, system-ui, sans-serif; }
+a{ color:var(--accent2); }
+.wrap{ max-width:760px; margin:0 auto; padding:40px 16px 64px; }
+.top{ display:flex; align-items:center; gap:10px; font-weight:700; color:var(--ink); text-decoration:none; font-size:15px; }
+.top svg{ width:26px; height:26px; color:var(--ink); }
+.eyebrow{ margin:36px 0 8px; font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--accent2); }
+h1{ font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(--ink); font-size:clamp(34px, 6vw, 48px); line-height:1.05; margin:0; }
+.lede{ font-size:17px; color:var(--light); margin:14px 0 0; max-width:60ch; }
+.points{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin:26px 0 30px; padding:0; list-style:none; }
+.points li{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; font-size:14.5px; }
+.points b{ display:block; color:var(--ink); margin-bottom:2px; }
+form{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px 20px; }
+fieldset{ border:0; margin:0 0 22px; padding:0; }
+legend{ font-family:"DM Serif Display", Georgia, serif; color:var(--ink); font-size:22px; margin-bottom:12px; padding:0; }
+.grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.grid .full{ grid-column:1 / -1; }
+@media (max-width:560px){ .grid{ grid-template-columns:1fr; } }
+label{ display:block; font-size:14px; font-weight:600; color:var(--ink); }
+label small{ font-weight:400; color:var(--light); }
+input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea{
+  display:block; width:100%; margin-top:6px; padding:11px 12px; font:inherit; color:var(--text);
+  background:var(--field); border:1px solid var(--border); border-radius:10px;
+}
+textarea{ min-height:84px; resize:vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, .chip input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.chip{ position:relative; font-weight:500; }
+.chip input{ position:absolute; opacity:0; inset:0; cursor:pointer; }
+.chip span{ display:inline-block; padding:8px 14px; border:1px solid var(--border); border-radius:999px; background:var(--field); font-size:14px; }
+.chip input:checked + span{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.check{ display:flex; gap:10px; align-items:flex-start; font-weight:400; font-size:13.5px; color:var(--light); }
+.check input{ margin-top:4px; width:18px; height:18px; flex:none; accent-color:var(--accent2); }
+.hp{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.btn{ display:inline-block; border:0; cursor:pointer; font:700 15px Inter, sans-serif; background:var(--accent); color:var(--on-accent); padding:14px 24px; border-radius:999px; }
+.btn[disabled]{ opacity:.6; cursor:wait; }
+.msg{ margin:14px 0 0; font-size:14.5px; }
+.msg.err{ color:var(--err); }
+.done{ text-align:center; padding:36px 20px; }
+.done h2{ font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(--ink); font-size:30px; margin:0 0 8px; }
+.done svg{ width:48px; height:48px; color:var(--ok); }
+.closed{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px 20px; text-align:center; }
+.foot{ margin-top:28px; font-size:13px; color:var(--light); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p style="text-align:end;margin:0"><a href="/sell/" lang="en" hreflang="en">English</a></p>
+  <p class="top" id="sBrand" aria-live="polite">&nbsp;</p>
+
+  <div class="closed" id="sClosed" hidden>
+    <h1>Esta página aún no está abierta</h1>
+    <p class="lede" style="margin:14px auto 0">Vuelva pronto, por favor.</p>
+  </div>
+
+  <div id="sOpen" hidden>
+  <p class="eyebrow">Compramos casas y terrenos</p>
+  <h1>Venda su propiedad tal como está, a su ritmo</h1>
+  <p class="lede">Cuéntenos un poco sobre la propiedad. La revisaremos y le contactaremos para hablar de una oferta justa al contado. Sin reparaciones, sin limpieza y sin cargos para usted.</p>
+
+  <ul class="points">
+    <li><b>Tal como está</b>Las reparaciones y la limpieza corren por nuestra cuenta.</li>
+    <li><b>A su ritmo</b>Cierre en un par de semanas, o más tarde si necesita tiempo.</li>
+    <li><b>Sin presión</b>Escuche la oferta, haga preguntas y decida cuando quiera.</li>
+  </ul>
+
+  <form id="sForm" novalidate>
+    <fieldset>
+      <legend>Sobre usted</legend>
+      <div class="grid">
+        <label>Nombre completo<input type="text" id="sName" autocomplete="name" required maxlength="80"></label>
+        <label>Teléfono<input type="tel" id="sPhone" autocomplete="tel" required placeholder="(555) 123-4567"></label>
+        <label class="full">Correo electrónico <small>(opcional)</small><input type="email" id="sEmail" autocomplete="email" maxlength="120"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sobre la propiedad</legend>
+      <div class="grid">
+        <label class="full">Dirección o número de parcela<input type="text" id="sAddr" autocomplete="street-address" required maxlength="160"></label>
+        <label class="full">Ciudad o condado, y estado<input type="text" id="sCity" maxlength="80" placeholder="Polk County, FL"></label>
+        <div class="full">
+          <label id="kindL">¿Qué es?</label>
+          <div class="chips" role="radiogroup" aria-labelledby="kindL">
+            <label class="chip"><input type="radio" name="kind" value="house"><span>Una casa</span></label>
+            <label class="chip"><input type="radio" name="kind" value="land"><span>Terreno</span></label>
+          </div>
+        </div>
+        <label>¿Cuándo le gustaría vender?
+          <select id="sWhen"><option value="">Elija una opción</option><option value="asap">Lo antes posible</option><option value="1-3m">En 1 a 3 meses</option><option value="3-6m">En 3 a 6 meses</option><option value="6m+">Más de 6 meses</option><option value="unsure">Aún no lo sé</option></select>
+        </label>
+        <label>Estado
+          <select id="sCond"><option value="">Elija una opción</option><option value="good">Buen estado, lista para habitar</option><option value="some">Necesita algunos arreglos</option><option value="major">Necesita reparaciones mayores</option><option value="land">Es solo terreno</option></select>
+        </label>
+        <label class="full">Precio que tiene en mente <small>(opcional)</small><input type="text" id="sAsk" maxlength="40" inputmode="numeric" placeholder="$"></label>
+        <label class="full">¿Por qué está pensando en vender? <small>(opcional)</small><textarea id="sWhy" maxlength="300" placeholder="La heredé, me mudo, ya no quiero alquilar, reparaciones, lo que ayude"></textarea></label>
+      </div>
+    </fieldset>
+
+    <!-- CONSENT WORDING: DRAFT, NOT YET REVIEWED. Amr's attorney must review both checkboxes below before the page is
+         opened (legal_docs doc seller_contact, version 2026-11-19-draft). Every submission is recorded in consent_records
+         with that version, and "+texts" when the second box is ticked. -->
+    <div id="consent">
+      <label class="check"><input type="checkbox" id="sConsent" required><span>Acepto que <b class="sB">el comprador</b> me llame o me escriba al número y correo indicados arriba sobre la venta de esta propiedad. Aceptar no es condición para ninguna compra.</span></label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="sTexts"><span>También pueden enviarme mensajes de texto sobre esta propiedad al número de arriba. Pueden aplicarse cargos por mensajes y datos; la frecuencia varía. Responda STOP para dejar de recibirlos en cualquier momento. Es opcional.</span></label>
+    </div>
+
+    <div class="hp" aria-hidden="true"><label>Website<input type="text" id="sWebsite" tabindex="-1" autocomplete="off"></label></div>
+
+    <p style="margin-top:20px"><button class="btn" type="submit" id="sGo">Enviar mis datos</button></p>
+    <p class="msg err" id="sMsg" role="alert" hidden></p>
+  </form>
+
+  <div class="done" id="sDone" hidden tabindex="-1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+    <h2>Gracias, lo recibimos</h2>
+    <p>Revisaremos la propiedad y le contactaremos pronto. Si unas fotos ayudan, podemos enviarle un enlace privado para compartirlas desde su teléfono.</p>
+  </div>
+
+  <p class="foot" id="sFoot">Sus datos solo se usan para hablar con usted sobre esta propiedad y nunca se venden.</p>
+  </div>
+</div>
+<section class="sell-faq" id="sFaq" hidden aria-labelledby="sFaqH" style="max-width:720px;margin:32px auto 48px;padding:0 20px">
+  <h2 id="sFaqH">Preguntas frecuentes</h2>
+  <details><summary>¿Pago alguna tarifa o comisión?</summary><p>No se cobra comisión de agente cuando vende así a un comprador al contado. Los costos de cierre forman parte de la oferta, y el contrato dice quién paga cada uno antes de que firme, para que pueda verlo primero.</p></details>
+  <details><summary>¿Qué tan rápido se puede cerrar?</summary><p>Las ventas al contado suelen cerrar en unas 2 a 4 semanas, una vez que el título está limpio. Si necesita más tiempo para mudarse, la fecha puede fijarse más adelante. La compañía de título define el calendario final.</p></details>
+  <details><summary>¿Tengo que arreglar o limpiar algo?</summary><p>No. Las ofertas son por la propiedad tal como está. Puede dejar lo que no quiera, y las reparaciones son cosa del comprador después del cierre.</p></details>
+  <details><summary>¿Me comprometo a algo al llenar esto?</summary><p>No. Recibirá una llamada o un mensaje para conocer la propiedad, y luego una oferta que puede aceptar o rechazar. Nada es definitivo hasta que firme un contrato.</p></details>
+  <details><summary>¿Recibiré menos que vendiendo con un agente?</summary><p>A menudo, sí. Un comprador al contado paga menos a cambio de rapidez, sin reparaciones ni visitas. Si la casa está en buen estado y puede esperar, publicarla puede darle más.</p></details>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="/tracker/config.js?v=4"></script>
+<script src="/beacon.js?v=1"></script>
+<script src="/sell/sell.js?v=5"></script>
+</body>
+</html>
