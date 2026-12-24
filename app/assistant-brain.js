@@ -107,6 +107,11 @@
       'Areas with few memories and skills. Teach Atlas about them in a chat.':'مناطق فيها ذكريات ومهارات قليلة. علّم أطلس عنها في محادثة.', 'Every area has at least 5 memories or skills.':'كل منطقة فيها 5 ذكريات أو مهارات على الأقل.',
       'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت', 'It is in your downloads.':'هتلاقيها في التنزيلات.', 'Saved views':'العروض المحفوظة', 'Remove':'شيل',
       'Save this view':'احفظ العرض ده', 'Save a picture':'احفظ صورة', 'Here is what you should know about my {} work, so you can help me better: ':'ده اللي لازم تعرفه عن شغلي في {} عشان تساعدني أحسن: ',
+      'Picked up from a chat. Check it reads right.':'اتاخدت من محادثة. اتأكد إنها مكتوبة صح.', 'Stated by you.':'إنت اللي قلتها.', 'Changed':'اتغيرت', 'Open the chat it came from':'افتح المحادثة اللي جت منها',
+      'Chat':'محادثة', 'People in it':'الناس اللي فيها', 'Always use':'استخدمها دايمًا', 'Always use it, like a rule':'استخدمها دايمًا زي القاعدة', 'Rewrite':'أعد الكتابة', 'Ask Atlas to rewrite it more clearly':'خلي أطلس يكتبها أوضح',
+      'Arabic':'عربي', 'Show it in Arabic':'اعرضها بالعربي', 'Copy for AI':'انسخ لأي ذكاء اصطناعي', 'Context about me (from my assistant Atlas)':'معلومات عني (من مساعدي أطلس)', 'Full screen reading':'قراءة على الشاشة كلها',
+      'Put each memory on its own line to split it into several.':'اكتب كل ذكرى في سطر لوحدها عشان تقسمها لأكتر من واحدة.', 'Merge these two':'ادمج الاتنين دول', 'Saving keeps this one with the text below and forgets the other one.':'الحفظ بيخلي دي بالنص اللي تحت وبينسى التانية.',
+      'Rewrite this memory more clearly. Keep the meaning and show only the new text:':'أعد كتابة الذكرى دي بشكل أوضح. خلي المعنى زي ما هو واعرض النص الجديد بس:', 'Put this memory in Egyptian Arabic. Show only the Arabic:':'اكتب الذكرى دي بالعامية المصرية. اعرض العربي بس:',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -144,7 +149,7 @@
   }
   async function load(C){
     const [memories, skills, agents, sources] = await Promise.all([
-      all(C, 'assistant_memories', 'id,text,kind,source,uses,last_used,created_at', 'created_at', q => q.eq('status', 'saved')),
+      all(C, 'assistant_memories', 'id,text,kind,source,chat_id,uses,last_used,created_at,updated_at', 'created_at', q => q.eq('status', 'saved')),
       all(C, 'assistant_skills', 'id,slug,name,grp,when_to_use,steps,needs_ok,enabled,uses,last_used,created_at', 'name'),
       all(C, 'assistant_agents', 'id,slug,name,job,status,enabled,runs,last_run,next_run,schedule,created_at', 'sort'),
       all(C, 'assistant_knowledge_sources', 'id,title,kind,tags,parts,license,created_at', 'created_at'),
@@ -177,6 +182,11 @@
     const x = (C.S.mem || []).find(y => y.id === it.id); if (x) Object.assign(x, row || {}, { text, kind, has_vec:true });
     return row;
   }
+  async function addMem(C, text, kind){
+    const row = await C.api('/memory', { text, kind });
+    if (row && row.id && C.S.mem) C.S.mem.push(row);
+    return row;
+  }
   async function forgetMem(C, it){
     const r = await C.safe(C.db().from('assistant_memories').delete().eq('id', it.id));
     if (r && r.error) throw new Error(r.error.message || 'forget');
@@ -193,7 +203,7 @@
     const C = X.ctx(); if (!C || busy) return;
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
-      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=4')]);
+      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=5')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -201,7 +211,7 @@
         sub:C.tr('Live from Atlas · {} things').replace('{}', (data.memories.length + data.skills.length + data.agents.length + data.sources.length).toLocaleString()),
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
         act:(kind, it) => act(C, kind, it),
-        edit:(it, text, kind) => editMem(C, it, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it),
+        edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it),
         focus:o.focus || (lastUsed && Date.now() - lastUsed.at < 15 * 60e3 ? Object.assign({}, lastUsed, { title:C.tr('Your last answer used these') }) : null),
         onClose:() => { busy = null; },
       });
@@ -221,6 +231,10 @@
     } else if (kind === 'agent') C.setView('team');
     else if (kind === 'chat' && it.chat_id) { C.setView('talk'); C.openChat(it.chat_id); }
     else if (kind === 'teach') { C.setView('talk'); if (C.ask) { C.ask.value = C.tr('Here is what you should know about my {} work, so you can help me better: ').replace('{}', it.area); C.ask.focus(); if (C.grow) C.grow(); } }
+    else if (kind === 'rewrite' || kind === 'arabic') {
+      C.setView('talk');
+      if (C.ask) { C.ask.value = C.tr(kind === 'rewrite' ? 'Rewrite this memory more clearly. Keep the meaning and show only the new text:' : 'Put this memory in Egyptian Arabic. Show only the Arabic:') + ' "' + it.text + '"'; C.ask.focus(); if (C.grow) C.grow(); }
+    }
     else if (kind === 'ask') {
       C.setView('talk');
       const lead = it.type === 'memory' ? 'About this rule you keep for me:' : it.type === 'skill' ? 'About your skill' : it.type === 'agent' ? 'About your agent' : 'About this in your knowledge:';
