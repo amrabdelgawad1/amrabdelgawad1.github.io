@@ -97,6 +97,7 @@
     const ft = doc.createElement('link'); ft.rel = 'stylesheet'; ft.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap'; doc.head.appendChild(ft);
     const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=4'; doc.head.appendChild(rd);
     if (document.documentElement.classList.contains('look2')) doc.documentElement.classList.add('rd79');
+    arabicSummaries(doc);
     const f = document.createElement('iframe');
     f.className = 'ht-frame'; f.title = m.t; f.setAttribute('allow', 'clipboard-write');
     f.srcdoc = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
@@ -225,11 +226,24 @@
     });
     lookWatch.observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
   }
+  // Short Arabic summaries under the section headings, kept in hts/extras.json beside the lessons.
+  let AR = {};
+  function arabicSummaries(d){
+    d.querySelectorAll('h2').forEach(h => {
+      const t = AR[h.textContent.replace(/\s+/g, ' ').trim()]; if (!t) return;
+      const box = d.createElement('details'), sum = d.createElement('summary'), p = d.createElement('p');
+      box.setAttribute('dir', 'rtl'); box.setAttribute('lang', 'ar'); box.setAttribute('style', 'margin:8px 0 14px');
+      sum.setAttribute('style', 'cursor:pointer;min-height:32px'); sum.textContent = 'الملخص بالعربية'; p.textContent = t;
+      box.appendChild(sum); box.appendChild(p); h.after(box);
+    });
+  }
   async function openModule(m){
     main.classList.remove('is-lesson'); main.innerHTML = '<p class="cp-msg">Loading the lesson…</p>';
     const r = window.HTS_TEST ? { text:await (await fetch(window.HTS_TEST.content, { cache:'no-store' })).text() } : await file(m.file);
     if (r.error === 'missing') return msg(owner ? 'This module isn’t uploaded yet. Use “Upload a module” on the course page.' : 'This module isn’t uploaded yet. Ask Amr.', ['#/', 'Back to the course']);
     if (r.error || !r.text) return msg('Couldn’t load the lesson. Check your internet and reload.', ['#/', 'Back to the course']);
+    AR = {};
+    if (!window.HTS_TEST) { const x = await file('extras.json').catch(() => ({})); try { AR = (((JSON.parse(x.text).modules || {})[m.id]) || {}).sections || {}; } catch(e) {} }
     show(r.text, m);
   }
 
