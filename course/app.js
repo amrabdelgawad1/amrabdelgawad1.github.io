@@ -131,14 +131,29 @@
   const PEN = window.CourseInk ? window.CourseInk({ store:inkStore, rtl:() => false }) : null;
   const signed = new Map(); // storage path -> { url, exp }
 
-  async function loadState(){ S = await rpc('course_state', { p_content:true }); }
+  // Paid students (l7_my_drip): the first module opens on the day of purchase, each next one N days later
+  let DRIP;
+  function drip(){
+    if (!DRIP || !DRIP.every || !DRIP.start || S.isAdmin) return;
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date());
+    S.modules.forEach(m => {
+      const day = new Date(Date.parse(DRIP.start) + (m.number - 1) * DRIP.every * 864e5).toISOString().slice(0, 10);
+      m.drip = day > today ? day : null;
+      if (m.drip) { m.open = false; m.checkpointOpen = false; }
+    });
+  }
+  async function loadState(){
+    if (DRIP === undefined) DRIP = await rpc('l7_my_drip', { p_course:'course' }).catch(() => null);
+    S = await rpc('course_state', { p_content:true }); drip();
+  }
   // After an action: progress only, and the full content again if a module just opened
   async function refresh(){
     const fresh = await rpc('course_state', { p_content:false });
-    const reopen = fresh.modules.some(m => { const old = S.modules.find(x => x.id === m.id); return !old || old.open !== m.open; });
+    const reopen = fresh.modules.some(m => { const old = S.modules.find(x => x.id === m.id); return !old || (!old.drip && old.open !== m.open); });
     if (reopen) { await loadState(); return; }
     fresh.modules.forEach(m => { const old = S.modules.find(x => x.id === m.id); Object.assign(old, { open:m.open, openForLearners:m.openForLearners, checkpointOpen:m.checkpointOpen }); });
     ['done', 'quizzes', 'submissions', 'isAdmin'].forEach(k => S[k] = fresh[k]);
+    drip();
   }
 
   const MOD = id => S.modules.find(m => m.id === id);
@@ -1585,7 +1600,7 @@
         '<div class="lock-big" aria-hidden="true">' + IC.lock + '</div>' +
         '<span class="label">Module ' + n + ' of ' + S.totalModules + ' · Locked</span>' +
         '<h1 class="display">' + esc(m ? m.title : 'Module ' + n) + '</h1>' +
-        '<p class="lead" data-s="fs15">' + (prevOpen ? 'Unlocks after the Module ' + (n - 1) + ' checkpoint. Pass it at 85% or higher and this module opens.' :
+        '<p class="lead" data-s="fs15">' + (m && m.drip ? 'This module opens on ' + esc(m.drip) + '.' : prevOpen ? 'Unlocks after the Module ' + (n - 1) + ' checkpoint. Pass it at 85% or higher and this module opens.' :
           'Unlocks after the Module ' + (n - 1) + ' checkpoint. Modules open one at a time, in order.') + (m ? '' : ' Its lessons haven’t been added yet.') + '</p>' +
         (m && m.description ? '<p class="lead">' + esc(m.description) + '</p>' : '') +
         (p ? '<section class="card stack"><span class="label">Module ' + (n - 1) + ' so far</span><div class="row">' + bar(pct(p.done, p.total)) + '<span class="small muted">' + p.done + ' of ' + p.total + '</span></div>' +

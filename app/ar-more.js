@@ -11254,3 +11254,9 @@
   Object.assign(L.AR, {"Courses by topic": "الدورات حسب الموضوع", "Big topics and the sub courses inside them.": "المواضيع الكبرى والدورات الفرعية داخلها.", "Learning": "التعلّم", "Topics": "المواضيع", "No course has sub courses yet.": "لا توجد دورة لها دورات فرعية بعد.", "Set a parent course": "حدد دورة رئيسية", "only you": "أنت فقط", "Course": "الدورة", "Sits under": "تندرج تحت", "No parent": "بدون دورة رئيسية", "Save": "حفظ", "A course can’t sit under itself.": "لا يمكن أن تندرج الدورة تحت نفسها.", "That course is already a sub course. Pick a top course.": "هذه الدورة فرعية بالفعل. اختر دورة رئيسية.", "This course has sub courses of its own. Move them first.": "لهذه الدورة دورات فرعية. انقلها أولاً.", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى.", "Part of": "جزء من", "Sub courses": "الدورات الفرعية"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l7b29 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Module release for buyers": "فتح الوحدات للمشترين", "Students who buy a course get the first module at once, then one more every few days.": "من يشتري دورة يحصل على الوحدة الأولى فورًا، ثم وحدة جديدة كل بضعة أيام.", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Learning": "التعلّم", "Courses": "الدورات", "Course": "الدورة", "Days between modules": "الأيام بين الوحدات", "Save": "حفظ", "0 turns it off. It applies to purchases opened after you turn it on. Team members and earlier buyers are not affected.": "0 يوقفها. تسري على المشتريات المفتوحة بعد تشغيلها. لا تتأثر بها أعضاء الفريق ولا المشترون السابقون.", "Enter a number of days from 0 to 90.": "أدخل عدد أيام من 0 إلى 90.", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى.", "Saved.": "تم الحفظ.", "Acquisitions": "الاستحواذ", ": days between modules": ": الأيام بين الوحدات"});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();

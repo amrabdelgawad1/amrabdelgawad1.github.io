@@ -199,6 +199,11 @@
   // Modules with an opening day (l7_module_dates): the latest of everyone's date and this learner's cohort date
   const HOLD = {};
   const held = id => !!HOLD[id] && HOLD[id] > new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date());
+  // Paid students (l7_my_drip): the first module opens on the day of purchase, each next one N days later
+  function drip(d){
+    if (!d || !d.every || !d.start) return;
+    C.plan.forEach((p, i) => { const day = new Date(Date.parse(d.start) + i * d.every * 864e5).toISOString().slice(0, 10); if (!HOLD[p.id] || day > HOLD[p.id]) HOLD[p.id] = day; });
+  }
   function isOpen(m){
     if (owner && !asLearner) return true;
     if (held(m.id)) return false;
@@ -909,7 +914,8 @@
           content(),
           pull(),
           db.rpc('course_exam_settings_get', { p_course:C.access || 'mkt' }).then(r => { EXS = (r && r.data) || {}; }, () => {}),
-          db.from('l7_module_dates').select('module_id,opens_on').eq('course', C.access || 'mkt').then(r => { ((r && r.data) || []).forEach(x => { if (!HOLD[x.module_id] || x.opens_on > HOLD[x.module_id]) HOLD[x.module_id] = x.opens_on; }); }, () => {})
+          db.from('l7_module_dates').select('module_id,opens_on').eq('course', C.access || 'mkt').then(r => { ((r && r.data) || []).forEach(x => { if (!HOLD[x.module_id] || x.opens_on > HOLD[x.module_id]) HOLD[x.module_id] = x.opens_on; }); }, () => {}),
+          db.rpc('l7_my_drip', { p_course:C.access || 'mkt' }).then(r => drip(r && r.data), () => {})
         ]);
       } catch(e) { return msg('loadFail'); }   // a dropped connection mid-request: say so instead of hanging on "Checking"
       owner = own.data === true;
