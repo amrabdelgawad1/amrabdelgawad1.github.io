@@ -139,6 +139,10 @@
       'Your picture as a brain':'صورتك على شكل مخ', 'Use it as the picture on Atlas’s Brain button?':'تستخدمها صورة لزرار المخ في أطلس؟', 'Use as Atlas logo':'استخدمها لوجو لأطلس', 'Saved as your Atlas logo':'اتحفظت لوجو لأطلس', 'It shows on the Brain button.':'هتظهر على زرار المخ.', 'Couldn’t save the picture':'معرفناش نحفظ الصورة', 'This browser is out of room for it.':'المتصفح ده مفيهوش مكان ليها.',
       'Next to the chat':'جنب الشات',
       'Leaving out':'سايب برّه', 'skills':'المهارات', 'world pages':'صفحات العالم', 'past chats':'الشاتات القديمة', 'courses':'الكورسات', 'my own notes':'ملاحظاتي',
+      'Expired on {}. Atlas no longer uses it.':'انتهت في {}. أطلس مبقاش بيستخدمها.', 'Tags':'الوسوم', 'Remove tag':'شيل الوسم', 'Add a tag, like ClearPath':'ضيف وسم، زي ClearPath', 'Couldn’t save that. Try again in a minute.':'معرفناش نحفظ ده. جرب تاني كمان دقيقة.',
+      'Stop using it after':'وقف استخدامها بعد', 'Atlas stops using it after {}.':'أطلس هيبطل يستخدمها بعد {}.', 'No end date.':'من غير تاريخ نهاية.', 'History':'التاريخ', 'No changes saved yet. Changes from Dec 24 2026 on show here.':'لسه مفيش تغييرات محفوظة. التغييرات من ٢٤ ديسمبر ٢٠٢٦ وطالع بتظهر هنا.',
+      'Saved':'اتحفظت', 'Edited':'اتعدلت', 'Status changed':'حالتها اتغيرت', 'Type changed':'نوعها اتغير', 'Tags or end date changed':'الوسوم أو تاريخ النهاية اتغيروا', 'was':'كانت', 'Couldn’t load it. Try again in a minute.':'معرفناش نحمله. جرب تاني كمان دقيقة.', 'Every change to this memory with the date':'كل تغيير في الذكرى دي بالتاريخ',
+      'Past their end date':'عدّى تاريخ نهايتها', 'Atlas no longer uses these. Open one to give it a new date or forget it.':'أطلس مبقاش بيستخدم دول. افتح واحدة عشان تديها تاريخ جديد أو تنساها.',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -176,7 +180,7 @@
   }
   async function load(C){
     const [memories, skills, agents, sources] = await Promise.all([
-      all(C, 'assistant_memories', 'id,text,kind,source,chat_id,uses,last_used,created_at,updated_at', 'created_at', q => q.eq('status', 'saved')),
+      all(C, 'assistant_memories', 'id,text,kind,source,chat_id,uses,last_used,created_at,updated_at,tags,expires_on', 'created_at', q => q.eq('status', 'saved')),
       all(C, 'assistant_skills', 'id,slug,name,grp,when_to_use,steps,needs_ok,enabled,uses,last_used,created_at', 'name'),
       all(C, 'assistant_agents', 'id,slug,name,job,status,enabled,runs,last_run,next_run,schedule,created_at', 'sort'),
       all(C, 'assistant_knowledge_sources', 'id,title,kind,tags,parts,license,url,retrieved_on,created_at', 'created_at'),
@@ -294,7 +298,7 @@
     try {
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
       const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
-      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=12')]);
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=13')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -304,6 +308,8 @@
         act:(kind, it) => act(C, kind, it),
         edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it), score:it => score(C, it),
         area:o.area, panel:o.panel, wall:o.wall,
+        saveMeta:async (it, o) => { const r = await C.safe(C.db().from('assistant_memories').update(o).eq('id', it.id)); if (r && r.error) throw new Error('save'); const x = (C.S.mem || []).find(y => y.id === it.id); if (x) Object.assign(x, o); },
+        history:async it => { const r = await C.safe(C.db().from('assistant_memory_history').select('change,old_text,changed_at').eq('memory_id', it.id).order('changed_at', { ascending:false }).limit(20)); if (r.error) throw new Error('read'); return r.data || []; },
         vectors:() => vectors(C), lastTalk:name => lastTalk(C, name), part:(it, n) => partText(C, it, n), onLogo:() => logoApply(C),
         split:on => document.documentElement.classList.toggle('ab-split', !!on),
         focus:o.focus || (lastUsed && Date.now() - lastUsed.at < 15 * 60e3 ? Object.assign({}, lastUsed, { title:C.tr('Your last answer used these') }) : null),
