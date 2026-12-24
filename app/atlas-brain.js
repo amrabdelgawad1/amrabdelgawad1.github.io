@@ -42,7 +42,7 @@
     (data.memories || []).forEach(r => out.push({ type:'memory', area:'you', id:r.id, title:String(r.text || ''), text:String(r.text || ''), tag:KINDLAB[r.kind] || 'Memory', uses:+r.uses || 0, saved:ms(r.created_at), last:ms(r.last_used), row:r }));
     (data.skills || []).forEach(r => out.push({ type:'skill', area:GRP[r.grp] || 'world', id:r.id, title:String(r.name || ''), text:String(r.when_to_use || ''), tag:'Skill', group:r.grp || '', uses:+r.uses || 0, saved:ms(r.created_at), last:ms(r.last_used), row:r }));
     (data.agents || []).forEach(r => out.push({ type:'agent', area:AGENT[r.slug] || 'you', id:r.id || r.slug, title:String(r.name || r.slug || ''), text:String(r.job || ''), tag:'Agent', uses:+r.runs || 0, saved:ms(r.created_at), last:ms(r.last_run), row:r }));
-    (data.sources || []).forEach(r => { const tg = tagsOf(r); out.push({ type:'source', area:sourceArea(tg), id:r.id, title:String(r.title || ''), text:'', tags:tg, tag:r.kind === 'course' ? 'Course' : r.kind === 'reference' ? 'Reference page' : 'Your notes',
+    (data.sources || []).forEach(r => { const tg = tagsOf(r); out.push({ type:'source', area:sourceArea(tg), id:r.id, title:String(r.title || ''), text:'', tags:tg, tag:r.kind === 'course' ? 'Course' : r.kind === 'reference' ? 'Reference page' : tg.includes('chat') ? 'Chat recap' : 'Your notes',
       uses:Math.round(Math.log2((+r.parts || 0) + 1)), parts:+r.parts || 0, saved:ms(r.created_at), last:0, row:r }); });
     // preview only: the reference library as groups, one dot per page, named in the portal
     (data.refs || []).forEach(g => { const tg = tagsOf(g); const key = tg.find(t => REFNAME[t]) || ''; for (let i = 0; i < g.n; i++) out.push({ type:'refpage', area:sourceArea(tg), id:'ref-' + key + '-' + i, title:REFNAME[key] || 'Reference library', text:'', tags:tg, tag:'Reference page', uses:1, group:g, saved:0, last:0 }); });
@@ -350,6 +350,57 @@
     const day = t => { if (!t) return tr('Never'); const a = keyFmt.format(new Date(t)), b = keyFmt.format(new Date()), y = keyFmt.format(new Date(Date.now() - 864e5)); return a === b ? tr('Today') : a === y ? tr('Yesterday') : dayFmt.format(new Date(t)); };
     const family = p => P.slice(NA, NM).filter(q => q.k === p.c && q.it.type === p.it.type && q.it.type !== 'refpage').sort((m, n) => n.use - m.use || m.t.localeCompare(n.t));
     const snipCache = new Map();
+    const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return t; const h = +m[1], ap = h < 12 ? 'AM' : 'PM'; return (h % 12 || 12) + ':' + m[2] + ' ' + ap; };
+    const DAYS = { mon:'Monday', tue:'Tuesday', wed:'Wednesday', thu:'Thursday', fri:'Friday', sat:'Saturday', sun:'Sunday' };
+    function when(sc){
+      const w = String(sc || '').trim().split(/\s+/);
+      if (w[0] === 'daily' && w[1]) return tr('every day at {}').replace('{}', hm(w[1]));
+      if (w[0] === 'weekdays' && w[1]) return tr('on weekdays at {}').replace('{}', hm(w[1]));
+      if (w[0] === 'weekly' && DAYS[w[1]] && w[2]) return tr('every {} at {}').replace('{}', tr(DAYS[w[1]])).replace('{}', hm(w[2]));
+      return sc ? tr('on its schedule ({})').replace('{}', sc) : tr('when you start it');
+    }
+    const lower = t => t ? t.charAt(0).toLowerCase() + t.slice(1).replace(/\.$/, '') : '';
+    // the records are written about "him" and "Amr"; the reader speaks to him
+    const VERB = { wants:'want', asks:'ask', needs:'need', has:'have', hit:'hit', pastes:'paste', plans:'plan', talks:'talk', finished:'finished', is:'are', gets:'get', leaves:'leave' };
+    const you = t => String(t || '').replace(/\bHe (\w+)/g, (m, v) => 'You ' + (VERB[v] || v)).replace(/\bhe (\w+)/g, (m, v) => 'you ' + (VERB[v] || v)).replace(/\bAmr (\w+)s\b/g, 'you $1').replace(/\bAmr\b/g, 'you').replace(/\bhimself\b/g, 'yourself').replace(/\bhis\b/g, 'your').replace(/\bhim\b/g, 'you').replace(/\bHis\b/g, 'Your').replace(/\b(send|post)s it yourself\b/g, '$1 it yourself');
+    // a short, careful write-up for every record: what it is, where it lives, how Atlas uses it
+    function about(it){
+      const row = it.row || {}, area = tr(AREAS[it.k][1]) + ' ' + tr('area'), tags = it.tags || [];
+      if (it.type === 'memory') {
+        const kind = row.kind || 'fact';
+        const what = { rule:'A standing rule you gave Atlas.', fact:'A fact Atlas keeps about you.', preference:'Something you prefer, saved so Atlas does it your way.', person:'A note about someone in your life or work.' }[kind] || 'Something Atlas keeps about you.';
+        return { title:short(it.text, 160), what:tr(what) + (it.text.length > 160 ? ' ' + it.text : ''),
+          where:[['In the brain', area], ['In Atlas', tr('Memory page') + ', ' + tr({ rule:'Rules', fact:'Facts', preference:'Preferences', person:'People' }[kind] || 'Facts')], ['Database', 'assistant_memories'], ['Came from', row.source === 'seed' ? tr('Your earlier rules') : row.source === 'chat' ? tr('A chat with Atlas') : tr('You, on the Memory page')]],
+          how:kind === 'rule' ? tr('Atlas reads all your rules before every answer and follows them in everything it writes.') : tr('When a question is close in meaning, Atlas pulls this in and uses it in the answer.'),
+          copy:it.text };
+      }
+      if (it.type === 'skill') {
+        const n = Array.isArray(row.steps) ? row.steps.length : +row.steps || 0;
+        return { title:it.title, what:tr('A skill: a set method Atlas follows for one kind of request, in {} steps.').replace('{}', n),
+          where:[['In the brain', area], ['In Atlas', tr('Tools') + ', ' + tr('Skills') + ', ' + tr(it.group || '')], ['Database', 'assistant_skills']],
+          how:tr('Atlas picks this skill and follows its steps when this comes up') + ': ' + lower(you(it.text)) + '.' + (row.needs_ok ? ' ' + tr('Its rule') + ': ' + lower(you(row.needs_ok)) + '.' : '') + (row.enabled === false ? ' ' + tr('It is turned off right now.') : ''),
+          copy:it.title + ': ' + it.text };
+      }
+      if (it.type === 'agent') return { title:it.title, what:tr('One of your agents, a helper that works on its own.') + ' ' + you(it.text),
+        where:[['In the brain', area], ['In Atlas', tr('Team page')], ['Database', 'assistant_agents']],
+        how:tr('It runs {}, Cairo time, and posts what it finds on the Team page.').replace('{}', when(row.schedule)) + (row.enabled === false ? ' ' + tr('It is turned off right now.') : ''),
+        copy:it.title + ': ' + you(it.text) };
+      const lib = tags.find(t => REFNAME[t]);
+      if (it.type === 'refpage') return { title:it.title, what:tr('A page in your reference library from {}, saved so Atlas can answer world questions with a source.').replace('{}', it.title),
+        where:[['In the brain', area], ['In Atlas', tr('Tools') + ', ' + tr('Knowledge')], ['Database', 'assistant_knowledge_sources']],
+        how:tr('For general questions, Atlas reads the two closest library pages and names them as its source.') + ' ' + tr('This preview groups the pages; in the portal each one shows by its own name and text.'),
+        copy:it.title };
+      const chat = tags.includes('chat') || /^Chat:/.test(it.title), own = tags.includes('own'), course = row.kind === 'course' || tags.includes('course'), ref = row.kind === 'reference';
+      const long = it.title.length >= 62, title = chat ? tr('Chat recap') + ': “' + it.title.replace(/^Chat:\s*/, '').trim() + (long ? '…' : '') + '”' : it.title + (long ? '…' : '');
+      const what = chat ? tr('A short summary of an earlier chat with Atlas.') : own ? tr('Your own material, written or recorded by you.') : course ? tr('One of your courses, saved in {} parts so Atlas can quote it.').replace('{}', it.parts.toLocaleString())
+        : ref ? tr('A reference page from {}, saved so Atlas can answer world questions with a source.').replace('{}', lib ? tr(REFNAME[lib]) : tr('the open web')) : tr('A saved note in your knowledge library.');
+      const how = chat ? tr('When a new question matches that chat, Atlas reads this summary so it remembers what you discussed.')
+        : own ? tr('Atlas checks your own material first and follows it over general advice when a question is close in meaning.')
+        : course ? tr('When you ask about a topic it covers, Atlas reads the closest passages and answers from them.')
+        : ref ? tr('For general questions, Atlas reads the two closest library pages and names them as its source.')
+        : tr('When a question matches, Atlas reads the closest passages and answers from them.');
+      return { title, what, where:[['In the brain', area], ['In Atlas', tr('Tools') + ', ' + tr('Knowledge')], ['Database', 'assistant_knowledge_sources']].concat(row.license ? [['License', row.license]] : []), how, copy:title };
+    }
     function reader(p){
       const m = $('mem'), a = AREAS[p.c], c = a[3]; m.textContent = ''; m.hidden = false; stage.classList.add('reading'); $('panel').hidden = true; pn = '';
       const add = (tag, cls, text, par) => { const e = el(tag, text, par); if (cls) e.className = cls; return e; }, btn = (text, par, fn, label) => { const b = el('button', text, par); b.type = 'button'; b.onclick = fn; b.setAttribute('aria-label', label || text); return b; };
@@ -362,41 +413,28 @@
         el('h2', tr(a[1]), b); const n = t => items.filter(it => it.k === p.k && (it.type === t || (t === 'source' && it.type === 'refpage'))).length;
         add('p', 'note', tr(a[2]) + '. ' + tr('Here Atlas keeps {}.').replace('{}', [[n('memory'), 'memories'], [n('skill'), 'skills'], [n('agent'), 'agents'], [n('source'), 'knowledge sources']].filter(q => q[0]).map(([v, w]) => v.toLocaleString() + ' ' + tr(w)).join(', ')), b);
       } else {
-        const it = p.it, row = it.row || {};
+        const it = p.it, row = it.row || {}, ab = about(it);
         add('span', 'tag', tr(it.tag) + (it.group && it.type === 'skill' ? ' · ' + tr(it.group) : ''), b).style.color = c; el('br', null, b);
-        const h2 = el('h2', it.type === 'memory' ? short(it.text, 140) : it.title, b); h2.setAttribute('translate', 'no'); h2.dir = 'auto';
-        if (it.type === 'memory') {
-          if (it.text.length > 140) add('p', 'note', it.text, b).dir = 'auto';
-          stats([['Saved', day(it.saved)], ['Last used', day(it.last)], ['Used', it.uses ? it.uses.toLocaleString() + '×' : tr('Not yet')]]);
-          add('p', 'meta', row.source === 'seed' ? tr('From your earlier rules') : row.source === 'chat' ? tr('Saved from a chat') : tr('Saved by you'), b);
-        } else if (it.type === 'skill') {
-          add('p', 'note', tr('Atlas uses it when') + ' ' + it.text.charAt(0).toLowerCase() + it.text.slice(1), b);
+        const h2 = el('h2', ab.title, b); h2.setAttribute('translate', 'no'); h2.dir = 'auto';
+        add('p', 'note', ab.what, b).dir = 'auto';
+        el('h3', tr('Where it lives'), b);
+        const wl = add('dl', 'where', null, b); ab.where.forEach(([k, v]) => { el('dt', tr(k), wl); const dd = el('dd', v, wl); dd.setAttribute('translate', 'no'); });
+        el('h3', tr('How Atlas uses it'), b); add('p', 'how', ab.how, b);
+        if (it.type === 'memory') stats([['Saved', day(it.saved)], ['Last used', day(it.last)], ['Used', it.uses ? it.uses.toLocaleString() + '×' : tr('Not yet')]]);
+        else if (it.type === 'skill') {
           stats([['Used', it.uses ? String(it.uses) + '×' : tr('Not yet')], ['Last used', day(it.last)], ['Steps', String(Array.isArray(row.steps) ? row.steps.length : +row.steps || 0)]]);
-          if (Array.isArray(row.steps) && row.steps.length) { el('h3', tr('Steps'), b); const ol = add('ol', 'steps', null, b); row.steps.slice(0, 8).forEach(st => el('li', typeof st === 'string' ? st : String(st.text || st.step || st.name || JSON.stringify(st)), ol)); }
-          if (row.needs_ok) add('p', 'meta', tr('Rule:') + ' ' + row.needs_ok, b);
-          if (row.enabled === false) add('p', 'meta', tr('This skill is turned off.'), b);
-          copyText = it.title + '\n' + it.text;
-        } else if (it.type === 'agent') {
-          add('p', 'note', it.text, b);
-          stats([['Runs', String(it.uses)], ['Last run', day(it.last)], ['Next run', row.next_run ? (Date.parse(row.next_run) < Date.now() ? tr('Overdue') : day(Date.parse(row.next_run))) : '–']]);
-          if (row.schedule) add('p', 'meta', tr('Schedule:') + ' ' + row.schedule + (row.enabled === false ? ' · ' + tr('turned off') : ''), b);
-          copyText = it.title + '\n' + it.text;
-        } else if (it.type === 'source') {
-          const note = add('p', 'note', '', b); note.dir = 'auto';
+          if (Array.isArray(row.steps) && row.steps.length) { el('h3', tr('Its steps'), b); const ol = add('ol', 'steps', null, b); row.steps.slice(0, 8).forEach(st => el('li', typeof st === 'string' ? st : String(st.text || st.step || st.name || JSON.stringify(st)), ol)); }
+        } else if (it.type === 'agent') stats([['Runs', String(it.uses)], ['Last run', day(it.last)], ['Next run', row.next_run ? (Date.parse(row.next_run) < Date.now() ? tr('Overdue') : day(Date.parse(row.next_run))) : '–']]);
+        else if (it.type === 'source') {
           stats([['Added', day(it.saved)], ['Parts', it.parts.toLocaleString()], ['Kind', tr(it.tag)]]);
-          if (it.tags && it.tags.length) { const tg2 = add('p', 'chips', null, b); it.tags.slice(0, 6).forEach(t => el('span', t, tg2)); }
-          if (row.license) add('p', 'meta', tr('License:') + ' ' + row.license, b);
-          const fill = s => { note.textContent = s || tr('No text saved for this one yet.'); copyText = it.title + (s ? '\n' + s : ''); };
+          el('h3', tr('First part'), b); const note = add('p', 'quote', '', b); note.dir = 'auto';
+          const fill = s => { note.textContent = s || tr('No text saved for this one yet.'); copyText = ab.copy + (s ? '\n\n' + s : ''); };
           if (snipCache.has(it.id)) fill(snipCache.get(it.id));
           else if (opt.snippet) { note.textContent = tr('Loading the first part…'); Promise.resolve(opt.snippet(it)).then(s => { snipCache.set(it.id, s || ''); if (sel === p) fill(s); }).catch(() => { if (sel === p) note.textContent = tr('Couldn’t load the text. Try again in a minute.'); }); }
-          else note.textContent = row.note || tr('The first part shows here in the portal.');
-        } else {
-          const g = it.group || {};
-          add('p', 'note', tr('One of {} pages in this part of the library.').replace('{}', (+g.n || 0).toLocaleString()) + ' ' + tr('In the portal each page shows by its own name and text.'), b);
-          stats([['Pages', (+g.n || 0).toLocaleString()], ['Parts', (+g.parts || 0).toLocaleString()], ['Kind', tr('Reference')]]);
-          if (g.license) add('p', 'meta', tr('License:') + ' ' + g.license, b);
-        }
-        if (it.recent) add('p', 'meta', tr('Used or added in the last few days.'), b).classList.add('lit');
+          else note.textContent = tr('The first part shows here in the portal.');
+        } else { const g = it.group || {}; stats([['Pages', (+g.n || 0).toLocaleString()], ['Parts', (+g.parts || 0).toLocaleString()], ['Kind', tr('Reference')]]); }
+        if (it.recent) add('p', 'meta', tr('Active in the last week.'), b).classList.add('lit');
+        if (copyText === p.t) copyText = ab.copy;
       }
       const list = p.hub ? P.slice(NA, NM).filter(q => q.k === p.k && q.it.type !== 'refpage').sort((m2, n) => (n.it.type === 'agent') - (m2.it.type === 'agent') || n.use - m2.use).slice(0, 8) : kin(p);
       if (list.length) { el('h3', tr(p.hub ? 'Top of this area' : 'Close by'), b);
@@ -538,12 +576,15 @@
 #ab-mem .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
 #ab-mem .stats div{background:rgba(255,255,255,.05);border-radius:9px;padding:8px 9px;font-size:11px;color:#8b93a5}#ab-mem .stats b{display:block;color:#fff;font-size:13px;font-weight:600;margin-top:2px}
 #ab-mem .mb h3{margin:18px 0 6px;font-size:12px;font-weight:600;color:#8b93a5}
+#ab-mem .where{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px}#ab-mem .where dt{color:#8b93a5}#ab-mem .where dd{color:#e4e8f0;overflow-wrap:anywhere}
+#ab-mem .how{font-size:13.5px;line-height:1.55;color:#d0d6e1}
+#ab-mem .quote{font-size:13px;line-height:1.55;color:#c5ccd8;border-left:2px solid rgba(255,255,255,.18);padding-left:10px;white-space:pre-line;overflow-wrap:anywhere}
 #ab-mem .mb .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:9px;margin-bottom:4px;background:rgba(255,255,255,.04)}
 #ab-mem .mb .row:hover{background:rgba(255,255,255,.11)}#ab-mem .row span{flex:1;font-size:13px;min-width:0}#ab-mem .row em{font-style:normal;font-size:11px;color:#8b93a5;white-space:nowrap}
 #ab-mem .mf{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(255,255,255,.09);flex-wrap:wrap}#ab-mem .mf .grow{flex:1}
 @media (max-width:1000px){#ab-stage:not(.tall) #ab-card{bottom:128px}}
 #ab-stage.reading #ab-card{display:none}#ab-stage.reading #ab-dock{right:378px}#ab-stage.reading #ab-chat{min-width:200px}
-#ab-stage.tall #ab-mem{left:8px;right:8px;width:auto;top:auto;bottom:8px;height:56%}
+#ab-stage.tall #ab-mem{left:8px;right:8px;width:auto;top:auto;bottom:8px;height:64%}
 #ab-stage.tall.reading #ab-list,#ab-stage.tall.reading #ab-dock{display:none}
 @media (prefers-reduced-motion:reduce){#abRoot *{animation:none!important;transition:none!important}}`;
 })();
