@@ -19,12 +19,14 @@
     if (!p) return gone();
     const scope = String(p.scope || '').split('\n').map(s => s.trim()).filter(Boolean);
     document.title = clean(p.title);
+    window.PROPOSAL = p;
     paper.innerHTML = '<p class="muted small">Proposal P-' + esc(p.number) + ' · ' + esc(day(p.created_at)) + '</p><h1 dir="auto">' + esc(clean(p.title)) + '</h1>' +
       p_('Prepared for ' + (p.client_name || '') + (p.contact_name ? ', attention ' + p.contact_name : '') + '. Prepared by Amr Abdelgawad, amrabdelgawad.site.') + '<hr>' + (p.intro ? p_(p.intro) : '') +
       '<h2>What I’ll do</h2>' + scope.map(s => p_('•  ' + s)).join('') +
       '<h2>Hours and price</h2>' + line('Hours a week', (+p.hours_week || 0) + ' hours') + line('Rate', usd(p.rate) + ' an hour') + line('About a month', usd((+p.rate || 0) * (+p.hours_week || 0) * 52 / 12), true) +
       (p.start_on ? line('Can start', day(p.start_on)) : '') + (p.valid_until ? line('This offer is good until', day(p.valid_until)) : '') +
       (p.terms ? '<h2>Terms</h2>' + p_(p.terms) : '') + '<p>To go ahead, reply to this proposal or call me. Thank you for considering it.</p>';
+    document.dispatchEvent(new Event('proposal:shown'));
     setInterval(() => { if (document.visibilityState === 'visible') db.rpc('proposal_ping', { p_token:token }).then(() => {}, () => {}); }, 15000);
   })();
 })();

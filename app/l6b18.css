@@ -1,0 +1,4 @@
+/* Lane 6 batch 18. */
+#pView .l6-livebox, #pView .l6-accbox{ margin:16px 0; }
+#pView .l6-livebox:empty, #pView .l6-accbox:empty{ display:none; }
+#pView .l6-seen p{ white-space:pre-wrap; overflow-wrap:anywhere; }

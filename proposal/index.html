@@ -15,6 +15,8 @@
 <style>
 .paper h1{ margin-top:4px; } .paper h2{ margin-top:24px; } .paper p{ margin:0 0 8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .paper .line{ display:flex; justify-content:space-between; gap:16px; } .paper .line.b{ font-weight:800; }
+.accept{ margin-top:16px; display:flex; flex-direction:column; align-items:flex-start; gap:12px; } .accept label{ display:flex; flex-direction:column; gap:4px; width:100%; font-weight:600; }
+.accept input[name=name]{ width:100%; font:inherit; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); } .accept label.tick{ flex-direction:row; align-items:flex-start; gap:10px; font-weight:400; } .accept h2, .accept p{ margin:0; }
 .paper hr{ border:0; border-top:1px solid var(--border); margin:12px 0; }
 @media print{ .noprint{ display:none; } .paper{ border:0; } }
 </style>
@@ -26,6 +28,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="/tracker/config.js?v=4"></script>
-<script src="proposal.js?v=1"></script>
+<script src="accept.js?v=1"></script>
+<script src="proposal.js?v=2"></script>
 </body>
 </html>

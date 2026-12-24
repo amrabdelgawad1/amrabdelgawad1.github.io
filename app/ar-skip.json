@@ -1185,6 +1185,7 @@
   "l6-proplink l6-noprint",
   "Hard mode: you are in a hurry. Raise a new objection in almost every turn, one right after another, before the caller finishes their thought. Cut in with short lines. Calm down only if the caller answers an objection well and asks a good question.",
   "FORE",
-  "DRIV"
+  "DRIV",
+  "{} l6-noprint"
  ]
 }
