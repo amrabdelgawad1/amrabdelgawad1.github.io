@@ -117,6 +117,8 @@
       'Brain: open Real estate':'المخ: افتح العقارات', 'Brain: open Courses':'المخ: افتح الكورسات', 'Brain: open Work':'المخ: افتح الشغل', 'Brain: open Life':'المخ: افتح الحياة', 'Brain: open World':'المخ: افتح العالم',
       'Export my memory to Word':'صدّر ذاكرتي لملف Word', 'What Atlas remembers':'اللي أطلس فاكره', 'What do you know about…':'تعرف إيه عن…', 'What do you know about':'تعرف إيه عن',
       'Saved copy from {}, no connection':'نسخة محفوظة من {}، من غير إنترنت', 'Tilt to turn':'لف بإمالة الموبايل', 'One hand':'إيد واحدة',
+      'Projects':'المشاريع', 'Nothing saved about these projects yet.':'مفيش حاجة محفوظة عن المشاريع دي لسه.', 'Tap one to light up everything Atlas keeps about it.':'دوس على واحد عشان تنور كل اللي أطلس فاكره عنه.', 'ClearPath':'ClearPath', 'Courses':'الكورسات', 'Hire a Team':'Hire a Team', 'My deals':'صفقاتي', 'Portal and Atlas':'البوابة وأطلس', 'SynQara clients':'عملاء SynQara',
+      'In answers you rated: {} liked, {} not':'في الردود اللي قيّمتها: {} عجبتك، {} لأ', 'Two memories look saved twice. Tap to tidy.':'فيه ذكرتين شكلهم متسجلين مرتين. دوس عشان ترتب.', '{} pairs look saved twice. Tap to tidy.':'{} أزواج شكلها متسجلة مرتين. دوس عشان ترتب.', 'Keep this finding?':'تحتفظ باللي لقاه؟', 'Tap to save it as a memory. You send it.':'دوس عشان تحفظه كذكرى. إنت اللي هتبعته.', 'Remember this finding from {}:':'افتكر اللي لقاه {}:', 'an agent':'وكيل',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -203,6 +205,17 @@
     if (r.error) throw new Error('read');
     return (r.data || []).map(x => ({ chat_id:x.chat_id, content:x.content, at:x.created_at }));
   }
+  // idea 94 (Dec 24 2026): thumbs on answers count toward the memories those answers used
+  let votes = null;
+  async function score(C, it){
+    if (!votes) votes = (async () => {
+      const f = await C.safe(C.db().from('assistant_feedback').select('message_id,vote').not('message_id', 'is', null).limit(1000)); if (f.error || !f.data || !f.data.length) return {};
+      const by = {}; f.data.forEach(x => { by[x.message_id] = x.vote; });
+      const m = await C.safe(C.db().from('assistant_messages').select('id,meta').in('id', Object.keys(by).slice(0, 300))); const out = {};
+      (m.data || []).forEach(x => ((x.meta && x.meta.used) || []).forEach(u => { if (!u || !u.id) return; const o = out[u.id] || (out[u.id] = { up:0, down:0 }); if (by[x.id] > 0) o.up++; else if (by[x.id] < 0) o.down++; }));
+      return out; })().catch(() => ({}));
+    return (await votes)[it.id] || null;
+  }
   const CACHE = 'ab-cache';
   const cached = () => { try { return JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch (_) { return null; } };
   async function open(o){
@@ -212,7 +225,7 @@
     try {
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
       const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
-      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=7')]);
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=8')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -220,7 +233,7 @@
         sub:(n => data.offline ? C.tr('Saved copy from {}, no connection').replace('{}', new Date(data.offline).toLocaleString()) + ' · ' + n : C.tr('Live from Atlas · {} things').replace('{}', n))((data.memories.length + data.skills.length + data.agents.length + data.sources.length).toLocaleString()),
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
         act:(kind, it) => act(C, kind, it),
-        edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it),
+        edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it), score:it => score(C, it),
         area:o.area, panel:o.panel,
         focus:o.focus || (lastUsed && Date.now() - lastUsed.at < 15 * 60e3 ? Object.assign({}, lastUsed, { title:C.tr('Your last answer used these') }) : null),
         onClose:() => { busy = null; },
@@ -313,11 +326,24 @@
   // ideas 65, 66: memory health and what Atlas learned this week
   X.addHome({ id:'abmem', order:4, html:C => {
     const m = C.S && C.S.mem; if (!m) return '';
-    const unused = m.filter(x => !x.uses).length, chat = m.filter(x => x.source === 'chat').length, week = m.filter(x => Date.parse(x.created_at) > Date.now() - 7 * 864e5).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    const dup = twins(m), unused = m.filter(x => !x.uses).length, chat = m.filter(x => x.source === 'chat').length, week = m.filter(x => Date.parse(x.created_at) > Date.now() - 7 * 864e5).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     return '<button type="button" class="ax-hc" data-axhome="abmem"><span class="ax-hh">' + T(C, 'Your memory') + ' <b>' + m.length + '</b></span><span class="ax-hb"><span>' +
       C.esc(C.tr('{} not used yet').replace('{}', unused)) + (chat ? ' · ' + C.esc(C.tr('{} from chats to check').replace('{}', chat)) : '') + '</span>' +
+      (dup ? '<span><b class="ab-late">' + C.esc(dup === 1 ? C.tr('Two memories look saved twice. Tap to tidy.') : C.tr('{} pairs look saved twice. Tap to tidy.').replace('{}', dup)) + '</b></span>' : '') +
       (week.length ? '<span>' + T(C, 'New this week') + ':</span>' + week.slice(0, 3).map(x => '<span translate="no">' + C.esc(String(x.text).slice(0, 80)) + '</span>').join('') : '') + '</span></button>'; },
     click:() => open({ panel:'tidy' }) });
+  // idea 93 (Dec 24 2026): memories that say nearly the same thing, counted for the card so tidying comes up on its own
+  let twinMemo = { n:-1, v:0 };
+  function twins(m){
+    if (twinMemo.n === m.length) return twinMemo.v;
+    const W = t => new Set(String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 2)), ws = m.map(x => W(x.text)); let v = 0;
+    for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const a = ws[i], b = ws[j]; if (a.size < 3 || b.size < 3) continue; let n = 0; a.forEach(w => { if (b.has(w)) n++; }); if (n / (a.size + b.size - n) >= .55) v++; }
+    twinMemo = { n:m.length, v }; return v;
+  }
+  // idea 98 (Dec 24 2026): the newest agent finding, one tap away from being saved as a memory (he still sends it)
+  X.addHome({ id:'abfind', order:7, html:C => { homeData(C).catch(() => {}); const r = (H2.reports || []).find(x => !x.needs_you); if (!r) return '';
+    return '<button type="button" class="ax-hc" data-axhome="abfind"><span class="ax-hh">' + T(C, 'Keep this finding?') + '</span><span class="ax-hb"><span translate="no">' + C.esc((r.assistant_agents && r.assistant_agents.name ? r.assistant_agents.name + ': ' : '') + r.title).slice(0, 110) + '</span><span>' + T(C, 'Tap to save it as a memory. You send it.') + '</span></span></button>'; },
+    click:C => { const r = (H2.reports || []).find(x => !x.needs_you); if (!r || !C.ask) return; C.setView('talk'); C.ask.value = C.tr('Remember this finding from {}:').replace('{}', r.assistant_agents && r.assistant_agents.name || C.tr('an agent')) + ' ' + r.title; C.ask.focus(); if (C.grow) C.grow(); } });
   // ideas 75, 76: agents on time or late, and their latest reports
   X.addHome({ id:'abagents', order:5, html:C => { homeData(C).catch(() => {}); return '<button type="button" class="ax-hc" data-axhome="abagents"><span class="ax-hh">' + T(C, 'Your agents') + '</span><span class="ax-hb">' + agentBody(C) + '</span></button>'; },
     click:C => C.setView('team') });

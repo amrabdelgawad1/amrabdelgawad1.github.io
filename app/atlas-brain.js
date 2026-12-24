@@ -59,7 +59,7 @@
     root.innerHTML = '<style>' + CSS + '</style><div id="ab-stage"><canvas id="ab-gl"></canvas><canvas id="ab-ov" aria-label="' + esc(tr('3D map of what Atlas keeps')) + '"></canvas>' +
       '<div id="ab-head">' + (opt.onClose ? '<button type="button" id="ab-back" aria-label="' + esc(tr('Back to Atlas')) + '">‹</button>' : '') + '<h1>' + esc(tr('Brain view')) + '<small id="ab-sub"></small></h1></div>' +
       '<div id="ab-top" class="ab-glass"><button type="button" id="ab-fly">' + esc(tr('Fly in')) + '</button><button type="button" id="ab-grow">' + esc(tr('Grow')) + '</button><button type="button" id="ab-recent">' + esc(tr('Recent')) + '</button>' +
-      '<button type="button" id="ab-stats">' + esc(tr('Stats')) + '</button><button type="button" id="ab-video">' + esc(tr('Video')) + '</button><button type="button" id="ab-tidy">' + esc(tr('Tidy')) + '</button><button type="button" id="ab-time">' + esc(tr('Time')) + '</button><button type="button" id="ab-set">' + esc(tr('Settings')) + '</button><button type="button" id="ab-reset">' + esc(tr('Reset')) + '</button></div>' +
+      '<button type="button" id="ab-stats">' + esc(tr('Stats')) + '</button><button type="button" id="ab-video">' + esc(tr('Video')) + '</button><button type="button" id="ab-tidy">' + esc(tr('Tidy')) + '</button><button type="button" id="ab-proj">' + esc(tr('Projects')) + '</button><button type="button" id="ab-time">' + esc(tr('Time')) + '</button><button type="button" id="ab-set">' + esc(tr('Settings')) + '</button><button type="button" id="ab-reset">' + esc(tr('Reset')) + '</button></div>' +
       '<div id="ab-list" class="ab-glass"></div><div id="ab-dock"><div id="ab-tabs" class="ab-glass"></div><form id="ab-chat" class="ab-glass"><input id="ab-q" placeholder="' + esc(tr('Search everything Atlas keeps')) + '" autocomplete="off" aria-label="' + esc(tr('Search everything Atlas keeps')) + '"><button type="button" id="ab-mic" aria-label="' + esc(tr('Search by voice')) + '" hidden>🎙</button><button aria-label="' + esc(tr('Search')) + '">→</button></form><div id="ab-slider" class="ab-glass" hidden><input type="range" id="ab-range" min="0" max="1000" value="1000" aria-label="' + esc(tr('Show the brain as it was on')) + '"><span id="ab-rlab"></span></div></div>' +
       '<div id="ab-panel" class="ab-glass" hidden></div><div id="ab-card" class="ab-glass" hidden></div><div id="ab-mem" class="ab-glass" hidden></div></div>';
     host.appendChild(root);
@@ -442,6 +442,8 @@
           const fromChat = row.source === 'chat'; add('p', 'badge ' + (fromChat ? 'warn' : 'ok'), tr(fromChat ? 'Picked up from a chat. Check it reads right.' : 'Stated by you.'), b);
           const changed = row.updated_at && Date.parse(row.updated_at) - (it.saved || 0) > 120e3 ? Date.parse(row.updated_at) : 0;
           stats([['Saved', day(it.saved)], ['Last used', day(it.last)], ['Used', it.uses ? it.uses.toLocaleString() + '×' : tr('Not yet')]].concat(changed ? [['Changed', day(changed)]] : []));
+          // idea 94 (Dec 24 2026): how the answers that used it were rated
+          if (opt.score) Promise.resolve(opt.score(it)).then(sc => { if (sel !== p || !sc || !(sc.up + sc.down)) return; add('p', 'badge ' + (sc.down > sc.up ? 'warn' : 'ok'), tr('In answers you rated: {} liked, {} not').replace('{}', sc.up).replace('{}', sc.down), b); }).catch(() => {});
           // idea 43: the chat it came from
           if (row.chat_id && opt.act) { const cb = add('button', 'row', null, b); cb.type = 'button'; el('span', tr('Open the chat it came from'), cb); el('em', tr('Chat'), cb); cb.onclick = () => opt.act('chat', { chat_id:row.chat_id }); }
           // idea 53: people named in it
@@ -619,6 +621,14 @@
       h(tr('Thin areas'), L2.thin.length ? tr('Areas with few memories and skills. Teach Atlas about them in a chat.') : tr('Every area has at least 5 memories or skills.'));
       L2.thin.forEach(o => row(tr(AREAS[o.k][1]) + ' · ' + o.n, () => opt.act ? opt.act('teach', { area:tr(AREAS[o.k][1]) }) : null, tr('Teach me')));
       if (L2.dup.length) { hits = new Set(L2.dup.flatMap(x2 => [x2[0], x2[1]])); dirty = true; }
+    });
+    // idea 96 (Dec 24 2026): one tap shows everything Atlas keeps about each project
+    const PROJ = [['ClearPath', /clear\s?path/i], ['Courses', /course|lesson|module|student|playbook/i], ['Hire a Team', /hire a team|outsourc|client work/i], ['My deals', /\bdeals?\b|seller|buyer|wholesal|michigan|fsbo/i], ['Portal and Atlas', /portal|atlas|amrabdelgawad\.site/i], ['SynQara clients', /synqara|imelda|\bmel\b/i]];
+    $('proj').onclick = () => panel('proj', d => { d.innerHTML = ''; el('h3', tr('Projects'), d); el('p', tr('Tap one to light up everything Atlas keeps about it.'), d);
+      const pts = P.slice(NA, NM).filter(q => q.it.type === 'memory' || q.it.type === 'skill');
+      let any = 0; PROJ.forEach(([n, re]) => { const m = pts.filter(q => re.test((q.it.text || '') + ' ' + (q.it.title || '') + ' ' + (q.t || ''))); if (!m.length) return; any++; const b = el('button', tr(n), el('div', null, d)); b.type = 'button'; b.className = 'trow'; el('em', String(m.length), b);
+        b.onclick = () => { hits = new Set(m); dirty = true; [...d.querySelectorAll('.plist')].forEach(x => x.remove()); const box = document.createElement('div'); box.className = 'plist'; box.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin:2px 0 10px 14px'; b.parentNode.after(box); m.slice(0, 8).forEach(q => { const r = el('button', short(q.t, 56), box); r.type = 'button'; r.className = 'trow'; r.onclick = () => pick(q); }); }; });
+      if (!any) el('p', tr('Nothing saved about these projects yet.'), d);
     });
     // idea 23: drag back through time and watch the brain as it was
     const firstDay = Math.min(...items.map(it => it.saved || now).filter(Boolean)), span = Math.max(864e5, now - firstDay);
