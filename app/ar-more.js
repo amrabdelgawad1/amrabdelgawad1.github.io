@@ -11188,3 +11188,9 @@
   Object.assign(L.AR, {"Block library": "مكتبة العناصر التفاعلية", "Copy a block into a lesson, change the words, and check the preview.": "انسخ عنصرًا إلى الدرس، وغيّر الكلمات، وراجع المعاينة.", "Learning": "التعلّم", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "The lesson blocks did not load. Refresh the page.": "لم تُحمّل عناصر الدرس. حدّث الصفحة.", "Copy": "انسخ", "Copied.": "تم النسخ.", "Press copy on your keyboard.": "استخدم اختصار النسخ في لوحة المفاتيح.", "Flip cards": "بطاقات تقلب", "Steps": "خطوات", "Tabs": "تبويبات", "Hidden answer": "إجابة مخفية", "Scenario": "موقف", "Tap to explore": "اضغط واستكشف", "Deal split bar": "شريط تقسيم الصفقة", "Routine clock": "ساعة اليوم", "Scorecard numbers": "أرقام بطاقة الأداء", "Call dialogue": "حوار المكالمة", "Word meaning": "معنى الكلمة"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l6b22 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Approvals could not load. Open the page again.": "تعذر تحميل طلبات الموافقة. افتح الصفحة مرة أخرى.", "The record behind this is gone, so there is nothing to run.": "السجل المرتبط بهذا لم يعد موجودا، فلا يوجد ما يتم تشغيله.", "Yes, run it": "نعم، شغلها", "Waiting for your yes": "في انتظار موافقتك", "Ask me first": "اسألني أولا", "A ticked rule does nothing until you say yes here. The yes covers all of its steps, using the rule as it is at that moment.": "القاعدة المحددة لا تفعل شيئا حتى توافق هنا. الموافقة تشمل كل خطواتها، بحسب القاعدة كما هي في تلك اللحظة.", "Someone finishes a module": "أنهى شخص وحدة دراسية"});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
