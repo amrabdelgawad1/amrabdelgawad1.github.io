@@ -7,7 +7,8 @@
   'use strict';
   const X = window.AtlasX; if (!X) return;
   const DUEL = 'as-duel';
-  const getDuel = () => { try { return localStorage.getItem(DUEL) || 'hard'; } catch (_) { return 'hard'; } };
+  // Dec 24 2026: off unless he turns it on, because writing two answers holds the first word back for many seconds
+  const getDuel = () => { try { return localStorage.getItem(DUEL) || 'off'; } catch (_) { return 'off'; } };
   const setDuel = v => { try { localStorage.setItem(DUEL, v); } catch (_) {} };
 
   (function(){
