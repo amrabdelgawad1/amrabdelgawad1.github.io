@@ -39,6 +39,9 @@
     tutorH:['Ask Atlas about this lesson', 'اسأل أطلس عن هذا الدرس'],
     tutorNote:['Atlas answers from this course only: this lesson first, then other lessons that match your question. Amr can read these questions and answers.', 'يجيب أطلس من هذا الكورس فقط: من هذا الدرس أولاً ثم من الدروس الأخرى المطابقة لسؤالك. يستطيع عمرو قراءة هذه الأسئلة والإجابات.'],
     tutorPh:['What do you want explained?', 'ماذا تريد أن يُشرح لك؟'], tutorBtn:['Ask Atlas', 'اسأل أطلس'], tutorBusy:['Thinking…', 'يفكّر…'],
+    tqAgain:['Explain it again', 'اشرحها مرة أخرى'], tqAgainQ:['Explain the main idea of this lesson again in simpler words.', 'اشرح الفكرة الرئيسية لهذا الدرس مرة أخرى بكلمات أبسط.'],
+    tqEx:['Give me an example', 'أعطني مثالاً'], tqExQ:['Give me one new example of the main idea of this lesson, different from the examples in the lesson.', 'أعطني مثالاً جديدًا على الفكرة الرئيسية لهذا الدرس، مختلفًا عن أمثلة الدرس.'],
+    tqAr:['Explain in Arabic', 'اشرح بالعربية'], tqArQ:['اشرح الفكرة الرئيسية لهذا الدرس بالعربية وبكلمات بسيطة.', 'اشرح الفكرة الرئيسية لهذا الدرس بالعربية وبكلمات بسيطة.'],
     tutorLeft:['questions left today', 'أسئلة متبقية اليوم'], tutorFail:['Atlas couldn’t answer just now. Ask Amr below.', 'لم يستطع أطلس الإجابة الآن. اسأل عمرو بالأسفل.'],
     findNote:['Found by matching your words in the lessons you can open. If none of them helps, send your question to Amr.', 'وجدناها بمطابقة كلماتك في الدروس المتاحة لك. إذا لم يساعدك أي منها، أرسل سؤالك إلى عمرو.']
   };
@@ -136,6 +139,7 @@
     function tutorHtml(){
       if (owner || !tut.on) return '';
       return '<div class="lqa-tutor"><h3 class="lqa-h">' + esc(w('tutorH')) + '</h3><p class="lqa-note">' + esc(w('tutorNote')) + '</p>' +
+        '<div class="lqa-row">' + ['tqAgain', 'tqEx', 'tqAr'].filter(k => !(ar && k === 'tqAr')).map(k => '<button type="button" class="lqa-btn is-ghost" data-tutor-q="' + k + '"' + (tut.busy ? ' disabled' : '') + '>' + esc(w(k)) + '</button>').join('') + '</div>' +
         '<div class="lqa-row"><input class="lqa-in" data-tutor-in maxlength="1200" placeholder="' + esc(w('tutorPh')) + '" aria-label="' + esc(w('tutorPh')) + '" value="' + esc(tut.q) + '"' + (tut.busy ? ' disabled' : '') + '>' +
         '<button type="button" class="lqa-btn" data-tutor-go' + (tut.busy ? ' disabled' : '') + '>' + esc(w(tut.busy ? 'tutorBusy' : 'tutorBtn')) + '</button></div>' +
         (tut.err ? '<p class="lqa-note">' + esc(tut.err) + '</p>' : '') +
@@ -203,6 +207,7 @@
     box.onclick = async e => {
       const b = e.target.closest('button'); if (!b || b.type === 'submit') return;
       if (b.hasAttribute('data-tutor-go')) return askTutor();
+      if (b.dataset.tutorQ) { const inEl = box.querySelector('[data-tutor-in]'); if (inEl) inEl.value = w(b.dataset.tutorQ + 'Q'); return askTutor(); }
       const id = +(b.dataset.edit || b.dataset.save || b.dataset.hide || b.dataset.del || b.dataset.back || 0);
       try {
         if (b.dataset.edit) { editing = id; draw(); }
