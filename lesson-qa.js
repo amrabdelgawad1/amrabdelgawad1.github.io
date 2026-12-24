@@ -37,7 +37,7 @@
     loadFail:['Couldn’t load the questions. Reload to try again.', 'تعذّر تحميل الأسئلة. أعد التحميل للمحاولة.'],
     findH:['These parts of the course may already answer it', 'قد تجيب هذه الأجزاء من الكورس عن سؤالك'],
     tutorH:['Ask Atlas about this lesson', 'اسأل أطلس عن هذا الدرس'],
-    tutorNote:['Atlas answers from this lesson only. Amr can read these questions and answers.', 'يجيب أطلس من هذا الدرس فقط. يستطيع عمرو قراءة هذه الأسئلة والإجابات.'],
+    tutorNote:['Atlas answers from this course only: this lesson first, then other lessons that match your question. Amr can read these questions and answers.', 'يجيب أطلس من هذا الكورس فقط: من هذا الدرس أولاً ثم من الدروس الأخرى المطابقة لسؤالك. يستطيع عمرو قراءة هذه الأسئلة والإجابات.'],
     tutorPh:['What do you want explained?', 'ماذا تريد أن يُشرح لك؟'], tutorBtn:['Ask Atlas', 'اسأل أطلس'], tutorBusy:['Thinking…', 'يفكّر…'],
     tutorLeft:['questions left today', 'أسئلة متبقية اليوم'], tutorFail:['Atlas couldn’t answer just now. Ask Amr below.', 'لم يستطع أطلس الإجابة الآن. اسأل عمرو بالأسفل.'],
     findNote:['Found by matching your words in the lessons you can open. If none of them helps, send your question to Amr.', 'وجدناها بمطابقة كلماتك في الدروس المتاحة لك. إذا لم يساعدك أي منها، أرسل سؤالك إلى عمرو.']
@@ -64,6 +64,55 @@
       txt = (c.innerText || c.textContent || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
     }
     return txt.slice(0, 12000);
+  }
+  // Course tutor: paragraphs from other lessons of the same course that match the question, sent with the lesson text.
+  // Acquisitions passes its own finder (o.find). The module players and Psychology are read from the course already on the
+  // page, only up to the current module (those are open). Any problem just means the tutor gets this lesson alone.
+  let findReady = null;
+  function loadFinder(){
+    if (window.CourseFind) return Promise.resolve();
+    if (!findReady) findReady = new Promise(res => { const s = document.createElement('script'); s.src = '/course-find.js?v=2'; s.onload = s.onerror = () => res(); document.head.appendChild(s); });
+    return findReady;
+  }
+  const parasOf = html => Array.from(new DOMParser().parseFromString(String(html || ''), 'text/html').querySelectorAll('p,li,td')).map(e => e.textContent);
+  function pagePassages(o){
+    const C = window.COURSE || window.PSY_COURSE, out = [], ar = o.lang === 'ar';
+    if (!C || !C.modules) return out;
+    const list = Array.isArray(C.modules) ? C.modules : Object.values(C.modules).filter(m => m && m.parts).sort((a, b) => a.n - b.n);
+    const at = list.findIndex(m => String(m.id) === String(o.module));
+    list.slice(0, at + 1).forEach(m => {
+      const add = (title, head, html, item) => {
+        if (String(m.id) === String(o.module) && String(item) === String(o.item)) return;
+        parasOf(html).forEach(text => out.push({ text, title, head, where:'', href:m.id + '/' + item }));
+      };
+      if (m.parts) {
+        const a = ar && C.ar && C.ar.modules && C.ar.modules[m.id];
+        m.parts.forEach((p, i) => { const x = (a && a.parts && a.parts[i]) || {};
+          (p.s || []).forEach((s, j) => { const y = (x.s || [])[j] || {}; add(x.t || p.t || '', y.h || s.h || '', y.b || s.b, i + 1); });
+          add(x.t || p.t || '', '', x.ex || p.ex, i + 1);
+        });
+      } else (m.items || []).forEach(it => {
+        const h = it.html; if (!h) return;
+        const t = it.title && typeof it.title === 'object' ? it.title[o.lang] || it.title.en : it.title;
+        add(t || '', '', typeof h === 'string' ? h : h[o.lang] || h.en, it.id);
+      });
+    });
+    return out;
+  }
+  async function related(o, q, room){
+    try {
+      let hits;
+      if (typeof o.find === 'function') hits = (await o.find(q, 6)) || [];
+      else { await loadFinder(); if (!window.CourseFind) return ''; hits = window.CourseFind.search(window.CourseFind.build(pagePassages(o)), q, 6); }
+      let out = '';
+      for (const h of hits) {
+        if (o.course === 'acq' && String(h.href || '').endsWith('/l/' + o.item)) continue;   // this lesson is already sent
+        const block = '\n\n[' + h.title + ']\n' + String(h.text || h.snip || '').slice(0, 900);
+        if (out.length + block.length > room) break;
+        out += block;
+      }
+      return out ? '\n\nOther lessons of this same course that may help:' + out : '';
+    } catch (e) { return ''; }
   }
   async function myId(db){
     if (me) return me;
@@ -98,8 +147,11 @@
       tut.q = q; tut.busy = true; tut.err = ''; tut.a = ''; draw();
       try {
         const tk = await tokenOf(db);
+        const extra = await related(o, q, 3400), lesson = lessonText(box).slice(0, 12000 - extra.length) + extra;
+        // the tutor reads Acquisitions lessons from the database and would ignore our text, so send no item when we add other lessons
+        const item = extra && o.course === 'acq' ? '' : String(o.item || '');
         const r = await fetch(TUTOR, { method:'POST', headers:{ Authorization:'Bearer ' + tk, 'Content-Type':'application/json' },
-          body:JSON.stringify({ course:o.course, module:String(o.module), item:String(o.item || ''), title:o.title || '', lesson:lessonText(box), question:q }) });
+          body:JSON.stringify({ course:o.course, module:String(o.module), item, title:o.title || '', lesson, question:q }) });
         const j = await r.json().catch(() => ({}));
         if (j.off) { tut.on = false; }
         else if (j.queued) { tut.on = false; await load(); }   // sent as a normal lesson question for Amr to answer

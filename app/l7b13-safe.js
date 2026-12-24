@@ -18,14 +18,25 @@
   const status = '<p role="status" data-msg></p>';
   const say = (body, t) => { const m = body.querySelector('[data-msg]'); if (m) m.textContent = t; };
 
+  // ---------- module player courses (Cold Calling and the rest): one content.json each, with no builder of their own ----------
+  const playerList = () => {
+    const lt = (window.LT1 && window.LT1.COURSES) || {};
+    const base = Object.keys(lt).filter(id => lt[id].player && id !== 'psy' && id !== 'mkt').map(id => [id, lt[id].short]);
+    return base.concat((window.EXTRA_COURSES || []).filter(c => c.key !== 'mkt' && !base.some(b => b[0] === c.key)).map(c => [c.key, c.short || c.title]));
+  };
+  const isPlayer = course => !COURSES.some(c => c[0] === course);
+  const partsOf = w => ({ en:w.data.modules, ar:(w.data.ar || {}).modules || {} });
+
   // ---------- reading the course the way the builder does ----------
   async function load(course){
     const B = window.CourseBuilder;
     if (!B || !B.live) throw new Error('The course builder is not loaded on this page.');
-    const [mods, dr] = await Promise.all([B.modules(course), safe(db().from('course_builder_drafts').select('module_id,content,base_at').eq('course', course))]);
+    const player = isPlayer(course), file = player ? await B.api.readFile(course, true) : null;
+    const [mods, dr] = await Promise.all([player ? Object.keys(file.data.modules).map(id => ({ id, title:file.data.modules[id].t || id })) : B.modules(course), safe(db().from('course_builder_drafts').select('module_id,content,base_at').eq('course', course))]);
     if (dr.error) throw dr.error;
     const drafts = {}; (dr.data || []).forEach(d => drafts[d.module_id] = d);
     const out = [];
+    if (player) { const p = partsOf(file); return mods.map(m => ({ id:m.id, title:m.title, live:{ en:p.en[m.id], ar:p.ar[m.id] || null }, at:file.at, draft:drafts[m.id] || null })); }
     for (const m of mods) { const l = await B.live(course, m.id); out.push({ id:m.id, title:m.title, live:l.w, at:l.at, draft:drafts[m.id] || null }); }
     return out;
   }
@@ -58,7 +69,21 @@
   // every module as it is live, plus any drafts, as one file
   const snapshot = (course, mods) => ({ kind:'course-backup', course, at:new Date().toISOString(), modules:Object.fromEntries(mods.map(m => [m.id, m.live])), drafts:Object.fromEntries(mods.filter(m => m.draft).map(m => [m.id, m.draft.content])) });
   const fileName = course => 'course-' + course + '-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json';
-  const courseField = () => f('Course', sel('course', COURSES, S.course));
+  const courseField = all => f('Course', sel('course', all ? COURSES.concat(playerList()) : COURSES, S.course));
+  // Publishing a restored draft of a player course. The live file is downloaded to this device first.
+  async function publishPlayer(course){
+    const B = window.CourseBuilder, mods = await load(course), todo = mods.filter(m => m.draft);
+    const gone = await safe(db().from('course_builder_drafts').select('module_id,content').eq('course', course));
+    if (gone.error) throw gone.error;
+    const rows = (gone.data || []).filter(d => d.content && d.content.en && Array.isArray(d.content.en.parts));
+    if (!rows.length) return 0;
+    download(fileName(course), snapshot(course, mods));
+    const file = await B.api.readFile(course, true), data = JSON.parse(JSON.stringify(file.data));
+    rows.forEach(d => { data.modules[d.module_id] = d.content.en; if (d.content.ar) { data.ar = data.ar || { modules:{} }; data.ar.modules[d.module_id] = d.content.ar; } });
+    await B.api.writeFile(course, data);
+    for (const d of rows) { const x = await safe(db().from('course_builder_drafts').delete().eq('course', course).eq('module_id', d.module_id)); if (x.error) throw x.error; }
+    return rows.length || todo.length;
+  }
   const PAGES = {};
 
   PAGES.replace = async (body, ok) => {
@@ -104,13 +129,23 @@
   };
 
   PAGES.backup = async (body, ok) => {
-    body.innerHTML = '<div class="px-form">' + courseField() + '</div>' +
+    if (!COURSES.some(c => c[0] === S.course) && !playerList().some(c => c[0] === S.course)) S.course = 'mkt';
+    body.innerHTML = '<div class="px-form">' + courseField(true) + '</div>' +
       card('Back up', '', '<p>One file with every module as it is live now, and your drafts. Keep it in your Google Drive.</p>' + btn('Download backup', 'data-backup')) +
       card('Restore', '', '<p>Pick a backup file. Modules that differ from the live course become drafts in the Course builder; nothing goes live until you publish. A module that already has a draft is left alone.</p>' +
-        f('Backup file', '<input type="file" accept="application/json,.json" data-file>') + '<div data-out></div>') + status;
+        f('Backup file', '<input type="file" accept="application/json,.json" data-file>') + '<div data-out></div>') + '<div data-wait></div>' + status;
     let plan = null;
+    // player courses have no builder page, so their restored drafts are published from here
+    async function waiting(){
+      const box = body.querySelector('[data-wait]'), course = S.course; box.innerHTML = '';
+      if (!isPlayer(course)) return;
+      const r = await safe(db().from('course_builder_drafts').select('module_id').eq('course', course));
+      if (course !== S.course || r.error || !(r.data || []).length) return;
+      box.innerHTML = card('Restored drafts waiting', esc(plural(r.data.length, 'module')), '<p>' + esc('Modules: ' + r.data.map(x => x.module_id).join(', ') + '. Learners still see the current version.') + '</p>' + btn('Publish these drafts', 'data-pub') + ' ' + btn('Discard the drafts', 'data-discard', true));
+    }
+    waiting();
     body.onchange = async e => {
-      if (e.target.matches('[data-course]')) { S.course = e.target.value; plan = null; body.querySelector('[data-out]').innerHTML = ''; body.querySelector('[data-file]').value = ''; return; }
+      if (e.target.matches('[data-course]')) { S.course = e.target.value; plan = null; body.querySelector('[data-out]').innerHTML = ''; body.querySelector('[data-file]').value = ''; waiting(); return; }
       if (!e.target.matches('[data-file]') || !e.target.files[0]) return;
       plan = null;
       const out = body.querySelector('[data-out]'); out.innerHTML = '';
@@ -137,6 +172,15 @@
         try { const mods = await load(S.course); download(fileName(S.course), snapshot(S.course, mods)); say(body, 'Downloaded.'); }
         catch (err) { say(body, err.message || 'Couldn’t read the course.'); }
         b.disabled = false;
+      } else if (b.matches('[data-pub]') || b.matches('[data-discard]')) {
+        const pub = b.matches('[data-pub]');
+        if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = pub ? 'Press again to publish' : 'Press again to discard'; return; }
+        b.disabled = true; say(body, 'Working…');
+        try {
+          if (pub) { const n = await publishPlayer(S.course); say(body, plural(n, 'module') + ' published. The old version was downloaded to this device.'); }
+          else { const x = await safe(db().from('course_builder_drafts').delete().eq('course', S.course)); if (x.error) throw x.error; say(body, 'Drafts discarded.'); }
+        } catch (err) { say(body, err.message || 'Couldn’t save. Try again.'); }
+        waiting();
       } else if (b.matches('[data-restore]') && plan) {
         const p = plan; plan = null; b.disabled = true;
         let done = 0;
@@ -145,7 +189,8 @@
           if (w.error) return say(body, errText(w, 'Couldn’t save. Try again.'));
           done++;
         }
-        body.querySelector('[data-out]').innerHTML = '<p>' + esc(plural(done, 'draft') + ' written. Check and publish them in the Course builder.') + '</p><p><a href="#builder/' + esc(p.course) + '">Open the Course builder</a></p>';
+        body.querySelector('[data-out]').innerHTML = isPlayer(p.course) ? '<p>' + esc(plural(done, 'draft') + ' written. Nothing is live until you publish below.') + '</p>' : '<p>' + esc(plural(done, 'draft') + ' written. Check and publish them in the Course builder.') + '</p><p><a href="#builder/' + esc(p.course) + '">Open the Course builder</a></p>';
+        waiting();
       }
     };
   };
