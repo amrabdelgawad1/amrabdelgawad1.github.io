@@ -119,6 +119,12 @@
       'Saved copy from {}, no connection':'نسخة محفوظة من {}، من غير إنترنت', 'Tilt to turn':'لف بإمالة الموبايل', 'One hand':'إيد واحدة',
       'Projects':'المشاريع', 'Nothing saved about these projects yet.':'مفيش حاجة محفوظة عن المشاريع دي لسه.', 'Tap one to light up everything Atlas keeps about it.':'دوس على واحد عشان تنور كل اللي أطلس فاكره عنه.', 'ClearPath':'ClearPath', 'Courses':'الكورسات', 'Hire a Team':'Hire a Team', 'My deals':'صفقاتي', 'Portal and Atlas':'البوابة وأطلس', 'SynQara clients':'عملاء SynQara',
       'In answers you rated: {} liked, {} not':'في الردود اللي قيّمتها: {} عجبتك، {} لأ', 'Two memories look saved twice. Tap to tidy.':'فيه ذكرتين شكلهم متسجلين مرتين. دوس عشان ترتب.', '{} pairs look saved twice. Tap to tidy.':'{} أزواج شكلها متسجلة مرتين. دوس عشان ترتب.', 'Keep this finding?':'تحتفظ باللي لقاه؟', 'Tap to save it as a memory. You send it.':'دوس عشان تحفظه كذكرى. إنت اللي هتبعته.', 'Remember this finding from {}:':'افتكر اللي لقاه {}:', 'an agent':'وكيل',
+      'Sound':'الصوت', 'Wall display':'عرض الحيطة', 'Ramadan Kareem':'رمضان كريم', 'Happy New Year':'سنة سعيدة', 'Atlas starts the year with {} things in its brain.':'أطلس بيبدأ السنة وفي مخه {} حاجة.',
+      '1 thing changed since your last visit':'حاجة واحدة اتغيرت من آخر زيارة', '{} things changed since your last visit':'{} حاجة اتغيرت من آخر زيارة', 'Tap one to read it.':'دوس على واحدة عشان تقراها.',
+      '100 memories':'١٠٠ ذكرى', 'First agent report':'أول تقرير من وكيل', '7 day streak':'٧ أيام ورا بعض', 'Badges':'الشارات', 'Earned':'اتكسبت',
+      'Brain wall display':'عرض المخ على الحيطة', 'Brain of the week post':'بوست مخ الأسبوع',
+      'Draft a short LinkedIn post about what my assistant Atlas learned this week. Keep it general, leave out names, numbers and anything private, and write it in my voice. What it learned:':'اكتبلي بوست قصير على لينكدإن عن اللي مساعدي أطلس اتعلمه الأسبوع ده. خليه عام، من غير أسماء أو أرقام أو أي حاجة خاصة، وبأسلوبي. اللي اتعلمه:',
+      '(nothing new this week, so write about how it is set up)':'(مفيش جديد الأسبوع ده، فاكتب عن طريقة إعداده)',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -225,7 +231,7 @@
     try {
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
       const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
-      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=8')]);
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=9')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -234,7 +240,7 @@
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
         act:(kind, it) => act(C, kind, it),
         edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it), score:it => score(C, it),
-        area:o.area, panel:o.panel,
+        area:o.area, panel:o.panel, wall:o.wall,
         focus:o.focus || (lastUsed && Date.now() - lastUsed.at < 15 * 60e3 ? Object.assign({}, lastUsed, { title:C.tr('Your last answer used these') }) : null),
         onClose:() => { busy = null; },
       });
@@ -361,6 +367,10 @@
       Object.keys(by).map(k => { const l = C.S.mem.filter(x => (x.kind || 'fact') === k); return l.length ? '<h2>' + e(C.tr(by[k])) + ' (' + l.length + ')</h2><ul>' + l.map(x => '<li>' + e(x.text) + '</li>').join('') + '</ul>' : ''; }).join('') + '</body></html>';
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type:'application/msword' })); a.download = 'atlas-memory-' + new Date().toISOString().slice(0, 10) + '.doc'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } });
   // idea 72: ask what Atlas knows about someone or something
+  // ideas 106, 107 (Dec 24 2026): the brain as a wall display or screensaver; idea 114: a "brain of the week" post he can edit and post himself
+  X.addCommand({ lab:'Brain wall display', group:'Go', run:() => open({ wall:true }) });
+  X.addCommand({ lab:'Brain of the week post', group:'Go', run:() => { const C = X.ctx(); if (!C || !C.ask) return; const wk = (C.S.mem || []).filter(x => Date.parse(x.created_at) > Date.now() - 7 * 864e5).slice(0, 8);
+    C.setView('talk'); C.ask.value = C.tr('Draft a short LinkedIn post about what my assistant Atlas learned this week. Keep it general, leave out names, numbers and anything private, and write it in my voice. What it learned:') + '\n' + (wk.length ? wk.map(x => '- ' + String(x.text).slice(0, 140)).join('\n') : C.tr('(nothing new this week, so write about how it is set up)')); C.ask.focus(); if (C.grow) C.grow(); } });
   X.addCommand({ lab:'What do you know about…', group:'Go', run:() => { const C = X.ctx(); if (!C) return; C.setView('talk'); C.ask.value = C.tr('What do you know about') + ' '; C.ask.focus(); if (C.grow) C.grow(); } });
   // idea 64: a small burst when Atlas saves something you told it
   X.hook('msg', (m) => m.role === 'assistant' && m.note && /^Remembered|^اتفكر|^افتكر/.test(String(m.note)) && !m.abBurst ? (m.abBurst = 1, '<span class="ab-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>') : '');
