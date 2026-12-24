@@ -28,7 +28,7 @@
     appointments:'Appointments', offers:'Offers', day:'Day', owner_name:'Lead name', outcome:'Outcome', city:'City', state:'State', callback:'Callback', due:'Due',
     note:'Note', number:'Invoice number', company:'Client', amount:'Amount', paid_on:'Paid on', name:'Name', country:'Country', english:'English level',
     experience:'Experience', module:'Course part', lesson:'Lesson', title:'Task',
-    form:'Form', email:'Email', phone:'Phone', answers:'All answers', direction:'Income or expense', what:'What it was', category:'Category', party:'Paid to or from', entered:'Amount as entered', currency:'Currency' };
+    form:'Form', hook:'Webhook name', message:'Message', email:'Email', phone:'Phone', answers:'All answers', direction:'Income or expense', what:'What it was', category:'Category', party:'Paid to or from', entered:'Amount as entered', currency:'Currency' };
   const TRIG = {
     deal_stage:['A deal moves to another stage', ['deal', 'from', 'to', 'person', 'is_me']],
     deal_closed:['A deal closes (closed, won, sold or funded)', ['deal', 'from', 'to', 'person', 'is_me']],
@@ -43,10 +43,11 @@
     task_done:['A task is finished', ['person', 'title', 'due', 'is_me']],
     module_done:['Someone finishes a module', ['person', 'module']],
     form_answer:['Someone answers one of your forms', ['form', 'name', 'email', 'phone', 'answers']],
+    webhook:['An outside tool calls one of your webhooks', ['hook', 'name', 'email', 'phone', 'message']],
     cash_entry:['A Cash entry is added (amount is in dollars)', ['amount', 'direction', 'category', 'what', 'party', 'currency', 'entered', 'day']]
   };
   const OPS = [['is', 'is'], ['is_not', 'is not'], ['has', 'has the words'], ['not_has', 'doesn’t have'], ['at_least', 'is at least'], ['at_most', 'is at most']];
-  const ACTS = [['alert', 'Send a bell and phone alert'], ['task', 'Make a task'], ['note', 'Add a note'], ['tag', 'Add a tag'], ['move', 'Move the card'], ['draft', 'Draft a message for my OK'], ['job', 'Make an Atlas job']];
+  const ACTS = [['alert', 'Send a bell and phone alert'], ['task', 'Make a task'], ['note', 'Add a note'], ['tag', 'Add a tag'], ['move', 'Move the card'], ['draft', 'Draft a message for my OK'], ['job', 'Make an Atlas job'], ['webhook_out', 'Send the event to a web address']];
   const MOVES = [['todo', 'Tasks: To do'], ['doing', 'Tasks: Doing'], ['applied', 'Applicants: Applied'], ['screened', 'Applicants: Screened'], ['voice_test', 'Applicants: Voice test'], ['roleplay', 'Applicants: Roleplay'], ['offer', 'Applicants: Offer']];
   const S = { rules:[], members:[], edit:null, test:null, out:{} };
 
@@ -59,10 +60,11 @@
     if (a.type === 'tag') return 'Tag: #' + (a.tag || '');
     if (a.type === 'move') return 'Move the card to ' + ((MOVES.find(m => m[0] === a.to_stage) || [0, a.to_stage])[1]);
     if (a.type === 'draft') return 'Draft a ' + (a.channel === 'email' ? 'email' : a.channel === 'sms' ? 'text' : 'message') + (a.to_label ? ' to ' + a.to_label : '') + ' for your OK (nothing is sent)';
+    if (a.type === 'webhook_out') return 'Send the event to ' + (a.url || '');
     if (a.type === 'job') return 'Atlas job that waits for you to start it: “' + (a.goal || '') + '”';
     return a.type;
   };
-  const tabs = on => '<div class="lp-tabs r38-tabs">' + [['', 'Your rules'], ['log', 'Run log'], ['drafts', 'Waiting for your OK'], ['friday', 'Friday summary']]
+  const tabs = on => '<div class="lp-tabs r38-tabs">' + [['', 'Your rules'], ['log', 'Run log'], ['drafts', 'Waiting for your OK'], ['friday', 'Friday summary'], ['hooks', 'Webhooks']]
     .map(([k, t]) => '<a href="#automations' + (k ? '/' + k : '') + '" class="wk-seg' + (k === on ? ' on' : '') + '"' + (k === on ? ' aria-current="page"' : '') + '>' + t + '</a>').join('') + '</div>';
 
   V.automations = { title:'Your rules', sec:'owner', async open(el){
@@ -71,11 +73,41 @@
     el.innerHTML = '<div class="p-wrap px">' + PX.hero('Automation', 'Your rules', 'Simple rules: when something happens in the portal, the portal does the next step for you. Rules never email, text or message anyone outside the team, never touch money or pay, and never delete anything. Those wait here for your OK.') +
       tabs(sub) + '<div class="px-body" id="r38Body">' + PX.loading + '</div></div>';
     const B = $('r38Body');
+    if (sub === 'hooks') return drawHooks(B);
     if (sub === 'log') return drawLog(B);
     if (sub === 'drafts') return drawDrafts(B);
     if (sub === 'friday') return drawFriday(B);
     return drawRules(B);
   } };
+
+  // ------------------------------------------------------------------------------------------------------- Webhooks
+  const hookUrl = () => { const c = window.TRACKER_CONFIG || {}; return c.supabaseUrl + '/rest/v1/rpc/automation_hook?apikey=' + c.supabaseKey; };
+  async function drawHooks(B, fresh){
+    const r = await safe(db().from('automation_hooks').select('id,name,calls,last_at').order('id'));
+    if (r.error) { B.innerHTML = failed(r.error); return; }
+    B.innerHTML = '<div class="p-card"><h3>Calls coming in</h3><p class="p-hint">Make a private link for an outside tool. When the tool calls it, rules with “An outside tool calls one of your webhooks” run. Up to 60 calls an hour for each link.</p>' +
+      '<div class="px-form">' + f('Name', '<input type="text" id="r38HookName" maxlength="60">') + '</div><div class="px-tools"><button type="button" class="p-btn" data-r38hook>Make a link</button></div>' +
+      (fresh ? '<p><b>Copy these now. The secret code is shown only once.</b></p>' +
+        f('Address (send a POST with JSON)', '<textarea readonly rows="3" dir="ltr">' + esc(hookUrl()) + '</textarea>', 'px-wide') +
+        f('Body to send', '<textarea readonly rows="4" dir="ltr">' + esc(JSON.stringify({ p_token:fresh, p_data:{ name:'', email:'', phone:'', message:'' } })) + '</textarea>', 'px-wide') : '') + '</div>' +
+      ((r.data || []).length ? (r.data || []).map(h => '<div class="p-card"><b translate="no">' + esc(h.name) + '</b><p class="p-hint">' + plural(h.calls, 'call') + (h.last_at ? ' · ' + esc(when(h.last_at)) + ' Cairo' : '') + '</p>' +
+        '<div class="px-tools"><button type="button" class="p-btn is-ghost" data-r38hookdel="' + h.id + '">Remove link</button></div></div>').join('') : '<p class="p-card p-empty">No links yet.</p>');
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-r38hook],[data-r38hookdel]'); if (!b || !isOwner() || !$('r38Body')) return;
+    if (b.dataset.r38hookdel) {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to remove'; return; }
+      b.disabled = true;
+      const r = await safe(db().from('automation_hooks').delete().eq('id', +b.dataset.r38hookdel));
+      if (r.error) { b.disabled = false; return; }
+      return drawHooks($('r38Body'));
+    }
+    const name = $('r38HookName').value.trim(); if (!name) { $('r38HookName').focus(); return; }
+    b.disabled = true;
+    const r = await safe(db().rpc('automation_hook_create', { p_name:name }));
+    if (r.error) { b.disabled = false; if (PX.T().toast) PX.T().toast(r.error.message || 'Couldn’t save. Try again.'); return; }
+    drawHooks($('r38Body'), r.data);
+  });
 
   // ---------------------------------------------------------------------------------------------------------- Rules
   async function loadRules(){
@@ -129,6 +161,7 @@
     if (t === 'draft') inner = f('Kind', '<select data-k="channel">' + [['message', 'Message'], ['email', 'Email'], ['sms', 'Text']].map(([k, l]) => opt(k, l, (a.channel || 'message') === k)).join('') + '</select>') +
       f('To (who you’ll send it to)', '<input type="text" data-k="to_label" maxlength="200" value="' + esc(a.to_label || '') + '">') + f('Subject (optional)', '<input type="text" data-k="subject" maxlength="200" value="' + esc(a.subject || '') + '">', 'px-wide') +
       f('Message', '<textarea data-k="body" rows="3" maxlength="4000">' + esc(a.body || '') + '</textarea>', 'px-wide') + '<p class="p-hint">Only drafted. You copy it and send it yourself from Waiting for your OK.</p>' + fx;
+    if (t === 'webhook_out') inner = f('Web address (https)', '<input type="url" data-k="url" maxlength="500" placeholder="https://" value="' + esc(a.url || '') + '">', 'px-wide') + '<p class="p-hint">The event details are sent to this address, which can include names, emails and phone numbers. Use only a service you trust. A test run sends nothing.</p>';
     if (t === 'job') inner = f('Goal for Atlas', '<textarea data-k="goal" rows="3" maxlength="1500">' + esc(a.goal || '') + '</textarea>', 'px-wide') + '<p class="p-hint">The job waits in Atlas under Jobs. Nothing runs until you press Run again, then Start job. Words typed by a visitor or applicant are never copied into the goal.</p>' + fx;
     return '<fieldset class="r38-act r38-item" data-i="' + i + '"><legend>Step ' + (i + 1) + '</legend>' + moveBar('a', i, S.edit.actions.length) + '<div class="px-form">' + f('Do', '<select data-k="type" data-r38atype>' + ACTS.map(([k, l]) => opt(k, l, k === t)).join('') + '</select>') + inner + '</div>' +
       '<button type="button" class="p-btn is-ghost" data-r38adel="' + i + '">Remove this step</button></fieldset>';
@@ -208,7 +241,7 @@
   }
 
   // ------------------------------------------------------------------------------------------------------- clicks
-  const blankAct = t => t === 'task' ? { type:'task', to:'owner', title:'', due_days:1 } : t === 'draft' ? { type:'draft', channel:'message', body:'' } : t === 'move' ? { type:'move', to_stage:'screened' } : t === 'note' ? { type:'note', text:'' } : t === 'tag' ? { type:'tag', tag:'' } : t === 'job' ? { type:'job', goal:'' } : { type:'alert', to:'owner', title:'' };
+  const blankAct = t => t === 'task' ? { type:'task', to:'owner', title:'', due_days:1 } : t === 'draft' ? { type:'draft', channel:'message', body:'' } : t === 'move' ? { type:'move', to_stage:'screened' } : t === 'note' ? { type:'note', text:'' } : t === 'tag' ? { type:'tag', tag:'' } : t === 'job' ? { type:'job', goal:'' } : t === 'webhook_out' ? { type:'webhook_out', url:'' } : { type:'alert', to:'owner', title:'' };
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-r38new],[data-r38edit],[data-r38cancel],[data-r38save],[data-r38cadd],[data-r38cdel],[data-r38aadd],[data-r38adel],[data-r38test],[data-r38tclose],[data-r38try],[data-r38runnow],[data-r38del],[data-r38logof],[data-r38logall],[data-r38copy],[data-r38dset],#r38FriTest') || e.target.closest('[data-r38up]') || e.target.closest('[data-r38down]') || e.target.closest('[data-r38chip]');
     if (!b || !isOwner()) return;
@@ -230,6 +263,7 @@
       if (x.actions.some(a => (a.type === 'alert' || a.type === 'task') && !String(a.title || '').trim())) return msg('Every alert and task needs a title.');
       if (x.actions.some(a => a.type === 'draft' && !String(a.body || '').trim())) return msg('Write the draft message.');
       if (x.actions.some(a => a.type === 'job' && !String(a.goal || '').trim())) return msg('Write the goal for Atlas.');
+      if (x.actions.some(a => a.type === 'webhook_out' && !/^https:\/\/[^\s\/]+\.[a-z]{2,}/i.test(String(a.url || '').trim()))) return msg('Type a web address that starts with https://.');
       let or = false;   // a blank row hands its "or" to the next one
       x.conditions = x.conditions.filter(c => { or = or || !!c.or; if (String(c.value).trim() === '') return false; if (or) c.or = true; or = false; return true; });
       const row = { name:x.name.trim(), about:x.about.trim() || null, trigger_kind:x.trigger_kind, conditions:x.conditions, actions:x.actions, updated_at:new Date().toISOString() };
