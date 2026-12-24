@@ -1,0 +1,13 @@
+/* Lane 7 batch 17: publishing calendar, transcript notes, find a call, real call objections (l7b17-find.js). */
+.l7f p, .l7f li, .l7f b, .l7f h2, .l7f summary{ overflow-wrap:anywhere; min-width:0; }
+.l7f select{ max-width:100%; }
+.l7f table td{ overflow-wrap:anywhere; vertical-align:top; }
+.l7f audio{ width:100%; margin-top:10px; }
+.l7f-item{ padding:10px 0; border-top:1px solid rgba(127,127,127,.25); }
+.l7f-item small{ display:block; opacity:.75; }
+.l7f-line{ display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; padding:8px 0; border-top:1px solid rgba(127,127,127,.25); }
+.l7f-line > span:not(.l7f-acts){ flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
+.l7f-acts{ display:flex; flex-wrap:wrap; gap:6px; }
+.l7f-out{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+.l7f .p-pill{ white-space:normal; max-width:100%; overflow-wrap:anywhere; }
+.l7-thread h2{ min-width:0; overflow-wrap:anywhere; }

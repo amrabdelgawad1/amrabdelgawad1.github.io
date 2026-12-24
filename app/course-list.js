@@ -523,6 +523,32 @@
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"40\" y=\"44\" width=\"120\" height=\"80\" rx=\"8\" fill=\"#E9C46A\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M44 50l56 42 56-42\" fill=\"none\" stroke=\"#143525\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
 "live": false
+},
+{
+"key": "seo",
+"id": "seo1",
+"title": "SEO for Investor Websites",
+"short": "Investor SEO",
+"switchName": "Investor SEO course",
+"code": "SEO",
+"letter": "S",
+"modules": 3,
+"path": "/app/seo/",
+"sub": "Help owners find a real estate website: the right pages, clear writing, an honest local profile and numbers you can act on.",
+"tags": [
+"Plain words",
+"Hands-on drills"
+],
+"pass": 85,
+"v": 1,
+"look": {
+"bg": "#10273F",
+"accent": "#F2A541",
+"soft": "#EDF3FA",
+"disc": "#173A63"
+},
+"emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><circle cx=\"88\" cy=\"72\" r=\"40\" fill=\"#EDF3FA\" stroke=\"#111\" stroke-width=\"6\"/><path d=\"M118 102l34 34\" stroke=\"#F2A541\" stroke-width=\"14\" stroke-linecap=\"round\"/></svg>",
+"live": false
 }
 ];
   window.ALL_EXTRA_COURSES = ALL;

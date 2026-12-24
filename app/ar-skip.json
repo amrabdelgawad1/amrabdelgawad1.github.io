@@ -1186,6 +1186,7 @@
   "Hard mode: you are in a hurry. Raise a new objection in almost every turn, one right after another, before the caller finishes their thought. Cut in with short lines. Calm down only if the caller answers an objection well and asks a good question.",
   "FORE",
   "DRIV",
+  "SEO",
   "{} l6-noprint",
   "Renee, who is settling her late mother’s house.",
   "The house is in probate and has been empty for months.",
@@ -1219,6 +1220,17 @@
   "Space Grotesk",
   "You {}",
   "you {}",
-  "Your"
+  "Your",
+  "Client: quick update",
+  "Client: check in",
+  "Buyer: confirm your buy box",
+  "Rep: shift reminder",
+  "Rep: welcome",
+  "Rep: feedback after calls",
+  "Your calls this week",
+  "Seller: after no answer",
+  "Case number",
+  "’)?ll|i will|we(?",
+  "{} During the call, raise these objections in your own words, one at a time: {}"
  ]
 }

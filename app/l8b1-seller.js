@@ -125,6 +125,7 @@
       return { kind:'probate', owner_name:name.trim(), case_no:cas, address:addr.trim(), county:county || null, state:state || null, note:((rep ? 'Representative: ' + rep + '. ' : '') + one).slice(0, 600) };
     }).filter(Boolean).slice(0, 200);
   }
+  window.L8Notices = readNotices;   // used by l2b14 to turn notice PDFs into a lead list file
   const previewHtml = () => !S.preview ? '' : !S.preview.length ? empty('No estate names found. Paste the full notice text.') :
     table(['Save', 'Name', 'Case', 'Address'], S.preview.map((r, i) => tr(['<input type="checkbox" data-sfpick="' + i + '" checked aria-label="' + esc(r.owner_name) + '">', esc(r.owner_name), esc(r.case_no || '–'), esc(r.address || 'Not in the notice')]))) +
     '<div class="l8sf-acts"><button type="button" class="p-btn" data-sfsavepreview>Save ticked</button></div>';
