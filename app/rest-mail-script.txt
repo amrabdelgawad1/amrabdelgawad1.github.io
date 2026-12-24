@@ -1,0 +1,49 @@
+// Portal email to task (amrabdelgawad.site). Paste into a new project at script.google.com, save, pick "setup", press Run.
+// Every 10 minutes it turns two kinds of email into portal tasks:
+//   1. anything you send or forward to your own address with +task before the @ (for example name+task@gmail.com)
+//   2. new emails that match a rule you made on the portal's Email to task page
+// It only reads: it never sends, deletes, labels or changes any email.
+const BASE = '{{URL}}/rest/v1/rpc/';
+const APIKEY = '{{APIKEY}}';
+const KEY = '{{KEY}}';
+
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('syncTaskEmails').timeBased().everyMinutes(10).create();
+  PropertiesService.getScriptProperties().setProperty('from', String(Date.now()));
+  syncTaskEmails();
+}
+
+function call(name, body) {
+  const r = UrlFetchApp.fetch(BASE + name, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { apikey: APIKEY }, payload: JSON.stringify(body) });
+  if (r.getResponseCode() !== 200) throw new Error('The portal said ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+  return JSON.parse(r.getContentText() || 'null');
+}
+
+function syncTaskEmails() {
+  // Only mail that arrives after setup, and never more than two days back
+  const start = Math.max(+(PropertiesService.getScriptProperties().getProperty('from') || 0), Date.now() - 2 * 86400000);
+  const rules = call('rest_mail_pull', { p_key: KEY }) || [];
+  const me = Session.getEffectiveUser().getEmail().split('@');
+  const searches = [{ rule: 0, q: 'from:me to:' + me[0] + '+task@' + me[1], from: '', subject: '' }];
+  rules.forEach(r => {
+    const clean = s => String(s || '').replace(/["(){}]/g, ' ').trim();
+    let q = '-from:me';
+    if (clean(r.from)) q += ' from:(' + clean(r.from) + ')';
+    if (clean(r.subject)) q += ' subject:("' + clean(r.subject) + '")';
+    searches.push({ rule: r.id, q: q });
+  });
+  const out = [];
+  searches.forEach(s => {
+    GmailApp.search(s.q + ' newer_than:2d', 0, 50).forEach(thread => {
+      thread.getMessages().forEach(m => {
+        if (m.getDate().getTime() < start) return;
+        if (s.rule === 0 && m.getTo().toLowerCase().indexOf(me[0].toLowerCase() + '+task@') < 0) return;
+        out.push({ id: m.getId(), rule: s.rule, from: m.getFrom(), subject: m.getSubject(), text: m.getPlainBody().slice(0, 3500) });
+      });
+    });
+  });
+  for (let i = 0; i < out.length; i += 50) call('rest_mail_push', { p_key: KEY, p_emails: out.slice(i, i + 50) });
+  Logger.log('Checked ' + out.length + ' email(s).');
+}

@@ -1270,6 +1270,7 @@
   "Never use these words or phrases: {}",
   "full module: a module for my {} course. Outline: {} Rules",
   "A course gift for you",
-  "Sent by the learner with the consent box ticked"
+  "Sent by the learner with the consent box ticked",
+  "{}officeDocument/2006/relationships"
  ]
 }
