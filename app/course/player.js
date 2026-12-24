@@ -30,6 +30,7 @@
   const stageT = i => PL === 'ar' && AR.stages ? AR.stages[i] : C.stages[i];
   // The module in the page's language: Arabic text laid over the English structure (levels, keys order, right answers, sources).
   const cache = {};
+  let EX = {};   // end-of-module scenarios, step-throughs and Arabic summaries (extras.json)
   function loc(m){
     if (PL !== 'ar' || !hasAr(m)) return m;
     if (cache[m.id]) return cache[m.id];
@@ -338,6 +339,8 @@
 
   function part(m, i){
     const L = loc(m), p = L.parts[i], s = P(m.id, i), qa = QA(m.id, i), done = Object.values(qa).filter(x => x.checked).length;
+    const ar = pageLang(m) === 'ar', xm = EX[m.id] || {}, xp = (xm.parts || {})[i] || {};
+    const xSteps = ar ? xp.steps_ar : xp.steps, xScen = i === L.parts.length - 1 ? (ar ? xm.scenario_ar : xm.scenario) : '';
     const on = q => q.on === 'ex' ? t('caseBox') : (p.s[q.on] || {}).h || '';
     const cnt = l => p.q.filter(q => q.l === l).length, doneL = l => p.q.filter((q, j) => q.l === l && (qa[j] || {}).checked).length;
     const qs = p.q.map((q, j) => {
@@ -351,11 +354,14 @@
       <span class="cp-thumb">${partThumb(m, i)}</span>
       <div data-a="top"><span class="cp-kick">${t('partKick', m.n + '.' + (i + 1), m.n + '.' + m.parts.length, p.mins)}</span><h1 class="cp-h1">${esc(p.t)}</h1></div>
       <div class="cp-tools"><span class="cp-meta"><span>${t('checked', done, p.q.length)}</span>${s.got ? '<span class="chip b">' + t('gotIt') + '</span>' : ''}</span></div>
+      ${!ar && xp.ar ? `<details class="cp-box" dir="rtl" lang="ar" data-a="xar"><summary>ملخص الدرس بالعربية</summary><p>${esc(xp.ar)}</p></details>` : ''}
       <article class="cp-card cp-lesson"><div class="cp-page">
         ${p.s.map((x, j) => `<section class="cp-sec" data-a="s${j}"><h3>${esc(x.h)} ${srcChips(x.src)}</h3>${IXE(x.b)}</section>`).join('')}
         ${p.ex ? `<section class="cp-box case" data-a="ex"><span class="cp-kick">${t('caseBox')}</span>${IXE(p.ex)}</section>` : ''}
         ${p.b2b ? `<section class="cp-box" data-a="b2b"><span class="cp-kick">${t('b2bBox')}</span>${IXE(p.b2b)}</section>` : ''}
+        ${xSteps ? `<section class="cp-sec" data-a="xsteps">${IXE(xSteps)}</section>` : ''}
         <section class="cp-sec" data-a="terms"><h3>${t('terms')}</h3><dl class="cp-terms">${p.terms.map(([a, b], j) => `<dt data-a="t${j}">${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></section>
+        ${xScen ? `<section class="cp-sec" data-a="xscen">${IXE(xScen)}</section>` : ''}
       </div></article>
       ${p.q.length ? '' : '<!--'}<section class="cp-qs"><div class="cp-qhead" data-a="qs"><h2>${t('pbH')}</h2><span class="cp-meta">${t('pbBlurb', p.q.length)}</span></div>
         <div class="cp-filter" role="group" aria-label="${esc(t('showQs'))}">${[['all', t('all'), p.q.length, done], ['b', t('lv').b, cnt('b'), doneL('b')], ['a', t('lv').a, cnt('a'), doneL('a')], ['t', t('lv').t, cnt('t'), doneL('t')]].map(([k, l, n, d]) => `<button type="button" data-lv="${k}" aria-pressed="${k === 'all'}">${l} <small>${d}/${n}</small></button>`).join('')}</div>${qs}</section>${p.q.length ? '' : '-->'}
@@ -939,6 +945,7 @@
     const pub = new Set(['id', 'title', 'pass', 'team', 'access', 'sub', 'stages', 'plan']);
     Object.keys(body).forEach(k => { if (!pub.has(k)) C[k] = body[k]; });
     AR = C.ar || { modules:{} };
+    if (db && window.CourseIX && window.CourseIX.extras) EX = await window.CourseIX.extras(db, C.access);
     let chosen = null; try { chosen = localStorage.getItem('cp-lang'); } catch(e){}
     if (!chosen && D.lang) { lang = D.lang; chrome(); }
     if (owner) { $('cpView').hidden = false; $('cpAsLearner').addEventListener('change', e => { asLearner = e.target.checked; route(); }); }

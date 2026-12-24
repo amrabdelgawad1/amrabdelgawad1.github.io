@@ -401,5 +401,15 @@
   }
   document.addEventListener('click', e => { if (!(e.target.closest && e.target.closest('.ix-dwrap'))) closeTips(); });
 
-  window.CourseIX = { render, expand, mount, speak, plain, has, parts, version:1 };
+  // Extra lesson items kept in their own file beside a course's lessons (course-content/<access>/extras.json), under the same access rule.
+  async function extras(db, access){
+    try {
+      const b = db.storage.from('course-content'), l = await b.list(access, { search:'extras.json' }), f = (l.data || []).find(x => x.name === 'extras.json');
+      if (!f) return {};
+      const x = await b.download(access + '/extras.json?v=' + encodeURIComponent(f.updated_at || ''));
+      return (x.data && JSON.parse(await x.data.text()).modules) || {};
+    } catch(e){ return {}; }
+  }
+
+  window.CourseIX = { extras, render, expand, mount, speak, plain, has, parts, version:1 };
 })();
