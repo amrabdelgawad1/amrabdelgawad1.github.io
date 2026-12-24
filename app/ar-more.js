@@ -11224,3 +11224,9 @@
   Object.assign(L.AR, {"Lesson numbers": "أرقام الدروس", "Who has worked in each lesson, how hard they rated it, and what they asked.": "من عمل على كل درس، وكيف قيّموا صعوبته، وماذا سألوا.", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Learning": "التعلّم", "Course": "الدورة", "Loading…": "جارٍ التحميل…", "This course could not be read. Try again.": "تعذّرت قراءة هذه الدورة. حاول مرة أخرى.", "By lesson": "حسب الدرس", "Lesson": "الدرس", "Title": "العنوان", "People": "الأشخاص", "Difficulty": "الصعوبة", "Questions": "الأسئلة", "Waiting for you": "بانتظارك", "People with saved progress in this course:": "الأشخاص الذين لهم تقدم محفوظ في هذه الدورة:"});
   if (L.TPL) Object.assign(L.TPL, {"People with saved progress in this course: {}": "الأشخاص الذين لهم تقدم محفوظ في هذه الدورة: {}", "{} of 3 ({})": "{} من 3 ({})"});
 })();
+
+// l7b26 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Graduate alumni": "خريجو الدورات", "Jobs and events for people who hold a course certificate.": "وظائف وفعاليات لمن يحمل شهادة دورة.", "Learning": "التعلّم", "Opens with a certificate": "تُفتح بالشهادة", "This page opens once you hold a current certificate from one of the courses.": "تُفتح هذه الصفحة عندما تحمل شهادة سارية من إحدى الدورات.", "Events": "الفعاليات", "Join link": "رابط الانضمام", "Hide from graduates": "إخفاء عن الخريجين", "Show to graduates": "إظهار للخريجين", "No upcoming events right now.": "لا توجد فعاليات قادمة الآن.", "Jobs": "الوظائف", "Open the job board": "افتح لوحة الوظائف", "No open jobs right now.": "لا توجد وظائف مفتوحة الآن.", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى."});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
