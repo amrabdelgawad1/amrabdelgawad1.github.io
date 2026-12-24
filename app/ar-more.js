@@ -11194,3 +11194,9 @@
   Object.assign(L.AR, {"Approvals could not load. Open the page again.": "تعذر تحميل طلبات الموافقة. افتح الصفحة مرة أخرى.", "The record behind this is gone, so there is nothing to run.": "السجل المرتبط بهذا لم يعد موجودا، فلا يوجد ما يتم تشغيله.", "Yes, run it": "نعم، شغلها", "Waiting for your yes": "في انتظار موافقتك", "Ask me first": "اسألني أولا", "A ticked rule does nothing until you say yes here. The yes covers all of its steps, using the rule as it is at that moment.": "القاعدة المحددة لا تفعل شيئا حتى توافق هنا. الموافقة تشمل كل خطواتها، بحسب القاعدة كما هي في تلك اللحظة.", "Someone finishes a module": "أنهى شخص وحدة دراسية"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l6b23 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Waiting times could not load. Open the page again.": "تعذر تحميل أوقات الانتظار. افتح الصفحة مرة أخرى.", "Wait before running": "الانتظار قبل التشغيل", "Days to wait after the event, 0 to run at once. When the time comes the conditions are checked again. A rule you switched off yourself drops what was waiting.": "عدد أيام الانتظار بعد الحدث، و0 للتشغيل فورا. عند حلول الوقت يعاد فحص الشروط. القاعدة التي أوقفتها بنفسك تلغي ما كان منتظرا.", "Waiting to run": "في انتظار التشغيل"});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();

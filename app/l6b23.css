@@ -1,0 +1,4 @@
+.l6b23-box summary{cursor:pointer}
+.l6b23-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line, rgba(128,128,128,.25))}
+.l6b23-row > span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.l6b23-row input{width:6em}
