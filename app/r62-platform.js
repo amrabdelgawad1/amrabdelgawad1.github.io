@@ -165,7 +165,9 @@
     const meterHtml = meters.map(m => { const p = m[1] / m[2] * 100, l = pctLevel(p);
       return '<div class="p-row r62-meter"><span><b>' + esc(m[0]) + '</b><br><small>' + esc(size(m[1])) + ' used, <b>' + (p < 10 ? p.toFixed(1) : Math.round(p)) + '%</b> ' + esc(m[3]) + '</small>' + bar(p, l) + '</span>' + pill(LV[l][0], LV[l][1]) + '</div>'; }).join('') +
       (r2.bytes == null ? '<div class="p-row r62-meter"><span><b>R2 media (Cloudflare)</b><br><small>Not shown: ' + esc(r2.err || 'the Worker did not report usage') + ' No Cloudflare keys are stored here, so the Cloudflare dashboard has the real number.</small></span>' + pill('Check', '') + '</div>'
-        : '<p class="p-hint">R2 is counted from the lesson video, picture and narration folders the Worker lists. Voice Studio audio can’t be listed, so the real figure is a little higher.</p>');
+        : '<p class="p-hint">R2 is counted from the lesson video, picture and narration folders the Worker lists. Voice Studio audio can’t be listed, so the real figure is a little higher.</p>') +
+      // Cloudflare bills R2 storage above 10 GB at $0.015 a GB-month, rounded up to a whole GB
+      (r2.bytes == null ? '' : '<p class="p-hint">Estimated R2 storage cost: $' + (Math.ceil(Math.max(0, r2.bytes / GB - 10)) * 0.015).toFixed(2) + ' a month, from the files counted here. The first 10 GB are free. Requests are not counted.</p>');
     const bk = d.buckets.map(b => '<tr><td><b>' + esc(b.id) + '</b>' + (b.public ? ' <small>public</small>' : '') + '</td><td>' + num(b.files) + '</td><td>' + esc(size(b.bytes)) + '</td></tr>').join('');
     const tb = (d.tables || []).map(t => '<tr><td>' + esc(t.name) + '</td><td>' + esc(size(t.bytes)) + '</td></tr>').join('');
     const sect = (title, hint, list, key) => '<h3 class="r20-h">' + esc(title) + ' <small>' + esc(hint) + '</small></h3>' + (list.length ?
