@@ -1,0 +1,4 @@
+/* SEO for Investor Websites: colors only; lesson pieces come from /app/close/close.css and /course-ix.css */
+:root{ --accent:#173A63; --accent-hi:#25558C; --accent-soft:#EDF3FA; --on-accent:#FFFFFF; --dsp-mint:#D9E6F5; --dsp-gold:#F2A541; }
+.cp-logo{ background:#F2A541; color:#173A63; }
+.cp-box.case{ border-color:#BDD0E8; }
