@@ -11170,3 +11170,9 @@
   Object.assign(L.AR, {"This lesson was updated": "تم تحديث هذا الدرس", "Tell learners what changed": "أخبر المتعلمين بما تغيّر", "What changed (English)": "ما الذي تغيّر (بالإنجليزية)", "What changed (Arabic, optional)": "ما الذي تغيّر (بالعربية، اختياري)", "Post note": "نشر الملاحظة", "Remove this note?": "إزالة هذه الملاحظة؟"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l7b19 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Script builder": "منشئ السكربت", "Pick the best lines from high scoring practice calls and copy them as one script.": "اختر أفضل الجمل من مكالمات التدريب ذات الدرجات العالية وانسخها في سكربت واحد.", "Opening": "الافتتاحية", "Questions": "الأسئلة", "Handling pushback": "التعامل مع الاعتراضات", "Close": "الإغلاق", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Scoring": "التقييم", "Scenario": "السيناريو", "All scenarios": "كل السيناريوهات", "Lowest total score": "أقل درجة إجمالية", "Your script": "السكربت الخاص بك", "Copy script": "انسخ السكربت", "No lines yet": "لا توجد جمل بعد", "No practice calls reach this score yet. Choose a lower score.": "لم تصل أي مكالمة تدريب إلى هذه الدرجة بعد. اختر درجة أقل.", "Tick at least one line first.": "حدّد جملة واحدة على الأقل أولاً.", "Copied.": "تم النسخ.", "Press copy on your keyboard.": "استخدم اختصار النسخ في لوحة المفاتيح."});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
