@@ -9,6 +9,10 @@
   const PARTS = ['Opening and upfront agreement', 'Rapport', 'Property discovery', 'Pain depth', 'Timeline, money, decision makers',
     'Getting their number', 'Offer framing', 'Objection handling', 'Listening and talk ratio', 'Close and next step'];
   const date = d => { const t = new Date(String(d) + 'T12:00:00'); return isNaN(t) ? esc(d) : t.toLocaleDateString(window.CS.lang === 'ar' ? 'ar-EG' : 'en-US', { year:'numeric', month:'short', day:'numeric' }); };
+  // Graduate badge: shown only when the profile has a current certificate to back it.
+  const BADGE = () => '<p style="display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;font-weight:600">' +
+    '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M10 20 6 32l6-2 3 4 3-11zM24 20l4 12-6-2-3 4-3-11z" fill="#8c6a2f"/><circle cx="17" cy="14" r="12" fill="#c9a24b"/><circle cx="17" cy="14" r="8.5" fill="none" stroke="#fff" stroke-width="1.5"/><path d="m12.5 14 3 3 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    T('Wexley graduate', 'خريج Wexley') + '</p>';
   const slug = (qs.get('u') || '').toLowerCase();
   const box = $('pBox');
   const none = () => { box.innerHTML = '<h1>' + T('Profile not found', 'الملف غير موجود') + '</h1><p>' + T('This graduate may have hidden their profile.', 'ربما أخفى الخريج ملفه.') + ' <a href="' + esc(link('/talent/')) + '">' + T('See everyone listed', 'شاهد كل الخريجين') + '</a></p>'; };
@@ -22,7 +26,7 @@
     const initials = String(g.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
     box.innerHTML =
       '<div class="prof-head"><span class="avatar" aria-hidden="true">' + esc(initials) + '</span><div><h1>' + esc(g.name) + '</h1>' +
-        (g.headline ? '<p class="lede">' + esc(g.headline) + '</p>' : '') + '</div></div>' +
+        (g.headline ? '<p class="lede">' + esc(g.headline) + '</p>' : '') + (g.certs && g.certs.length ? BADGE() : '') + '</div></div>' +
       '<p class="meta">' + [OPEN[g.open_to], g.location, g.hours].filter(Boolean).map(x => '<span class="tag">' + esc(x) + '</span>').join(' ') + '</p>' +
       (g.about ? '<section><h2>' + T('About', 'نبذة') + '</h2><p style="white-space:pre-line">' + esc(g.about) + '</p></section>' : '') +
       (g.certs && g.certs.length ? '<section><h2>' + T('Certificates', 'الشهادات') + '</h2><ul class="clist">' + g.certs.map(c =>
