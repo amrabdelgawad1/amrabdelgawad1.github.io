@@ -219,7 +219,7 @@
           s = ty === 'agent' ? 3.6 + Math.sqrt(p.use) * .35 : ty === 'memory' ? 2.6 + Math.sqrt(p.use) * .7 : ty === 'skill' ? 1.5 + Math.sqrt(p.use) * .9 : ty === 'source' && it.row && it.row.kind !== 'reference' ? 1.3 + Math.log10(it.parts + 1) * .9 : .95;
           s += lit ? 4.5 : 0; a = ty === 'refpage' || (it.row && it.row.kind === 'reference') ? .62 : .95;
           if (ty === 'refpage' || (it.row && it.row.kind === 'reference')) c = dimc[kc];
-          if (lit || it.recent || ty === 'agent' || ty === 'memory') c = c.clone().lerp(WHITE, lit ? .6 : it.recent ? .45 : .2); if (lit) a = 1; }
+          if (lit || it.recent || ty === 'agent' || ty === 'memory') c = c.clone().lerp(WHITE, lit ? .6 : it.recent ? .45 : .2); if (lit) a = 1; if (p.gone) { a = .06; s = 1; } }
         else { s = .85 + p.s * .65; a = (.7 + p.s * .4) * (light && p.s > .45 ? 0 : 1); if (p.part === 'cb' || p.part === 'stem') { c = cbc[kc]; s *= .9; } }
         if (dim) a *= .1;
         if (sel && !sel.hub) { if (p === sel) { a = 1; s += 5; } else if (rel.has(p)) { a = 1; s += 2.5; } else a *= p.mem ? .2 : .3; } else if (sel && kc !== sel.c) a *= .18;
@@ -424,7 +424,16 @@
         el('h3', tr('Where it lives'), b);
         const wl = add('dl', 'where', null, b); ab.where.forEach(([k, v]) => { el('dt', tr(k), wl); const dd = el('dd', v, wl); dd.setAttribute('translate', 'no'); });
         el('h3', tr('How Atlas uses it'), b); add('p', 'how', ab.how, b);
-        if (it.type === 'memory') stats([['Saved', day(it.saved)], ['Last used', day(it.last)], ['Used', it.uses ? it.uses.toLocaleString() + '×' : tr('Not yet')]]);
+        if (it.type === 'memory') {
+          stats([['Saved', day(it.saved)], ['Last used', day(it.last)], ['Used', it.uses ? it.uses.toLocaleString() + '×' : tr('Not yet')]]);
+          // Dec 24 2026 (idea 44): the last answers that used this memory, each one opens its chat
+          if (opt.usedIn) {
+            el('h3', tr('Last answers that used it'), b); const box = add('div', 'used', null, b), wait = add('p', 'meta', tr('Looking…'), box);
+            Promise.resolve(opt.usedIn(it)).then(l => { if (sel !== p) return; wait.remove(); if (!l || !l.length) { add('p', 'meta', tr('No saved answer has used it yet.'), box); return; }
+              l.slice(0, 3).forEach(x => { const r = add('button', 'row', null, box); r.type = 'button'; const sp = el('span', short(String(x.content || '').replace(/\s+/g, ' '), 90), r); sp.dir = 'auto'; el('em', day(Date.parse(x.at)), r); r.onclick = () => opt.act && opt.act('chat', x); }); })
+              .catch(() => { if (sel === p) wait.textContent = tr('Couldn’t load them. Try again in a minute.'); });
+          }
+        }
         else if (it.type === 'skill') {
           stats([['Used', it.uses ? String(it.uses) + '×' : tr('Not yet')], ['Last used', day(it.last)], ['Steps', String(Array.isArray(row.steps) ? row.steps.length : +row.steps || 0)]]);
           if (Array.isArray(row.steps) && row.steps.length) { el('h3', tr('Its steps'), b); const ol = add('ol', 'steps', null, b); row.steps.slice(0, 8).forEach(st => el('li', typeof st === 'string' ? st : String(st.text || st.step || st.name || JSON.stringify(st)), ol)); }
@@ -449,10 +458,55 @@
       add('span', 'grow', null, f);
       if (opt.act && !p.hub) {
         if (p.it.type === 'memory') btn(tr('Open in Memory'), f, () => opt.act('memory', p.it));
+      }
+      // Dec 24 2026 (idea 41): change or forget a memory right here; a forget waits 6 seconds so Undo can take it back
+      if (!p.hub && p.it.type === 'memory' && opt.edit) btn(tr('Edit'), f, () => editMem(p));
+      if (!p.hub && p.it.type === 'memory' && opt.forget) btn(tr('Forget'), f, () => forgetMem(p));
+      if (opt.act && !p.hub) {
         if (p.it.type === 'agent') btn(tr('Open Team'), f, () => opt.act('agent', p.it));
         if (p.it.type !== 'refpage') btn(tr('Ask Atlas'), f, () => opt.act('ask', p.it));
       }
       const cpb = btn(tr('Copy'), f, () => { (navigator.clipboard ? navigator.clipboard.writeText(copyText) : Promise.reject()).then(() => { cpb.textContent = tr('Copied'); }, () => { cpb.textContent = tr('Can’t copy'); }); });
+    }
+    function editMem(p){
+      const it = p.it, b = $('mem').querySelector('.mb'); if (!b) return;
+      b.textContent = '';
+      el('h3', tr('Edit this memory'), b);
+      const ta = el('textarea', null, b); ta.className = 'ed'; ta.value = it.text; ta.maxLength = 600; ta.rows = 5; ta.dir = 'auto';
+      const sl = el('select', null, b); sl.className = 'ed';
+      [['rule', 'Rule'], ['fact', 'Fact'], ['preference', 'Preference'], ['person', 'Person']].forEach(([v, l]) => { const o = el('option', tr(l), sl); o.value = v; if ((it.row && it.row.kind) === v) o.selected = true; });
+      const err = el('p', '', b); err.className = 'meta bad';
+      const row = el('div', null, b); row.className = 'edb';
+      const save = el('button', tr('Save'), row); save.type = 'button'; const cancel = el('button', tr('Cancel'), row); cancel.type = 'button';
+      cancel.onclick = () => reader(p);
+      save.onclick = async () => {
+        const text = ta.value.trim(); if (!text) { err.textContent = tr('Write what Atlas should remember first.'); return; }
+        save.disabled = true; err.textContent = '';
+        try { const r = await opt.edit(it, text, sl.value); it.text = it.title = p.t = text; if (it.row) { it.row.text = text; it.row.kind = sl.value; } it.tag = KINDLAB[sl.value] || it.tag; if (r && r.id) it.row = Object.assign(it.row || {}, r); p._h = null; reader(p); }
+        catch (e) { save.disabled = false; err.textContent = String(e && e.message || tr('Couldn’t save it. Try again in a minute.')); }
+      };
+      ta.focus();
+    }
+    let forgetting = null;
+    function forgetMem(p){
+      if (forgetting) forgetting.commit();
+      const m = $('mem'), bar = el('div', null, m); bar.className = 'undo';
+      el('span', tr('Forgotten. Atlas stops using it in a few seconds.'), bar);
+      const u = el('button', tr('Undo'), bar); u.type = 'button';
+      p.gone = true; dirty = true;
+      const f = { p, timer:0, commit(){ clearTimeout(f.timer); forgetting = null; Promise.resolve(opt.forget(p.it)).then(() => { if (sel === p) closeMem(); }, () => { p.gone = false; dirty = true; if (bar.isConnected) bar.firstChild.textContent = tr('Couldn’t forget it. Try again in a minute.'); }); } };
+      f.timer = setTimeout(() => f.commit(), 6000);
+      u.onclick = () => { clearTimeout(f.timer); forgetting = null; p.gone = false; dirty = true; bar.remove(); };
+      forgetting = f;
+    }
+    // Dec 24 2026 (ideas 21, 24): light up the dots an answer used and list them on the card
+    function focusOn(o){
+      if (!o) return;
+      const ids = new Set((o.ids || []).map(String)), names = new Set((o.names || []).map(n => String(n).toLowerCase()));
+      const found = P.slice(NA, NM).filter(q => q.it && (ids.has(String(q.it.id)) || (q.it.type === 'skill' && names.has(String(q.it.title).toLowerCase()))));
+      if (!found.length) return;
+      shut(); home(); pop = sel = null; only = -1; offRows(); grow = 1; hits = new Set(found); dirty = true; wave(found[0]);
+      card(o.title || tr('{} things this answer used').replace('{}', found.length), o.sub || tr('Tap one to read it'), found.slice(0, 7));
     }
     function shut(){ $('mem').hidden = true; stage.classList.remove('reading'); hist.length = 0; }
     function closeMem(){ shut(); sel = null; dirty = true; card(); home(); }
@@ -505,7 +559,8 @@
     raf = requestAnimationFrame(frame);
     // a first ripple from whatever Atlas touched most lately
     const fresh = P.slice(NA, NM).filter(p => p.it.recent).sort((a, b) => (b.it.last || b.it.saved) - (a.it.last || a.it.saved))[0]; if (fresh) setTimeout(() => { if (!dead && !sel) { pop = fresh; popT = 0; wave(fresh); } }, 1800);
-    const api = { close, pick:id => { const p = P.find(q => q.it && q.it.id === id); if (p) pick(p); }, test:{ P, items, NA, proj, pick:p => pick(p), state:() => ({ shape, sel, hits, only }), view:(yaw, pitch, d, quiet) => { opt2['Auto spin'] = false; Z.yaw = C.yaw = yaw; Z.pitch = C.pitch = pitch; Z.d = C.d = d; if (quiet) { opt2['Area labels'] = false; popT = -1e9; pop = null; } } } };
+    if (opt.focus) setTimeout(() => focusOn(opt.focus), 900);
+    const api = { close, focus:focusOn, pick:id => { const p = P.find(q => q.it && q.it.id === id); if (p) pick(p); }, test:{ P, items, NA, proj, pick:p => pick(p), state:() => ({ shape, sel, hits, only }), view:(yaw, pitch, d, quiet) => { opt2['Auto spin'] = false; Z.yaw = C.yaw = yaw; Z.pitch = C.pitch = pitch; Z.d = C.d = d; if (quiet) { opt2['Area labels'] = false; popT = -1e9; pop = null; } } } };
     AB.live = api;
     return api;
   };
@@ -541,7 +596,7 @@
 #ab-tabs button,#ab-tabs label{padding:7px 12px;border-radius:8px;color:#aab2c3;font-weight:500;cursor:pointer;white-space:nowrap}
 #ab-tabs .on{background:#eef1f6!important;color:#0b0d12!important;font-weight:600}
 #ab-chat{display:flex;gap:4px;padding:4px;flex:1;min-width:230px;max-width:380px;margin-left:auto}
-#ab-q{flex:1;min-width:0;padding:6px 10px;outline:0}#ab-q::placeholder{color:#737b8d}
+#ab-mem textarea.ed,#ab-mem select.ed{width:100%;box-sizing:border-box;margin:6px 0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(8,10,16,.9);color:#eef1f6;font:14px/1.5 Inter,system-ui,sans-serif}#ab-mem .edb{display:flex;gap:8px;margin-top:6px}#ab-mem .edb button,#ab-mem .undo button{padding:7px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:#eef1f6;color:#0b0d12;font:600 13px Inter,sans-serif;cursor:pointer}#ab-mem .edb button+button{background:transparent;color:#cfd5e1}#ab-mem .meta.bad{color:#ff8a7a}#ab-mem .undo{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 14px;padding:10px 12px;border-radius:10px;background:rgba(255,106,74,.12);border:1px solid rgba(255,106,74,.35);font-size:13.5px}#ab-q{flex:1;min-width:0;padding:6px 10px;outline:0}#ab-q::placeholder{color:#737b8d}
 #ab-chat button{width:34px;height:34px;border-radius:8px;background:#eef1f6;color:#0b0d12;font-size:17px;font-weight:600}
 #ab-card{position:absolute;right:18px;bottom:78px;width:310px;max-height:45%;overflow:auto;padding:14px 16px}
 #ab-card[hidden],#ab-panel[hidden],#ab-mem[hidden]{display:none}

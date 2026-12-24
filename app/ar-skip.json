@@ -1,6 +1,7 @@
 {
  "note": "Text in the portal scripts that is not shown as words to translate: names, brands, codes, copied messages. The Arabic check (.github/smoke.mjs) ignores these.",
  "skip": [
+"meta bad",
   "lesson tools",
   "' + u.replace(/",
   "How hard was this lesson?",
