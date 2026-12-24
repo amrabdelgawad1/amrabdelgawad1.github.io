@@ -71,6 +71,17 @@
     listForm($('cWaitForm'), 'waitlist', C.key, T('You’re on the list. I’ll write once when it opens.', 'تم تسجيلك. سأراسلك مرة واحدة عند الفتح.'));
   }
 
+  // Dates set in the portal: a countdown on a course that isn't open yet, and the next live group
+  function dates(){
+    const day = s => new Date(s + 'T12:00:00'), today = new Date(); today.setHours(12, 0, 0, 0);
+    const left = s => Math.round((day(s) - today) / 864e5);
+    const show = s => day(s).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { month:'long', day:'numeric', year:'numeric' });
+    const add = (id, text) => { const p = document.createElement('p'); p.className = 'fine'; p.id = id; p.textContent = text; $('cLede').after(p); };
+    if (C.live_on && left(C.live_on) >= 0) add('cLive', T('Next live group starts ' + show(C.live_on) + '.', 'المجموعة المباشرة القادمة تبدأ ' + show(C.live_on) + '.'));
+    if (C.status === 'waitlist' && C.launch_on && left(C.launch_on) >= 0) { const n = left(C.launch_on);
+      add('cCount', n === 0 ? T('Opens today.', 'يفتح اليوم.') : T('Opens in ' + n + (n === 1 ? ' day' : ' days') + ', on ' + show(C.launch_on) + '.', 'يفتح بعد ' + n + ' يوم، في ' + show(C.launch_on) + '.')); }
+  }
+
   // ---------- page parts ----------
   function points(){
     const mods = C.outline && C.outline.modules ? C.outline.modules.length : (C.modules_ready || C.modules_total || 0);
@@ -177,7 +188,7 @@
     const ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context':'https://schema.org', '@type':'Course', name, description:L(C, 'tagline') || L(C, 'about') || name, provider:{ '@type':'Person', name:'Amr Abdelgawad', url:'https://amrabdelgawad.site/' } });
     document.head.appendChild(ld);
-    points(); outline(); extras(); preview(); reviews(); faq(); nextBox(); egpBox(); updates();
+    points(); dates(); outline(); extras(); preview(); reviews(); faq(); nextBox(); egpBox(); updates();
     if (C.status === 'waitlist') return waitlist(false);
     try {
       const i = await fn({ action:'info', course:C.key });
