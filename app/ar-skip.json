@@ -1211,6 +1211,14 @@
   "Taxes on the lot are unpaid.",
   "She sends the parcel number and agrees to a call with numbers.",
   "You owe two years of taxes and do not know where the corners are. A cousin once said it is worth a lot. You do not know if it has road access. You would sell quickly if closing costs are not yours.",
-  "Hang on, let me stop you there."
+  "Hang on, let me stop you there.",
+  "EXT_color_buffer_float",
+  "Inter,system-ui,sans-serif",
+  "\"Space Grotesk\"",
+  "Inter",
+  "Space Grotesk",
+  "You {}",
+  "you {}",
+  "Your"
  ]
 }
