@@ -27,3 +27,53 @@
 .as-stage[data-look=brain]:is([data-st=thinking],[data-st=talking])::after{animation:as-dust 240s linear infinite,as-recall 1.6s ease-in-out infinite alternate}
 @keyframes as-recall{from{opacity:.5}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.as-stage[data-look=brain]::after,.as-stage[data-look=brain]:is([data-st=thinking],[data-st=talking])::after{animation:none}}
+
+/* ---------- Dec 24 2026, ideas round 1: the rest of Atlas in the brain view's style ---------- */
+/* idea 10: Day Brain, the same look on soft white glass */
+.as-stage[data-look=brainday]{color-scheme:light;--bg:#F4F6FA;
+  --deco:radial-gradient(30% 30% at 18% 22%,rgba(61,200,120,.14) 0%,transparent 70%),radial-gradient(30% 28% at 82% 18%,rgba(79,160,255,.16) 0%,transparent 70%),radial-gradient(32% 30% at 70% 82%,rgba(176,107,255,.12) 0%,transparent 70%),radial-gradient(28% 26% at 26% 84%,rgba(255,79,160,.1) 0%,transparent 70%);--decoblur:40px;
+  --ink:#141822;--ink2:#2F3644;--mut:#68707F;--line:rgba(20,24,34,.09);--line2:rgba(20,24,34,.15);--font:Inter,system-ui,sans-serif;--hfont:'Space Grotesk',Inter,sans-serif;--hstyle:normal;--hweight:700;--hsize:26px;
+  --blur:blur(14px) saturate(1.2);--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.9);--rail:rgba(255,255,255,.6);--r:14px;--rs:10px;
+  --acc:#2F7BE0;--ok:#16A35A;--warn:#C98A00;--bad:#D8452B;--c1:#2F7BE0;--c2:#16A35A;--eye:#1E2A44;
+  --headbg:radial-gradient(circle at 50% 30%,rgba(79,160,255,.18),rgba(244,246,250,.95) 70%);--glow1:0 0 8px rgba(47,123,224,.5);--glow2:0 0 24px rgba(47,123,224,.2),inset 0 0 14px rgba(22,163,90,.12);
+  --me-bg:rgba(47,123,224,.1);--me-ink:#141822;--me-line:1px solid rgba(47,123,224,.28);--r-me:14px 14px 4px 14px;
+  --ai-bg:rgba(255,255,255,.75);--ai-line:1px solid rgba(20,24,34,.08);--r-ai:14px 14px 14px 4px;--ai-pad:13px 16px;--ai-sh:0 4px 18px rgba(20,24,34,.06);
+  --go-bg:#141822;--go-ink:#fff;--go-sh:0 4px 14px rgba(20,24,34,.18);
+  --bar:linear-gradient(90deg,#16A35A,#2F7BE0,#8A4FE0,#E0458F);--barglow:none;--track:rgba(20,24,34,.08);--on:rgba(20,24,34,.06);--on-sh:inset 0 0 0 1px rgba(20,24,34,.12);
+  --cardtop:linear-gradient(90deg,transparent,#16A35A,#2F7BE0,#8A4FE0,transparent)}
+.as-stage[data-look=brainday] .as-logo{background:conic-gradient(from 200deg,#3DFF8F,#4FB4FF,#B06BFF,#FF4FA0,#3DFF8F);color:#05070C}
+.ax-sw.is-brainday{background:radial-gradient(circle at 30% 35%,#16A35A 0 2px,transparent 3px),radial-gradient(circle at 68% 40%,#2F7BE0 0 2px,transparent 3px),radial-gradient(circle at 48% 70%,#8A4FE0 0 2px,transparent 3px),#F4F6FA}
+/* idea 11: faint film grain and a soft vignette */
+.as-stage[data-look=brain] .as-chatcol,.as-stage[data-look=brain] .as-main{position:relative}
+.as-stage[data-look=brain]{background-image:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.as-stage[data-look=brain] .as-msgs::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* idea 7: answers as frosted cards with a thin coloured edge */
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-ai .as-bub{position:relative;overflow:hidden}
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-ai .as-bub::before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,#3DFF8F,#4FB4FF,#B06BFF);opacity:.8}
+/* idea 12: buttons glow softly on hover */
+.as-stage[data-look=brain] :is(.as-btn,.as-pill,.as-sugs button,.as-meta button,.ax-hc):hover{box-shadow:0 0 0 1px rgba(125,183,255,.35),0 0 16px rgba(79,180,255,.22)}
+.as-stage[data-look=brain] .as-send:hover{box-shadow:0 0 22px rgba(125,183,255,.45)}
+/* idea 13: code blocks in dark glass with a coloured top line */
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-bub pre{position:relative;border-radius:10px;padding-top:13px}
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-bub pre::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#3DFF8F,#4FB4FF,#B06BFF,#FF4FA0)}
+/* idea 14: loading dots in the area colours */
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-dots i:nth-child(1){background:#3DFF8F}
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-dots i:nth-child(2){background:#4FB4FF}
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-dots i:nth-child(3){background:#B06BFF}
+/* idea 15: a thin line under the box that pulses like a neuron while Atlas thinks */
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-comp{position:relative}
+.as-stage:is([data-look=brain],[data-look=brainday]):is([data-st=thinking],[data-st=talking]) .as-comp::after{content:"";position:absolute;left:18px;right:18px;bottom:-1px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#3DFF8F,#4FB4FF,#B06BFF,transparent);background-size:200% 100%;animation:as-neuron 1.4s linear infinite}
+@keyframes as-neuron{to{background-position:-200% 0}}
+/* idea 17: notes slide in as frosted cards */
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-toast{backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 18px rgba(79,180,255,.18);animation:as-toastin .35s ease-out}
+@keyframes as-toastin{from{transform:translateY(10px);opacity:0}}
+/* idea 18: settings and other pages split into glass cards */
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-panel .as-grp{padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-grp h3{font:600 12.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink2)}
+/* idea 2: the area colours as status colours across Atlas */
+.as-stage:is([data-look=brain],[data-look=brainday]) .as-who{color:#4FB4FF;font-family:Inter,system-ui,sans-serif;letter-spacing:.04em}
+/* idea 20: Arabic in a matching Arabic font */
+html[lang=ar] .as-stage:is([data-look=brain],[data-look=brainday]){--font:'IBM Plex Sans Arabic',Inter,system-ui,sans-serif;--hfont:'IBM Plex Sans Arabic','Space Grotesk',sans-serif}
+@media (prefers-reduced-motion:reduce){.as-stage:is([data-look=brain],[data-look=brainday]) .as-comp::after,.as-stage:is([data-look=brain],[data-look=brainday]) .as-toast{animation:none}}
