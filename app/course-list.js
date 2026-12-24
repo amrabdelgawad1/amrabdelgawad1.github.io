@@ -471,6 +471,32 @@
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M36 76L100 24l64 52v66H36z\" fill=\"#D9A441\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"70\" y=\"70\" width=\"60\" height=\"60\" rx=\"6\" fill=\"#F2EEF7\"/><path d=\"M82 88h36M82 101h36M82 114h22\" stroke=\"#3A2E4F\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>",
 "live": false
+},
+{
+"key": "prefc",
+"id": "prefc1",
+"title": "Pre-Foreclosure and Foreclosure Calling",
+"short": "Foreclosure Calling",
+"switchName": "Foreclosure Calling course",
+"code": "FORE",
+"letter": "F",
+"modules": 3,
+"path": "/app/prefc/",
+"sub": "How foreclosure works, what you may never promise, and how to call owners who are behind with honesty. Training only, not legal advice.",
+"tags": [
+"Call practice",
+"Plain words"
+],
+"pass": 85,
+"v": 1,
+"look": {
+"bg": "#4A1F1F",
+"accent": "#E9A23B",
+"soft": "#FBEDEA",
+"disc": "#6A3030"
+},
+"emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M36 76L100 24l64 52v66H36z\" fill=\"#E9A23B\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"96\" r=\"34\" fill=\"#FBEDEA\"/><path d=\"M100 74v24l18 10\" fill=\"none\" stroke=\"#4A1F1F\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+"live": false
 }
 ];
   window.ALL_EXTRA_COURSES = ALL;

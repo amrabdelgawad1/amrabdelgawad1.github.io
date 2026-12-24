@@ -1,0 +1,4 @@
+/* Pre-Foreclosure and Foreclosure Calling: colors only; lesson pieces come from /app/close/close.css and /course-ix.css */
+:root{ --accent:#7A2E2E; --accent-hi:#9A3F3F; --accent-soft:#FBEDEA; --on-accent:#FFFFFF; --dsp-mint:#F2D9D4; --dsp-gold:#E9A23B; }
+.cp-logo{ background:#E9A23B; color:#7A2E2E; }
+.cp-box.case{ border-color:#E6C3BC; }
