@@ -183,8 +183,8 @@
   V.services = { title:'Services and costs', sec:'owner', async open(el, ok){
     const body = PX.page(el, 'Site', 'Services and costs', 'Every outside service, what it costs, its free limit, which secrets the database holds for it, and whether each Worker answers.');
     async function load(){
-      const [c, s, u, ai] = await Promise.all([safe(db().from('service_costs').select('*').order('id')), safe(db().rpc('secret_names')), safe(db().rpc('portal_tool_usage')),
-        safe(db().from('assistant_usage').select('neurons').eq('day', new Date().toISOString().slice(0, 10)))]);
+      const [c, s, u, ai, em] = await Promise.all([safe(db().from('service_costs').select('*').order('id')), safe(db().rpc('secret_names')), safe(db().rpc('portal_tool_usage')),
+        safe(db().from('assistant_usage').select('neurons').eq('day', new Date().toISOString().slice(0, 10))), safe(db().rpc('email_counts'))]);
       if (!ok()) return;
       if (c.error || s.error) { body.innerHTML = failed(c.error || s.error); return; }
       const list = c.data || [], total = list.reduce((n, x) => n + Number(x.monthly_usd || 0), 0), d = u.data || {}, st = d.storage || {};
@@ -198,8 +198,9 @@
           lim('Database', st.database_mb, 500, ' MB') + lim('Stored files', st.files_mb, 1024, ' MB') +
           lim('RentCast lookups this month', (d.rentcast || {}).requests, 48, '') +
           lim('Team email recipients this month', (d.resend || {}).recipients, 3000, '')) +
+          (em.error || !em.data ? '' : lim('Emails sent today', em.data.today, 100, '') + lim('Emails sent this month', em.data.month, 3000, '')) +
           (ai.error ? '' : lim('Atlas free units today', (ai.data || []).reduce((n, x) => n + Number(x.neurons || 0), 0), 10000, '')) +
-          '<p class="p-hint">Automatic system emails are not counted, and Resend also allows only 100 emails a day. GitHub and Cloudflare request counts are not available here. <a href="#sizegrowth">Size and growth</a></p>') +
+          '<p class="p-hint">' + (em.error || !em.data ? 'Automatic system emails are not counted, and Resend also allows only 100 emails a day. GitHub and Cloudflare request counts are not available here.' : 'Emails are counted from when this count started. Resend allows 100 a day and 3,000 a month. GitHub and Cloudflare request counts are not available here.') + ' <a href="#sizegrowth">Size and growth</a></p>') +
         card('Secrets in the database', plural((s.data || []).length, 'secret'), (s.data || []).map(x => '<div class="p-row"><span style="min-width:0;overflow-wrap:anywhere"><b translate="no">' + esc(x.name) + '</b><br><small>' + esc(day(x.updated_at)) + '</small></span>' + (x.is_set ? pill('Set', 'ok') : pill('Empty', 'bad')) + '</div>').join('') +
           '<p class="p-hint">Names only; values are never sent to the browser. Secrets kept inside Cloudflare or GitHub are not listed here.</p>') +
         card('Workers', '', WORKERS.map(([n], i) => '<div class="p-row"><span>' + esc(n) + '</span><span data-w="' + i + '">Checking…</span></div>').join('') + '<p class="p-hint"><a href="#status">Scheduled jobs are on Status</a></p>');

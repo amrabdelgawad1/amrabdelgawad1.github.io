@@ -11266,3 +11266,9 @@
   Object.assign(L.AR, {});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l5b15 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Emails sent today": "رسائل البريد المرسلة اليوم", "Emails sent this month": "رسائل البريد المرسلة هذا الشهر", "Automatic system emails are not counted, and Resend also allows only 100 emails a day. GitHub and Cloudflare request counts are not available here.": "لا تُحتسب رسائل النظام التلقائية، ويسمح Resend أيضًا بـ 100 رسالة فقط في اليوم. أعداد طلبات GitHub وCloudflare غير متاحة هنا.", "Emails are counted from when this count started. Resend allows 100 a day and 3,000 a month. GitHub and Cloudflare request counts are not available here.": "تُحتسب الرسائل منذ بدء هذا العد. يسمح Resend بـ 100 في اليوم و3,000 في الشهر. أعداد طلبات GitHub وCloudflare غير متاحة هنا."});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
