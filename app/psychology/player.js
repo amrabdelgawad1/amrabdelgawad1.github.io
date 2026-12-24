@@ -117,7 +117,14 @@ function stageOf(m) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].inde
 function examItem(m) { for (var i = 0; i < m.items.length; i++) if (m.items[i].type === 'exam') return m.items[i]; return null; }
 function examBest(m) { return Math.max(+Store.get('best:' + m.id) || 0, +Store.get('exam:' + m.id) || 0); }
 function passedMod(m) { var e = examItem(m); return !!e && (isDone(m, e) || examBest(m) >= e.exam.pass); }   /* the exam's done mark is only ever set by passing */
-function isOpen(m) { if (OWNER && !asLearner) return true; var i = C.modules.indexOf(m); return i <= 0 || passedMod(C.modules[i - 1]); }
+// Paid students (gate.js, l7_my_drip): module number i opens i times N days after the purchase
+function dripDay(m) {
+  var d = window.LH_DRIP, i = C.modules.indexOf(m); if (!d || !d.every || !d.start) return '';
+  var day = new Date(Date.parse(d.start) + i * d.every * 864e5).toISOString().slice(0, 10);
+  return day > new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()) ? day : '';
+}
+function isOpen(m) { if (OWNER && !asLearner) return true; if (dripDay(m)) return false; var i = C.modules.indexOf(m); return i <= 0 || passedMod(C.modules[i - 1]); }
+window.LH_REDRAW = function () { render(); };
 function itemDone(m, it) { return (it.type === 'exam' || it.type === 'quiz') ? (isDone(m, it) || (+Store.get(scoreKey(m, it)) || 0) >= it.exam.pass) : isDone(m, it); }
 function doneN(m) { var d = 0; m.items.forEach(function (it) { if (itemDone(m, it)) d++; }); return d; }
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -238,6 +245,8 @@ function renderHome() {
 }
 
 function renderLocked(m) {
+  var day = dripDay(m);
+  if (day) { app.innerHTML = '<div class="cp-wrap">' + crumbs([[fmt(t('moduleN'), { n: m.num })]]) + '<span class="cp-thumb">' + modThumb(m) + '</span><div class="cp-card"><h1 class="cp-h1">' + esc(fmt(t('lockedH'), { n: m.num })) + '</h1><p class="cp-sub">' + (lang === 'ar' ? 'تفتح هذه الوحدة يوم ' : 'This module opens on ') + '<bdi>' + esc(day) + '</bdi></p><p><a class="btn" href="#/">←</a></p></div></div>'; return; }
   var i = C.modules.indexOf(m), prev = C.modules[i - 1], ex = examItem(prev);
   app.innerHTML = '<div class="cp-wrap">' + crumbs([[fmt(t('moduleN'), { n: m.num })]]) + '<span class="cp-thumb">' + modThumb(m) + '</span><div class="cp-card"><h1 class="cp-h1">' + esc(fmt(t('lockedH'), { n: m.num })) + '</h1>' +
     '<p class="cp-sub">' + esc(fmt(t('lockedP'), { p: prev.num, s: ex ? ex.exam.pass : 16 })) + '</p><p><a class="btn" href="#/' + prev.id + (ex ? '/' + ex.id : '') + '">' + esc(fmt(t('lockedBtn'), { p: prev.num })) + '</a></p></div></div>';
