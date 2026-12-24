@@ -79,7 +79,7 @@
       inp('name', 'Name') + inp('name_ar', 'Name in Arabic') +
       f('Status', '<select data-k="status">' + opt('open', 'Open (sell it)', c.status === 'open') + opt('waitlist', 'Waitlist', c.status === 'waitlist') + opt('hidden', 'Hidden', c.status === 'hidden') + '</select>') +
       f('Next course after its certificate', '<select data-k="next_key">' + opts(c.next_key) + '</select>') +
-      inp('egp_price', 'Price in Egyptian pounds', 'number') + inp('modules_total', 'Modules planned', 'number') + inp('hours', 'Hours (about)', 'number') + inp('sort', 'Order on the page', 'number') +
+      inp('egp_price', 'Price in Egyptian pounds', 'number') + inp('launch_on', 'Launch date (waitlist countdown)', 'date') + inp('live_on', 'Next live group starts', 'date') + inp('modules_total', 'Modules planned', 'number') + inp('hours', 'Hours (about)', 'number') + inp('sort', 'Order on the page', 'number') +
       inp('level', 'Level') + inp('level_ar', 'Level in Arabic') +
       tx('tagline', 'One line under the name', false, 200) + tx('tagline_ar', 'Same line in Arabic', false, 200) +
       tx('about', 'What it covers', true) + tx('about_ar', 'What it covers, in Arabic', true) +
@@ -98,6 +98,8 @@
       const k = i.dataset.k;
       p[k] = i.type === 'checkbox' ? i.checked : i.dataset.list ? i.value.split('\n').map(s => s.trim()).filter(Boolean) : i.value;
     });
+    const d = await call('course_dates_save', { p_key:p.key, p_launch:p.launch_on || null, p_live:p.live_on || null });
+    if (!d) return;
     const r = await call('course_catalog_save', { p }, 'Saved. The public page shows it now.');
     if (r) { CP.key = null; await cpLoad(); cpDraw(); }
   }

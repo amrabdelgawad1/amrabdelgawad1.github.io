@@ -173,6 +173,30 @@
     });
   });
 
+  // ---------- sold deals: what /past-deals/ shows ----------
+  V.solddeals = { title:'Sold deals', sec:'owner', async open(el, ok){
+    const body = page(el, 'Site', 'Sold deals', 'Mark a published deal page as sold and choose whether the public sees it.');
+    if (!ok() || !isOwner()) return;
+    body.innerHTML = '<div class="l4-out"></div>';
+    const box = body.querySelector('.l4-out');
+    const r = await safe(db().from('deal_pages').select('id,title,place,price,sold_on,sold_price,show_sold').order('updated_at', { ascending:false }).limit(100));
+    if (!ok()) return;
+    if (r.error) { box.innerHTML = loadErr(); return; }
+    const rows = r.data || [];
+    box.innerHTML = rows.length ? rows.map(d => card(d.title || 'Deal', esc(d.place || ''), '<form class="px-form" data-id="' + esc(d.id) + '" novalidate>' +
+      f('Sold on', input('on', 'date', ' value="' + esc(d.sold_on || '') + '"')) + f('Sold price (optional)', input('price', 'number', ' min="0" value="' + esc(d.sold_price == null ? '' : d.sold_price) + '"')) +
+      '<label class="px-wide"><input type="checkbox" name="show"' + (d.show_sold ? ' checked' : '') + '> ' + esc('Show on the past deals page') + '</label>' +
+      '<div class="px-wide px-tools"><button type="submit" class="p-btn">Save</button></div><p class="p-hint px-wide" role="status" data-say></p></form>')).join('') : empty('No deal pages yet. Publish one from the Deal CRM first.');
+    box.querySelectorAll('form').forEach(form => form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const x = form.elements, say = t => { form.querySelector('[data-say]').textContent = t; };
+      if (x.show.checked && !x.on.value) return say('Enter the sold date first.');
+      const q = await safe(db().rpc('deal_sold_set', { p_id:+form.dataset.id, p_on:x.on.value || null, p_price:x.price.value === '' ? null : +x.price.value, p_show:x.show.checked }));
+      if (!ok()) return;
+      say(q.error ? 'Could not save. Check the entries and try again.' : 'Saved.');
+    }));
+  }};
+
   // ---------- public events: the sessions on /events/ and who signed up ----------
   V.events = { title:'Public events', sec:'owner', async open(el, ok){
     const body = page(el, 'Site', 'Public events', 'Sessions on your public events page. People sign up there and you send the link yourself.');
