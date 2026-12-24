@@ -1,0 +1,8 @@
+#pView .l3w-item{ border-top:1px solid var(--p-line); padding:10px 0; overflow-wrap:anywhere; }
+#pView .l3w-item:first-of-type{ border-top:0; }
+#pView .l3w-item summary{ min-height:40px; cursor:pointer; }
+#pView .l3w-text{ white-space:pre-wrap; overflow-wrap:anywhere; }
+#pView .l3w-audio{ display:block; width:100%; }
+#pView .l3w-list{ list-style:none; padding:0; margin:0 0 12px; }
+#pView .l3w-list li{ display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-top:1px solid var(--p-line); }
+#pView .l3w-picks{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
