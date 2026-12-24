@@ -142,9 +142,17 @@
       if (m.drip) { m.open = false; m.checkpointOpen = false; }
     });
   }
+  let XA;
   async function loadState(){
     if (DRIP === undefined) DRIP = await rpc('l7_my_drip', { p_course:'course' }).catch(() => null);
     S = await rpc('course_state', { p_content:true }); drip();
+    if (XA === undefined && window.CourseIX && CourseIX.extras) XA = await CourseIX.extras(db, 'acq');   // end-of-module scenarios
+  }
+  // The module's closing scenario, under its last lesson
+  function closing(mod, n, total){
+    const x = (XA || {})[mod.id];
+    if (n !== total || !x || !x.scenario || !window.CourseIX) return '';
+    return CourseIX.expand(x.scenario) + (x.scenario_ar ? '<details dir="rtl" lang="ar"><summary>الموقف بالعربية</summary>' + CourseIX.expand(x.scenario_ar) + '</details>' : '');
   }
   // After an action: progress only, and the full content again if a module just opened
   async function refresh(){
@@ -680,7 +688,7 @@
         titleBlock(mod, e, n, ls.length) +
         '<div id="videoBox"></div>' +
         (S.isAdmin ? '<div id="narrBox"></div>' : '') +
-        '<div class="prose" id="lessonText">' + (window.CourseIX ? CourseIX.render(it.bodyMarkdown, MD.render) : MD.render(it.bodyMarkdown)) + '</div>' +
+        '<div class="prose" id="lessonText">' + (window.CourseIX ? CourseIX.render(it.bodyMarkdown, MD.render) : MD.render(it.bodyMarkdown)) + closing(mod, n, ls.length) + '</div>' +
         '<div id="stateBox"></div>' +
         '<p class="endmark" aria-hidden="true">End of lesson</p>' +
         '<div id="renewBox"></div>' +

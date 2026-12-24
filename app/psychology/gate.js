@@ -112,6 +112,7 @@
     let body;
     try { body = JSON.parse(await f.data.text()); } catch(e) { return stop('loadFail'); }
     if (!body || !Array.isArray(body.modules)) return stop('loadFail');   // the lessons are data, never run as code
+    if (window.CourseIX && window.CourseIX.extras) body.extras = await window.CourseIX.extras(db, C.access);
     startPlayer(body);
   }
   start();

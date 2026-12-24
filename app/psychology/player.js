@@ -273,6 +273,25 @@ function renderModule(m) {
 }
 
 function seqAll() { var out = []; C.modules.forEach(function (m) { out.push([m, null]); m.items.forEach(function (it) { out.push([m, it]); }); }); return out; }
+// Key terms of a section as flip cards (from the course glossary) when it has none, and the module's closing scenario (extras.json)
+function moreBlocks(m, it) {
+  if (it.type !== 'section') return '';
+  var lg = lang === 'ar' && has(it.html) ? 'ar' : 'en', src = String(L(it.html) || ''), out = '';
+  if (src.indexOf(':::flip') < 0) {
+    var text = src.replace(/<[^>]+>/g, ' ').toLowerCase(), seen = {}, cards = [];
+    (C.glossary || []).forEach(function (x) {
+      var term = String((lg === 'ar' ? x.ar : x.en) || ''), def = String((x.d && x.d[lg]) || ''), key = term.toLowerCase();
+      if (cards.length >= 6 || key.length < 4 || !def || seen[key]) return;
+      var at = text.indexOf(key);
+      if (at < 0 || (lg === 'en' && (/[a-z]/.test(text.charAt(at - 1)) || /[a-rt-z]/.test(text.charAt(at + key.length))))) return;
+      seen[key] = 1; cards.push(term.replace(/\|/g, '/') + ' | ' + def.replace(/\s+/g, ' ').replace(/\|/g, '/'));
+    });
+    if (cards.length > 1) out += '\n:::flip ' + (lg === 'ar' ? 'المصطلحات الأساسية' : 'Key terms') + '\n' + cards.join('\n') + '\n:::\n';
+  }
+  var sections = m.items.filter(function (x) { return x.type === 'section'; }), x = (C.extras || {})[m.id];
+  if (x && sections[sections.length - 1] === it) out += '\n' + ((lg === 'ar' ? x.scenario_ar : x.scenario) || '') + '\n';
+  return out;
+}
 function renderItem(m, it) {
   var p = findPart(m, it.part), pits = partItems(m, p), isFirst = pits[0] === it, isQ = it.type === 'exam' || it.type === 'quiz', done = itemDone(m, it);
   var S = seqAll(), k = 0; S.forEach(function (x, i) { if (x[1] === it) k = i; });
@@ -280,7 +299,7 @@ function renderItem(m, it) {
   var href = function (x) { return x ? '#/' + x[0].id + (x[1] ? '/' + x[1].id : '') : '#/'; };
   var nextLocked = next && next[0] !== m && !isOpen(next[0]);
   var nextLabel = !next || nextLocked ? t('backToModule') : next[0] !== m ? t('nextModule') : next[1] && next[1].part !== it.part ? fmt(t('nextPart'), { p: partName(findPart(m, next[1].part)) }) : t('next');
-  var body = isQ ? examHTML(m, it) : (window.CourseIX ? window.CourseIX.expand(L(it.html)) : L(it.html));   // interactive blocks (/course-ix.js)
+  var body = isQ ? examHTML(m, it) : (window.CourseIX ? window.CourseIX.expand(L(it.html) + moreBlocks(m, it)) : L(it.html));   // interactive blocks (/course-ix.js)
   var h = '<div class="cp-wrap cp-lesson">' + crumbs([[fmt(t('moduleN'), { n: m.num }), '#/' + m.id], [partName(p)]]) +
     (isFirst ? '<span class="cp-thumb">' + partThumb(m, p) + '</span>' : '') +
     '<span class="cp-kick">' + esc(itemLabel(m, it)) + '</span><h1 class="cp-h1">' + esc(L(it.title)) + '</h1>' +
