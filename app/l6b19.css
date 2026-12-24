@@ -1,0 +1,14 @@
+/* Lane 6 batch 19. Rows, bars and forms come from l6b1.css. */
+#pView .px-body > .p-card{ margin-bottom:16px; }
+#pView .px-body .l6-row{ flex-wrap:wrap; }
+#pView .px-body .l6-row > .l6-grow{ flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }
+#pView .l6-won{ display:inline-flex; gap:6px; align-items:center; min-height:40px; }
+#pView .l6-numbox, #pView .l6-objbox{ margin:16px 0; }
+#pView .l6-board:fullscreen{ overflow:auto; padding:32px; background:var(--p-bg, Canvas); }
+#pView .l6-big{ display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px; }
+#pView .l6-big > div{ border:1px solid var(--p-line); border-radius:14px; padding:14px; text-align:center; }
+#pView .l6-big span{ display:block; font-size:14px; overflow-wrap:anywhere; }
+#pView .l6-big b{ display:block; font-size:clamp(36px, 7vw, 84px); line-height:1.1; }
+#pView .l6-board:fullscreen .l6-big b{ font-size:12vw; }
+/* existing #calllib tags: a long objection name must not widen the phone screen */
+#pView .r17-tags .p-pill{ white-space:normal; max-width:100%; overflow-wrap:anywhere; }
