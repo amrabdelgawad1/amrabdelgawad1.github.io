@@ -369,8 +369,12 @@
       if (it.type === 'memory') {
         const kind = row.kind || 'fact';
         const what = { rule:'A standing rule you gave Atlas.', fact:'A fact Atlas keeps about you.', preference:'Something you prefer, saved so Atlas does it your way.', person:'A note about someone in your life or work.' }[kind] || 'Something Atlas keeps about you.';
+        const nm = kind === 'person' ? /^([^:]{2,40}):\s+(.+)$/.exec(it.text) : null;
+        if (nm) { const w = you(nm[2]); return { title:nm[1], what:w.charAt(0).toUpperCase() + w.slice(1),
+          where:[['In the brain', area], ['In Atlas', tr('Memory page') + ', ' + tr('People')], ['Database', 'assistant_memories'], ['Came from', row.source === 'seed' ? tr('Your starting set, from what Claude knew about you') : row.source === 'chat' ? tr('A chat with Atlas') : tr('You, on the Memory page')]],
+          how:tr('When a question is close in meaning, Atlas pulls this in and uses it in the answer.'), copy:it.text }; }
         return { title:short(it.text, 160), what:tr(what) + (it.text.length > 160 ? ' ' + it.text : ''),
-          where:[['In the brain', area], ['In Atlas', tr('Memory page') + ', ' + tr({ rule:'Rules', fact:'Facts', preference:'Preferences', person:'People' }[kind] || 'Facts')], ['Database', 'assistant_memories'], ['Came from', row.source === 'seed' ? tr('Your earlier rules') : row.source === 'chat' ? tr('A chat with Atlas') : tr('You, on the Memory page')]],
+          where:[['In the brain', area], ['In Atlas', tr('Memory page') + ', ' + tr({ rule:'Rules', fact:'Facts', preference:'Preferences', person:'People' }[kind] || 'Facts')], ['Database', 'assistant_memories'], ['Came from', row.source === 'seed' ? tr('Your starting set, from what Claude knew about you') : row.source === 'chat' ? tr('A chat with Atlas') : tr('You, on the Memory page')]],
           how:kind === 'rule' ? tr('Atlas reads all your rules before every answer and follows them in everything it writes.') : tr('When a question is close in meaning, Atlas pulls this in and uses it in the answer.'),
           copy:it.text };
       }
@@ -415,7 +419,7 @@
       } else {
         const it = p.it, row = it.row || {}, ab = about(it);
         add('span', 'tag', tr(it.tag) + (it.group && it.type === 'skill' ? ' · ' + tr(it.group) : ''), b).style.color = c; el('br', null, b);
-        const h2 = el('h2', ab.title, b); h2.setAttribute('translate', 'no'); h2.dir = 'auto';
+        const h2 = el('h2', ab.title, b); h2.setAttribute('translate', 'no'); h2.dir = 'auto'; if (ab.title.length > 70) h2.className = 'long';
         add('p', 'note', ab.what, b).dir = 'auto';
         el('h3', tr('Where it lives'), b);
         const wl = add('dl', 'where', null, b); ab.where.forEach(([k, v]) => { el('dt', tr(k), wl); const dd = el('dd', v, wl); dd.setAttribute('translate', 'no'); });
@@ -567,7 +571,7 @@
 #ab-mem .mh button,#ab-mem .mf button{min-width:34px;height:32px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.07);color:#eef1f6;white-space:nowrap}
 #ab-mem .mh button:hover,#ab-mem .mf button:hover{background:rgba(255,255,255,.16)}#abRoot button:disabled{opacity:.3;cursor:default}
 #ab-mem .mb{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
-#ab-mem .mb h2{font:700 20px/1.25 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+#ab-mem .mb h2{font:700 20px/1.25 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}#ab-mem .mb h2.long{font-size:17px;line-height:1.35}
 #ab-mem .note{margin-top:10px;font-size:14px;line-height:1.6;color:#d9dee8;white-space:pre-line;overflow-wrap:anywhere}
 #ab-mem .meta{margin-top:10px;font-size:12px;color:#8b93a5;line-height:1.5}#ab-mem .meta.lit{color:#cfe8ff}
 #ab-mem .tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid currentColor}

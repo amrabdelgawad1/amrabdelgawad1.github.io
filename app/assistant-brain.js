@@ -95,6 +95,7 @@
       'When you ask about a topic it covers, Atlas reads the closest passages and answers from them.':'لما تسأل عن موضوع بيغطيه، أطلس بيقرا أقرب أجزاء وبيرد منها.',
       'When a question matches, Atlas reads the closest passages and answers from them.':'لما سؤال يطابق، أطلس بيقرا أقرب أجزاء وبيرد منها.',
       'Atlas picks this skill and follows its steps when this comes up':'أطلس بيختار المهارة دي وبيمشي على خطواتها لما ده يحصل', 'Active in the last week.':'اتحرك في آخر أسبوع.', 'Chat recap':'ملخص محادثة',
+      'Your starting set, from what Claude knew about you':'مجموعتك الأولى، من اللي Claude كان يعرفه عنك',
       'Where it lives':'مكانه فين',
       'How Atlas uses it':'أطلس بيستخدمه إزاي',
       'Its steps':'خطواتها',
