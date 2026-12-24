@@ -11236,3 +11236,9 @@
   Object.assign(L.AR, {"Course communities": "مجتمعات الدورات", "A channel in Messages for each course. Everyone who can open the course is added.": "قناة في الرسائل لكل دورة. يُضاف إليها كل من يمكنه فتح الدورة.", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Learning": "التعلّم", "Courses": "الدورات", "Course": "الدورة", "Channel": "القناة", "Not opened": "لم تُفتح", "Update members": "تحديث الأعضاء", "Open channel": "افتح القناة", "Go to Messages": "اذهب إلى الرسائل", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى.", "Acquisitions": "الاستحواذ"});
   if (L.TPL) Object.assign(L.TPL, {"{} member": "{} عضو", "{} members": "{} أعضاء"});
 })();
+
+// l6b24 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Shared lists could not load. Open the page again.": "تعذر تحميل القوائم المشتركة. افتح الصفحة مرة أخرى.", "Call results a client can download": "نتائج المكالمات التي يمكن للعميل تنزيلها", "The client gets the name, address and call outcome for every called record on the list, never phone numbers, emails or notes. Nothing is shared until you add it.": "يحصل العميل على الاسم والعنوان ونتيجة المكالمة لكل سجل تم الاتصال به في القائمة، دون أرقام هواتف أو بريد إلكتروني أو ملاحظات. لا تتم مشاركة شيء حتى تضيفه.", "No lists shared.": "لا توجد قوائم مشتركة.", "Download call results (CSV)": "تنزيل نتائج المكالمات (CSV)", "Scheduled jobs are checked every 15 minutes. Main outside services are checked by the database on the same rhythm, and Check response times adds what your device sees.": "يتم فحص المهام المجدولة كل 15 دقيقة. تفحص قاعدة البيانات الخدمات الخارجية الرئيسية بالوتيرة نفسها، ويضيف زر فحص أوقات الاستجابة ما يراه جهازك."});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();

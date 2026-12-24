@@ -84,7 +84,7 @@
     const mins = x => Math.max(1, Math.round(((x.ended_at ? new Date(x.ended_at) : new Date()) - new Date(x.started_at)) / 6e4));
     box.innerHTML = card('Outage and slowdown history', String((r.data || []).length), ((r.data || []).length ? r.data.map(x => '<div class="p-row l6-row"><span class="l6-grow"><b>' + esc(x.service) + '</b> <span class="p-pill ' + (x.kind === 'outage' ? 'is-no' : 'is-plain') + '">' + (x.kind === 'outage' ? 'Outage' : 'Slow') + '</span>' + (x.ended_at ? '' : ' <span class="p-pill is-no">Still going</span>') +
       '<br><small>' + esc(when(x.started_at)) + (x.ended_at ? ' · ' + mins(x) + ' <span>minutes until it was seen working</span>' : '') + (x.detail ? '<br>' + esc(x.detail) : '') + '</small></span></div>').join('') : empty('No outage or slowdown recorded.')) +
-      '<p class="p-hint">Scheduled jobs are checked every 15 minutes. Outside services are recorded only when you press Check response times.</p>');
+      '<p class="p-hint">Scheduled jobs are checked every 15 minutes. Main outside services are checked by the database on the same rhythm, and Check response times adds what your device sees.</p>');
   }
   // the response time check (l6b11) says what it saw
   document.addEventListener('l6:services', async e => {
