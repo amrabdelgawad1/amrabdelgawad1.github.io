@@ -11224,9 +11224,3 @@
   Object.assign(L.AR, {"Lesson numbers": "أرقام الدروس", "Who has worked in each lesson, how hard they rated it, and what they asked.": "من عمل على كل درس، وكيف قيّموا صعوبته، وماذا سألوا.", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Learning": "التعلّم", "Course": "الدورة", "Loading…": "جارٍ التحميل…", "This course could not be read. Try again.": "تعذّرت قراءة هذه الدورة. حاول مرة أخرى.", "By lesson": "حسب الدرس", "Lesson": "الدرس", "Title": "العنوان", "People": "الأشخاص", "Difficulty": "الصعوبة", "Questions": "الأسئلة", "Waiting for you": "بانتظارك", "People with saved progress in this course:": "الأشخاص الذين لهم تقدم محفوظ في هذه الدورة:"});
   if (L.TPL) Object.assign(L.TPL, {"People with saved progress in this course: {}": "الأشخاص الذين لهم تقدم محفوظ في هذه الدورة: {}", "{} of 3 ({})": "{} من 3 ({})"});
 })();
-
-// l7b25 (Dec 22 2026)
-(function(){ const L = window.AppLang; if (!L || !L.AR) return;
-  Object.assign(L.AR, {"Course communities": "مجتمعات الدورات", "A channel in Messages for each course. Everyone who can open the course is added.": "قناة في الرسائل لكل دورة. يُضاف إليها كل من يمكنه فتح الدورة.", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Learning": "التعلّم", "Courses": "الدورات", "Course": "الدورة", "Channel": "القناة", "Not opened": "لم تُفتح", "Update members": "تحديث الأعضاء", "Open channel": "افتح القناة", "Go to Messages": "اذهب إلى الرسائل", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى.", "Acquisitions": "الاستحواذ"});
-  if (L.TPL) Object.assign(L.TPL, {"{} member": "{} عضو", "{} members": "{} أعضاء"});
-})();
