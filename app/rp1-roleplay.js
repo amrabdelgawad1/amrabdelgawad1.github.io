@@ -68,13 +68,27 @@
   }
 
   // ---------- pages ----------
+  // Level unlock (l7_rp_unlock, off unless Amr turns it on): a seller waits until one of the level below is passed,
+  // and only where that level exists for the same kind of property.
+  function locked(x){
+    const u = S.unlock, below = { medium:'easy', hard:'medium' }[x.level];
+    if (!u || isOwner() || !below || !S.scen.some(y => y.kind === x.kind && y.level === below)) return false;
+    return !S.scen.some(y => y.kind === x.kind && y.level === below && u.passed.has(y.id));
+  }
+  async function readUnlock(){
+    const r = await safe(db().from('l7_rp_unlock').select('on_,pass').maybeSingle());
+    if (!r.data || !r.data.on_) return null;
+    const h = await safe(db().from('roleplay_sessions').select('scenario_id').eq('user_id', (T().user || {}).id).gte('total', r.data.pass).limit(1000));
+    return h.error ? null : { passed:new Set((h.data || []).map(y => y.scenario_id)) };
+  }
   function scenCard(x){
     const lv = LEVEL[x.level] || ['', ''];
     return '<article class="p-card sc-card rp-scen' + (S.focus && String(S.focus) === String(x.id) ? ' is-focus" id="rpFocus' : '') + '"><div class="sc-head">' + pill(x.kind === 'house' ? 'House' : 'Land', 'plain') + (lv[0] ? pill(lv[0], lv[1]) : '') + '</div>' +
       '<h3>' + esc(x.title) + '</h3>' +
       (x.seller ? '<p><b>Who you’re calling:</b> ' + esc(x.seller) + '</p>' : '') + (x.know ? '<p><b>What you know:</b> ' + esc(x.know) + '</p>' : '') +
       (x.goal ? '<p><b>A good call ends with:</b> ' + esc(x.goal) + '</p>' : '') +
-      '<div class="sc-acts"><button type="button" class="p-btn" data-rpstart="' + x.id + '">Start the call</button></div></article>';
+      (locked(x) ? '<p class="p-hint">' + esc(x.level === 'hard' ? 'Pass a medium call first to unlock this one.' : 'Pass an easy call first to unlock this one.') + '</p></article>'
+        : '<div class="sc-acts"><button type="button" class="p-btn" data-rpstart="' + x.id + '">Start the call</button></div></article>');
   }
   function limitsLine(){
     const st = S.st || {};
@@ -240,6 +254,7 @@
       if (st.error || sc.error) { body.innerHTML = failed(st.error || sc.error); return; }
       if (S.st && !S.st.can) { body.innerHTML = card('Not open for you yet', '', empty('AI roleplay is for people with Deal tools or the Acquisitions, Cold Calling or Lead Management course. Ask Amr to turn one on.')); return; }
       S.scen = Array.isArray(sc.data) ? sc.data : [];
+      S.unlock = await readUnlock();
       if (!el.dataset.rpWired) { wire(el); el.dataset.rpWired = '1'; }
       await drawPick();
       const f = document.getElementById('rpFocus');
