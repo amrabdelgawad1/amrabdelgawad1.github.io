@@ -1259,6 +1259,7 @@
   "Ask about the [[EMD::earnest money, the good faith deposit]] before you sign.",
   "p-card l7pp",
   "Your {} checkout",
-  "Hello, I saw that you started the checkout for the {} course but did not finish it. If something did not work, or you have a question about the course, just reply to this email. Thank you!"
+  "Hello, I saw that you started the checkout for the {} course but did not finish it. If something did not work, or you have a question about the course, just reply to this email. Thank you!",
+  "Join here: {}"
  ]
 }
