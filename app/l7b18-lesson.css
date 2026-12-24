@@ -1,0 +1,8 @@
+.l7u{ margin:16px 0; overflow-wrap:anywhere; }
+.l7u h3{ margin:0 0 6px; font-size:1rem; }
+.l7u ul{ margin:0 0 8px; padding-inline-start:20px; }
+.l7u-day{ font-weight:600; }
+.l7u summary{ cursor:pointer; min-height:40px; display:flex; align-items:center; }
+.l7u label{ display:block; margin:8px 0; }
+.l7u textarea{ display:block; width:100%; box-sizing:border-box; font:inherit; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:8px; padding:8px; }
+.l7u button{ min-height:40px; padding:6px 14px; font:inherit; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:999px; cursor:pointer; }

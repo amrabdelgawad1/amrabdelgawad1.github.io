@@ -1,11 +1,11 @@
 {
  "note": "Text in the portal scripts that is not shown as words to translate: names, brands, codes, copied messages. The Arabic check (.github/smoke.mjs) ignores these.",
  "skip": [
-"badge {}",
-"steps flow",
-"700 {}px \"Space Grotesk\",Inter,sans-serif",
-"500 {}px Inter,sans-serif",
-"meta bad",
+  "badge {}",
+  "steps flow",
+  "700 {}px \"Space Grotesk\",Inter,sans-serif",
+  "500 {}px Inter,sans-serif",
+  "meta bad",
   "lesson tools",
   "' + u.replace(/",
   "How hard was this lesson?",
@@ -1236,6 +1236,7 @@
   "Seller: after no answer",
   "Case number",
   "’)?ll|i will|we(?",
-  "{} During the call, raise these objections in your own words, one at a time: {}"
+  "{} During the call, raise these objections in your own words, one at a time: {}",
+  "lesson updates"
  ]
 }
