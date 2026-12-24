@@ -1,0 +1,5 @@
+.l2h,.l2h label{min-width:0;max-width:100%}
+.l2h input,.l2h select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.l2h p{overflow-wrap:anywhere}
+.l2h [role=status]{display:block}
+.l2h-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}

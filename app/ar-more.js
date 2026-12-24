@@ -11140,3 +11140,9 @@
   Object.assign(L.AR, {"SEO for Investor Websites": "تحسين الظهور في البحث لمواقع المستثمرين", "Investor SEO": "الظهور في البحث", "Investor SEO course": "دورة الظهور في البحث", "Help owners find a real estate website: the right pages, clear writing, an honest local profile and numbers you can act on.": "ساعد الملاك على العثور على موقع عقاري: الصفحات المناسبة، وكتابة واضحة، وملف محلي صادق، وأرقام تتصرف بناءً عليها.", "Plain words": "كلمات بسيطة", "Hands-on drills": "تمارين عملية"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l2b14 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Ready-made messages for clients, reps and buyers. They are saved as your own, not shared with the team, so you can edit them first.": "رسائل جاهزة للعملاء والمندوبين والمشترين. تحفظ كقوالب خاصة بك، غير مشتركة مع الفريق، حتى تعدلها أولا.", "Add starter templates": "أضف قوالب البداية", "Couldn’t add them. Try again.": "تعذرت إضافتها. حاول مرة أخرى.", "Templates added.": "تمت إضافة القوالب.", "Use this date": "استخدم هذا التاريخ", "Court notice PDFs to a lead list": "من ملفات PDF لإشعارات المحكمة إلى قائمة عملاء", "Pick estate notices you downloaded. Check every name and address against the notice: the address found can belong to a lawyer or the court. Then upload the file on Lead lists.": "اختر إشعارات التركات التي نزلتها. راجع كل اسم وعنوان مقابل الإشعار، فقد يكون العنوان الذي عثر عليه لمحام أو للمحكمة. ثم ارفع الملف في قوائم العملاء المحتملين.", "County": "المقاطعة", "State": "الولاية", "Notice PDFs": "ملفات PDF للإشعارات", "Reading…": "جار القراءة…", "Name": "الاسم", "Address": "العنوان", "Download lead list": "تنزيل قائمة العملاء"});
+  if (L.TPL) Object.assign(L.TPL, {"Call back date in the note: {}": "تاريخ معاودة الاتصال في الملاحظة: {}", "Estate names found: {}": "أسماء التركات المعثور عليها: {}", "Files with no notice read: {}": "ملفات لم يقرأ منها إشعار: {}"});
+})();
