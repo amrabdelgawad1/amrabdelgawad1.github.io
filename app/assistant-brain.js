@@ -105,7 +105,7 @@
       'These say nearly the same thing. Open one to edit or forget it.':'دول بيقولوا تقريبًا نفس الحاجة. افتح واحدة عشان تعدلها أو تنساها.', 'Nothing saved twice.':'مفيش حاجة محفوظة مرتين.',
       'Not used in 60 days':'ما اتستخدمش من 60 يوم', 'Every memory was used or saved in the last 60 days.':'كل الذكريات اتستخدمت أو اتحفظت في آخر 60 يوم.', 'Thin areas':'مناطق خفيفة',
       'Areas with few memories and skills. Teach Atlas about them in a chat.':'مناطق فيها ذكريات ومهارات قليلة. علّم أطلس عنها في محادثة.', 'Every area has at least 5 memories or skills.':'كل منطقة فيها 5 ذكريات أو مهارات على الأقل.',
-      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت', 'It is in your downloads.':'هتلاقيها في التنزيلات.', 'Saved views':'العروض المحفوظة', 'Remove':'شيل',
+      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت', 'Read the tour aloud':'اقرا الجولة بصوت عالي', 'Headset view':'عرض النضارة', 'Save a poster to print':'احفظ بوستر للطباعة', 'Atlas brain':'مخ أطلس', 'things Atlas keeps':'حاجة أطلس محتفظ بيها', 'Couldn’t make the poster':'معرفناش نعمل البوستر', 'Try again with Light mode off.':'جرب تاني والوضع الخفيف مقفول.', 'Poster saved':'البوستر اتحفظ', 'It is in your downloads, sized to print. Any print shop can print it.':'موجود في التنزيلات بمقاس الطباعة. أي مطبعة تقدر تطبعه.', 'Teach Atlas how I write (paste a few of your messages)':'علّم أطلس طريقة كتابتي (الصق كام رسالة من رسايلك)', 'It is in your downloads.':'هتلاقيها في التنزيلات.', 'Saved views':'العروض المحفوظة', 'Remove':'شيل',
       'Save this view':'احفظ العرض ده', 'Save a picture':'احفظ صورة', 'Here is what you should know about my {} work, so you can help me better: ':'ده اللي لازم تعرفه عن شغلي في {} عشان تساعدني أحسن: ',
       'Picked up from a chat. Check it reads right.':'اتاخدت من محادثة. اتأكد إنها مكتوبة صح.', 'Stated by you.':'إنت اللي قلتها.', 'Changed':'اتغيرت', 'Open the chat it came from':'افتح المحادثة اللي جت منها',
       'Chat':'محادثة', 'People in it':'الناس اللي فيها', 'Always use':'استخدمها دايمًا', 'Always use it, like a rule':'استخدمها دايمًا زي القاعدة', 'Rewrite':'أعد الكتابة', 'Ask Atlas to rewrite it more clearly':'خلي أطلس يكتبها أوضح',
@@ -346,7 +346,7 @@
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
       if (o.brain && o.brain !== 'atlas') {
-        const [br] = await Promise.all([BUILD[o.brain](C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=14')]);
+        const [br] = await Promise.all([BUILD[o.brain](C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=15')]);
         if (!window.AtlasBrain || !window.THREE) throw new Error('load');
         shade(C);
         window.AtlasBrain.open({ brain:br, tr:C.tr, sub:br.sub, act:(kind, it) => act(C, kind, it), brains:BRAINS, openBrain:switchBrain, onClose:() => { busy = null; } });
@@ -354,7 +354,7 @@
       }
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
       const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
-      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=14')]);
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=15')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -401,6 +401,10 @@
 
   // ---------------------------------------------------------------- where it opens from
   X.addCommand({ lab:'Brain view: everything Atlas keeps as a 3D brain', group:'Go', run:open });
+  // idea 74 (Dec 25 2026): Atlas learns how he writes from messages he pastes, no Gmail link needed. Nothing is sent until he presses Send.
+  X.addCommand({ lab:'Teach Atlas how I write (paste a few of your messages)', group:'Atlas', run:() => { const ta = document.querySelector('form.as-comp textarea'); if (!ta) return;
+    ta.value = 'Here are a few messages I wrote myself. Learn how I write from them (length, greeting, sign-off, tone, words I use and avoid) and suggest one preference memory for my writing style. Don\'t quote the messages back.\n\n---\n';
+    ta.dispatchEvent(new Event('input', { bubbles:true })); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } });
   X.addHome({ id:'brain', order:3, html:C => '<button type="button" class="ax-hc" data-axhome="brain"><span class="ax-hh">' + T(C, 'Brain view') + '</span><span class="ax-hb">' + T(C, 'See your rules, skills, agents and knowledge as a 3D brain.') + '</span></button>', click:() => open() });
   // Brain in Atlas's own menu, right under Talk (Dec 24 2026). On phones, where the bottom bar has no room, it sits in More.
   const BRAIN_ICON = '<svg viewBox="0 0 24 24"><path d="M9.5 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3.2 3.2 0 0 0 7.5 18a2.5 2.5 0 0 0 4.5 1.3V5.6a2.6 2.6 0 0 0-2.5-1.1z"/>' +
