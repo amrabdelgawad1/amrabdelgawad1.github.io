@@ -365,6 +365,7 @@
         (c.id === S.cmenu ? '<span class="as-cmenu">' +
           (S.pins ? '<button type="button" data-pin="' + c.id + '" aria-pressed="' + (c.pinned ? 'true' : 'false') + '">' + esc(tr(c.pinned ? 'Unpin' : 'Pin to the top')) + '</button>' : '') +
           '<button type="button" data-ren="' + c.id + '">' + esc(tr('Rename')) + '</button>' +
+          (window.AtlasShare ? '<button type="button" data-share="' + c.id + '">' + esc(tr('Share a read-only link')) + '</button>' : '') +
           (S.folders && S.folders.length ? '<button type="button" data-move="' + c.id + '">' + esc(tr('Move to folder')) + '</button>' : '') +
           '<button type="button" class="as-cdel" data-del="' + c.id + '">' + esc(tr('Delete')) + '</button></span>' : '') + '</li>').join('');
     }
