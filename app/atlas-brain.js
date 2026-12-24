@@ -39,7 +39,7 @@
   // every record becomes one item: { type, area, title, text, uses, saved, last, row }
   AB.items = function (data) {
     const out = [];
-    (data.memories || []).forEach(r => out.push({ type:'memory', area:'you', id:r.id, title:String(r.text || ''), text:String(r.text || ''), tag:KINDLAB[r.kind] || 'Memory', uses:+r.uses || 0, saved:ms(r.created_at), last:ms(r.last_used), row:r }));
+    (data.memories || []).forEach(r => out.push({ type:'memory', area:'you', id:r.id, title:String(r.text || ''), text:String(r.text || ''), tags:Array.isArray(r.tags) ? r.tags : [], tag:KINDLAB[r.kind] || 'Memory', uses:+r.uses || 0, saved:ms(r.created_at), last:ms(r.last_used), row:r }));
     (data.skills || []).forEach(r => out.push({ type:'skill', area:GRP[r.grp] || 'world', id:r.id, title:String(r.name || ''), text:String(r.when_to_use || ''), tag:'Skill', group:r.grp || '', uses:+r.uses || 0, saved:ms(r.created_at), last:ms(r.last_used), row:r }));
     (data.agents || []).forEach(r => out.push({ type:'agent', area:AGENT[r.slug] || 'you', id:r.id || r.slug, title:String(r.name || r.slug || ''), text:String(r.job || ''), tag:'Agent', uses:+r.runs || 0, saved:ms(r.created_at), last:ms(r.last_run), row:r }));
     (data.sources || []).forEach(r => { const tg = tagsOf(r); out.push({ type:'source', area:sourceArea(tg), id:r.id, title:String(r.title || ''), text:'', tags:tg, tag:r.kind === 'course' ? 'Course' : r.kind === 'reference' ? 'Reference page' : tg.includes('chat') ? 'Chat recap' : 'Your notes',
@@ -481,6 +481,23 @@
           const nm = row.kind === 'person' && /^([^:]{2,40}):/.exec(it.text);
           if (nm && opt.lastTalk) { const lt = add('p', 'meta', tr('Looking for the last chat about them…'), b);
             Promise.resolve(opt.lastTalk(nm[1].trim())).then(x2 => { if (sel !== p) return; if (!x2) { lt.textContent = tr('No chat mentions them yet.'); return; } lt.textContent = tr('Last talked about: {}').replace('{}', day(Date.parse(x2.at))); if (opt.act) { const cb = add('button', 'row', null, b); cb.type = 'button'; el('span', short(String(x2.content || '').replace(/\s+/g, ' '), 80), cb); el('em', tr('Chat'), cb); cb.onclick = () => opt.act('chat', x2); } }).catch(() => { lt.remove(); }); }
+          // ideas 46, 49, 60 (Dec 24 2026): an expiry date, his own tags, and the dated history of changes
+          if (opt.saveMeta) {
+            const today2 = new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date());
+            if (row.expires_on && row.expires_on < today2) add('p', 'badge warn', tr('Expired on {}. Atlas no longer uses it.').replace('{}', day(Date.parse(row.expires_on + 'T12:00:00'))), b);
+            el('h3', tr('Tags'), b); const tw = add('div', 'tags', null, b);
+            const drawTags = () => { tw.textContent = ''; (it.tags || []).forEach(t => { const c = add('button', 'tag', t + ' ×', tw); c.type = 'button'; c.title = tr('Remove tag'); c.onclick = () => saveTags((it.tags || []).filter(x2 => x2 !== t)); });
+              const inp = add('input', 'ed tagin', null, tw); inp.placeholder = tr('Add a tag, like ClearPath'); inp.maxLength = 30; inp.onkeydown = e2 => { if (e2.key === 'Enter') { e2.preventDefault(); const v2 = inp.value.trim().replace(/\s+/g, ' '); if (v2 && !(it.tags || []).includes(v2)) saveTags((it.tags || []).concat(v2).slice(0, 12)); } }; };
+            const saveTags = async tg => { try { await opt.saveMeta(it, { tags:tg }); it.tags = tg; row.tags = tg; p._h = null; drawTags(); } catch (_) { add('p', 'meta', tr('Couldn’t save that. Try again in a minute.'), b); } };
+            drawTags();
+            const er = add('div', 'mf', null, b); el('span', tr('Stop using it after'), er); const di = add('input', 'ed', null, er); di.type = 'date'; di.value = row.expires_on || ''; di.style.maxWidth = '170px';
+            di.onchange = async () => { try { await opt.saveMeta(it, { expires_on:di.value || null }); row.expires_on = di.value || null; add('p', 'meta', di.value ? tr('Atlas stops using it after {}.').replace('{}', day(Date.parse(di.value + 'T12:00:00'))) : tr('No end date.'), b); } catch (_) { add('p', 'meta', tr('Couldn’t save that. Try again in a minute.'), b); } };
+          }
+          if (opt.history) { const hb = add('details', 'hist', null, b), sm = el('summary', tr('History'), hb);
+            hb.ontoggle = () => { if (!hb.open || hb.dataset.done) return; hb.dataset.done = '1'; const w2 = add('p', 'meta', tr('Looking…'), hb);
+              Promise.resolve(opt.history(it)).then(l => { w2.remove(); if (!l || !l.length) { add('p', 'meta', tr('No changes saved yet. Changes from Dec 24 2026 on show here.'), hb); return; }
+                l.slice(0, 12).forEach(h => { const r = add('div', 'row', null, hb); el('em', day(Date.parse(h.changed_at)), r); el('span', tr(({ saved:'Saved', edited:'Edited', status:'Status changed', kind:'Type changed', details:'Tags or end date changed' })[h.change] || h.change) + (h.change === 'edited' && h.old_text ? ' · ' + tr('was') + ': ' + short(h.old_text, 70) : ''), r); }); })
+              .catch(() => { w2.textContent = tr('Couldn’t load it. Try again in a minute.'); }); }; sm.title = tr('Every change to this memory with the date'); }
           // idea 50: move it to another area
           const mv = add('select', 'ed', null, b); mv.setAttribute('aria-label', tr('Move to area')); mv.innerHTML = '<option value="">' + esc(tr('Move to area…')) + '</option>' + AREAS.map((a2, k2) => '<option value="' + esc(a2[0]) + '"' + (k2 === p.k ? ' disabled' : '') + '>' + esc(tr(a2[1])) + '</option>').join('');
           mv.onchange = () => { if (!mv.value) return; MOVED[it.id] = mv.value; try { localStorage.setItem('ab-moved', JSON.stringify(MOVED)); } catch (_) {} add('p', 'meta', tr('Moved. It sits in {} from the next time you open the brain.').replace('{}', tr(AREAS[AI[mv.value]][1])), b); mv.disabled = true; };
@@ -671,6 +688,9 @@
     }
     $('tidy').onclick = () => panel('tidy', d => { const L2 = tidyLists(); d.innerHTML = '';
       const h = (t, sub) => { const e = el('h3', t, d); if (sub) el('p', sub, d); return e; }, row = (t, fn, tag) => { const b = el('button', t, el('div', null, d)); b.type = 'button'; b.className = 'trow'; if (tag) el('em', tag, b); b.onclick = fn; return b; };
+      // idea 46: memories past their end date
+      const td2 = new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date()), exp = P.slice(NA, NM).filter(q => q.it.type === 'memory' && q.it.row && q.it.row.expires_on && q.it.row.expires_on < td2);
+      if (exp.length) { h(tr('Past their end date'), tr('Atlas no longer uses these. Open one to give it a new date or forget it.')); exp.slice(0, 8).forEach(q => row(short(q.t, 56), () => pick(q))); }
       // idea 67 (Dec 24 2026): this week's new memories, to keep or open and forget
       const RK = 'ab-reviewed', seen2 = (() => { try { return new Set(JSON.parse(localStorage.getItem(RK) || '[]')); } catch (_) { return new Set(); } })();
       const wk = P.slice(NA, NM).filter(q => q.it.type === 'memory' && q.it.saved > now - 7 * 864e5 && !seen2.has(q.it.id));
@@ -852,6 +872,7 @@
 #ab-stage.wall #ab-top,#ab-stage.wall #ab-list,#ab-stage.wall #ab-dock,#ab-stage.wall #ab-head,#ab-stage.wall #ab-card,#ab-stage.wall #ab-panel,#ab-stage.wall #ab-mem,#ab-stage.wall #ab-slider{display:none!important}#ab-stage{transition:filter 1.2s}#ab-season{position:absolute;right:26px;top:74px;font-size:30px;color:#f3d27a;text-shadow:0 0 18px rgba(243,210,122,.6);pointer-events:none}#ab-fw{position:absolute;inset:0;pointer-events:none}#ab-panel .badge{opacity:.55}#ab-panel .badge.got{opacity:1}#ab-panel .badge.got b{color:#9be7a5}
 #ab-card .ab-today{margin-top:10px;padding:7px 12px;border-radius:9px;background:rgba(255,255,255,.08);font-size:12px}
 #abRoot.split{left:50%;border-left:1px solid rgba(255,255,255,.12)}#abRoot.split #ab-list{display:none}#abRoot.split #ab-dock{left:18px}
+#ab-mem .tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#ab-mem .tag{padding:3px 9px;border-radius:999px;background:rgba(125,183,255,.14);font-size:12px}#ab-mem .tagin{flex:1;min-width:140px;margin:0}#ab-mem details.hist{margin:10px 0}#ab-mem details.hist summary{cursor:pointer;font-weight:600;padding:4px 0}
 #ab-panel{position:absolute;right:18px;top:68px;width:250px;padding:14px;font-size:12.5px;max-height:70%;overflow:auto}
 #ab-panel div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}#ab-panel button{padding:4px 12px;border-radius:7px;background:rgba(255,255,255,.1)}
 #ab-panel u{display:block;height:3px;border-radius:3px;background:#222a38;margin-bottom:4px;text-decoration:none}#ab-panel u i{display:block;height:3px;border-radius:3px}

@@ -1,6 +1,8 @@
 {
  "note": "Text in the portal scripts that is not shown as words to translate: names, brands, codes, copied messages. The Arabic check (.github/smoke.mjs) ignores these.",
  "skip": [
+    "badge warn",
+    "ed tagin",
   "badge {}",
   "steps flow",
   "700 {}px \"Space Grotesk\",Inter,sans-serif",
