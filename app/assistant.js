@@ -324,7 +324,7 @@
         '<small class="as-sugtip">' + esc(tr('Type / to open a helper')) + '</small>';
     }
     function openHelper(id){
-      const H = window.AtlasHelpers; if (!H || S.busy) return;
+      const H = window.AtlasHelpers; if (!H) return;   // Dec 24 2026: helpers open while an answer is still coming
       if (id) H.open(id); else H.home();
       setView('helpers');
     }
@@ -1332,7 +1332,7 @@
       }
       const rn = e.target.closest('[data-ren]'); if (rn) { S.renaming = rn.dataset.ren; drawChats(); const i = q('#asRen'); if (i) { i.focus(); i.select(); } return; }
       const o = e.target.closest('[data-id]'); if (o) { if (S.view !== 'talk') setView('talk'); openChat(o.dataset.id); return; }
-      const d = e.target.closest('[data-del]'); if (!d || S.busy) return;
+      const d = e.target.closest('[data-del]'); if (!d || liveRun(d.dataset.del)) return;
       if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = tr('Sure?'); setTimeout(() => { if (d.isConnected) { d.dataset.sure = ''; d.textContent = tr('Delete'); } }, 4000); return; }
       d.disabled = true;
       const id = d.dataset.del, r = await safe(db().from('assistant_chats').delete().eq('id', id));
