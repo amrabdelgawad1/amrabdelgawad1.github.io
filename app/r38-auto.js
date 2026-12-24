@@ -39,6 +39,7 @@
     applicant_new:['Someone applies to join', ['name', 'country', 'city', 'english', 'experience']],
     lesson_done:['Someone finishes a lesson', ['person', 'module', 'lesson']],
     task_done:['A task is finished', ['person', 'title', 'due', 'is_me']],
+    module_done:['Someone finishes a module', ['person', 'module']],
     cash_entry:['A Cash entry is added (amount is in dollars)', ['amount', 'direction', 'category', 'what', 'party', 'currency', 'entered', 'day']]
   };
   const OPS = [['is', 'is'], ['is_not', 'is not'], ['has', 'has the words'], ['not_has', 'doesn’t have'], ['at_least', 'is at least'], ['at_most', 'is at most']];
