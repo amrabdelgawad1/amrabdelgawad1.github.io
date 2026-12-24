@@ -497,6 +497,32 @@
 },
 "emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><path d=\"M36 76L100 24l64 52v66H36z\" fill=\"#E9A23B\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"96\" r=\"34\" fill=\"#FBEDEA\"/><path d=\"M100 74v24l18 10\" fill=\"none\" stroke=\"#4A1F1F\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
 "live": false
+},
+{
+"key": "drive",
+"id": "drive1",
+"title": "Driving for Dollars and Direct Mail",
+"short": "Driving and Mail",
+"switchName": "Driving and Mail course",
+"code": "DRIV",
+"letter": "D",
+"modules": 3,
+"path": "/app/drive/",
+"sub": "Find houses with your own eyes, mail their owners honestly, count what it costs and follow up every reply.",
+"tags": [
+"Field routine",
+"Plain words"
+],
+"pass": 85,
+"v": 1,
+"look": {
+"bg": "#143525",
+"accent": "#E9C46A",
+"soft": "#ECF5EF",
+"disc": "#1F4D36"
+},
+"emblem": "<svg class=\"lh-cv-em\" viewBox=\"0 0 200 160\" aria-hidden=\"true\"><rect x=\"40\" y=\"44\" width=\"120\" height=\"80\" rx=\"8\" fill=\"#E9C46A\" stroke=\"#111\" stroke-width=\"4\"/><path d=\"M44 50l56 42 56-42\" fill=\"none\" stroke=\"#143525\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+"live": false
 }
 ];
   window.ALL_EXTRA_COURSES = ALL;
