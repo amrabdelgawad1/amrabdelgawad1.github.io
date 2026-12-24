@@ -195,21 +195,27 @@
 
   // ---------- support requests ----------
   PAGES.help = async (body, ok) => {
-    const [t, m, p] = await Promise.all([safe(db().from('learn_tickets').select('*').order('updated_at', { ascending:false }).limit(100)),
+    const [t, m, p, g] = await Promise.all([safe(db().from('learn_tickets').select('*').order('updated_at', { ascending:false }).limit(100)),
       safe(db().from('learn_ticket_msgs').select('*').order('created_at', { ascending:true }).limit(1000)),
-      isOwner() ? safe(db().from('members').select('user_id,name')) : Promise.resolve({ data:[] })]);
+      isOwner() ? safe(db().from('members').select('user_id,name')) : Promise.resolve({ data:[] }),
+      isOwner() ? safe(db().from('l7_reply_goal').select('hours').maybeSingle()) : Promise.resolve({ data:null })]);
     if (!ok()) return;
+    // reply time goal (Amr only): how long an open request has waited since the learner last wrote
+    const goal = g && g.data ? g.data.hours : 24;
+    const waited = k => { const last = (m.data || []).filter(x => +x.ticket_id === +k.id).pop(); const h = Math.floor((Date.now() - Date.parse(last ? last.created_at : k.updated_at)) / 3600000); return isOwner() && k.status === 'open' && h >= 0 ? '<p>' + pill('Waiting ' + h + ' h, goal ' + goal + ' h', h > goal ? 'no' : 'plain') + '</p>' : ''; };
     if (t.error) { body.innerHTML = failed(t.error); return; }
     const names = {}; (p.data || []).forEach(x => { names[x.user_id] = x.name; });
     const who = a => a === uid() ? 'You' : isOwner() ? (names[a] || 'Learner') : 'Amr';
     const rows = t.data || [], msgs = m.data || [];
     const one = k => '<section class="p-card l7-thread"><div class="p-card-head"><h2 dir="auto">' + esc(k.subject) + '</h2><span>' + pill(k.status === 'open' ? 'Open' : k.status === 'answered' ? 'Answered' : 'Closed', k.status === 'open' ? 'no' : k.status === 'answered' ? 'ok' : 'plain') + '</span></div>' +
+      waited(k) +
       msgs.filter(x => +x.ticket_id === +k.id).map(x => '<div class="l7-post"><small>' + esc(who(x.author) + ' · ' + stamp(x.created_at)) + '</small><p class="px-pre" dir="auto">' + esc(x.body) + '</p></div>').join('') +
       (k.status === 'closed' ? '' : '<form class="px-form" data-reply="' + k.id + '"><label class="sc-f px-wide">Reply<textarea name="body" rows="2" maxlength="2000" required></textarea></label><button class="p-btn is-ghost" type="submit">Reply</button><p class="p-empty" role="status"></p></form>' + btn('Close this request', 'data-close="' + k.id + '"', true)) + '</section>';
-    body.innerHTML = (isOwner() ? '' : card('Ask for help', '', '<form class="px-form" data-new="1"><label class="sc-f px-wide">What is it about?<input type="text" name="subject" maxlength="160" required></label><label class="sc-f px-wide">Tell us what happened<textarea name="body" rows="3" maxlength="2000" required></textarea></label><button class="p-btn" type="submit">Send to Amr</button><p class="p-empty" role="status"></p></form>')) +
+    body.innerHTML = (isOwner() ? card('Reply time goal', 'only you see this', '<form class="px-form" data-goal><label class="sc-f">Hours<input type="number" name="hours" min="1" max="240" value="' + goal + '"></label><button class="p-btn is-ghost" type="submit">Save</button></form>') : card('Ask for help', '', '<form class="px-form" data-new="1"><label class="sc-f px-wide">What is it about?<input type="text" name="subject" maxlength="160" required></label><label class="sc-f px-wide">Tell us what happened<textarea name="body" rows="3" maxlength="2000" required></textarea></label><button class="p-btn" type="submit">Send to Amr</button><p class="p-empty" role="status"></p></form>')) +
       (rows.length ? rows.map(one).join('') : card('Support requests', '', empty('No requests yet.')));
     body.onsubmit = async e => {
       e.preventDefault();
+      if (e.target.hasAttribute('data-goal')) { const w = await safe(db().from('l7_reply_goal').upsert({ id:true, hours:+e.target.elements.hours.value }, { onConflict:'id' })); if (!w.error) PAGES.help(body, ok); return; }
       const f = e.target, msg = f.querySelector('[role=status]'), b = f.querySelector('button'), text = f.elements.body.value.trim();
       let id = +f.dataset.reply;
       if (!text || (f.dataset.new && f.elements.subject.value.trim().length < 3)) { msg.textContent = 'Write a little more.'; return; }
