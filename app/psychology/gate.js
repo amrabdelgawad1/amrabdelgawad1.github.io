@@ -50,6 +50,16 @@
     if (d && d.kv && (d.at || 0) > at) { kv = d.kv; at = d.at || 0; keepLocal(); }
     else if (l && (!d || (d.at || 0) < at)) push();          // this device has newer work: send it up
   }
+  // Every 10 seconds on screen: pick up progress saved on another device. Only the time is asked for until it changes.
+  setInterval(async () => {
+    if (!db || noTable || timer || !window.LH_SYNC || document.visibilityState !== 'visible') return;
+    const t = await db.from('learn_progress').select('at:data->at').eq('user_id', uid).eq('course', C.id).maybeSingle();
+    if (t.error || timer || !(t.data && +t.data.at > at)) return;
+    const { data:row, error } = await db.from('learn_progress').select('data').eq('user_id', uid).eq('course', C.id).maybeSingle();
+    const d = row && row.data;
+    if (error || timer || !(d && d.kv && d.at > at)) return;
+    kv = d.kv; at = d.at; keepLocal(); window.LH_SYNC(Object.assign({}, kv));
+  }, 10000);
   // Phones often skip pagehide when an app is closed from the background, so also send on hide
   const flushNow = () => { if (timer) { clearTimeout(timer); push(); } };
   window.addEventListener('pagehide', flushNow);
@@ -74,7 +84,7 @@
     // The shared top bar (portal-shell.js) around this course's own controls. "All courses" moves into the Apps menu.
     if (window.PortalShell) window.PortalShell.start({ db, header:document.querySelector('#cp .cp-top'), page:'learn', brand:document.querySelector('#cp .cp-brand'),
       hide:[document.getElementById('cpBack')], test:window.PSY_TEST ? { role:window.PSY_OWNER ? 'owner' : 'agent', keys:['learn', 'psy'] } : null });
-    const s = document.createElement('script'); s.src = 'player.js?v=18';
+    const s = document.createElement('script'); s.src = 'player.js?v=19';
     s.onerror = () => stop('loadFail');
     document.body.appendChild(s);
   }

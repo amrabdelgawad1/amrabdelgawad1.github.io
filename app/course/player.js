@@ -52,8 +52,9 @@
   const P = (id, i) => { const m = M(id); return m.parts[i] || (m.parts[i] = { qa:{} }); };
   const QA = (id, i) => { const s = P(id, i); return PL === 'ar' ? (s.qaAr = s.qaAr || {}) : s.qa; };           // typed answers, per language
   const ANS = id => { const s = M(id).asg; return PL === 'ar' ? (s.ansAr = s.ansAr || {}) : s.ans; };            // assignment answers, per language
-  let timer, noTable = false, dirty = false;
+  let timer, noTable = false, dirty = false, quietUntil = 0;
   function save(){
+    if (Date.now() < quietUntil) { bar(); return; }   // redrawing after another device's progress: don't send it back
     D.at = Date.now(); dirty = true;
     try { localStorage.setItem(key(), JSON.stringify(D)); } catch(e){}
     clearTimeout(timer); timer = setTimeout(push, 1200);
@@ -79,13 +80,17 @@
   async function refresh(){
     if (!db || noTable || lastHash === null) return;
     if (dirty) { clearTimeout(timer); await push(); return; }
-    const busy = () => Q || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    const busy = () => Q || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || [...document.querySelectorAll('video,audio')].some(v => !v.paused);
     if (busy()) return;
+    const seen = await db.from('learn_progress').select('at:data->at').eq('user_id', uid).eq('course', C.id).maybeSingle();
+    if (seen.error || !(seen.data && +seen.data.at > (D.at || 0))) return;
     const { data:row, error } = await db.from('learn_progress').select('data').eq('user_id', uid).eq('course', C.id).maybeSingle();
     if (error || dirty || busy() || !(row && row.data && row.data.m && (row.data.at || 0) > (D.at || 0))) return;
     D = row.data; try { localStorage.setItem(key(), JSON.stringify(D)); } catch(e){}
-    const y = window.scrollY; route(); window.scrollTo(0, y);
+    const y = window.scrollY; quietUntil = Date.now() + 1000; route(); window.scrollTo(0, y);
   }
+  // While the course is on screen, look for progress made on another device every 10 seconds.
+  setInterval(() => { if (document.visibilityState === 'visible' && !dirty) refresh(); }, 10000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
 
   // ---------- course structure and progress ----------

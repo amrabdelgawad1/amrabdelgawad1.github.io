@@ -10,7 +10,7 @@ var root = document.documentElement, app = document.getElementById('cpMain');
 var Store = (function () {
   /* Account sync: if the Learning Hub page defines window.LH_STORE = { load(): Promise<object>, save(key, value), saveMany(object) (optional) },
      progress is read from and written to the user's account. Otherwise everything stays in this browser (localStorage). */
-  var ext = window.LH_STORE, mem = {}, PFX = 'lh-psy:', queue = {}, timer = null;
+  var ext = window.LH_STORE, mem = {}, PFX = 'lh-psy:', queue = {}, timer = null, quietUntil = 0;
   function local() { var o = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(PFX) === 0) o[k.slice(PFX.length)] = localStorage.getItem(k); } } catch (e) {} return o; }
   function flush() {
     timer = null; var q = queue; queue = {}; var keys = Object.keys(q); if (!keys.length) return;
@@ -29,7 +29,10 @@ var Store = (function () {
       return Promise.resolve();
     },
     get: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+    replace: function (d) { mem = d; },
+    hush: function () { quietUntil = Date.now() + 1000; },
     set: function (k, v) {
+      if (Date.now() < quietUntil) return;   // redrawing after another device's progress: don't send it back
       mem[k] = v;
       if (ext && (ext.save || ext.saveMany)) { queue[k] = v; flush(); /* gate.js keeps it on the device at once and sends it to the account a moment later */ return; }
       try { localStorage.setItem(PFX + k, v); } catch (e) {}
@@ -187,6 +190,20 @@ function render() {
   if (!it) return renderModule(m);
   return renderItem(m, it);
 }
+// Progress from another device (gate.js): keep it, and redraw the home, module or lesson page if nothing here would be lost.
+window.LH_SYNC = function (d) {
+  Store.replace(d);
+  var p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  var m = p[0] ? findMod(p[0]) : null, it = null;
+  if (p[0] && !m) return;
+  if (m && p[1]) m.items.forEach(function (x) { if (x.id === p[1]) it = x; });
+  if (it && it.type !== 'section') return;
+  var a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  if (document.querySelector('#cpMain input:checked, #cpMain .done') && it) return;
+  if ([].some.call(document.querySelectorAll('video,audio'), function (v) { return !v.paused; })) return;
+  var y = window.scrollY; Store.hush(); render(); window.scrollTo(0, y);
+};
 function topProg() { var p = allProgL(); var b = document.getElementById('cpProg'); if (b) { b.querySelector('i').style.width = p + '%'; b.querySelector('b').textContent = p + '%'; } }
 function allProgL() { var d = 0, n = 0; C.modules.forEach(function (m) { d += doneN(m); n += m.items.length; }); return n ? Math.round(100 * d / n) : 0; }
 function crumbs(list) { return '<nav class="cp-crumb"><a href="#/">' + esc(t('brand')) + '</a>' + list.map(function (x) { return '<span>/</span>' + (x[1] ? '<a href="' + x[1] + '">' + esc(x[0]) + '</a>' : '<span>' + esc(x[0]) + '</span>'); }).join('') + '</nav>'; }
