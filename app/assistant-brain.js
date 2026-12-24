@@ -112,6 +112,10 @@
       'Arabic':'عربي', 'Show it in Arabic':'اعرضها بالعربي', 'Copy for AI':'انسخ لأي ذكاء اصطناعي', 'Context about me (from my assistant Atlas)':'معلومات عني (من مساعدي أطلس)', 'Full screen reading':'قراءة على الشاشة كلها',
       'Put each memory on its own line to split it into several.':'اكتب كل ذكرى في سطر لوحدها عشان تقسمها لأكتر من واحدة.', 'Merge these two':'ادمج الاتنين دول', 'Saving keeps this one with the text below and forgets the other one.':'الحفظ بيخلي دي بالنص اللي تحت وبينسى التانية.',
       'Rewrite this memory more clearly. Keep the meaning and show only the new text:':'أعد كتابة الذكرى دي بشكل أوضح. خلي المعنى زي ما هو واعرض النص الجديد بس:', 'Put this memory in Egyptian Arabic. Show only the Arabic:':'اكتب الذكرى دي بالعامية المصرية. اعرض العربي بس:',
+      '{} on time':'{} في معادهم', '{} late':'{} متأخرين', '{} paused':'{} واقفين', 'Your memory':'ذاكرتك', '{} not used yet':'{} لسه ما اتستخدموش', '{} from chats to check':'{} من محادثات محتاجين مراجعة',
+      'New this week':'جديد الأسبوع ده', 'Your agents':'الوكلاء بتوعك', 'Rules always on':'قواعد شغالة دايمًا', 'Brain: open You':'المخ: افتح إنت', 'Brain: open Sales':'المخ: افتح المبيعات', 'Brain: open Marketing':'المخ: افتح التسويق',
+      'Brain: open Real estate':'المخ: افتح العقارات', 'Brain: open Courses':'المخ: افتح الكورسات', 'Brain: open Work':'المخ: افتح الشغل', 'Brain: open Life':'المخ: افتح الحياة', 'Brain: open World':'المخ: افتح العالم',
+      'Export my memory to Word':'صدّر ذاكرتي لملف Word', 'What Atlas remembers':'اللي أطلس فاكره', 'What do you know about…':'تعرف إيه عن…', 'What do you know about':'تعرف إيه عن',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -203,7 +207,7 @@
     const C = X.ctx(); if (!C || busy) return;
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
-      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=5')]);
+      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=6')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -212,6 +216,7 @@
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
         act:(kind, it) => act(C, kind, it),
         edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it),
+        area:o.area, panel:o.panel,
         focus:o.focus || (lastUsed && Date.now() - lastUsed.at < 15 * 60e3 ? Object.assign({}, lastUsed, { title:C.tr('Your last answer used these') }) : null),
         onClose:() => { busy = null; },
       });
@@ -277,10 +282,57 @@
     st.textContent = '.as-ni.ab-ni svg{fill:none;stroke:currentColor}.as-stage[data-look=brain] .as-ni.ab-ni{color:var(--ink2)}' +
       '.as-stage[data-look=brain] .as-ni.ab-ni svg{stroke:#7DB7FF;filter:drop-shadow(0 0 4px rgba(79,180,255,.55))}' +
       '.ab-swipe{display:none;position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:11.5px;color:var(--mut)}.ab-swipe::before{content:"⌃";display:block;font-size:14px;line-height:1;animation:ab-up 1.8s ease-in-out infinite}@keyframes ab-up{50%{transform:translateY(-4px)}}' +
-      '.as-link.ab-seen{margin-inline-start:8px;font-size:12px}' +
+      '.as-link.ab-seen{margin-inline-start:8px;font-size:12px}.ab-late{color:#ffb547}' +
+      '.ab-burst{position:relative;display:inline-block;width:0;height:0}.ab-burst i{position:absolute;width:6px;height:6px;border-radius:50%;animation:ab-burst .9s ease-out forwards}' +
+      '.ab-burst i:nth-child(1){background:#3DFF8F;--x:-22px;--y:-14px}.ab-burst i:nth-child(2){background:#4FB4FF;--x:18px;--y:-20px}.ab-burst i:nth-child(3){background:#B06BFF;--x:26px;--y:6px}.ab-burst i:nth-child(4){background:#FF4FA0;--x:-18px;--y:16px}.ab-burst i:nth-child(5){background:#FFD83D;--x:4px;--y:24px}.ab-burst i:nth-child(6){background:#3FE0E0;--x:-4px;--y:-26px}' +
+      '@keyframes ab-burst{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}' +
       '@media (max-width:600px){.as-ni.ab-ni{display:none}}@media (max-width:600px) and (pointer:coarse){.ab-swipe{display:block}.as-stage.has-msgs .ab-swipe{display:none}}';
     document.head.appendChild(st);
   }
+  // ---------------------------------------------------------------- ideas round 4 (Dec 24 2026): the Atlas page
+  const H2 = { agents:null, reports:null, at:0 };
+  async function homeData(C){
+    if (Date.now() - H2.at < 5 * 60e3) return; H2.at = Date.now();
+    const db = C.db();
+    const [a, r] = await Promise.all([C.safe(db.from('assistant_agents').select('name,status,enabled,next_run')),
+      C.safe(db.from('assistant_agent_reports').select('title,needs_you,created_at,assistant_agents(name)').gte('created_at', new Date(Date.now() - 2 * 864e5).toISOString()).order('created_at', { ascending:false }).limit(3))]);
+    H2.agents = a.error ? [] : a.data || []; H2.reports = r.error ? [] : r.data || [];
+    const card = document.querySelector('[data-axhome="abagents"] .ax-hb'); if (card) card.innerHTML = agentBody(C);
+  }
+  function agentBody(C){
+    if (!H2.agents) return T(C, 'Loading…');
+    const now = Date.now(), on = H2.agents.filter(x => x.enabled !== false && x.status !== 'paused'), late = on.filter(x => x.next_run && Date.parse(x.next_run) < now - 36e5), paused = H2.agents.filter(x => x.status === 'paused');
+    const line = '<span>' + C.esc(C.tr('{} on time').replace('{}', on.length - late.length)) + (late.length ? ' · <b class="ab-late">' + C.esc(C.tr('{} late').replace('{}', late.length)) + '</b>' : '') + (paused.length ? ' · ' + C.esc(C.tr('{} paused').replace('{}', paused.length)) : '') + '</span>';
+    return line + (H2.reports || []).map(x => '<span translate="no">' + C.esc((x.assistant_agents && x.assistant_agents.name ? x.assistant_agents.name + ': ' : '') + x.title).slice(0, 90) + '</span>').join('');
+  }
+  // ideas 65, 66: memory health and what Atlas learned this week
+  X.addHome({ id:'abmem', order:4, html:C => {
+    const m = C.S && C.S.mem; if (!m) return '';
+    const unused = m.filter(x => !x.uses).length, chat = m.filter(x => x.source === 'chat').length, week = m.filter(x => Date.parse(x.created_at) > Date.now() - 7 * 864e5).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    return '<button type="button" class="ax-hc" data-axhome="abmem"><span class="ax-hh">' + T(C, 'Your memory') + ' <b>' + m.length + '</b></span><span class="ax-hb"><span>' +
+      C.esc(C.tr('{} not used yet').replace('{}', unused)) + (chat ? ' · ' + C.esc(C.tr('{} from chats to check').replace('{}', chat)) : '') + '</span>' +
+      (week.length ? '<span>' + T(C, 'New this week') + ':</span>' + week.slice(0, 3).map(x => '<span translate="no">' + C.esc(String(x.text).slice(0, 80)) + '</span>').join('') : '') + '</span></button>'; },
+    click:() => open({ panel:'tidy' }) });
+  // ideas 75, 76: agents on time or late, and their latest reports
+  X.addHome({ id:'abagents', order:5, html:C => { homeData(C).catch(() => {}); return '<button type="button" class="ax-hc" data-axhome="abagents"><span class="ax-hh">' + T(C, 'Your agents') + '</span><span class="ax-hb">' + agentBody(C) + '</span></button>'; },
+    click:C => C.setView('team') });
+  // idea 77: the rules Atlas always follows
+  X.addHome({ id:'abrules', order:6, html:C => { const r = (C.S && C.S.mem || []).filter(x => x.kind === 'rule'); if (!r.length) return '';
+    return '<button type="button" class="ax-hc" data-axhome="abrules"><span class="ax-hh">' + T(C, 'Rules always on') + ' <b>' + r.length + '</b></span><span class="ax-hb">' + r.slice(0, 3).map(x => '<span translate="no">' + C.esc(String(x.text).slice(0, 80)) + '</span>').join('') + '</span></button>'; },
+    click:C => C.setView('mem') });
+  // idea 78: open one area of the brain from Ctrl K
+  [['you', 'You'], ['sales', 'Sales'], ['marketing', 'Marketing'], ['deals', 'Real estate'], ['courses', 'Courses'], ['work', 'Work'], ['life', 'Life'], ['world', 'World']].forEach(([id, n], k) =>
+    X.addCommand({ lab:'Brain: open ' + n, group:'Go', run:() => open({ area:k }) }));
+  // idea 80: the whole memory as a Word file
+  X.addCommand({ lab:'Export my memory to Word', group:'Go', run:() => { const C = X.ctx(); if (!C || !C.S || !C.S.mem) return;
+    const by = { rule:'Rules', fact:'Facts', preference:'Preferences', person:'People' }, e = C.esc;
+    const html = '<html><head><meta charset="utf-8"><title>Atlas memory</title></head><body style="font-family:Calibri,Arial,sans-serif"><h1>' + e(C.tr('What Atlas remembers')) + '</h1><p>' + e(new Date().toDateString()) + '</p>' +
+      Object.keys(by).map(k => { const l = C.S.mem.filter(x => (x.kind || 'fact') === k); return l.length ? '<h2>' + e(C.tr(by[k])) + ' (' + l.length + ')</h2><ul>' + l.map(x => '<li>' + e(x.text) + '</li>').join('') + '</ul>' : ''; }).join('') + '</body></html>';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type:'application/msword' })); a.download = 'atlas-memory-' + new Date().toISOString().slice(0, 10) + '.doc'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } });
+  // idea 72: ask what Atlas knows about someone or something
+  X.addCommand({ lab:'What do you know about…', group:'Go', run:() => { const C = X.ctx(); if (!C) return; C.setView('talk'); C.ask.value = C.tr('What do you know about') + ' '; C.ask.focus(); if (C.grow) C.grow(); } });
+  // idea 64: a small burst when Atlas saves something you told it
+  X.hook('msg', (m) => m.role === 'assistant' && m.note && /^Remembered|^اتفكر|^افتكر/.test(String(m.note)) && !m.abBurst ? (m.abBurst = 1, '<span class="ab-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>') : '');
   // a button at the top of the Memory page
   X.hook('init', C => {
     const put = () => {

@@ -662,6 +662,8 @@
     // a first ripple from whatever Atlas touched most lately
     const fresh = P.slice(NA, NM).filter(p => p.it.recent).sort((a, b) => (b.it.last || b.it.saved) - (a.it.last || a.it.saved))[0]; if (fresh) setTimeout(() => { if (!dead && !sel) { pop = fresh; popT = 0; wave(fresh); } }, 1800);
     if (opt.focus) setTimeout(() => focusOn(opt.focus), 900);
+    if (opt.area >= 0 && opt.area < NA) setTimeout(() => { only = opt.area; offRows(); dirty = true; }, 400);
+    if (opt.panel === 'tidy') setTimeout(() => $('tidy').click(), 700);
     const api = { close, focus:focusOn, pick:id => { const p = P.find(q => q.it && q.it.id === id); if (p) pick(p); }, test:{ P, items, NA, proj, pick:p => pick(p), state:() => ({ shape, sel, hits, only }), view:(yaw, pitch, d, quiet) => { opt2['Auto spin'] = false; Z.yaw = C.yaw = yaw; Z.pitch = C.pitch = pitch; Z.d = C.d = d; if (quiet) { opt2['Area labels'] = false; popT = -1e9; pop = null; } } } };
     AB.live = api;
     return api;
