@@ -164,6 +164,20 @@
     drip();
   }
 
+  // While the course is on screen, look for progress made on another device every 20 seconds. Only the course home,
+  // a module page and a lesson are redrawn; quizzes and assignments are left alone.
+  const seen = () => JSON.stringify([S.done, S.quizzes, S.submissions]);
+  setInterval(async () => {
+    const calm = () => /^#?\/?$|^#\/m\/[^/]+(\/l\/[^/]+)?\/?$/.test(location.hash)
+      && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')
+      && ![...document.querySelectorAll('video,audio')].some(v => !v.paused);
+    if (!S || !user || document.visibilityState !== 'visible' || !calm()) return;
+    const was = seen();
+    try { await refresh(); } catch(e) { return; }
+    if (seen() === was || !calm()) return;
+    const y = window.scrollY; await route(); window.scrollTo(0, y);
+  }, 20000);
+
   const MOD = id => S.modules.find(m => m.id === id);
   // Items in order, groups flattened: { it, group }
   function entries(mod){
