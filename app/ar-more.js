@@ -11206,3 +11206,9 @@
   Object.assign(L.AR, {"Module practice calls": "مكالمات التدريب لكل وحدة", "After a module, hand in one scored practice call. It is marked out of 50 on the call scorecard.": "بعد كل وحدة، سلّم مكالمة تدريب واحدة مُقيَّمة. تُقيَّم من 50 على بطاقة تقييم المكالمة.", "Open a course first.": "افتح دورة أولاً.", "Course": "الدورة", "This course could not be read. Try again.": "تعذّرت قراءة هذه الدورة. حاول مرة أخرى.", "No scored calls yet": "لا توجد مكالمات مُقيَّمة بعد", "Do a practice call first, then come back to hand it in.": "أجرِ مكالمة تدريب أولاً، ثم عد لتسليمها.", "Start a practice call": "ابدأ مكالمة تدريب", "Handed in": "تم التسليم", "Your call": "مكالمتك", "Choose a call": "اختر مكالمة", "Hand in": "سلّم", "Choose a call first.": "اختر مكالمة أولاً.", "Handed in.": "تم التسليم.", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى.", "Handed in calls": "المكالمات المسلَّمة", "Who": "من", "Module": "الوحدة", "Call": "المكالمة", "Score": "الدرجة", "Date": "التاريخ", "Open a call to replay it": "افتح مكالمة لإعادة تشغيلها", "Nothing handed in yet.": "لم يُسلَّم شيء بعد.", "Learning": "التعلّم"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l7b22 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Learning paths": "مسارات التعلم", "No learning path started yet.": "لم يبدأ أي مسار تعلم بعد.", "Done": "تم", "Not started": "لم يبدأ", "The Acquisitions Playbook": "دليل الاستحواذ"});
+  if (L.TPL) Object.assign(L.TPL, {"{} of {} courses done": "اكتملت {} من {} دورات", "{} {} of {} courses done": "{} اكتملت {} من {} دورات", "{} of {} modules passed": "اجتاز {} من {} وحدة", "{} of {} module passed": "اجتاز {} من {} وحدة"});
+})();
