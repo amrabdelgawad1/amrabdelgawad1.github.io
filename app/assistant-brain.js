@@ -100,6 +100,8 @@
       'How Atlas uses it':'أطلس بيستخدمه إزاي',
       'Its steps':'خطواتها',
       'First part':'أول جزء',
+      'Memory':'الذاكرة',
+      '{} memories · {} skills · {} agents':'{} ذكرى · {} مهارة · {} وكيل',
     }, L.AR));
   })();
   const X = window.AtlasX; if (!X) return;
@@ -181,6 +183,55 @@
   // ---------------------------------------------------------------- where it opens from
   X.addCommand({ lab:'Brain view: everything Atlas keeps as a 3D brain', group:'Go', run:open });
   X.addHome({ id:'brain', order:3, html:C => '<button type="button" class="ax-hc" data-axhome="brain"><span class="ax-hh">' + T(C, 'Brain view') + '</span><span class="ax-hb">' + T(C, 'See your rules, skills, agents and knowledge as a 3D brain.') + '</span></button>', click:() => open() });
+  // a small live brain on the left of the Talk screen; a click opens the full view. Loads after Atlas is up, draws only
+  // while it is on screen, and reads only counts and short lists (no memory text).
+  const GRP = { 'Coaching EN/AR':1, 'Sales':1, 'Marketing':2, 'Writing':2, 'Real estate':3, 'Teaching':4, 'Learning':4, 'TerraCore work':5, 'Upwork and jobs':5,
+    'Money and planning':6, 'Health and life':6, 'Home and travel':6, 'World and news':7, 'Research and code':7, 'Tech':7 };
+  const AGENT = { 'sales-coach':1, 'marketing':2, 'deal-hunter':3, 'course-builder':4, 'a2a-students':4, 'terracore-ops':5, 'upwork-jobs':5, 'inbox-triage':5, 'money':6, 'research':7 };
+  async function counts(C){
+    const db = C.db(), n = r => (r && !r.error && r.count) || 0;
+    const [m, s, a, k] = await Promise.all([
+      C.safe(db.from('assistant_memories').select('id', { count:'exact', head:true }).eq('status', 'saved')),
+      C.safe(db.from('assistant_skills').select('grp')),
+      C.safe(db.from('assistant_agents').select('slug')),
+      C.safe(db.from('assistant_knowledge_sources').select('id', { count:'exact', head:true })),
+    ]);
+    const per = [n(m), 0, 0, 0, 0, 0, 0, n(k)], sk = (s && s.data) || [], ag = (a && a.data) || [];
+    sk.forEach(r => { per[GRP[r.grp] ?? 7]++; }); ag.forEach(r => { per[AGENT[r.slug] ?? 7]++; });
+    return { per, mem:n(m), skills:sk.length, agents:ag.length, sources:n(k) };
+  }
+  let miniOn = null;
+  function miniBrain(C){
+    const band = C.el && C.el.querySelector('.as-coreband'); if (!band || band.querySelector('.ab-mini')) return;
+    const box = document.createElement('button'); box.type = 'button'; box.className = 'ab-mini'; box.setAttribute('aria-label', C.tr('Brain view'));
+    box.innerHTML = '<span class="ab-minil">' + T(C, 'Memory') + '<b class="ab-minic"></b></span>'; box.onclick = open;
+    band.appendChild(box);
+    const go = async () => {
+      try {
+        const [c] = await Promise.all([counts(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain && window.AtlasBrain.mini ? null : script('atlas-minibrain.js?v=1')]);
+        if (!box.isConnected || !window.AtlasBrain || !window.AtlasBrain.mini) return;
+        const cap = box.querySelector('.ab-minic');
+        cap.textContent = C.tr('{} memories · {} skills · {} agents').replace('{}', c.mem).replace('{}', c.skills).replace('{}', c.agents);
+        if (miniOn) miniOn.close();
+        miniOn = window.AtlasBrain.mini(box, { counts:c.per });
+        if (miniOn) box.classList.add('on');
+      } catch (_) { box.remove(); }
+    };
+    (window.requestIdleCallback || (f => setTimeout(f, 600)))(go, { timeout:2500 });
+  }
+  X.hook('init', C => { try { miniBrain(C); } catch (_) {} });
+  if (!document.getElementById('abMiniCss')) {
+    const st = document.createElement('style'); st.id = 'abMiniCss';
+    st.textContent = '.ab-mini{position:absolute;left:0;top:25%;height:64%;aspect-ratio:1;max-width:33%;border:0;padding:0;background:none;cursor:pointer;color:inherit;opacity:0;transition:opacity .8s}' +
+      '.ab-mini.on{opacity:1}.ab-mini canvas{position:absolute;inset:0;width:100%;height:100%;display:block}' +
+      '.ab-minil{position:absolute;left:4%;bottom:-6%;font:500 10.5px/1.6 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:start;pointer-events:none}' +
+      '.ab-minil b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;text-transform:none}' +
+      '.ab-mini:hover .ab-minil b,.ab-mini:focus-visible .ab-minil b{color:var(--acc)}' +
+      '.as-stage[data-look=brain] .ab-minil b,.as-stage[data-look=brain] .ab-minil{font-family:Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0}' +
+      '.as-coreband:has(.ab-mini) .as-tele.bl{display:none}' +
+      '.as-stage.has-msgs .ab-mini{display:none}@media (max-width:900px){.ab-mini{display:none}}';
+    document.head.appendChild(st);
+  }
   // a button at the top of the Memory page
   X.hook('init', C => {
     const put = () => {
