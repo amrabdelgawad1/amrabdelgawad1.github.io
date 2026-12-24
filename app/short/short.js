@@ -49,7 +49,7 @@
       const out = document.getElementById('upMsg');
       try {
         const all = [].concat(JSON.parse(await up.files[0].text()));
-        const rows = all.map(c => ({ slug:c.slug, line:c.line, title:c.title, category:c.category, summary:c.summary, content:{ lessons:c.lessons, drill:c.drill }, updated_at:new Date().toISOString() }));
+        const rows = all.map(c => ({ published:c.published !== false, slug:c.slug, line:c.line, title:c.title, category:c.category, summary:c.summary, content:{ lessons:c.lessons, drill:c.drill }, updated_at:new Date().toISOString() }));
         for (let i = 0; i < rows.length; i += 10) {
           out.textContent = 'Saving ' + (i + 1) + ' of ' + rows.length + '…';
           const r = await db.from('short_courses').upsert(rows.slice(i, i + 10)); if (r.error) throw r.error;
