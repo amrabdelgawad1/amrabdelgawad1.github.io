@@ -173,6 +173,67 @@
     });
   });
 
+  // ---------- newsletter: the issues on /newsletter/ and who gets what ----------
+  V.newsletter = { title:'Newsletter', sec:'owner', async open(el, ok){
+    const body = page(el, 'Site', 'Newsletter', 'Write an issue, show it on the newsletter page, and open an email to the people who chose that topic.');
+    if (!ok() || !isOwner()) return;
+    body.innerHTML = '<div class="l4-out"></div>';
+    const box = body.querySelector('.l4-out'), reload = () => V.newsletter.open(el, ok);
+    const [w, r] = await Promise.all([safe(db().from('newsletter_issues').select('*').order('id', { ascending:false }).limit(60)), safe(db().from('course_lists').select('email,topics,unsubscribed_at,pref_token').eq('kind', 'newsletter').limit(2000))]);
+    if (!ok()) return;
+    if (w.error || r.error) { box.innerHTML = loadErr(); return; }
+    const rows = w.data || [], on_ = (r.data || []).filter(x => !x.unsubscribed_at), TOPIC = [['courses', 'Courses'], ['deals', 'Deals'], ['jobs', 'Jobs']];
+    const mail = x => { const to = on_.filter(y => (y.topics || []).includes(x.topic)).map(y => y.email); if (!to.length) return '';
+      return '<a class="p-btn is-ghost" href="' + esc('mailto:?bcc=' + to.map(encodeURIComponent).join(',') + '&subject=' + encodeURIComponent(x.title) + '&body=' + encodeURIComponent(x.body + '\n\nTo stop these emails, reply with the word stop.')) + '">' + esc('Write the email') + '</a>'; };
+    box.innerHTML = '<section class="p-card"><form class="px-form" data-form novalidate>' +
+      f('Title', input('title', 'text', ' maxlength="140" dir="auto"')) + f('Topic', select('topic', TOPIC, 'courses')) + f('Date shown (empty keeps it a draft)', input('on', 'date')) +
+      '<div class="px-wide">' + f('Text', '<textarea name="text" rows="8" maxlength="8000" dir="auto"></textarea>') + '</div>' +
+      '<div class="px-wide px-tools"><button type="submit" class="p-btn">Save</button></div><p class="p-hint px-wide" role="status" data-say></p></form></section>' +
+      card('Issues', on_.length + ' subscribers', rows.length ? table(['Date', 'Title', 'Topic', ''], rows.map(x => tr([esc(x.published_on ? day(x.published_on) : 'Draft'), esc(x.title), esc(x.topic), '<span class="px-tools">' + mail(x) + btn('data-edit="' + x.id + '"', 'Change', true) + btn('data-del="' + x.id + '"', 'Remove', true) + '</span>']))) : empty('No issue written yet.')) +
+      hint('Nothing is sent for you. The email button opens your mail app with the subscribers in the hidden copy line.');
+    const form = box.querySelector('[data-form]'), e2 = form.elements, say = t => { form.querySelector('[data-say]').textContent = t; };
+    on(box, 'click', '[data-edit]', (e, t) => { const x = rows.find(y => String(y.id) === t.dataset.edit); e2.title.value = x.title; e2.topic.value = x.topic; e2.on.value = x.published_on || ''; e2.text.value = x.body; form.dataset.id = x.id; say(''); form.scrollIntoView({ block:'start' }); });
+    on(box, 'click', '[data-del]', async (e, t) => { if (!sure(t)) return; t.disabled = true; const q = await safe(db().from('newsletter_issues').delete().eq('id', +t.dataset.del)); if (!ok()) return; if (q.error) { t.disabled = false; return; } reload(); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const title = e2.title.value.trim(); if (!title) return say('Enter a title.');
+      const row = { title, topic:e2.topic.value, published_on:e2.on.value || null, body:e2.text.value.trim() };
+      const q = form.dataset.id ? await safe(db().from('newsletter_issues').update(row).eq('id', +form.dataset.id)) : await safe(db().from('newsletter_issues').insert(row));
+      if (!ok()) return;
+      if (q.error) return say('Could not save. Check the entries and try again.');
+      reload();
+    });
+  }};
+
+  // ---------- click map: where visitors click on a public page ----------
+  V.clickmap = { title:'Click map', sec:'owner', async open(el, ok){
+    const body = page(el, 'Site', 'Click map', 'Where visitors click on your public pages, counted on your own database with no names and no cookies.');
+    if (!ok() || !isOwner()) return;
+    body.innerHTML = '<div class="l4-out"></div>';
+    const box = body.querySelector('.l4-out');
+    const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    const r = await safe(db().from('click_points').select('page,device,x,y,label,n').gte('day', since).limit(10000));
+    if (!ok()) return;
+    if (r.error) { box.innerHTML = loadErr(); return; }
+    const rows = r.data || [];
+    if (!rows.length) { box.innerHTML = empty('No clicks counted yet. They show up as visitors use the public pages.'); return; }
+    const pages = [...new Set(rows.map(x => x.page))].sort();
+    box.innerHTML = '<section class="p-card"><div class="px-form">' + f('Page', select('pg', pages.map(x => [x, x]), pages[0])) + f('Screen', select('dv', [['phone', 'Phone'], ['desktop', 'Computer']], 'phone')) + '</div></section><div data-map></div>';
+    const map = box.querySelector('[data-map]');
+    const draw = () => {
+      const pg = box.querySelector('[name=pg]').value, dv = box.querySelector('[name=dv]').value, pts = rows.filter(x => x.page === pg && x.device === dv);
+      const names = {}; pts.forEach(x => { if (x.label) names[x.label] = (names[x.label] || 0) + x.n; });
+      const top = Object.entries(names).sort((a, b) => b[1] - a[1]).slice(0, 15), max = Math.max(1, ...pts.map(x => x.n)), w = dv === 'phone' ? 375 : 1100;
+      map.innerHTML = card('Most clicked', pts.reduce((a, x) => a + x.n, 0) + ' clicks in 30 days', top.length ? table(['Button or link', 'Clicks'], top.map(([k, n]) => tr([esc(k), ltr(String(n))]))) : empty('No clicks on this screen size yet.')) +
+        '<section class="p-card" dir="ltr" style="overflow:auto;max-height:70vh"><div data-wrap style="position:relative;width:' + w + 'px"><iframe title="' + esc(pg) + '" src="' + esc(pg) + '?embed=1" style="width:' + w + 'px;height:900px;border:0;display:block;pointer-events:none" scrolling="no"></iframe>' +
+        pts.map(x => '<i style="position:absolute;left:' + x.x + '%;top:' + (x.y + 20) + 'px;width:26px;height:26px;margin:-13px;border-radius:50%;pointer-events:none;background:rgba(214,69,65,' + (0.25 + 0.6 * x.n / max).toFixed(2) + ')"></i>').join('') + '</div></section>';
+      const fr = map.querySelector('iframe');
+      fr.addEventListener('load', () => setTimeout(() => { try { fr.style.height = Math.min(30000, fr.contentDocument.documentElement.scrollHeight) + 'px'; } catch (e) {} }, 800));
+    };
+    box.querySelectorAll('select').forEach(s => s.addEventListener('change', draw));
+    draw();
+  }};
+
   // ---------- sold deals: what /past-deals/ shows ----------
   V.solddeals = { title:'Sold deals', sec:'owner', async open(el, ok){
     const body = page(el, 'Site', 'Sold deals', 'Mark a published deal page as sold and choose whether the public sees it.');

@@ -49,6 +49,11 @@
         f('One line about you', '<input name="headline" maxlength="120" value="' + esc(p.headline || '') + '" placeholder="Cold caller, 2 years on Texas seller lists">') +
         f('Where you work from', '<input name="location" maxlength="80" value="' + esc(p.location || '') + '" placeholder="Cairo, Egypt (remote)">') +
         f('Hours you can work', '<input name="hours" maxlength="120" value="' + esc(p.hours || '') + '" placeholder="9 AM to 5 PM US Central">') +
+        f('Languages (comma between)', '<input name="languages" maxlength="200" value="' + esc((p.languages || []).join(', ')) + '" placeholder="English, Arabic">') +
+        f('Niches (comma between)', '<input name="niches" maxlength="300" value="' + esc((p.niches || []).join(', ')) + '" placeholder="Land, probate">') +
+        f('States you have called (two letters)', '<input name="states" maxlength="80" value="' + esc((p.states || []).join(', ')) + '" placeholder="TX, OH">') +
+        f('Shift', '<select name="shift">' + [['', 'Not set'], ['morning', 'US morning'], ['afternoon', 'US afternoon'], ['evening', 'US evening'], ['flexible', 'Flexible']].map(([k, l]) => opt(k, l, (p.shift || '') === k)).join('') + '</select>') +
+        f('Voice sample link (https)', '<input name="voice_url" type="url" maxlength="300" value="' + esc(p.voice_url || '') + '">') +
         f('Open to', '<select name="open_to">' + Object.entries(OPEN).map(([k, l]) => opt(k, l, (p.open_to || 'full_time') === k)).join('') + '</select>') +
         f('About you', '<textarea name="about" rows="4" maxlength="1200">' + esc(p.about || '') + '</textarea>', 'px-wide') +
         '<div class="px-wide">' + chk('show_certs', 'Show my certificates', p.show_certs !== false) + ' ' + chk('show_scores', 'Show my best practice score', !!p.show_scores) + '</div>' +
@@ -65,6 +70,7 @@
       const v = n => fm.elements[n] ? fm.elements[n].value : '';
       const on = n => !!(fm.elements[n] && fm.elements[n].checked);
       const p2 = { display_name:v('display_name'), headline:v('headline'), location:v('location'), hours:v('hours'), open_to:v('open_to'), about:v('about'),
+        languages:v('languages').split(','), niches:v('niches').split(','), states:v('states').split(','), shift:v('shift'), voice_url:v('voice_url').trim(),
         show_certs:on('show_certs'), show_scores:on('show_scores'), listed:on('listed'), sample_ids:[...fm.querySelectorAll('[name=sample]:checked')].map(i => i.value) };
       const r = await call('talent_profile_save', { p:p2 }, p2.listed ? 'Saved. You’re listed.' : 'Saved. Your profile is private.');
       if (r) { const again = await safe(db().rpc('talent_profile_mine')); if (!again.error) draw(b, again.data || {}); }

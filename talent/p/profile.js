@@ -28,6 +28,8 @@
       '<div class="prof-head"><span class="avatar" aria-hidden="true">' + esc(initials) + '</span><div><h1>' + esc(g.name) + '</h1>' +
         (g.headline ? '<p class="lede">' + esc(g.headline) + '</p>' : '') + (g.certs && g.certs.length ? BADGE() : '') + '</div></div>' +
       '<p class="meta">' + [OPEN[g.open_to], g.location, g.hours].filter(Boolean).map(x => '<span class="tag">' + esc(x) + '</span>').join(' ') + '</p>' +
+      (g.voice_url ? '<section><h2>' + T('Voice sample', 'عينة صوتية') + '</h2><p><a href="' + esc(g.voice_url) + '" target="_blank" rel="noopener nofollow">' + T('Listen', 'استمع') + ' →</a></p></section>' : '') +
+      ((g.languages || []).length || (g.niches || []).length || (g.states || []).length ? '<section><h2>' + T('Experience', 'الخبرة') + '</h2><p>' + [(g.languages || []).join(', '), (g.niches || []).join(', '), (g.states || []).join(', ')].filter(Boolean).map(esc).join(' · ') + '</p></section>' : '') +
       (g.about ? '<section><h2>' + T('About', 'نبذة') + '</h2><p style="white-space:pre-line">' + esc(g.about) + '</p></section>' : '') +
       (g.certs && g.certs.length ? '<section><h2>' + T('Certificates', 'الشهادات') + '</h2><ul class="clist">' + g.certs.map(c =>
         '<li><b>' + esc(COURSE[c.course] || c.course) + '</b> · ' + T('valid until ', 'سارية حتى ') + date(c.valid_until) +

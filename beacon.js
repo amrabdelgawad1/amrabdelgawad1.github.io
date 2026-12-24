@@ -37,5 +37,22 @@
 
   // The sign-up forms call this after a successful send: "signup", "apply", "buyers" or "seller"
   window.pvSignup = function (form) { send("signup", form); };
+  // Where people click, for the owner's click map: position and the button or link text only. No typed values.
+  var clicks = 0;
+  document.addEventListener("click", function (e) {
+    if (clicks >= 30 || !e.isTrusted || !e.pageY) return;
+    try { if (localStorage.getItem("nocount") === "1") return; } catch (x) {}
+    var t = e.target && e.target.closest ? e.target.closest("a,button,summary,label") : null;
+    var label = t ? (t.getAttribute("aria-label") || (t.tagName === "LABEL" ? "" : t.textContent) || "").replace(/\s+/g, " ").trim() : "";
+    if (/@|\d{5,}/.test(label)) label = "";
+    var w = document.documentElement.clientWidth || 1;
+    clicks++;
+    try {
+      fetch(cfg.supabaseUrl + "/rest/v1/rpc/click_record", { method: "POST", keepalive: true, credentials: "omit",
+        headers: { apikey: cfg.supabaseKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_page: location.pathname, p_device: w < 700 ? "phone" : "desktop", p_x: Math.round(e.pageX / w * 100), p_y: Math.round(e.pageY), p_label: label.slice(0, 40) }) }).catch(function () {});
+    } catch (x) {}
+  }, true);
+
   send("view");
 })();
