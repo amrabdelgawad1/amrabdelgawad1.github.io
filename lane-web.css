@@ -1,0 +1,20 @@
+/* Lane web: small pieces shared by the new public pages and the proof blocks */
+.lw-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:14px; margin:16px 0; }
+.lw-card{ background:var(--card, #fff); color:inherit; border:1px solid var(--border, #E4DCCB); border-radius:14px; padding:16px; min-width:0; overflow-wrap:anywhere; }
+@media (prefers-color-scheme: dark){ .lw-card{ background:var(--card, #16213A); border-color:var(--border, #2A3756); } }
+:root[data-theme="dark"] .lw-card{ background:var(--card, #16213A); border-color:var(--border, #2A3756); }
+.lw-card p{ margin:0 0 8px; }
+.lw-card img, .lw-card video{ display:block; max-width:100%; border-radius:10px; margin:0 0 10px; }
+.lw-card img.lw-face{ width:56px; height:56px; object-fit:cover; border-radius:50%; }
+.lw-card img.lw-logo{ max-height:56px; width:auto; }
+.lw-nums{ text-align:center; }
+.lw-nums b{ display:block; font-size:32px; line-height:1.1; }
+.lw-proof{ max-width:1100px; margin:24px auto; padding:0 16px; }
+.lw-proof h2{ margin:0 0 6px; }
+.lw-cal{ display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px; margin:12px 0; }
+.lw-cal .lw-card{ padding:10px; font-size:13.5px; }
+.lw-scroll{ overflow-x:auto; }
+.lw-table{ border-collapse:collapse; width:100%; font-size:14.5px; }
+.lw-table th, .lw-table td{ border:1px solid var(--border, #E4DCCB); padding:8px 10px; text-align:start; vertical-align:top; }
+.lw-form label{ display:block; margin:0 0 12px; font-weight:600; font-size:14px; }
+.lw-form input, .lw-form select{ display:block; width:100%; margin-top:6px; padding:11px 12px; font:inherit; font-size:16px; border:1px solid var(--border, #E4DCCB); border-radius:10px; background:var(--field, #fff); color:inherit; }

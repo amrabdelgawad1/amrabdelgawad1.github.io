@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vepqjjophogryvbkfgcu.supabase.co https://amr-assistant.amrabdelgawad423.workers.dev; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://vepqjjophogryvbkfgcu.supabase.co; connect-src https://vepqjjophogryvbkfgcu.supabase.co https://amr-assistant.amrabdelgawad423.workers.dev; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; media-src 'self' https://vepqjjophogryvbkfgcu.supabase.co">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="index, follow">
 <script src="/error-report.js?v=1"></script>
@@ -24,6 +24,7 @@
 <script src="/scheme.js?v=1"></script>
 <script src="/prefs.js?v=1"></script>
 <style>.flip{display:block;width:100%;padding:22px;border-radius:12px;border:1px solid currentColor;background:none;color:inherit;font:inherit;cursor:pointer;text-align:start}.flip span{display:block;opacity:.75;margin-top:8px}</style>
+<link rel="stylesheet" href="/lane-web.css?v=1">
 </head>
 <body>
 <div class="wrap" role="main">
@@ -133,6 +134,7 @@
   </div>
 
   <h2 class="sub" data-ar="آراء الطلاب">What students say</h2>
+<div data-lw="proof" data-kinds="student" data-title="Student stories" data-title-ar="قصص الطلاب" data-course="url"></div>
   <div class="reviews" id="cReviews"><p class="fine">Loading…</p></div>
 
   <div id="cLogBox" hidden>
@@ -154,5 +156,6 @@
 <script src="/beacon.js?v=2"></script>
 <script src="/courses/shared.js?v=1"></script>
 <script src="/courses/c/course.js?v=8"></script>
+<script src="/lane-web-proof.js?v=1"></script>
 </body>
 </html>
