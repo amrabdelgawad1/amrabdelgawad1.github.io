@@ -1,0 +1,6 @@
+/* Lane 6 batch 17. Tabs, rows and forms come from l6b1.css. */
+#pView .px-body > .p-card{ margin-bottom:16px; }
+#pView .px-body textarea, #pView .px-body .l6-full{ width:100%; flex-basis:100%; }
+#pView .px-body .l6-row{ flex-wrap:wrap; }
+#pView .px-body .l6-row > .l6-grow{ flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }
+#pView .px-body .l6-pre{ white-space:pre-wrap; overflow-wrap:anywhere; }
