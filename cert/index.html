@@ -86,6 +86,13 @@
     .cert{ border:0; padding:18mm; break-inside:avoid; min-height:176mm; display:flex; flex-direction:column; justify-content:center; }
     .cert::before{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
+  /* a phone or computer set to dark gets dark colours; printing and light devices are unchanged */
+  @media screen and (prefers-color-scheme: dark){
+    :root{ --bg:#111512; --card:#1A1F1C; --ink:#EEF2EF; --body:#CDD5CF; --muted:#9FAAA2; --line:#323A35; --orange-text:#F2905F; --ok:#7FD3A2; --ok-fill:#16301F; --warn:#F2C27A; --warn-fill:#382812; --err:#FF9D93; --err-fill:#3D1B18; color-scheme:dark; }
+    .status.ok{ border-color:#2B5A3D; } .status.warn{ border-color:#6A4B1E; } .status.err{ border-color:#7A322C; }
+    .btn.primary{ color:var(--bg); }
+    .row input{ background:var(--bg); }
+  }
 </style>
 </head>
 <body>
