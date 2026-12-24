@@ -462,7 +462,7 @@
   }
   // Plan A4 (free lesson helper): paragraphs of the lessons this person can open, ranked by the words in a question (/course-find.js)
   let findIdx = null, findKey = '';
-  function askFind(q){
+  function askFind(q, n){
     if (!window.CourseFind) return [];
     const open = S.modules.filter(m => m.open), key = open.map(m => m.id).join(',');
     if (!findIdx || key !== findKey) {
@@ -480,7 +480,7 @@
       }));
       findIdx = CourseFind.build(ps); findKey = key;
     }
-    return CourseFind.search(findIdx, q, 3);
+    return CourseFind.search(findIdx, q, n || 3);
   }
   // Search: lesson titles and text in the modules you can open
   function searchSetup(){

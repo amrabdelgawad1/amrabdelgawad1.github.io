@@ -92,7 +92,7 @@
       if (x.s < 3) break;
       if (seen.has(x.d.p.href)) continue; // one passage per lesson
       seen.add(x.d.p.href);
-      out.push({ title:x.d.p.title, where:x.d.p.where, href:x.d.p.href, snip:snip(x.d.text, raw), score:Math.round(x.s * 10) / 10 });
+      out.push({ title:x.d.p.title, where:x.d.p.where, href:x.d.p.href, snip:snip(x.d.text, raw), text:x.d.text, score:Math.round(x.s * 10) / 10 });
       if (out.length >= (n || 3)) break;
     }
     return out;

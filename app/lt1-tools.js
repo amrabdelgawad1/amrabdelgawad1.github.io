@@ -445,7 +445,7 @@
     if (r.error) { body.innerHTML = failed(r.error); return; }
     let rows = r.data || [], edit = null;
     const now = Date.now(), end = x => Date.parse(x.starts_at) + x.minutes * 60e3;
-    const row = x => '<div class="p-row lt1-live' + (x.cancelled ? ' is-off' : '') + '"><span><b>' + esc(x.title) + '</b> ' + (x.cancelled ? pill('Cancelled', 'no') : end(x) > now && Date.parse(x.starts_at) <= now ? pill('Live now', 'ok') : '') +
+    const row = x => '<div class="p-row lt1-live' + (x.cancelled ? ' is-off' : '') + '"><span><b>' + esc(x.title) + '</b> ' + (x.cancelled ? pill('Cancelled', 'no') : end(x) > now && Date.parse(x.starts_at) <= now ? pill('Live now', 'ok') : '') + (owner && x.repeat_weekly && !x.repeat_made ? ' ' + pill('Every week', 'plain') : '') +
       '<br><small>' + esc(when(x.starts_at) + ' Cairo time · ' + x.minutes + ' min · ' + cname(x.course)) + '</small>' + (x.notes ? '<br><small>' + esc(x.notes) + '</small>' : '') + '</span><span class="lt1-acts">' +
       (!x.cancelled && x.join_url && end(x) > now ? '<a class="p-btn" href="' + esc(x.join_url) + '" target="_blank" rel="noopener">Join</a>' : '') + (x.replay_url ? '<a class="p-btn is-ghost" href="' + esc(x.replay_url) + '" target="_blank" rel="noopener">Watch replay</a>' : '') +
       (owner ? btn('Edit', 'data-edit="' + x.id + '"', true) + (!x.cancelled && end(x) > now ? btn(x.told_at ? 'Ring the bell again' : 'Ring the bell for learners', 'data-tell="' + x.id + '"', true) : '') : '') + '</span></div>';
@@ -458,6 +458,8 @@
         PX.f('Join link (https)', '<input type="url" name="join_url" placeholder="https://meet.google.com/..." value="' + esc(x.join_url || '') + '">', 'px-wide') +
         PX.f('Replay link (https, after the session)', '<input type="url" name="replay_url" value="' + esc(x.replay_url || '') + '">', 'px-wide') +
         PX.f('Notes for learners', '<input name="notes" maxlength="1000" value="' + esc(x.notes || '') + '">', 'px-wide') +
+        '<label class="r17-check"><input type="checkbox" name="repeat_weekly"' + (x.repeat_weekly ? ' checked' : '') + '> Repeat every week</label>' +
+        (x.repeat_weekly ? '<p class="p-hint">After this session ends, next week’s is added with the same time and join link. Untick to stop.</p>' : '') +
         (x.id ? '<label class="r17-check"><input type="checkbox" name="cancelled"' + (x.cancelled ? ' checked' : '') + '> Cancelled</label>' : '') +
         '<div class="px-tools"><button class="p-btn" type="submit">' + (x.id ? 'Save' : 'Add session') + '</button>' + (x.id ? btn('Delete', 'data-ldel="' + x.id + '"', true) + btn('Close', 'data-lclose', true) : '') + '<span class="p-hint" role="status" id="ltLiveMsg"></span></div></form>'; };
     const draw = () => {
@@ -474,6 +476,7 @@
         join_url:f.get('join_url').trim() || null, replay_url:f.get('replay_url').trim() || null, notes:f.get('notes').trim() || null };
       if ([rec.join_url, rec.replay_url].some(u => u && !/^https:\/\//.test(u))) { note(m, 'Links must start with https://'); return; }
       if (edit) rec.cancelled = !!f.get('cancelled');
+      const rep = !!f.get('repeat_weekly'); if (rep || (edit && 'repeat_weekly' in edit)) rec.repeat_weekly = rep;
       const w = edit ? await safe(db().from('live_sessions').update(rec).eq('id', edit.id).select().single()) : await safe(db().from('live_sessions').insert(rec).select().single());
       if (w.error) { note(m, errMsg(w.error)); return; }
       rows = rows.filter(x => x.id !== w.data.id).concat([w.data]).sort((a, b) => a.starts_at < b.starts_at ? -1 : 1); edit = null; draw();

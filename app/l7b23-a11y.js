@@ -28,7 +28,32 @@
   function courses(){
     const lt = (window.LT1 && window.LT1.COURSES) || {};
     const base = Object.keys(lt).filter(id => lt[id].player && id !== 'psy').map(id => ({ id, name:lt[id].short }));
-    return base.concat((window.EXTRA_COURSES || []).filter(c => !base.some(b => b.id === c.key)).map(c => ({ id:c.key, name:c.short || c.title })));
+    return base.concat((window.EXTRA_COURSES || []).filter(c => !base.some(b => b.id === c.key)).map(c => ({ id:c.key, name:c.short || c.title })))
+      .concat([{ id:'acq', name:'Acquisitions' }, { id:'psy', name:'Psychology' }]);
+  }
+  // [label, title, language, html, raw Markdown] for every lesson of a course; null when it could not be read
+  async function lessonList(course){
+    if (course === 'acq') {
+      const md = window.CourseMarkdown; if (!md) return null;
+      const r = await PX.safe(PX.T().db.from('course_modules').select('number,content').order('number'));
+      if (r.error || !r.data) return null;
+      const out = [];
+      r.data.forEach(m => ((m.content || {}).items || []).forEach(it => { if (it.type === 'lesson') out.push([String(it.id), it.title || '', 'English and Arabic', md.render(it.bodyMarkdown || ''), it.bodyMarkdown || '']); }));
+      return out;
+    }
+    const C = await K.content(course).catch(() => null);
+    if (!C || !C.modules) return null;
+    const out = [];
+    if (course === 'psy') {
+      C.modules.forEach(m => (m.items || []).forEach(it => {
+        const t = it.title && typeof it.title === 'object' ? it.title.en : it.title;
+        [['English', it.html && it.html.en], ['Arabic', it.html && it.html.ar]].forEach(([lang, h]) => { if (h) out.push([m.id + ' ' + it.id, t || '', lang, h]); });
+      }));
+      return out;
+    }
+    if (Array.isArray(C.modules)) return null;
+    K.lessons(C).forEach(l => [['English', l.part], ['Arabic', l.ar && l.ar.part]].forEach(([lang, part]) => { if (part) out.push([l.label, l.title, lang, K.partHtml(part)]); }));
+    return out;
   }
   V.a11ycheck = { title:'Lesson access check', sec:'owner', async open(el, ok){
     const body = page(el, 'Learning', 'Lesson access check', 'Finds pictures, links, tables and headings a screen reader would trip on, lesson by lesson.');
@@ -38,20 +63,19 @@
     body.innerHTML = '<div class="px-form">' + f('Course', '<select data-course>' + list.map(c => opt(c.id, c.name, c.id === S.course)).join('') + '</select>') + '</div><div data-out><p class="p-loading">Loading…</p></div>';
     body.querySelector('[data-course]').onchange = e => { S.course = e.target.value; V.a11ycheck.open(el, ok); };
     const out = body.querySelector('[data-out]'), want = S.course;
-    const C = await K.content(want).catch(() => null);
+    const list2 = await lessonList(want).catch(() => null);
     if ((ok && !ok()) || want !== S.course || !out.isConnected) return;
-    if (!C || !C.modules || Array.isArray(C.modules)) { out.innerHTML = card('Lesson access check', '', empty('This course could not be read. Try again.')); return; }
-    const rows = []; let total = 0;
-    K.lessons(C).forEach(l => {
-      total++;
-      [['English', l.part], ['Arabic', l.ar && l.ar.part]].forEach(([lang, part]) => {
-        if (!part) return;
-        const found = {}; check(K.partHtml(part)).forEach(x => found[x] = (found[x] || 0) + 1);
-        Object.keys(found).forEach(x => rows.push([l.label, l.title, lang, x, found[x]]));
-      });
+    if (!list2) { out.innerHTML = card('Lesson access check', '', empty('This course could not be read. Try again.')); return; }
+    const rows = [], seen = new Set();
+    list2.forEach(([label, title, lang, html, raw]) => {
+      seen.add(label);
+      const found = {}; check(html).forEach(x => found[x] = (found[x] || 0) + 1);
+      const bare = (String(raw || '').match(/!\[\s*\]\(/g) || []).length; if (bare) found['Picture with no description'] = (found['Picture with no description'] || 0) + bare;
+      Object.keys(found).forEach(x => rows.push([label, title, lang, x, found[x]]));
     });
+    const total = seen.size;
     out.innerHTML = card('Results', plural(total, 'lesson') + ' checked', rows.length
       ? '<div style="overflow-wrap:anywhere">' + table(['Lesson', 'Title', 'Language', 'Problem', 'Count'], rows.map(r => tr(r.map(x => esc(x))))) + '</div>'
-      : '<p>' + pill('No problems found', 'ok') + '</p>') + '<p class="p-hint">This checks the lesson text only. Videos, the Acquisitions Playbook and Psychology are not included.</p>';
+      : '<p>' + pill('No problems found', 'ok') + '</p>') + '<p class="p-hint">This checks the lesson text only. Videos and High-Ticket Sales are not included, and it does not replace a test with a real screen reader.</p>';
   } };
 })();
