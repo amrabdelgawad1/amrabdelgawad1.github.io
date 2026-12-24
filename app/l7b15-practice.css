@@ -1,0 +1,12 @@
+/* Lane 7 batch 15: teaching clips, practice drills, scenario review and certificate renewal (l7b15-practice.js). */
+.l7p-item{ padding:10px 0; border-top:1px solid rgba(127,127,127,.25); overflow-wrap:anywhere; }
+.l7p-item small{ display:block; opacity:.75; }
+.l7p-note{ border:1px solid rgba(127,127,127,.4); border-radius:10px; padding:8px 12px; overflow-wrap:anywhere; }
+.l7p audio, .l7p-item + audio{ width:100%; margin-top:10px; }
+.l7p-line{ border-radius:10px; padding:8px 12px; border:1px solid rgba(127,127,127,.4); overflow-wrap:anywhere; }
+.l7p-line.is-rep{ border-width:2px; }
+.l7p table td{ overflow-wrap:anywhere; vertical-align:top; }
+.l7p-q{ margin:0 0 12px; border:1px solid rgba(127,127,127,.4); border-radius:10px; min-width:0; }
+.l7p-q legend{ font-weight:600; overflow-wrap:anywhere; }
+.l7p-q label{ display:flex; gap:8px; align-items:flex-start; min-height:36px; padding:6px 0; overflow-wrap:anywhere; }
+.l7p-q label span{ min-width:0; }

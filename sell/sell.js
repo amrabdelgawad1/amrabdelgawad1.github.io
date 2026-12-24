@@ -29,6 +29,9 @@
     if (arv > 0 && !$('sWhy').value) $('sWhy').value = ('From the investor offer tool: value fully fixed up about $' + Math.round(arv).toLocaleString('en-US') + (rep >= 0 ? ', repairs about $' + Math.round(rep).toLocaleString('en-US') : '') + '.').slice(0, 300);
   }
 
+  // a link like /sell/?c=postcards-jan records which campaign brought the seller
+  const campaignNote = () => { const c = (new URLSearchParams(location.search).get('c') || '').toLowerCase().replace(/[^a-z0-9-]+/g, '').slice(0, 30); return c ? 'Campaign: ' + c + '. ' : ''; };
+
   $('sForm').addEventListener('submit', async e => {
     e.preventDefault();
     say('');
@@ -46,7 +49,7 @@
     const { error } = await db.rpc('seller_lead_submit', {
       p_name: $('sName').value, p_phone: digits, p_email: email, p_address: $('sAddr').value, p_city_state: $('sCity').value,
       p_kind: kind, p_timeline: $('sWhen').value || null, p_condition: $('sCond').value || null, p_asking: $('sAsk').value,
-      p_why: $('sWhy').value, p_consent: $('sConsent').checked, p_texts_ok: $('sTexts').checked, p_started_at: startedAt,
+      p_why: campaignNote() + $('sWhy').value, p_consent: $('sConsent').checked, p_texts_ok: $('sTexts').checked, p_started_at: startedAt,
       p_website: $('sWebsite').value, p_ua: navigator.userAgent
     });
     $('sGo').disabled = false; $('sGo').textContent = 'Send my details';

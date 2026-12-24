@@ -1,0 +1,13 @@
+/* Lane 6 batch 16. Tabs, rows and forms come from l6b1.css. */
+#pView .px-body > .p-card, #pView .l6-proplink > .p-card{ margin-bottom:16px; }
+#pView .l6-proplink{ margin:16px 0; }
+#pView .px-body textarea, #pView .px-body .l6-full{ width:100%; flex-basis:100%; }
+#pView .l6-proplink .l6-row, #pView .px-body .l6-row{ flex-wrap:wrap; }
+#pView .l6-proplink .l6-grow, #pView .px-body .l6-row > .l6-grow{ flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }
+#pView .l6-proplink .l6-grow input{ width:100%; }
+#pView .l6-proplink .l6-grow small{ display:block; }
+#pView .l6-bubble{ max-width:85%; margin:0 0 10px auto; padding:8px 12px; border:1px solid var(--p-line); border-radius:12px; overflow-wrap:anywhere; }
+#pView .l6-bubble.is-them{ margin-left:0; margin-right:auto; }
+#pView .l6-bubble p{ margin:4px 0 0; white-space:pre-wrap; }
+#pView .l6-ticket{ border-bottom:1px solid var(--p-line); padding-bottom:14px; margin-bottom:14px; }
+#pView .l6-ticket p{ margin:0; overflow-wrap:anywhere; }

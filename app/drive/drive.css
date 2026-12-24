@@ -1,0 +1,4 @@
+/* Driving for Dollars and Direct Mail: colors only; lesson pieces come from /app/close/close.css and /course-ix.css */
+:root{ --accent:#1F4D36; --accent-hi:#2F6B4D; --accent-soft:#ECF5EF; --on-accent:#FFFFFF; --dsp-mint:#D8EBDD; --dsp-gold:#E9C46A; }
+.cp-logo{ background:#E9C46A; color:#1F4D36; }
+.cp-box.case{ border-color:#BBD6C3; }

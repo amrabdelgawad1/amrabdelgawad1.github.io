@@ -1,0 +1,7 @@
+/* Lane 7 batch 14: Learning rules, Fast track test and Scores by role (l7b14-rules.js). Tabs reuse the l7b1 styles. */
+.l7r table td{ overflow-wrap:anywhere; vertical-align:top; }
+.l7r .l7r-item{ padding:10px 0; border-top:1px solid rgba(127,127,127,.25); overflow-wrap:anywhere; }
+.l7r-q{ margin:0 0 12px; border:1px solid rgba(127,127,127,.4); border-radius:10px; min-width:0; }
+.l7r-q legend{ font-weight:600; overflow-wrap:anywhere; }
+.l7r-q label{ display:flex; gap:8px; align-items:flex-start; min-height:36px; padding:6px 0; overflow-wrap:anywhere; }
+.l7r-q label span{ min-width:0; }

@@ -37,6 +37,10 @@
   COURSES.PATH = { title:'Learning path', short:'Learning path',
     lead:'has completed every course in this job path:',
     renew:'', fine:'A path certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential.' };
+  // Module certificates (one module's quiz passed): codes start MOD-, title from the check
+  COURSES.MOD = { title:'Course module', short:'Module',
+    lead:'has passed the quiz of this course module:',
+    renew:'A short refresher in the portal renews it.', fine:'A module certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential.' };
   CODE_RE = new RegExp('^(' + Object.keys(COURSES).join('|') + ')-[0-9A-F]{5}-[0-9A-F]{5}$');
   var courseOf = function(code){ return COURSES[String(code || '').split('-')[0]] || COURSES.ACQ; };
 
@@ -59,7 +63,7 @@
     $('fRenewed').textContent = c.renewed_on ? fmt(c.renewed_on) : 'Not yet';
     $('fCode').textContent = c.code;
     var k = courseOf(c.code);
-    if (c.code.indexOf('PATH-') === 0) k = { title:c.course, short:c.course, lead:k.lead, fine:k.fine, renew:k.renew };
+    if (c.code.indexOf('PATH-') === 0 || c.code.indexOf('MOD-') === 0) k = { title:c.course, short:c.course, lead:k.lead, fine:k.fine, renew:k.renew };
     $('brandCourse').textContent = k.short; $('certCourse').textContent = k.title;
     $('certLead').textContent = k.lead; $('certFine').textContent = k.fine;
     document.title = (c.name ? c.name + ' · ' : '') + k.short + ' certificate';
@@ -108,7 +112,7 @@
     if (!URL_ || !KEY) { status('err', 'Couldn’t check right now', 'The checker isn’t connected. Try again later.'); return; }
     if (!CODE_RE.test(code)) { status('err', 'That code doesn’t look right', 'Codes look like ACQ-3F9A2-7C1D0 or COLD-3F9A2-7C1D0: the course code (like ACQ, COLD or CLOSE), then two groups of five letters and numbers.'); return; }
     status('warn', 'Checking…', '');
-    fetch(URL_ + '/rest/v1/rpc/' + (code.indexOf('PATH-') === 0 ? 'learn_path_check' : 'certificate_check'), {
+    fetch(URL_ + '/rest/v1/rpc/' + (code.indexOf('PATH-') === 0 ? 'learn_path_check' : code.indexOf('MOD-') === 0 ? 'l7_module_cert_check' : 'certificate_check'), {
       method:'POST',
       headers:{ 'apikey':KEY, 'Authorization':'Bearer ' + KEY, 'Content-Type':'application/json' },
       body:JSON.stringify({ p_code:code })

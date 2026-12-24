@@ -1,0 +1,19 @@
+/* Lane 5 batch 12: the places that stayed light or unreadable in Midnight (dark mode). */
+html.look2[data-mood="midnight"]{ --card:var(--p-card); --line:var(--p-line); --bg2:var(--p-soft); --vs-card:var(--p-card); }
+
+html.look2[data-mood="midnight"] .vs-app{ --vs-ink:#F1EDE4; --vs-soft:#CFC8BA; --vs-mute:#A8A092; --vs-line:#352F27; --vs-line2:#2C2720; --vs-paper:#16140F; --vs-clay2:#F2753D; --vs-clay3:#F4A27C; }
+html.look2[data-mood="midnight"] .vs-app :is(.vs-card,.vs-input,.vs-btn:not(.vs-primary):not(.is-primary),.vs-select,.vs-round,.vs-mood,.vs-stat,.vs-filter,.vs-mod){ background:var(--p-card); color:var(--vs-ink); border-color:var(--vs-line); }
+html.look2[data-mood="midnight"] .vs-app :is(.vs-btn:hover,.vs-expand td,.vs-mod > summary:hover,.vs-piece.is-cur,.vs-sample,.vs-today,.vs-verdict,.vs-chip,.vs-avatar,.vs-modbar,.px-bar,.vs-keys kbd){ background:var(--p-soft); color:var(--vs-ink); }
+html.look2[data-mood="midnight"] .vs-app :is(.vs-heard del,.vs-heard ins){ background:var(--p-soft); }
+html.look2[data-mood="midnight"] .vs-app .vs-heard ins{ color:var(--p-ok); }
+
+html.look2[data-mood="midnight"] :is(.r59-panel,.r59-pal-box,.r59-chip,.update .btn){ background:var(--p-card); color:var(--p-ink); border-color:var(--p-line2); }
+html.look2[data-mood="midnight"] .r59-pal-item[aria-selected=true] :is(a,button.r59-go){ background:var(--p-soft); }
+html.look2[data-mood="midnight"] #pView :is(.cb-rich,.cb-block textarea,.cb-block input[type=text],.cb-block select,.cb-term input){ background:var(--p-card); color:var(--p-ink); }
+/* highlighted words keep their light marker, so their text stays dark */
+html.look2[data-mood="midnight"] :is(.tp-row mark,.r56-list mark,.r56-segs mark){ color:#1A1713; }
+html.look2[data-mood="midnight"] :is(.ann-box,#pView .sc-again){ background:var(--p-soft); border-color:var(--p-line2); color:var(--p-ink); }
+html.look2[data-mood="midnight"] .p-banner.is-warn{ background:#3A2E12; color:#F4DFA0; }
+html.look2[data-mood="midnight"] #pView .r6-top.is-bad b{ color:var(--p-ink); }
+html.look2[data-mood="midnight"] #pView :is(input,select,textarea){ color-scheme:dark; }
+html.look2[data-mood="midnight"] .p-looksw button[data-l5dark][aria-pressed="true"]{ background:var(--p-accent); color:#1A0F08; }
