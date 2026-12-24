@@ -11164,3 +11164,9 @@
   Object.assign(L.AR, {"Rule limits could not load. Open the page again.": "تعذر تحميل حدود القواعد. افتح الصفحة مرة أخرى.", "Rule days and daily limit": "أيام القاعدة والحد اليومي", "Days follow Cairo time. A rule outside its days, or at its limit, is switched off and comes back by itself within 5 minutes of being allowed. A rule you switched off yourself stays off.": "الأيام بتوقيت القاهرة. القاعدة خارج أيامها أو عند حدها يتم إيقافها، وتعود تلقائيا خلال 5 دقائق من السماح بها. القاعدة التي أوقفتها بنفسك تبقى متوقفة.", "Off today by its days": "متوقفة اليوم حسب أيامها", "Off until tomorrow, limit reached": "متوقفة حتى الغد، تم بلوغ الحد", "Most runs in one day (empty for no limit)": "أقصى عدد تشغيلات في اليوم (اتركه فارغا بلا حد)", "What each run saw": "البيانات التي رآها كل تشغيل", "No data was kept for this run.": "لم تحفظ بيانات لهذا التشغيل.", "Pick at least one day, or switch the rule off.": "اختر يوما واحدا على الأقل، أو أوقف القاعدة.", "Saved. It takes effect within 5 minutes.": "تم الحفظ. يسري خلال 5 دقائق.", "No runs yet.": "لا توجد تشغيلات بعد."});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l7b18 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"This lesson was updated": "تم تحديث هذا الدرس", "Tell learners what changed": "أخبر المتعلمين بما تغيّر", "What changed (English)": "ما الذي تغيّر (بالإنجليزية)", "What changed (Arabic, optional)": "ما الذي تغيّر (بالعربية، اختياري)", "Post note": "نشر الملاحظة", "Remove this note?": "إزالة هذه الملاحظة؟"});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
