@@ -116,6 +116,7 @@
       'New this week':'جديد الأسبوع ده', 'Your agents':'الوكلاء بتوعك', 'Rules always on':'قواعد شغالة دايمًا', 'Brain: open You':'المخ: افتح إنت', 'Brain: open Sales':'المخ: افتح المبيعات', 'Brain: open Marketing':'المخ: افتح التسويق',
       'Brain: open Real estate':'المخ: افتح العقارات', 'Brain: open Courses':'المخ: افتح الكورسات', 'Brain: open Work':'المخ: افتح الشغل', 'Brain: open Life':'المخ: افتح الحياة', 'Brain: open World':'المخ: افتح العالم',
       'Export my memory to Word':'صدّر ذاكرتي لملف Word', 'What Atlas remembers':'اللي أطلس فاكره', 'What do you know about…':'تعرف إيه عن…', 'What do you know about':'تعرف إيه عن',
+      'Saved copy from {}, no connection':'نسخة محفوظة من {}، من غير إنترنت', 'Tilt to turn':'لف بإمالة الموبايل', 'One hand':'إيد واحدة',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -202,17 +203,21 @@
     if (r.error) throw new Error('read');
     return (r.data || []).map(x => ({ chat_id:x.chat_id, content:x.content, at:x.created_at }));
   }
+  const CACHE = 'ab-cache';
+  const cached = () => { try { return JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch (_) { return null; } };
   async function open(o){
     o = o && !(o instanceof Event) ? o : {};
     const C = X.ctx(); if (!C || busy) return;
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
-      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=6')]);
+      // idea 88: the last copy is kept in this browser, so the brain still opens without internet
+      const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=7')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
         data, tr:C.tr,
-        sub:C.tr('Live from Atlas · {} things').replace('{}', (data.memories.length + data.skills.length + data.agents.length + data.sources.length).toLocaleString()),
+        sub:(n => data.offline ? C.tr('Saved copy from {}, no connection').replace('{}', new Date(data.offline).toLocaleString()) + ' · ' + n : C.tr('Live from Atlas · {} things').replace('{}', n))((data.memories.length + data.skills.length + data.agents.length + data.sources.length).toLocaleString()),
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
         act:(kind, it) => act(C, kind, it),
         edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it),
@@ -276,7 +281,7 @@
     band.addEventListener('touchend', e => { if (y0 == null) return; const t = e.changedTouches[0], dy = t.clientY - y0, dx = t.clientX - x0; y0 = null; if (dy < -70 && Math.abs(dx) < 60) open(); }, { passive:true });
     const hint = document.createElement('p'); hint.className = 'ab-swipe'; hint.textContent = C.tr('Swipe up for your brain'); band.appendChild(hint);
   }
-  X.hook('init', C => { try { railBrain(C); swipeUp(C); } catch (_) {} });
+  X.hook('init', C => { try { railBrain(C); swipeUp(C); } catch (_) {} try { if (new URLSearchParams(location.search).get('brain') === '1') setTimeout(() => open(), 600); } catch (_) {} });   // idea 87: the home screen shortcut opens the brain
   if (!document.getElementById('abRailCss')) {
     const st = document.createElement('style'); st.id = 'abRailCss';
     st.textContent = '.as-ni.ab-ni svg{fill:none;stroke:currentColor}.as-stage[data-look=brain] .as-ni.ab-ni{color:var(--ink2)}' +
