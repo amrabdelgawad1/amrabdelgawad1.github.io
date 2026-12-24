@@ -284,6 +284,7 @@
         (hist ? '<section class="stack"><h2 class="sub">History</h2><ul class="note" data-s="hist">' + hist + '</ul></section>' : '') +
         (canReview ? '<section class="card stack" aria-labelledby="revH"><h2 class="sub" id="revH">Your review</h2><label class="field-lbl" for="cmt">Comment (needed to return it; optional to approve)</label>' +
           '<textarea id="cmt" rows="4"></textarea>' +
+          '<div class="row"><button class="btn line" type="button" data-act="draft">Atlas draft</button><span class="small muted" id="draftState" role="status">A suggestion only. Nothing is sent until you press a button below.</span></div>' +
           '<div class="stack" aria-labelledby="vcH"><span class="label" id="vcH">Voice reply (optional, up to 2 minutes)</span>' +
             '<div class="row"><button class="btn line" type="button" data-act="rec" id="recBtn">Record a voice reply</button><button class="link-btn" type="button" data-act="recdel" id="recDel" hidden>Remove the recording</button></div>' +
             '<p class="small muted" id="recState" role="status"></p><audio id="recPrev" controls preload="metadata" hidden></audio></div>' +
@@ -299,10 +300,30 @@
           if (error || !data) return toast('Couldn’t open the file.');
           window.open(data.signedUrl, '_blank', 'noopener');
         },
-        rec: b => toggleRec(b), recdel: () => clearRec(),
+        rec: b => toggleRec(b), recdel: () => clearRec(), draft: b => atlasDraft(b),
         ret: b => review(b, false), ok: b => review(b, true)
       } });
     loadQueue();
+
+    // ---- Atlas draft (lane learn): Atlas reads the tasks, answers and answer key and suggests a verdict and a comment.
+    // It only fills the comment box. The learner's name is not sent.
+    async function atlasDraft(b){
+      const say = t => { const el = $('draftState'); if (el) el.textContent = t; };
+      b.setAttribute('aria-busy', 'true'); b.disabled = true; say('Reading the answers…');
+      try {
+        const { data:{ session } } = await db.auth.getSession();
+        const r = await fetch('https://amr-roleplay.amrabdelgawad423.workers.dev/drill', { method:'POST', headers:{ Authorization:'Bearer ' + (session && session.access_token), 'Content-Type':'application/json' },
+          body:JSON.stringify({ tasks:(s.tasks || []).map((t, i) => ({ task:String(t), answer:String((s.answers || {})[String(i + 1)] || '') })), key:(s.answerKey || []).map(String) }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) say(r.status === 404 ? 'Drafts are not set up yet.' : j.message || j.error || 'No draft came back. Try again.');
+        else {
+          const c = $('cmt'); if (!c) return;
+          c.value = (c.value.trim() ? c.value.trim() + '\n\n' : '') + j.comment;
+          say('Atlas suggests: ' + (j.verdict === 'approve' ? 'approve' : 'return it') + '. Check it against the answers and edit the comment.');
+        }
+      } catch (e) { say('No draft came back. Try again.'); }
+      finally { b.removeAttribute('aria-busy'); b.disabled = false; }
+    }
 
     // ---- voice reply (Round 54, E11): one recording per review, up to 2 minutes, kept here until it is sent or removed ----
     // Stored under course/feedback/<learner>/<module>/<item>/ (owner writes, the learner reads only their own).

@@ -29,10 +29,19 @@
     const lt = (window.LT1 && window.LT1.COURSES) || {};
     const base = Object.keys(lt).filter(id => lt[id].player && id !== 'psy').map(id => ({ id, name:lt[id].short }));
     return base.concat((window.EXTRA_COURSES || []).filter(c => !base.some(b => b.id === c.key)).map(c => ({ id:c.key, name:c.short || c.title })))
-      .concat([{ id:'acq', name:'Acquisitions' }, { id:'psy', name:'Psychology' }]);
+      .concat([{ id:'acq', name:'Acquisitions' }, { id:'psy', name:'Psychology' }, { id:'hts', name:'High-Ticket Sales' }]
+      .filter(c => !base.some(b => b.id === c.id) && !(window.EXTRA_COURSES || []).some(x => x.key === c.id)));
   }
   // [label, title, language, html, raw Markdown] for every lesson of a course; null when it could not be read
   async function lessonList(course){
+    if (course === 'hts') {   // one HTML page per module in the private bucket, read with the owner's own sign-in
+      const out = [];
+      for (let n = 1; n <= 10; n++) {
+        const id = 'm' + String(n).padStart(2, '0'), x = await PX.safe(PX.T().db.storage.from('course-content').download('hts/' + id + '.html'));
+        if (!x.error && x.data) out.push([id, 'Module ' + n, 'English', new DOMParser().parseFromString(await x.data.text(), 'text/html').body.innerHTML]);
+      }
+      return out.length ? out : null;
+    }
     if (course === 'acq') {
       const md = window.CourseMarkdown; if (!md) return null;
       const r = await PX.safe(PX.T().db.from('course_modules').select('number,content').order('number'));
@@ -76,6 +85,6 @@
     const total = seen.size;
     out.innerHTML = card('Results', plural(total, 'lesson') + ' checked', rows.length
       ? '<div style="overflow-wrap:anywhere">' + table(['Lesson', 'Title', 'Language', 'Problem', 'Count'], rows.map(r => tr(r.map(x => esc(x))))) + '</div>'
-      : '<p>' + pill('No problems found', 'ok') + '</p>') + '<p class="p-hint">This checks the lesson text only. Videos and High-Ticket Sales are not included, and it does not replace a test with a real screen reader.</p>';
+      : '<p>' + pill('No problems found', 'ok') + '</p>') + '<p class="p-hint">This checks the lesson text only. Videos are not included, and it does not replace a test with a real screen reader.</p>';
   } };
 })();
