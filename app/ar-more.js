@@ -11230,3 +11230,9 @@
   Object.assign(L.AR, {"Graduate alumni": "خريجو الدورات", "Jobs and events for people who hold a course certificate.": "وظائف وفعاليات لمن يحمل شهادة دورة.", "Learning": "التعلّم", "Opens with a certificate": "تُفتح بالشهادة", "This page opens once you hold a current certificate from one of the courses.": "تُفتح هذه الصفحة عندما تحمل شهادة سارية من إحدى الدورات.", "Events": "الفعاليات", "Join link": "رابط الانضمام", "Hide from graduates": "إخفاء عن الخريجين", "Show to graduates": "إظهار للخريجين", "No upcoming events right now.": "لا توجد فعاليات قادمة الآن.", "Jobs": "الوظائف", "Open the job board": "افتح لوحة الوظائف", "No open jobs right now.": "لا توجد وظائف مفتوحة الآن.", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى."});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l7b25 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Course communities": "مجتمعات الدورات", "A channel in Messages for each course. Everyone who can open the course is added.": "قناة في الرسائل لكل دورة. يُضاف إليها كل من يمكنه فتح الدورة.", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Learning": "التعلّم", "Courses": "الدورات", "Course": "الدورة", "Channel": "القناة", "Not opened": "لم تُفتح", "Update members": "تحديث الأعضاء", "Open channel": "افتح القناة", "Go to Messages": "اذهب إلى الرسائل", "Couldn’t save. Try again.": "تعذّر الحفظ. حاول مرة أخرى.", "Acquisitions": "الاستحواذ"});
+  if (L.TPL) Object.assign(L.TPL, {"{} member": "{} عضو", "{} members": "{} أعضاء"});
+})();
