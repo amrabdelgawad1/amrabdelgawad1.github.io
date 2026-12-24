@@ -11212,3 +11212,9 @@
   Object.assign(L.AR, {"Learning paths": "مسارات التعلم", "No learning path started yet.": "لم يبدأ أي مسار تعلم بعد.", "Done": "تم", "Not started": "لم يبدأ", "The Acquisitions Playbook": "دليل الاستحواذ"});
   if (L.TPL) Object.assign(L.TPL, {"{} of {} courses done": "اكتملت {} من {} دورات", "{} {} of {} courses done": "{} اكتملت {} من {} دورات", "{} of {} modules passed": "اجتاز {} من {} وحدة", "{} of {} module passed": "اجتاز {} من {} وحدة"});
 })();
+
+// l7b23 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Lesson access check": "فحص سهولة الوصول للدروس", "Finds pictures, links, tables and headings a screen reader would trip on, lesson by lesson.": "يعثر على الصور والروابط والجداول والعناوين التي يتعثر بها قارئ الشاشة، درسًا درسًا.", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "Learning": "التعلّم", "Course": "الدورة", "This course could not be read. Try again.": "تعذّرت قراءة هذه الدورة. حاول مرة أخرى.", "Picture with no description": "صورة بلا وصف", "Drawing with no description": "رسم بلا وصف", "Frame with no title": "إطار بلا عنوان", "Link or button with no name": "رابط أو زر بلا اسم", "Link text that says nothing on its own": "نص رابط لا يوضح شيئًا وحده", "Table with no header cells": "جدول بلا خلايا عناوين", "Heading level skipped": "تخطي مستوى عنوان", "Results": "النتائج", "Lesson": "الدرس", "Title": "العنوان", "Language": "اللغة", "Problem": "المشكلة", "Count": "العدد", "English": "الإنجليزية", "Arabic": "العربية", "No problems found": "لا توجد مشكلات", "This checks the lesson text only. Videos, the Acquisitions Playbook and Psychology are not included.": "يفحص هذا نص الدرس فقط. لا يشمل الفيديوهات ولا دليل الاستحواذ ولا علم النفس.", "Loading…": "جارٍ التحميل…"});
+  if (L.TPL) Object.assign(L.TPL, {"{} checked": "تم فحص {}", "{} lesson checked": "تم فحص {} درس", "{} lessons checked": "تم فحص {} دروس"});
+})();
