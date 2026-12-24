@@ -295,15 +295,22 @@ function moreBlocks(m, it) {
   if (it.type !== 'section') return '';
   var lg = lang === 'ar' && has(it.html) ? 'ar' : 'en', src = String(L(it.html) || ''), out = '';
   if (src.indexOf(':::flip') < 0) {
-    var text = src.replace(/<[^>]+>/g, ' ').toLowerCase(), seen = {}, cards = [];
-    (C.glossary || []).forEach(function (x) {
-      var term = String((lg === 'ar' ? x.ar : x.en) || ''), def = String((x.d && x.d[lg]) || ''), key = term.toLowerCase();
-      if (cards.length >= 6 || key.length < 4 || !def || seen[key]) return;
-      var at = text.indexOf(key);
-      if (at < 0 || (lg === 'en' && (/[a-z]/.test(text.charAt(at - 1)) || /[a-rt-z]/.test(text.charAt(at + key.length))))) return;
-      seen[key] = 1; cards.push(term.replace(/\|/g, '/') + ' | ' + def.replace(/\s+/g, ' ').replace(/\|/g, '/'));
-    });
-    if (cards.length > 1) out += '\n:::flip ' + (lg === 'ar' ? 'المصطلحات الأساسية' : 'Key terms') + '\n' + cards.join('\n') + '\n:::\n';
+    var seen = {}, cards = [];
+    var pick = function (html) {
+      var text = html.replace(/<[^>]+>/g, ' ').toLowerCase();
+      (C.glossary || []).forEach(function (x) {
+        var term = String((lg === 'ar' ? x.ar : x.en) || ''), def = String((x.d && x.d[lg]) || ''), key = term.toLowerCase();
+        if (cards.length >= 6 || key.length < 4 || !def || seen[key]) return;
+        var at = text.indexOf(key);
+        if (at < 0 || (lg === 'en' && (/[a-z]/.test(text.charAt(at - 1)) || /[a-rt-z]/.test(text.charAt(at + key.length))))) return;
+        seen[key] = 1; cards.push(term.replace(/\|/g, '/') + ' | ' + def.replace(/\s+/g, ' ').replace(/\|/g, '/'));
+      });
+    };
+    pick(src);
+    var own = cards.length > 1;
+    // too few terms of its own: add the module's key terms, under a heading that says so
+    if (!own) pick(m.items.filter(function (x) { return x.type === 'section'; }).map(function (x) { return String(L(x.html) || ''); }).join(' '));
+    if (cards.length > 1) out += '\n:::flip ' + (lg === 'ar' ? (own ? 'المصطلحات الأساسية' : 'مصطلحات الوحدة الأساسية') : (own ? 'Key terms' : 'Key terms from this module')) + '\n' + cards.join('\n') + '\n:::\n';
   }
   var sections = m.items.filter(function (x) { return x.type === 'section'; }), x = (C.extras || {})[m.id];
   if (x && sections[sections.length - 1] === it) out += '\n' + ((lg === 'ar' ? x.scenario_ar : x.scenario) || '') + '\n';
