@@ -1260,6 +1260,14 @@
   "p-card l7pp",
   "Your {} checkout",
   "Hello, I saw that you started the checkout for the {} course but did not finish it. If something did not work, or you have a question about the course, just reply to this email. Thank you!",
-  "Join here: {}"
+  "Join here: {}",
+  "Teach each lesson in full, in plain words, and explain every new term the first time it appears.",
+  "Give each lesson its goal, a real example, one interactive part (flip cards, steps, a scenario or a drill) and 3 quiz questions with answers.",
+  "Use \"Lesson:\" at the start of every lesson heading.",
+  "Keep sentences under 35 words. Do not use long dashes.",
+  "Do not invent people, results, numbers, laws or quotes. Mark anything you are unsure about with CHECK.",
+  "My style guide: {}",
+  "Never use these words or phrases: {}",
+  "full module: a module for my {} course. Outline: {} Rules"
  ]
 }
