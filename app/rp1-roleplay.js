@@ -51,15 +51,21 @@
   // ---------- voice (optional, browser only) ----------
   function say(text){
     if (!S.voice || !canSpeak || !text) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = speech(); u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
+    try { speechSynthesis.cancel(); const u = S.saying = new SpeechSynthesisUtterance(text); u.lang = speech(); u.rate = 1;
+      // hands-free: when the seller stops talking, the microphone opens by itself
+      u.onend = () => { if (S.hands && S.saying === u && !S.ended && !S.busy && !S.listening && document.getElementById('rpSay')) listen(); };
+      speechSynthesis.speak(u); } catch (e) {}
   }
   function listen(){
     if (!Rec || S.busy || S.ended) return;
     if (S.listening && S.rec) { try { S.rec.stop(); } catch (e) {} return; }
-    try { speechSynthesis.cancel(); } catch (e) {}
-    const r = S.rec = new Rec(); r.lang = speech(); r.interimResults = true; r.continuous = false;
+    S.saying = null; try { speechSynthesis.cancel(); } catch (e) {}
+    const r = S.rec = new Rec(); let cut = false; r.lang = speech(); r.interimResults = true; r.continuous = false;
     const box = document.getElementById('rpIn'); let got = '';
-    r.onresult = ev => { got = Array.from(ev.results).map(x => x[0].transcript).join(' '); if (box) box.value = got; };
+    r.onresult = ev => { got = Array.from(ev.results).map(x => x[0].transcript).join(' '); if (box) box.value = got;
+      // hands-free: a real seller cuts in when the caller talks too long
+      if (S.hands && !cut && got.trim().split(/\s+/).length >= 45) { cut = true; try { r.stop(); } catch (e) {} say(speech() === 'ar-EG' ? 'لحظة، اسمح لي أن أقاطعك.' : 'Hang on, let me stop you there.'); toast('The seller cut in. Keep your turns short.'); }
+    };
     r.onend = () => { S.listening = false; drawMic(); if (got.trim()) send(); };
     r.onerror = ev => { S.listening = false; drawMic(); if (ev.error === 'not-allowed') toast('Allow the microphone for this site to talk by voice.'); };
     S.listening = true; drawMic(); r.start();
@@ -145,6 +151,7 @@
         '<button type="submit" class="p-btn" id="rpSend"' + (S.busy ? ' disabled' : '') + '>Send</button></div></form>') +
       '<div class="rp-acts">' +
         (canSpeak ? '<label class="rp-chk"><input type="checkbox" id="rpVoice"' + (S.voice ? ' checked' : '') + '> Read the seller’s lines out loud</label>' : '') +
+        (canSpeak && Rec && !S.ended ? '<label class="rp-chk"><input type="checkbox" id="rpHands"' + (S.hands ? ' checked' : '') + '> Hands-free call: the microphone opens after the seller, and the seller cuts in if you talk too long</label>' : '') +
         (S.ended ? '<button type="button" class="p-btn" id="rpScore">Score it</button>' : '<button type="button" class="p-btn is-ghost" id="rpEnd">End call</button>') +
         '<button type="button" class="p-btn is-ghost" id="rpBack">Leave without scoring</button></div></section>';
     const log = document.getElementById('rpLog'); if (log) log.scrollTop = log.scrollHeight;
@@ -233,7 +240,10 @@
       else if (t.id === 'rpScore') score();
       else if (t.id === 'rpBack') { if (S.view === 'call' && S.lines.some(x => x.r === 'rep') && !confirm('Leave this call? It won’t be scored or saved.')) return; clearInterval(S.tick); try { speechSynthesis.cancel(); } catch (e) {} await refreshStatus(); drawPick(); }
     });
-    el.addEventListener('change', ev => { if (ev.target.id === 'rpVoice') { S.voice = ev.target.checked; if (!S.voice) try { speechSynthesis.cancel(); } catch (e) {} } });
+    el.addEventListener('change', ev => {
+      if (ev.target.id === 'rpVoice') { S.voice = ev.target.checked; if (!S.voice) { S.hands = false; const h = document.getElementById('rpHands'); if (h) h.checked = false; try { speechSynthesis.cancel(); } catch (e) {} } }
+      else if (ev.target.id === 'rpHands') { S.hands = ev.target.checked; if (S.hands) { S.voice = true; const v = document.getElementById('rpVoice'); if (v) v.checked = true; listen(); } else if (S.listening && S.rec) try { S.rec.abort(); } catch (e) {} }
+    });
     el.addEventListener('keydown', ev => { if (ev.target.id === 'rpIn' && ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); send(); } });
     el.addEventListener('submit', async ev => {
       ev.preventDefault();

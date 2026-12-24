@@ -1,0 +1,12 @@
+/* Lane 7 batch 16: sellers by state, suggested marks, listening drills, stories, final exam, course survey (l7b16-more.js). */
+.l7m-item{ padding:10px 0; border-top:1px solid rgba(127,127,127,.25); overflow-wrap:anywhere; }
+.l7m-item small{ display:block; opacity:.75; }
+.l7m-note, .l7m-scene{ border:1px solid rgba(127,127,127,.4); border-radius:10px; padding:8px 12px; overflow-wrap:anywhere; }
+.l7m-choice{ white-space:normal; text-align:start; max-width:100%; }
+.l7m-q{ margin:0 0 12px; border:1px solid rgba(127,127,127,.4); border-radius:10px; min-width:0; }
+.l7m-q legend{ font-weight:600; overflow-wrap:anywhere; }
+.l7m-q label, .l7m-check{ display:flex; gap:8px; align-items:flex-start; min-height:36px; padding:6px 0; overflow-wrap:anywhere; }
+.l7m-q label span, .l7m-check span{ min-width:0; }
+.l7m-item + audio, .p-card audio[data-audio]{ width:100%; }
+.l7m h2{ min-width:0; overflow-wrap:anywhere; } .l7m select{ max-width:100%; }
+.l7m p, .l7m b{ overflow-wrap:anywhere; min-width:0; }
