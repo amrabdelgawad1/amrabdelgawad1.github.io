@@ -21,7 +21,7 @@ const AR_MENU = [
 ];
 const EN_FOOT = [
   ['Work with me', [['Hire a Team', '/team/'], ['Join the team', '/join/'], ['Cash buyers list', '/buyers/'], ['Contact', '/contact/'], ['For agents', '/partners/agents/'], ['Submit a deal', '/partners/submit-deal/'], ['Reviews', '/reviews/'], ['Sign-in help', '/help/login/'], ['Links', '/links/']]],
-  ['Learn', [['About', '/about/'], ['Watch and listen', '/watch/'], ['Start here', '/start/'], ['Free tools', '/resources/'], ['Deal of the week', '/deal-of-the-week/'], ['Events', '/events/'], ['Past deals', '/past-deals/'], ['The Acquisitions Playbook', '/courses/acquisitions/'], ['Course access', '/signup/']]],
+  ['Learn', [['About', '/about/'], ['Watch and listen', '/watch/'], ['Start here', '/start/'], ['Free tools', '/resources/'], ['Deal of the week', '/deal-of-the-week/'], ['Events', '/events/'], ['Newsletter', '/newsletter/'], ['Past deals', '/past-deals/'], ['The Acquisitions Playbook', '/courses/acquisitions/'], ['Course access', '/signup/']]],
   ['Site', [['Search', '/search/'], ['Site status', '/status/'], ['@LANG', ''], ['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Refunds', '/refunds/'], ['Accessibility', '/accessibility/']]],
 ];
 const AR_FOOT = [
