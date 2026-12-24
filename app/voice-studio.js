@@ -850,7 +850,7 @@
       box('Settings', slider('pace', 'Pace') + slider('feel', 'Expressiveness') + slider('pause', 'Pause between sentences') +
         '<button type="button" class="vs-link vs-reset" id="vsReset">Back to how your voice was tuned</button>' +
         (workerAtLeast(S.wk, SLIDER_VERSION) ? '' : '<p class="vs-note">The PC starts using these after its next restart. Until then, scripts use your voice as tuned.</p>') +
-        '<p class="vs-note">Every line is checked with Whisper; up to 4 takes, the best one kept. Course lessons always use your voice as tuned.</p>') +
+        '<p class="vs-note">Every line is checked with Whisper; up to 4 takes, the best one kept. Course lessons use your voice as tuned, or the course’s preset from Projects.</p>') +
       statsBox(S) + box('History', plain.slice(0, 3).map(j => '<div class="vs-hist"><button type="button" class="vs-round" data-play="' + j.id + '" aria-label="Play ' + esc(j.title) + '"' + (j.status === 'done' ? '' : ' disabled') + '>' + PLAY + '</button><span><b>' + esc(j.title) + '</b><small>' +
         (j.duration_s ? mmss(j.duration_s) + ' · ' : '') + esc(MOOD_NAMES[j.mood] || j.mood || '') + ' · ' + esc(ago(j.created_at)) + '</small></span></div>').join('') +
         (plain.length ? '<a class="vs-more" href="#voice/history">All narrations</a>' : empty('Nothing yet.'))) +
@@ -981,8 +981,12 @@
       if (r.error) { ev.submitter && (ev.submitter.disabled = false); return say('vsMsg', errText(r, 'Couldn’t add it. Try again.')); }
       draftSet(null); reopen();
     });
+    if (window.FinB4Voice) window.FinB4Voice.tts(main, KIT());
     return { live:!!last && (last.status === 'queued' || last.status === 'running') };
   }
+
+  // shared with /app/fin-b4-voice.js (one-sentence preview, course presets, course priority, whole-course audiobook)
+  const KIT = () => ({ db:db(), owner:isAmr(), safe, esc, errText, zip, fileName, signedUrl, marksToSpeech, MOOD_NAMES });
 
   // ───── Projects: the real estate course batch ─────
   // staged new videos: content/<module>/videos/_new/<lesson>.mp4 (kept for 2 minutes, so a refresh doesn't list them again)
@@ -1209,6 +1213,7 @@
       else if (b.dataset.act === 'video') { const w = window.open('', '_blank'); const u = await signedUrl(vid(j), null, 'course'); if (u && w) w.location = u; else if (w) w.close(); }
       else if (b.dataset.act === 'cancel') { b.disabled = true; if (await cancelJob(live(j) ? j.id : j.retake.id, b)) reopen(); }
     }));
+    if (window.FinB4Voice) window.FinB4Voice.projects(main, KIT(), reopen);
     return { live:!!S.running };
   }
 
