@@ -23,4 +23,7 @@
 .as-stage[data-look=brain] .as-bub pre{background:rgba(8,10,16,.9);border:1px solid rgba(255,255,255,.08)}
 .as-stage[data-look=brain] :is(.as-comp,.as-moremenu){box-shadow:0 16px 40px rgba(0,0,0,.55)}
 .ax-sw.is-brain{background:radial-gradient(circle at 30% 35%,#3DFF8F 0 2px,transparent 3px),radial-gradient(circle at 68% 40%,#4FB4FF 0 2px,transparent 3px),radial-gradient(circle at 48% 70%,#B06BFF 0 2px,transparent 3px),#000}
-@media (prefers-reduced-motion:reduce){.as-stage[data-look=brain]::after{animation:none}}
+/* while Atlas thinks or writes, the star dust brightens and pulses like the brain's recall wave (idea 6) */
+.as-stage[data-look=brain]:is([data-st=thinking],[data-st=talking])::after{animation:as-dust 240s linear infinite,as-recall 1.6s ease-in-out infinite alternate}
+@keyframes as-recall{from{opacity:.5}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.as-stage[data-look=brain]::after,.as-stage[data-look=brain]:is([data-st=thinking],[data-st=talking])::after{animation:none}}

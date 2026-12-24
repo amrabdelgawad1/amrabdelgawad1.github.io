@@ -101,6 +101,11 @@
       'Its steps':'خطواتها',
       'First part':'أول جزء',
       'Brain':'المخ',
+      'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
+      '{} things this answer used':'{} حاجة الرد ده استخدمها', 'Last answers that used it':'آخر ردود استخدمته', 'Looking…':'بندوّر…',
+      'No saved answer has used it yet.':'مفيش رد محفوظ استخدمه لسه.', 'Couldn’t load them. Try again in a minute.':'مش قادر أحمّلهم. جرب كمان دقيقة.',
+      'Edit this memory':'عدّل الذكرى دي', 'Forgotten. Atlas stops using it in a few seconds.':'اتنسيت. أطلس هيبطل يستخدمها كمان ثواني.', 'Undo':'تراجع',
+      'Couldn’t forget it. Try again in a minute.':'مش قادر أنساها. جرب كمان دقيقة.',
       'Atlas is still answering here':'أطلس لسه بيرد هنا',
     }, L.AR));
   })();
@@ -144,11 +149,43 @@
     if (!d) { d = document.createElement('div'); d.id = 'abWait'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483001;background:#000;color:#cfd5e1;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:500 15px Inter,system-ui,sans-serif'; document.body.appendChild(d); }
     d.innerHTML = '<div>' + text + '</div>';
   }
-  async function open(){
+  // Dec 24 2026 (ideas 21, 24): what the last answer used, so the brain can light those dots when it opens
+  let lastUsed = null;
+  const usedOf = m => ({ ids:(m.used || []).map(u => u.id).filter(Boolean), names:m.skill && m.skill.name ? [m.skill.name] : [] });
+  X.hook('done', (ans, err) => { if (err || !ans) return; const u = usedOf(ans); if (u.ids.length || u.names.length) lastUsed = Object.assign(u, { at:Date.now() }); });
+  X.hook('msg', (m, i) => {
+    if (m.role !== 'assistant' || m.live) return '';
+    const u = usedOf(m); if (!u.ids.length && !u.names.length) return '';
+    const C = X.ctx(); return '<button type="button" class="as-link ab-seen" data-abseen="' + i + '">' + (C ? T(C, 'See in brain') : 'See in brain') + '</button>';
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-abseen]'); if (!b) return;
+    const C = X.ctx(); const m = C && C.S && C.S.msgs[+b.dataset.abseen]; if (!m) return;
+    e.preventDefault(); open({ focus:Object.assign(usedOf(m), { title:C.tr('What this answer used') }) });
+  });
+  // Dec 24 2026 (idea 41): edits go through the Worker so the memory gets a new meaning vector; a forget deletes the row
+  async function editMem(C, it, text, kind){
+    const row = await C.api('/memory', { id:it.id, text, kind });
+    const x = (C.S.mem || []).find(y => y.id === it.id); if (x) Object.assign(x, row || {}, { text, kind, has_vec:true });
+    return row;
+  }
+  async function forgetMem(C, it){
+    const r = await C.safe(C.db().from('assistant_memories').delete().eq('id', it.id));
+    if (r && r.error) throw new Error(r.error.message || 'forget');
+    if (C.S.mem) C.S.mem = C.S.mem.filter(y => y.id !== it.id);
+  }
+  // idea 44: the last saved answers whose meta lists this memory as used
+  async function usedIn(C, it){
+    const r = await C.safe(C.db().from('assistant_messages').select('chat_id,content,created_at').eq('role', 'assistant').contains('meta', { used:[{ id:it.id }] }).order('created_at', { ascending:false }).limit(3));
+    if (r.error) throw new Error('read');
+    return (r.data || []).map(x => ({ chat_id:x.chat_id, content:x.content, at:x.created_at }));
+  }
+  async function open(o){
+    o = o && !(o instanceof Event) ? o : {};
     const C = X.ctx(); if (!C || busy) return;
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
-      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=1')]);
+      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=2')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -156,6 +193,8 @@
         sub:C.tr('Live from Atlas · {} things').replace('{}', (data.memories.length + data.skills.length + data.agents.length + data.sources.length).toLocaleString()),
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
         act:(kind, it) => act(C, kind, it),
+        edit:(it, text, kind) => editMem(C, it, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it),
+        focus:o.focus || (lastUsed && Date.now() - lastUsed.at < 15 * 60e3 ? Object.assign({}, lastUsed, { title:C.tr('Your last answer used these') }) : null),
         onClose:() => { busy = null; },
       });
     } catch (e) {
@@ -172,6 +211,7 @@
       C.setView('mem');
       setTimeout(() => { const b = C.panel.querySelector('[data-medit="' + String(it.id).replace(/"/g, '') + '"]'); const li = b && b.closest('li'); if (li) { li.scrollIntoView({ block:'center', behavior:'smooth' }); li.style.outline = '2px solid #7db7ff'; li.style.borderRadius = '10px'; setTimeout(() => { li.style.outline = ''; }, 2600); } }, 80);
     } else if (kind === 'agent') C.setView('team');
+    else if (kind === 'chat' && it.chat_id) { C.setView('talk'); C.openChat(it.chat_id); }
     else if (kind === 'ask') {
       C.setView('talk');
       const lead = it.type === 'memory' ? 'About this rule you keep for me:' : it.type === 'skill' ? 'About your skill' : it.type === 'agent' ? 'About your agent' : 'About this in your knowledge:';
@@ -200,12 +240,22 @@
       menu.prepend(m);
     }
   }
-  X.hook('init', C => { try { railBrain(C); } catch (_) {} });
+  // idea 81: on a phone, swipe up on the Talk screen (before a chat starts) to open the brain
+  function swipeUp(C){
+    const band = C.el && C.el.querySelector('.as-coreband'); if (!band || band.dataset.abswipe) return; band.dataset.abswipe = '1';
+    let y0 = null, x0 = 0;
+    band.addEventListener('touchstart', e => { if (C.stage.classList.contains('has-msgs') || e.touches.length !== 1) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive:true });
+    band.addEventListener('touchend', e => { if (y0 == null) return; const t = e.changedTouches[0], dy = t.clientY - y0, dx = t.clientX - x0; y0 = null; if (dy < -70 && Math.abs(dx) < 60) open(); }, { passive:true });
+    const hint = document.createElement('p'); hint.className = 'ab-swipe'; hint.textContent = C.tr('Swipe up for your brain'); band.appendChild(hint);
+  }
+  X.hook('init', C => { try { railBrain(C); swipeUp(C); } catch (_) {} });
   if (!document.getElementById('abRailCss')) {
     const st = document.createElement('style'); st.id = 'abRailCss';
     st.textContent = '.as-ni.ab-ni svg{fill:none;stroke:currentColor}.as-stage[data-look=brain] .as-ni.ab-ni{color:var(--ink2)}' +
       '.as-stage[data-look=brain] .as-ni.ab-ni svg{stroke:#7DB7FF;filter:drop-shadow(0 0 4px rgba(79,180,255,.55))}' +
-      '@media (max-width:600px){.as-ni.ab-ni{display:none}}';
+      '.ab-swipe{display:none;position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:11.5px;color:var(--mut)}.ab-swipe::before{content:"⌃";display:block;font-size:14px;line-height:1;animation:ab-up 1.8s ease-in-out infinite}@keyframes ab-up{50%{transform:translateY(-4px)}}' +
+      '.as-link.ab-seen{margin-inline-start:8px;font-size:12px}' +
+      '@media (max-width:600px){.as-ni.ab-ni{display:none}}@media (max-width:600px) and (pointer:coarse){.ab-swipe{display:block}.as-stage.has-msgs .ab-swipe{display:none}}';
     document.head.appendChild(st);
   }
   // a button at the top of the Memory page
