@@ -28,4 +28,17 @@
 .r38-quiet select{ min-height:40px; }
 .r38-steps{ margin-top:10px; }
 .r38-steps summary{ cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center; }
+/* fin-b3: the rule editor as a flow */
+.r38-flow{ margin-top:12px; }
+.r38-node{ position:relative; border:1px solid var(--p-line); border-radius:14px; padding:12px; margin-bottom:26px; min-width:0; }
+.r38-node:not(:last-child)::after{ content:""; position:absolute; left:50%; bottom:-27px; height:26px; border-left:2px solid var(--p-line); }
+.r38-node h3{ margin:0 0 8px; }
+.r38-move{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px; grid-column:1 / -1; }
+.r38-move .p-btn{ min-width:44px; min-height:40px; }
+.r38-grip{ display:inline-flex; align-items:center; min-height:40px; padding:0 10px; border:1px dashed var(--p-line); border-radius:10px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+.r38-palette{ display:flex; flex-wrap:wrap; gap:8px; }
+.r38-chip{ min-height:44px; padding:6px 12px; border:1px dashed var(--p-line); border-radius:999px; background:transparent; color:inherit; font:inherit; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+.r38-dragging{ opacity:.5; }
+.r38-before{ box-shadow:0 -4px 0 #fca311; }
+.r38-after{ box-shadow:0 4px 0 #fca311; }
 @media (max-width:640px){ .r38-dl{ grid-template-columns:1fr; } .r38-logtop small{ margin-left:0; width:100%; } }
