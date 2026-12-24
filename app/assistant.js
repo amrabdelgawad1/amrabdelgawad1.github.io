@@ -284,6 +284,15 @@
       else h.innerHTML = S.priv ? esc(tr('Private chat')) : greetHtml();
     };
     const setBusy = b => { S.busy = b; send.classList.toggle('is-stop', b); send.setAttribute('aria-label', tr(b ? 'Stop' : 'Send')); };
+    // Dec 24 2026: an answer keeps going when he opens another chat. Each answer is a run tied to its own chat; leaving the chat
+    // only detaches the page from it, and coming back shows it still writing. The answer is saved to the chat it belongs to.
+    const RUNS = new Set();
+    function detach(){
+      if (!S.busy) return;
+      S.run = null; S.ctl = null; setBusy(false);
+      if (stage.dataset.st !== 'asleep') setState('ready', 'Ready');
+    }
+    const liveRun = id => id ? [...RUNS].find(r => r.chatId === id) : null;
     const setLook = (look, save) => { stage.dataset.look = look; try { localStorage.setItem(LOOK_KEY, look); } catch (_) {} if (save) saveSet({ look }); };
     const showChats = on => { stage.classList.toggle('show-chats', on); q('.as-ni[data-act=chats]').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) showSide(false); };
     // Popovers and the status drawer: only one open at a time
@@ -351,7 +360,7 @@
         : c.id === S.renaming
         ? '<li class="is-ren"><form class="as-renf" data-renf="' + c.id + '"><label class="sr-only" for="asRen">' + esc(tr('Chat name')) + '</label><input id="asRen" maxlength="80" value="' + esc(c.title) + '">' +
           '<button type="submit" class="as-btn">' + esc(tr('Save')) + '</button><button type="button" class="as-link" data-rencancel="1">' + esc(tr('Cancel')) + '</button></form></li>'
-        : '<li class="' + (c.id === S.chatId ? 'is-on' : '') + (c.pinned ? ' is-pin' : '') + (c.id === S.cmenu ? ' is-menu' : '') + '"><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + (c.pinned ? '<i class="as-pini" aria-label="' + esc(tr('Pinned')) + '">' + ICON.pin + '</i>' : '') + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
+        : '<li class="' + (c.id === S.chatId ? 'is-on' : '') + (c.pinned ? ' is-pin' : '') + (c.id === S.cmenu ? ' is-menu' : '') + (liveRun(c.id) ? ' is-live' : '') + '"' + (liveRun(c.id) ? ' title="' + esc(tr('Atlas is still answering here')) + '"' : '') + '><button type="button" class="as-open" data-id="' + c.id + '"><span translate="no">' + (c.pinned ? '<i class="as-pini" aria-label="' + esc(tr('Pinned')) + '">' + ICON.pin + '</i>' : '') + esc(c.title) + '</span><small>' + esc(ago(c.updated_at)) + '</small></button>' +
         '<button type="button" class="as-dots3" data-cmenu="' + c.id + '" aria-expanded="' + (c.id === S.cmenu) + '" aria-label="' + esc(tr('More for this chat')) + '">' + ICON.more + '</button>' +
         (c.id === S.cmenu ? '<span class="as-cmenu">' +
           (S.pins ? '<button type="button" data-pin="' + c.id + '" aria-pressed="' + (c.pinned ? 'true' : 'false') + '">' + esc(tr(c.pinned ? 'Unpin' : 'Pin to the top')) + '</button>' : '') +
@@ -757,13 +766,19 @@
       if (S.units >= LIMIT - 150) setState('asleep', 'Resting until 2:00 AM Cairo');
     }
     async function openChat(id){
-      if (S.busy) return;
+      if (S.busy && S.chatId === id) { showChats(false); return; }
+      detach();
       let c = S.chats.find(x => x.id === id);
       if (!c && S.found) { const f = S.found.find(x => x.id === id); if (f) { c = { id, title:f.title, updated_at:f.updated_at }; S.chats.push(c); } }
       if (!c) return;
       S.carry = []; drawAtt();
       S.chatId = id; S.priv = false; S.title = c.title; privUi(); drawChats(); showChats(false);
       setAgent(c.agent_id ? { agentId:c.agent_id, name:(window.AtlasMore && (window.AtlasMore.agents().find(a => a.id === c.agent_id) || {}).name) || tr('Agent') } : null);
+      const lr = liveRun(id);
+      if (lr) {   // still answering in this chat: show it as it writes
+        S.msgs = lr.msgs; S.run = lr; S.ctl = lr.ctl; setBusy(true); setState('talking', 'Writing…');
+        stage.classList.add('has-msgs'); q('#asTitle').textContent = c.title; drawMsgs(); return;
+      }
       S.msgs = []; drawMsgs(); stage.classList.add('has-msgs'); q('#asTitle').textContent = c.title;
       msgsEl.innerHTML = '<p class="as-none">' + esc(tr('Loading…')) + '</p>';
       const r = await safe(db().from('assistant_messages').select('id,role,content,model,ms,brain,meta,created_at').eq('chat_id', id).order('created_at').limit(300));
@@ -783,7 +798,7 @@
       drawMsgs(); ask.focus();
     }
     function newChat(){
-      if (S.busy) return;
+      detach();
       if (S.set.start_private && !S.priv) { S.priv = true; privUi(); }
       S.chatId = null; S.msgs = []; S.title = ''; S.carry = []; drawAtt(); drawChats(); drawMsgs(); showChats(false);
       if (S.agentId || S.team) { setAgent(null); ask.placeholder = tr('Ask Atlas anything…'); }
@@ -795,21 +810,22 @@
     }
 
     // ---------- saving (never for private chats) ----------
-    async function saveUser(text, files){
-      if (S.priv) return;
-      if (!S.chatId) {
+    async function saveUser(text, files, run){
+      run = run || { chatId:S.chatId, priv:S.priv, agentId:S.agentId, folder:S.folder, msgs:S.msgs };
+      if (run.priv) return;
+      if (!run.chatId) {
         const title = text.replace(/\s+/g, ' ').trim().slice(0, 60) || 'New chat';
         const row = { title, private:false };
-        if (S.agentId) row.agent_id = S.agentId;
-        if (/^[0-9a-f-]{36}$/.test(S.folder)) row.folder_id = S.folder;
+        if (run.agentId) row.agent_id = run.agentId;
+        if (/^[0-9a-f-]{36}$/.test(run.folder)) row.folder_id = run.folder;
         const r = await safe(db().from('assistant_chats').insert(row).select('id,title,updated_at,pinned,folder_id,agent_id').single());
         if (r.error || !r.data) return;
-        S.chatId = r.data.id; S.chats.unshift(r.data); drawChats();
+        run.chatId = r.data.id; if (S.msgs === run.msgs) S.chatId = r.data.id; S.chats.unshift(r.data); if (ok()) drawChats();
       }
-      await safe(db().from('assistant_messages').insert({ chat_id:S.chatId, role:'user', content:text.slice(0, 40000), meta:files && files.length ? { files } : null }));
+      await safe(db().from('assistant_messages').insert({ chat_id:run.chatId, role:'user', content:text.slice(0, 40000), meta:files && files.length ? { files } : null }));
     }
-    async function saveAnswer(m, chatId){
-      if (S.priv || !chatId || !m.content) return;
+    async function saveAnswer(m, chatId, priv){
+      if ((priv === undefined ? S.priv : priv) || !chatId || !m.content) return;
       const meta = {};
       if (m.used && m.used.length) meta.used = m.used;
       if (m.intent) meta.intent = { id:m.intent.id, name:m.intent.name, steps:m.intent.steps };
@@ -849,19 +865,22 @@
       const ans = { role:'assistant', content:'', live:true, at:new Date().toISOString(), prevVers:again ? again.vers : undefined };
       if (!again && window.AtlasX && window.AtlasX.onSend) window.AtlasX.onSend(text);
       S.msgs.push(ans); drawMsgs();
+      const run = { msgs:S.msgs, chatId:S.chatId, priv:S.priv, agentId:S.agentId, folder:S.folder, ans, ctl:null };
+      const here = () => S.msgs === run.msgs;
+      RUNS.add(run); S.run = run;
       setBusy(true); setState('thinking', 'Thinking…');
       const t0 = performance.now();
       const history = S.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m !== ans && m.content).slice(-24).map(m => ({ role:m.role, content:m.content }));
-      const fail = (msg, code) => { const i = S.msgs.indexOf(ans); if (i >= 0) S.msgs[i] = { role:'error', content:tr(msg), code }; };
+      const fail = (msg, code) => { const i = run.msgs.indexOf(ans); if (i >= 0) run.msgs[i] = { role:'error', content:tr(msg), code }; };
       let saving = Promise.resolve();
       try {
         const tk = await token();
         if (!tk) { fail('Your sign-in ended. Sign in again with your authenticator code.'); return; }
-        S.ctl = new AbortController();
-        const req = fetch(API + '/chat', { method:'POST', signal:S.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match, check:(() => { try { return localStorage.getItem('as-check') || 'important'; } catch (_) { return 'important'; } })(), duel:window.AtlasSmart ? window.AtlasSmart.duel() : undefined }, mode:window.AtlasSmart ? window.AtlasSmart.mode(text) : undefined, redo:window.AtlasSmart && window.AtlasSmart.redo ? window.AtlasSmart.redo() : undefined, device:window.innerWidth < 640 ? 'phone' : 'wide',
+        run.ctl = new AbortController(); if (S.run === run) S.ctl = run.ctl;
+        const req = fetch(API + '/chat', { method:'POST', signal:run.ctl.signal, headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + tk }, body:JSON.stringify({ messages:history, lang:lang(), private:S.priv, settings:{ length:S.set.answer_length, answerLang:S.set.lang, cards:S.set.memory_cards, match:S.set.memory_match, check:(() => { try { return localStorage.getItem('as-check') || 'important'; } catch (_) { return 'important'; } })(), duel:window.AtlasSmart ? window.AtlasSmart.duel() : undefined }, mode:window.AtlasSmart ? window.AtlasSmart.mode(text) : undefined, redo:window.AtlasSmart && window.AtlasSmart.redo ? window.AtlasSmart.redo() : undefined, device:window.innerWidth < 640 ? 'phone' : 'wide',
           files:att.filter(a => a.kind !== 'image').map(a => ({ name:a.name, text:a.text })), images:att.filter(a => a.kind === 'image').map(a => a.url), actions:true,
           brain:S.brain, style:window.AtlasPlus && window.AtlasPlus.style() || undefined, chat_id:S.chatId || undefined, agent_id:S.agentId || undefined, team:S.team || undefined }) });
-        saving = again ? Promise.resolve() : saveUser(text, files);   // saving runs alongside the answer, so it never slows the first word
+        saving = again ? Promise.resolve() : saveUser(text, files, run);   // saving runs alongside the answer, so it never slows the first word
         const res = await req;
         if (!res.ok || !res.body) {
           const j = await res.json().catch(() => ({}));
@@ -882,35 +901,38 @@
             const line = evt.split('\n').find(l => l.startsWith('data:')); if (!line) continue;
             let j; try { j = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
             if (j.t) {
-              if (!ans.first) { ans.first = Math.max(1, Math.round(performance.now() - t0)); setState('talking', 'Writing…'); }
-              ans.content += j.t; if (ok()) updateLive(ans);
+              if (!ans.first) { ans.first = Math.max(1, Math.round(performance.now() - t0)); if (here()) setState('talking', 'Writing…'); }
+              ans.content += j.t; if (ok() && here()) updateLive(ans);
             }
-            else if (j.ctx) { ans.used = (j.ctx.memories || []).slice(0, 8); if (j.ctx.intent) { ans.intent = j.ctx.intent; if (ok()) drawMsgs(); } }
+            else if (j.ctx) { ans.used = (j.ctx.memories || []).slice(0, 8); if (j.ctx.intent) { ans.intent = j.ctx.intent; if (ok() && here()) drawMsgs(); } }
             else if (j.tool) { const tl = ans.tools || (ans.tools = []), same = tl.find(x => x.name === j.tool.name && x.status === 'running'); if (same && j.tool.status === 'done') same.status = 'done'; else if (!same) tl.push({ name:j.tool.name, status:j.tool.status, what:String((j.tool.args && (j.tool.args.q || j.tool.args.query || j.tool.args.url || j.tool.args.what)) || '').slice(0, 80) }); if (ok()) redrawLive(ans); }
             else if (j.sources) ans.sources = (j.sources || []).slice(0, 12);
             else if (j.refs) ans.refs = (j.refs || []).slice(0, 4).map(x => ({ title:String(x.title || ''), url:x.url || null, at:x.at || null }));
             else if (j.remembered) ans.note = tr('Remembered your answer') + ': ' + String(j.remembered.text || '').slice(0, 140);
             else if (j.skill) ans.skill = { name:String(j.skill.name || '') };
             else if (j.note) ans.note = String(j.note);
-            else if (j.brain && j.brain.pick) { ans.pick = j.brain.pick; if (ok()) setState('thinking', j.brain.pick === 'deep' ? 'Thinking deeper…' : j.brain.pick === 'claude' ? 'Asking Claude…' : 'Thinking…'); }
+            else if (j.brain && j.brain.pick) { ans.pick = j.brain.pick; if (ok() && here()) setState('thinking', j.brain.pick === 'deep' ? 'Thinking deeper…' : j.brain.pick === 'claude' ? 'Asking Claude…' : 'Thinking…'); }
             else if (j.suggest) ans.suggest = { text:String(j.suggest.text || ''), kind:j.suggest.kind || 'fact', state:'ask' };
             else if (j.repeat) ans.repeat = { n:+j.repeat.n || 3, says:text };
-            else if (j.checking) { ans.checking = true; if (ok()) setState('thinking', 'A second brain is checking this…'); }
-            else if (j.check) { ans.checking = false; ans.check = j.check.none ? { none:true } : { ok:!!j.check.ok, by:String(j.check.by || ''), problems:(j.check.problems || []).slice(0, 3).map(String), better:String(j.check.better || '') }; if (ok()) drawMsgs(); }
-            else if (window.AtlasSmart && window.AtlasSmart.onEvent(j, ans, (k, t) => { if (ok()) setState(k, t); })) { /* smartness events (Dec 20 2026): two answers, research steps, link and math checks */ }
+            else if (j.checking) { ans.checking = true; if (ok() && here()) setState('thinking', 'A second brain is checking this…'); }
+            else if (j.check) { ans.checking = false; ans.check = j.check.none ? { none:true } : { ok:!!j.check.ok, by:String(j.check.by || ''), problems:(j.check.problems || []).slice(0, 3).map(String), better:String(j.check.better || '') }; if (ok() && here()) drawMsgs(); }
+            else if (window.AtlasSmart && window.AtlasSmart.onEvent(j, ans, (k, t) => { if (ok() && here()) setState(k, t); })) { /* smartness events (Dec 20 2026): two answers, research steps, link and math checks */ }
             else if (j.done) { ans.model = j.model; ans.ms = j.ms; ans.service = j.service; ans.cost = j.cost; ans.tin = j.in; ans.tout = j.out; if (j.today != null) showUnits(j.today); }
             else if (j.err) { if (!ans.content) fail(j.err, j.code); }
           }
         }
-        if (!ans.content && S.msgs.includes(ans)) fail('The assistant sent an empty answer. Try asking again.');
+        if (!ans.content && run.msgs.includes(ans)) fail('The assistant sent an empty answer. Try asking again.');
       } catch (e) {
         if (e && e.name === 'AbortError') { if (!ans.content) fail('Stopped.'); }
         else fail('The assistant can’t be reached right now. Check your connection and try again.');
       } finally {
-        S.ctl = null; ans.live = false;
+        const attached = S.run === run;
+        RUNS.delete(run); if (attached) { S.run = null; S.ctl = null; }
+        ans.live = false;
         if (ans.prevVers && ans.content) { ans.vers = ans.prevVers.concat([{ content:ans.content, model:ans.model, ms:ans.ms, first:ans.first, sources:ans.sources }]); ans.vi = ans.vers.length - 1; }
-        if (window.AtlasX && window.AtlasX.onDone) window.AtlasX.onDone(ans, S.msgs.includes(ans) ? '' : 'error');
-        if (ok()) {
+        if (window.AtlasX && window.AtlasX.onDone) window.AtlasX.onDone(ans, run.msgs.includes(ans) ? '' : 'error');
+        if (ok() && !attached) drawChats();
+        if (ok() && attached) {
           setBusy(false);
           if (stage.dataset.st !== 'asleep') setState('ready', 'Ready');
           if (ans.first) q('#asSpeed').textContent = secs(ans.first) + ' ' + tr('to first word');
@@ -919,8 +941,8 @@
           if (ans.used && ans.used.length && S.mem) { const ids = new Set(ans.used.map(u => u.id)); S.mem.forEach(x => { if (ids.has(x.id)) x.uses = (x.uses || 0) + 1; }); }
         }
         await saving;
-        if (S.msgs.includes(ans)) ans.saving = saveAnswer(ans, S.chatId);
-        if (S.voiceAll && ans.content && !ans.live && ok()) speak(splitAct(ans.content).text);
+        if (run.msgs.includes(ans)) ans.saving = saveAnswer(ans, run.chatId, run.priv);
+        if (S.voiceAll && ans.content && !ans.live && ok() && here()) speak(splitAct(ans.content).text);
       }
     }
     const stop = () => { if (S.ctl) S.ctl.abort(); };
@@ -957,7 +979,6 @@
       q('#asIntN').textContent = S.intents ? num(S.intents.length) : '–';
     }
     function setView(v){
-      if (S.busy && v !== 'talk') return;
       S.view = v; stage.dataset.view = v;
       ['talk', 'mem', 'intents', 'set', 'team', 'helpers', 'hub'].forEach(a => el.querySelectorAll('.as-ni[data-act=' + a + '],.as-mi[data-act=' + a + ']').forEach(b => b.setAttribute('aria-pressed', a === v ? 'true' : 'false')));
       q('.as-ni[data-act=more]').classList.toggle('is-on', ['mem', 'intents', 'set'].includes(v) || (v === 'hub' && window.matchMedia('(max-width:600px)').matches));
@@ -1193,7 +1214,7 @@
       else if (act === 'xgdoc') { exportGdoc().then(okc => xNote(tr(okc === 'drive' ? 'Saved as a Google Doc in your Drive folder “Atlas exports”.' : okc ? 'Copied. Paste it into the new Google Doc with Ctrl+V.' : 'Couldn’t copy the chat. Use Word file instead.'))); }
       else if (act === 'look') { if (window.AtlasX && window.AtlasX.lookPicker) window.AtlasX.lookPicker(); else setLook(stage.dataset.look === 'holo' ? 'stealth' : 'holo', true); }
       else if (act === 'priv') {
-        if (S.busy) return;
+        detach();
         S.priv = !S.priv; privUi(); if (S.view !== 'talk') setView('talk');
         if (S.priv || S.chatId) { S.chatId = null; S.msgs = []; S.title = ''; drawChats(); drawMsgs(); }
         ask.focus();
@@ -1326,7 +1347,7 @@
       if (o) pill.querySelector('span').textContent = (o.team ? tr('Talking to the team') : tr('Talking to {}').replace('{}', o.name));
     }
     function startChat(o){
-      if (S.busy) return;
+      detach();
       if (S.priv) { S.priv = false; privUi(); }
       S.chatId = null; S.msgs = []; S.title = ''; S.carry = []; drawAtt();
       setAgent(o); setView('talk'); drawChats(); drawMsgs();

@@ -100,6 +100,8 @@
       'How Atlas uses it':'أطلس بيستخدمه إزاي',
       'Its steps':'خطواتها',
       'First part':'أول جزء',
+      'Brain':'المخ',
+      'Atlas is still answering here':'أطلس لسه بيرد هنا',
     }, L.AR));
   })();
   const X = window.AtlasX; if (!X) return;
@@ -181,6 +183,31 @@
   // ---------------------------------------------------------------- where it opens from
   X.addCommand({ lab:'Brain view: everything Atlas keeps as a 3D brain', group:'Go', run:open });
   X.addHome({ id:'brain', order:3, html:C => '<button type="button" class="ax-hc" data-axhome="brain"><span class="ax-hh">' + T(C, 'Brain view') + '</span><span class="ax-hb">' + T(C, 'See your rules, skills, agents and knowledge as a 3D brain.') + '</span></button>', click:() => open() });
+  // Brain in Atlas's own menu, right under Talk (Dec 24 2026). On phones, where the bottom bar has no room, it sits in More.
+  const BRAIN_ICON = '<svg viewBox="0 0 24 24"><path d="M9.5 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3.2 3.2 0 0 0 7.5 18a2.5 2.5 0 0 0 4.5 1.3V5.6a2.6 2.6 0 0 0-2.5-1.1z"/>' +
+    '<path d="M14.5 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2 3.2 3.2 0 0 1-3 5.3 2.5 2.5 0 0 1-4.5 1.3V5.6a2.6 2.6 0 0 1 2.5-1.1z"/><path d="M8.5 10.5h1.5M14 10.5h1.5M8.5 14h2M13.5 14h2"/></svg>';
+  function railBrain(C){
+    const talk = C.el && C.el.querySelector('.as-rail .as-ni[data-act=talk]');
+    if (talk && !C.el.querySelector('[data-abrail]')) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'as-ni ab-ni'; b.dataset.abrail = '1';
+      b.innerHTML = BRAIN_ICON + '<span>' + T(C, 'Brain') + '</span>'; b.title = C.tr('Brain view: everything Atlas keeps as a 3D brain'); b.onclick = open;
+      talk.after(b);
+    }
+    const menu = C.el && C.el.querySelector('#asMoreMenu');
+    if (menu && !menu.querySelector('[data-abmenu]')) {
+      const m = document.createElement('button'); m.type = 'button'; m.className = 'as-mi as-phone'; m.dataset.abmenu = '1';
+      m.innerHTML = BRAIN_ICON + '<span>' + T(C, 'Brain view') + '</span>'; m.onclick = () => { menu.hidden = true; open(); };
+      menu.prepend(m);
+    }
+  }
+  X.hook('init', C => { try { railBrain(C); } catch (_) {} });
+  if (!document.getElementById('abRailCss')) {
+    const st = document.createElement('style'); st.id = 'abRailCss';
+    st.textContent = '.as-ni.ab-ni svg{fill:none;stroke:currentColor}.as-stage[data-look=brain] .as-ni.ab-ni{color:var(--ink2)}' +
+      '.as-stage[data-look=brain] .as-ni.ab-ni svg{stroke:#7DB7FF;filter:drop-shadow(0 0 4px rgba(79,180,255,.55))}' +
+      '@media (max-width:600px){.as-ni.ab-ni{display:none}}';
+    document.head.appendChild(st);
+  }
   // a button at the top of the Memory page
   X.hook('init', C => {
     const put = () => {
