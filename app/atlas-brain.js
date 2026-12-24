@@ -561,7 +561,10 @@
     $('fly').onclick = () => { shut(); sel = null; hits = null; card(); dirty = true; startTour(); };
     $('recent').onclick = () => { shut(); home(); pop = sel = null; only = -1; offRows(); grow = 1; const l = P.slice(NA, NM).filter(p => p.it.recent); hits = l.length ? new Set(l) : null; dirty = true;
       const top = l.slice().sort((a, b) => (b.it.last || b.it.saved) - (a.it.last || a.it.saved)).slice(0, 6); if (top[0]) wave(top[0]);
-      card(l.length ? tr('{} things used or added lately').replace('{}', l.length.toLocaleString()) : tr('Nothing used in the last week'), l.length ? tr('Tap one to read it') : tr('Dots light up here after Atlas uses them.'), top); };
+      card(l.length ? tr('{} things used or added lately').replace('{}', l.length.toLocaleString()) : tr('Nothing used in the last week'), l.length ? tr('Tap one to read it') : tr('Dots light up here after Atlas uses them.'), top);
+      // idea 26 (Dec 24 2026): just what was touched today
+      const mid = new Date(); mid.setHours(0, 0, 0, 0); const td = P.slice(NA, NM).filter(p => Math.max(p.it.last || 0, p.it.saved || 0) >= +mid);
+      if (td.length) { const tb = el('button', tr('Only today') + ' · ' + td.length, $('card')); tb.type = 'button'; tb.className = 'ab-today'; tb.onclick = () => { hits = new Set(td); dirty = true; card(tr('{} things touched today').replace('{}', td.length), tr('Tap one to read it'), td.slice(0, 8)); }; } };
     let pn = ''; function panel(n, h){ if (!$('mem').hidden) closeMem(); const pd = $('panel'); if (pn === n) { pd.hidden = true; pn = ''; return; } pn = n; pd.hidden = false; h(pd); }
     // Dec 24 2026 (idea 101): a 20 second video of the brain growing, made in the browser and saved as a file (nothing is uploaded)
     // idea 85: tilt to turn (on iPhone the browser asks first)
@@ -614,6 +617,11 @@
     }
     $('tidy').onclick = () => panel('tidy', d => { const L2 = tidyLists(); d.innerHTML = '';
       const h = (t, sub) => { const e = el('h3', t, d); if (sub) el('p', sub, d); return e; }, row = (t, fn, tag) => { const b = el('button', t, el('div', null, d)); b.type = 'button'; b.className = 'trow'; if (tag) el('em', tag, b); b.onclick = fn; return b; };
+      // idea 67 (Dec 24 2026): this week's new memories, to keep or open and forget
+      const RK = 'ab-reviewed', seen2 = (() => { try { return new Set(JSON.parse(localStorage.getItem(RK) || '[]')); } catch (_) { return new Set(); } })();
+      const wk = P.slice(NA, NM).filter(q => q.it.type === 'memory' && q.it.saved > now - 7 * 864e5 && !seen2.has(q.it.id));
+      if (wk.length) { h(tr('New this week'), tr('Open one to edit or forget it, or keep them all.')); wk.slice(0, 8).forEach(q => row(short(q.t, 56), () => pick(q)));
+        row(tr('Keep these'), () => { wk.forEach(q => seen2.add(q.it.id)); try { localStorage.setItem(RK, JSON.stringify([...seen2].slice(-400))); } catch (_) {} $('tidy').click(); $('tidy').click(); }, '✓'); }
       h(tr('Saved twice'), L2.dup.length ? tr('These say nearly the same thing. Open one to edit or forget it.') : tr('Nothing saved twice.'));
       L2.dup.forEach(([a, b]) => { row(short(a.t, 50), () => pick(a)); row(short(b.t, 50), () => pick(b), Math.round(L2.dup.find(x2 => x2[0] === a)[2] * 100) + '%');
         if (a.it.type === 'memory' && opt.edit && opt.forget) row(tr('Merge these two'), () => { pick(a); editMem(a, b, a.it.text.length >= b.it.text.length ? a.it.text : b.it.text); }, '⇄'); });
@@ -778,6 +786,7 @@
 #ab-card li button{display:block;width:100%;text-align:left;padding:5px 7px;border-radius:7px;font-size:12.5px;color:#d6dbe6}
 #ab-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:7px;color:#8b93a5;font-size:18px}
 #ab-stage.wall #ab-top,#ab-stage.wall #ab-list,#ab-stage.wall #ab-dock,#ab-stage.wall #ab-head,#ab-stage.wall #ab-card,#ab-stage.wall #ab-panel,#ab-stage.wall #ab-mem,#ab-stage.wall #ab-slider{display:none!important}#ab-stage{transition:filter 1.2s}#ab-season{position:absolute;right:26px;top:74px;font-size:30px;color:#f3d27a;text-shadow:0 0 18px rgba(243,210,122,.6);pointer-events:none}#ab-fw{position:absolute;inset:0;pointer-events:none}#ab-panel .badge{opacity:.55}#ab-panel .badge.got{opacity:1}#ab-panel .badge.got b{color:#9be7a5}
+#ab-card .ab-today{margin-top:10px;padding:7px 12px;border-radius:9px;background:rgba(255,255,255,.08);font-size:12px}
 #ab-panel{position:absolute;right:18px;top:68px;width:250px;padding:14px;font-size:12.5px;max-height:70%;overflow:auto}
 #ab-panel div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}#ab-panel button{padding:4px 12px;border-radius:7px;background:rgba(255,255,255,.1)}
 #ab-panel u{display:block;height:3px;border-radius:3px;background:#222a38;margin-bottom:4px;text-decoration:none}#ab-panel u i{display:block;height:3px;border-radius:3px}

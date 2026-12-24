@@ -125,6 +125,11 @@
       'Brain wall display':'عرض المخ على الحيطة', 'Brain of the week post':'بوست مخ الأسبوع',
       'Draft a short LinkedIn post about what my assistant Atlas learned this week. Keep it general, leave out names, numbers and anything private, and write it in my voice. What it learned:':'اكتبلي بوست قصير على لينكدإن عن اللي مساعدي أطلس اتعلمه الأسبوع ده. خليه عام، من غير أسماء أو أرقام أو أي حاجة خاصة، وبأسلوبي. اللي اتعلمه:',
       '(nothing new this week, so write about how it is set up)':'(مفيش جديد الأسبوع ده، فاكتب عن طريقة إعداده)',
+      'Only today':'النهارده بس', '{} things touched today':'{} حاجة اتلمست النهارده', 'New this week':'جديد الأسبوع ده', 'Open one to edit or forget it, or keep them all.':'افتح واحدة عشان تعدلها أو تنساها، أو احتفظ بيهم كلهم.', 'Keep these':'احتفظ بيهم',
+      'Teach Atlas from a document':'علّم أطلس من مستند', 'Focus mode':'وضع التركيز', 'Question of the day':'سؤال النهارده', 'Tap to answer. Atlas saves it when you send.':'دوس عشان تجاوب. أطلس هيحفظها لما تبعت.', 'Remember this about me ({}):':'افتكر ده عني ({}):',
+      'Read the text I paste below and list the facts and rules about me worth remembering, one per line, each starting with "Remember:". Do not save anything until I say which lines to keep.':'اقرا النص اللي هلزقه تحت وطلّع الحقايق والقواعد عني اللي تستاهل تتفتكر، كل واحدة في سطر وتبدأ بـ "افتكر:". متحفظش حاجة لحد ما أقولك أنهي سطور تفضل.',
+      'What does a great workday look like for you?':'يوم الشغل الحلو بالنسبالك شكله إيه؟', 'Which objection do you hear most on calls right now?':'أكتر اعتراض بتسمعه في المكالمات اليومين دول إيه؟', 'Where do your best leads come from these days?':'أحسن العملاء المحتملين بييجوا منين اليومين دول؟', 'Which states or counties are you focused on for deals?':'مركز على أنهي ولايات أو مقاطعات في الصفقات؟',
+      'Which lesson do your students ask about the most?':'أنهي درس الطلبة بيسألوا عنه أكتر؟', 'What is the one task you want off your plate this week?':'إيه المهمة اللي نفسك تخلص منها الأسبوع ده؟', 'What is one habit you are trying to keep this month?':'إيه العادة اللي بتحاول تحافظ عليها الشهر ده؟', 'Which topic should Atlas keep up with for you?':'أنهي موضوع عايز أطلس يتابعه علشانك؟',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -231,7 +236,7 @@
     try {
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
       const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
-      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=9')]);
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=10')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -307,6 +312,7 @@
       '.as-stage[data-look=brain] .as-ni.ab-ni svg{stroke:#7DB7FF;filter:drop-shadow(0 0 4px rgba(79,180,255,.55))}' +
       '.ab-swipe{display:none;position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:11.5px;color:var(--mut)}.ab-swipe::before{content:"⌃";display:block;font-size:14px;line-height:1;animation:ab-up 1.8s ease-in-out infinite}@keyframes ab-up{50%{transform:translateY(-4px)}}' +
       '.as-link.ab-seen{margin-inline-start:8px;font-size:12px}.ab-late{color:#ffb547}' +
+      '.ab-focus .as-rail,.ab-focus .ax-hc,.ab-focus [data-axhome]{display:none!important}' +
       '.ab-burst{position:relative;display:inline-block;width:0;height:0}.ab-burst i{position:absolute;width:6px;height:6px;border-radius:50%;animation:ab-burst .9s ease-out forwards}' +
       '.ab-burst i:nth-child(1){background:#3DFF8F;--x:-22px;--y:-14px}.ab-burst i:nth-child(2){background:#4FB4FF;--x:18px;--y:-20px}.ab-burst i:nth-child(3){background:#B06BFF;--x:26px;--y:6px}.ab-burst i:nth-child(4){background:#FF4FA0;--x:-18px;--y:16px}.ab-burst i:nth-child(5){background:#FFD83D;--x:4px;--y:24px}.ab-burst i:nth-child(6){background:#3FE0E0;--x:-4px;--y:-26px}' +
       '@keyframes ab-burst{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}' +
@@ -346,6 +352,14 @@
     for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const a = ws[i], b = ws[j]; if (a.size < 3 || b.size < 3) continue; let n = 0; a.forEach(w => { if (b.has(w)) n++; }); if (n / (a.size + b.size - n) >= .55) v++; }
     twinMemo = { n:m.length, v }; return v;
   }
+  // idea 70 (Dec 24 2026): one question a day so Atlas learns what it is missing; the answer goes in only when he sends it
+  const QS = [['You', 'What does a great workday look like for you?'], ['Sales', 'Which objection do you hear most on calls right now?'], ['Marketing', 'Where do your best leads come from these days?'], ['Real estate', 'Which states or counties are you focused on for deals?'],
+    ['Courses', 'Which lesson do your students ask about the most?'], ['Work', 'What is the one task you want off your plate this week?'], ['Life', 'What is one habit you are trying to keep this month?'], ['World', 'Which topic should Atlas keep up with for you?']];
+  const dayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date());
+  const qToday = () => QS[Math.floor(Date.parse(dayKey()) / 864e5) % QS.length];
+  X.addHome({ id:'abq', order:8, html:C => { if (localStorage.getItem('ab-qday') === dayKey()) return ''; const q = qToday();
+    return '<button type="button" class="ax-hc" data-axhome="abq"><span class="ax-hh">' + T(C, 'Question of the day') + '</span><span class="ax-hb"><span>' + T(C, q[1]) + '</span><span>' + T(C, 'Tap to answer. Atlas saves it when you send.') + '</span></span></button>'; },
+    click:C => { const q = qToday(); try { localStorage.setItem('ab-qday', dayKey()); } catch (_) {} if (!C.ask) return; C.setView('talk'); C.ask.value = C.tr('Remember this about me ({}):').replace('{}', C.tr(q[0])) + ' ' + C.tr(q[1]) + ' '; C.ask.focus(); if (C.grow) C.grow(); } });
   // idea 98 (Dec 24 2026): the newest agent finding, one tap away from being saved as a memory (he still sends it)
   X.addHome({ id:'abfind', order:7, html:C => { homeData(C).catch(() => {}); const r = (H2.reports || []).find(x => !x.needs_you); if (!r) return '';
     return '<button type="button" class="ax-hc" data-axhome="abfind"><span class="ax-hh">' + T(C, 'Keep this finding?') + '</span><span class="ax-hb"><span translate="no">' + C.esc((r.assistant_agents && r.assistant_agents.name ? r.assistant_agents.name + ': ' : '') + r.title).slice(0, 110) + '</span><span>' + T(C, 'Tap to save it as a memory. You send it.') + '</span></span></button>'; },
@@ -371,6 +385,10 @@
   X.addCommand({ lab:'Brain wall display', group:'Go', run:() => open({ wall:true }) });
   X.addCommand({ lab:'Brain of the week post', group:'Go', run:() => { const C = X.ctx(); if (!C || !C.ask) return; const wk = (C.S.mem || []).filter(x => Date.parse(x.created_at) > Date.now() - 7 * 864e5).slice(0, 8);
     C.setView('talk'); C.ask.value = C.tr('Draft a short LinkedIn post about what my assistant Atlas learned this week. Keep it general, leave out names, numbers and anything private, and write it in my voice. What it learned:') + '\n' + (wk.length ? wk.map(x => '- ' + String(x.text).slice(0, 140)).join('\n') : C.tr('(nothing new this week, so write about how it is set up)')); C.ask.focus(); if (C.grow) C.grow(); } });
+  // idea 73 (Dec 24 2026): teach Atlas from a document; nothing is saved until he picks the lines
+  X.addCommand({ lab:'Teach Atlas from a document', group:'Go', run:() => { const C = X.ctx(); if (!C || !C.ask) return; C.setView('talk'); C.ask.value = C.tr('Read the text I paste below and list the facts and rules about me worth remembering, one per line, each starting with "Remember:". Do not save anything until I say which lines to keep.') + '\n\n'; C.ask.focus(); if (C.grow) C.grow(); } });
+  // idea 69: focus mode on a computer, only the chat (Ctrl K again to leave it)
+  X.addCommand({ lab:'Focus mode', group:'Go', run:() => { const C = X.ctx(); if (!C || !C.el || matchMedia('(max-width:899px)').matches) return; C.el.classList.toggle('ab-focus'); } });
   X.addCommand({ lab:'What do you know about…', group:'Go', run:() => { const C = X.ctx(); if (!C) return; C.setView('talk'); C.ask.value = C.tr('What do you know about') + ' '; C.ask.focus(); if (C.grow) C.grow(); } });
   // idea 64: a small burst when Atlas saves something you told it
   X.hook('msg', (m) => m.role === 'assistant' && m.note && /^Remembered|^اتفكر|^افتكر/.test(String(m.note)) && !m.abBurst ? (m.abBurst = 1, '<span class="ab-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>') : '');
