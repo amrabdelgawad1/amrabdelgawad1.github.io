@@ -5,6 +5,8 @@
 //   #automations/drafts   A1  Drafts waiting for Amr's OK. An automation never emails, texts or messages anyone outside the
 //                             team, never changes money or pay and never deletes anything: those become drafts or tasks.
 //   #automations/friday   A5  The Friday summary: on or off, the hour (Cairo), a test to Amr only, and the latest one.
+//   fin-b3: the rule editor is a flow (When, Only if, Then) with drag and drop and Up/Down buttons; a form answer
+//                             can start a rule; a step can leave an Atlas job waiting (nothing runs by itself).
 //   Settings › Notifications  N7  Quiet hours (no phone alerts in that window; the bell still saves them).
 // Phone alerts (N7): every bell already goes to the phone through the notifications_push trigger and push-send, following
 // each person's notify_kind_prefs per kind. Round 38 adds quiet hours and the "Automations and Friday summary" kind.
@@ -26,7 +28,7 @@
     appointments:'Appointments', offers:'Offers', day:'Day', owner_name:'Lead name', outcome:'Outcome', city:'City', state:'State', callback:'Callback', due:'Due',
     note:'Note', number:'Invoice number', company:'Client', amount:'Amount', paid_on:'Paid on', name:'Name', country:'Country', english:'English level',
     experience:'Experience', module:'Course part', lesson:'Lesson', title:'Task',
-    direction:'Income or expense', what:'What it was', category:'Category', party:'Paid to or from', entered:'Amount as entered', currency:'Currency' };
+    form:'Form', email:'Email', phone:'Phone', answers:'All answers', direction:'Income or expense', what:'What it was', category:'Category', party:'Paid to or from', entered:'Amount as entered', currency:'Currency' };
   const TRIG = {
     deal_stage:['A deal moves to another stage', ['deal', 'from', 'to', 'person', 'is_me']],
     deal_closed:['A deal closes (closed, won, sold or funded)', ['deal', 'from', 'to', 'person', 'is_me']],
@@ -40,10 +42,11 @@
     lesson_done:['Someone finishes a lesson', ['person', 'module', 'lesson']],
     task_done:['A task is finished', ['person', 'title', 'due', 'is_me']],
     module_done:['Someone finishes a module', ['person', 'module']],
+    form_answer:['Someone answers one of your forms', ['form', 'name', 'email', 'phone', 'answers']],
     cash_entry:['A Cash entry is added (amount is in dollars)', ['amount', 'direction', 'category', 'what', 'party', 'currency', 'entered', 'day']]
   };
   const OPS = [['is', 'is'], ['is_not', 'is not'], ['has', 'has the words'], ['not_has', 'doesn’t have'], ['at_least', 'is at least'], ['at_most', 'is at most']];
-  const ACTS = [['alert', 'Send a bell and phone alert'], ['task', 'Make a task'], ['note', 'Add a note'], ['tag', 'Add a tag'], ['move', 'Move the card'], ['draft', 'Draft a message for my OK']];
+  const ACTS = [['alert', 'Send a bell and phone alert'], ['task', 'Make a task'], ['note', 'Add a note'], ['tag', 'Add a tag'], ['move', 'Move the card'], ['draft', 'Draft a message for my OK'], ['job', 'Make an Atlas job']];
   const MOVES = [['todo', 'Tasks: To do'], ['doing', 'Tasks: Doing'], ['applied', 'Applicants: Applied'], ['screened', 'Applicants: Screened'], ['voice_test', 'Applicants: Voice test'], ['roleplay', 'Applicants: Roleplay'], ['offer', 'Applicants: Offer']];
   const S = { rules:[], members:[], edit:null, test:null, out:{} };
 
@@ -56,6 +59,7 @@
     if (a.type === 'tag') return 'Tag: #' + (a.tag || '');
     if (a.type === 'move') return 'Move the card to ' + ((MOVES.find(m => m[0] === a.to_stage) || [0, a.to_stage])[1]);
     if (a.type === 'draft') return 'Draft a ' + (a.channel === 'email' ? 'email' : a.channel === 'sms' ? 'text' : 'message') + (a.to_label ? ' to ' + a.to_label : '') + ' for your OK (nothing is sent)';
+    if (a.type === 'job') return 'Atlas job that waits for you to start it: “' + (a.goal || '') + '”';
     return a.type;
   };
   const tabs = on => '<div class="lp-tabs r38-tabs">' + [['', 'Your rules'], ['log', 'Run log'], ['drafts', 'Waiting for your OK'], ['friday', 'Friday summary']]
@@ -125,11 +129,16 @@
     if (t === 'draft') inner = f('Kind', '<select data-k="channel">' + [['message', 'Message'], ['email', 'Email'], ['sms', 'Text']].map(([k, l]) => opt(k, l, (a.channel || 'message') === k)).join('') + '</select>') +
       f('To (who you’ll send it to)', '<input type="text" data-k="to_label" maxlength="200" value="' + esc(a.to_label || '') + '">') + f('Subject (optional)', '<input type="text" data-k="subject" maxlength="200" value="' + esc(a.subject || '') + '">', 'px-wide') +
       f('Message', '<textarea data-k="body" rows="3" maxlength="4000">' + esc(a.body || '') + '</textarea>', 'px-wide') + '<p class="p-hint">Only drafted. You copy it and send it yourself from Waiting for your OK.</p>' + fx;
-    return '<fieldset class="r38-act" data-i="' + i + '"><legend>Step ' + (i + 1) + '</legend><div class="px-form">' + f('Do', '<select data-k="type" data-r38atype>' + ACTS.map(([k, l]) => opt(k, l, k === t)).join('') + '</select>') + inner + '</div>' +
+    if (t === 'job') inner = f('Goal for Atlas', '<textarea data-k="goal" rows="3" maxlength="1500">' + esc(a.goal || '') + '</textarea>', 'px-wide') + '<p class="p-hint">The job waits in Atlas under Jobs. Nothing runs until you press Run again, then Start job. Words typed by a visitor or applicant are never copied into the goal.</p>' + fx;
+    return '<fieldset class="r38-act r38-item" data-i="' + i + '"><legend>Step ' + (i + 1) + '</legend>' + moveBar('a', i, S.edit.actions.length) + '<div class="px-form">' + f('Do', '<select data-k="type" data-r38atype>' + ACTS.map(([k, l]) => opt(k, l, k === t)).join('') + '</select>') + inner + '</div>' +
       '<button type="button" class="p-btn is-ghost" data-r38adel="' + i + '">Remove this step</button></fieldset>';
   }
+  // fin-b3: a grip to drag (mouse or finger) and Up/Down buttons for keyboard and screen readers
+  const moveBar = (list, i, n) => '<div class="r38-move"><span class="r38-grip" data-r38grip="' + list + '" data-i="' + i + '" aria-hidden="true">⠿ Drag</span>' +
+    '<button type="button" class="p-btn is-ghost" data-r38up="' + list + '" data-i="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button>' +
+    '<button type="button" class="p-btn is-ghost" data-r38down="' + list + '" data-i="' + i + '" aria-label="Move down"' + (i < n - 1 ? '' : ' disabled') + '>↓</button></div>';
   function condRow(c, i, fields){
-    return '<div class="r38-cond px-form" data-i="' + i + '">' + (i ? f('With the row above', '<select data-k="join">' + opt('', 'and', !c.or) + opt('or', 'or', !!c.or) + '</select>') : '') + f('Field', '<select data-k="field">' + fields.map(k => opt(k, FIELD[k] || k, c.field === k)).join('') + '</select>') +
+    return '<div class="r38-cond r38-item px-form" data-i="' + i + '">' + moveBar('c', i, S.edit.conditions.length) + (i ? f('With the row above', '<select data-k="join">' + opt('', 'and', !c.or) + opt('or', 'or', !!c.or) + '</select>') : '') + f('Field', '<select data-k="field">' + fields.map(k => opt(k, FIELD[k] || k, c.field === k)).join('') + '</select>') +
       f('Check', '<select data-k="op">' + OPS.map(([k, l]) => opt(k, l, (c.op || 'is') === k)).join('') + '</select>') +
       f('Value', '<input type="text" data-k="value" maxlength="120" value="' + esc(c.value || '') + '">') + '<button type="button" class="p-btn is-ghost" data-r38cdel="' + i + '">Remove</button></div>';
   }
@@ -138,10 +147,12 @@
     return '<section class="p-card r38-edit" id="r38Edit"><div class="p-card-head"><h2>' + (e.id ? 'Edit rule' : 'New rule') + '</h2><span></span></div><div class="px-form">' +
       f('Name', '<input type="text" id="r38Name" maxlength="120" value="' + esc(e.name || '') + '">', 'px-wide') +
       f('What it’s for (optional)', '<input type="text" id="r38About" maxlength="400" value="' + esc(e.about || '') + '">', 'px-wide') +
-      f('When', '<select id="r38Trig">' + Object.entries(TRIG).map(([k, v]) => opt(k, v[0], k === e.trigger_kind)).join('') + '</select>', 'px-wide') + '</div>' +
-      '<h3>Only if (optional)</h3><p class="p-hint">Rows joined by and must all be true. Choosing or starts another group, and any one group is enough.</p>' + (e.conditions.length ? e.conditions.map((c, i) => condRow(c, i, fields)).join('') : '<p class="p-hint">No conditions: it runs on every event of this kind.</p>') +
-      '<button type="button" class="p-btn is-ghost" data-r38cadd>Add a condition</button>' +
-      '<h3>Then</h3>' + e.actions.map(actRow).join('') + (e.actions.length < 5 ? '<button type="button" class="p-btn is-ghost" data-r38aadd>Add a step</button>' : '') +
+      '</div><div class="r38-flow"><div class="r38-node"><h3>When</h3><div class="px-form">' +
+      f('When', '<select id="r38Trig">' + Object.entries(TRIG).map(([k, v]) => opt(k, v[0], k === e.trigger_kind)).join('') + '</select>', 'px-wide') + '</div></div>' +
+      '<div class="r38-node"><h3>Only if (optional)</h3><p class="p-hint">Rows joined by and must all be true. Choosing or starts another group, and any one group is enough.</p>' + (e.conditions.length ? e.conditions.map((c, i) => condRow(c, i, fields)).join('') : '<p class="p-hint">No conditions: it runs on every event of this kind.</p>') +
+      '<button type="button" class="p-btn is-ghost" data-r38cadd>Add a condition</button></div>' +
+      '<div class="r38-node"><h3>Then</h3>' + e.actions.map(actRow).join('') + (e.actions.length < 5 ? '<button type="button" class="p-btn is-ghost" data-r38aadd>Add a step</button>' +
+        '<p class="p-hint">Drag a step into the list, or press it to add it at the end.</p><div class="r38-palette">' + ACTS.map(([k, l]) => '<button type="button" class="r38-chip" data-r38chip="' + k + '">' + l + '</button>').join('') + '</div>' : '') + '</div></div>' +
       '<p class="p-hint">Fields you can use: ' + fields.map(k => '{' + k + '}').join(' ') + '</p>' +
       '<div class="px-tools"><button type="button" class="p-btn" data-r38save>Save rule</button><button type="button" class="p-btn is-ghost" data-r38cancel>Cancel</button><span class="p-hint" id="r38Msg" role="status"></span></div></section>';
   }
@@ -197,9 +208,9 @@
   }
 
   // ------------------------------------------------------------------------------------------------------- clicks
-  const blankAct = t => t === 'task' ? { type:'task', to:'owner', title:'', due_days:1 } : t === 'draft' ? { type:'draft', channel:'message', body:'' } : t === 'move' ? { type:'move', to_stage:'screened' } : t === 'note' ? { type:'note', text:'' } : t === 'tag' ? { type:'tag', tag:'' } : { type:'alert', to:'owner', title:'' };
+  const blankAct = t => t === 'task' ? { type:'task', to:'owner', title:'', due_days:1 } : t === 'draft' ? { type:'draft', channel:'message', body:'' } : t === 'move' ? { type:'move', to_stage:'screened' } : t === 'note' ? { type:'note', text:'' } : t === 'tag' ? { type:'tag', tag:'' } : t === 'job' ? { type:'job', goal:'' } : { type:'alert', to:'owner', title:'' };
   document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-r38new],[data-r38edit],[data-r38cancel],[data-r38save],[data-r38cadd],[data-r38cdel],[data-r38aadd],[data-r38adel],[data-r38test],[data-r38tclose],[data-r38try],[data-r38runnow],[data-r38del],[data-r38logof],[data-r38logall],[data-r38copy],[data-r38dset],#r38FriTest');
+    const b = e.target.closest('[data-r38new],[data-r38edit],[data-r38cancel],[data-r38save],[data-r38cadd],[data-r38cdel],[data-r38aadd],[data-r38adel],[data-r38test],[data-r38tclose],[data-r38try],[data-r38runnow],[data-r38del],[data-r38logof],[data-r38logall],[data-r38copy],[data-r38dset],#r38FriTest') || e.target.closest('[data-r38up]') || e.target.closest('[data-r38down]') || e.target.closest('[data-r38chip]');
     if (!b || !isOwner()) return;
     const B = $('r38Body'); if (!B) return;
     const d = b.dataset;
@@ -210,11 +221,15 @@
     if ('r38cdel' in d) { readEditor(); S.edit.conditions.splice(+d.r38cdel, 1); redrawEdit(); return; }
     if ('r38aadd' in d) { readEditor(); S.edit.actions.push(blankAct('alert')); redrawEdit(); return; }
     if ('r38adel' in d) { readEditor(); if (S.edit.actions.length > 1) S.edit.actions.splice(+d.r38adel, 1); redrawEdit(); return; }
+    if ('r38up' in d) { reorder(d.r38up, +d.i, +d.i - 1); return; }
+    if ('r38down' in d) { reorder(d.r38down, +d.i, +d.i + 1); return; }
+    if ('r38chip' in d) { if (!dragged) addStep(d.r38chip); return; }
     if ('r38save' in d) {
       readEditor(); const x = S.edit, msg = t => { const m = $('r38Msg'); if (m) m.textContent = t; };
       if (!x.name.trim()) return msg('Give the rule a name.');
       if (x.actions.some(a => (a.type === 'alert' || a.type === 'task') && !String(a.title || '').trim())) return msg('Every alert and task needs a title.');
       if (x.actions.some(a => a.type === 'draft' && !String(a.body || '').trim())) return msg('Write the draft message.');
+      if (x.actions.some(a => a.type === 'job' && !String(a.goal || '').trim())) return msg('Write the goal for Atlas.');
       let or = false;   // a blank row hands its "or" to the next one
       x.conditions = x.conditions.filter(c => { or = or || !!c.or; if (String(c.value).trim() === '') return false; if (or) c.or = true; or = false; return true; });
       const row = { name:x.name.trim(), about:x.about.trim() || null, trigger_kind:x.trigger_kind, conditions:x.conditions, actions:x.actions, updated_at:new Date().toISOString() };
@@ -287,6 +302,56 @@
       PX.say('r38FriMsg', x.error ? errText(x, 'Couldn’t save. Try again.') : on ? 'Saved. It comes every Friday at ' + hourName(hr) + ' Cairo time.' : 'Friday summary off.');
     }
   });
+
+  // ------------------------------------------------------------------------------------- fin-b3: reorder and drag
+  function reorder(list, from, to){
+    readEditor(); const a = list === 'a' ? S.edit.actions : S.edit.conditions;
+    if (from < 0 || from >= a.length) return;
+    to = Math.max(0, Math.min(a.length - 1, to));
+    a.splice(to, 0, a.splice(from, 1)[0]); redrawEdit();
+    const attr = 'data-r38' + (to < from ? 'up' : 'down'), box = $('r38Edit');
+    const b = box && (box.querySelector('[' + attr + '="' + list + '"][data-i="' + to + '"]:not([disabled])') || box.querySelector('.r38-move [data-i="' + to + '"][data-r38' + (to < from ? 'down' : 'up') + '="' + list + '"]'));
+    if (b) b.focus();
+  }
+  function addStep(type, at){
+    readEditor(); if (S.edit.actions.length >= 5) return;
+    S.edit.actions.splice(at == null ? S.edit.actions.length : at, 0, blankAct(type)); redrawEdit();
+  }
+  // Pointer events, so the same code works with a mouse and with a finger on a phone
+  let drag = null, dragged = false;
+  const itemsOf = list => [...document.querySelectorAll('#r38Edit ' + (list === 'a' ? '.r38-act' : '.r38-cond'))];
+  const slotAt = (items, y) => { let n = 0; items.forEach(x => { const r = x.getBoundingClientRect(); if (y > r.top + r.height / 2) n++; }); return n; };
+  const unmark = () => document.querySelectorAll('.r38-before,.r38-after,.r38-dragging').forEach(x => x.classList.remove('r38-before', 'r38-after', 'r38-dragging'));
+  document.addEventListener('pointerdown', e => {
+    const g = e.target.closest('#r38Edit [data-r38grip],#r38Edit [data-r38chip]'); if (!g || e.button > 0) return;
+    dragged = false;
+    drag = { el:g, list:g.dataset.r38grip || 'a', from:g.dataset.r38grip ? +g.dataset.i : null, type:g.dataset.r38chip, x:e.clientX, y:e.clientY, on:false };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.on && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 8) return;
+    drag.on = true; e.preventDefault(); unmark();
+    const items = itemsOf(drag.list), n = slotAt(items, e.clientY);
+    if (drag.from != null && items[drag.from]) items[drag.from].classList.add('r38-dragging');
+    if (items[n]) items[n].classList.add('r38-before'); else if (items.length) items[items.length - 1].classList.add('r38-after');
+    if (e.clientY < 70 || e.clientY > innerHeight - 70) scrollNear(e.clientY < 70 ? -18 : 18);
+  }, { passive:false });
+  function scrollNear(dy){
+    let n = $('r38Edit'); while (n && !(n.scrollHeight > n.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(n).overflowY))) n = n.parentElement;
+    (n || window).scrollBy(0, dy);
+  }
+  function endDrag(e){
+    if (!drag) return;
+    const d = drag; drag = null; unmark();
+    if (!d.on || e.type === 'pointercancel' || !$('r38Edit')) return;
+    dragged = true; setTimeout(() => { dragged = false; }, 50);
+    const items = itemsOf(d.list), flow = $('r38Edit').querySelector('.r38-flow').getBoundingClientRect();
+    if (e.clientX < flow.left || e.clientX > flow.right || e.clientY < flow.top || e.clientY > flow.bottom) return;   // dropped outside: nothing changes
+    const n = slotAt(items, e.clientY);
+    if (d.from == null) addStep(d.type, n); else reorder(d.list, d.from, n > d.from ? n - 1 : n);
+  }
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
 
   // ---------------------------------------------------------------------------------------- N7 quiet hours (everyone)
   async function quietDraw(B){
