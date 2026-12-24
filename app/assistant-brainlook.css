@@ -77,3 +77,11 @@
 /* idea 20: Arabic in a matching Arabic font */
 html[lang=ar] .as-stage:is([data-look=brain],[data-look=brainday]){--font:'IBM Plex Sans Arabic',Inter,system-ui,sans-serif;--hfont:'IBM Plex Sans Arabic','Space Grotesk',sans-serif}
 @media (prefers-reduced-motion:reduce){.as-stage:is([data-look=brain],[data-look=brainday]) .as-comp::after,.as-stage:is([data-look=brain],[data-look=brainday]) .as-toast{animation:none}}
+
+/* Dec 24 2026, brain ideas 12, 16, 18: buttons glow softly on hover, the menu icons take the brain's area colours, settings sit in glass cards */
+.as-stage[data-look=brain] button:not(:disabled):hover,.as-stage[data-look=brainday] button:not(:disabled):hover{box-shadow:0 0 0 1px rgba(125,183,255,.25),0 0 16px rgba(125,183,255,.22);transition:box-shadow .25s}
+.as-stage[data-look=brain] .as-rail .as-ni[data-act=talk] svg{color:#3dff8f}.as-stage[data-look=brain] .as-rail .as-ni[data-act=chats] svg{color:#4fb4ff}.as-stage[data-look=brain] .as-rail .as-ni[data-act=helpers] svg{color:#ff4fa0}
+.as-stage[data-look=brain] .as-rail .as-ni[data-act=team] svg{color:#ffd83d}.as-stage[data-look=brain] .as-rail .as-ni[data-act=hub] svg{color:#3fe0e0}.as-stage[data-look=brain] .as-rail .ab-ni svg{color:#b06bff}
+.as-stage[data-look=brain] .as-rail .as-ni svg{filter:drop-shadow(0 0 4px currentColor)}
+.as-stage[data-look=brain] .as-settings section,.as-stage[data-look=brain] .as-settings fieldset,.as-stage[data-look=brain] .as-settings .as-card{background:var(--panel);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){.as-stage[data-look=brain] button:hover{transition:none}}
