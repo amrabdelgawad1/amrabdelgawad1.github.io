@@ -1158,7 +1158,8 @@
   // When a new version is published, the open app offers it; one tap reloads into it
   let waitingSW = null;
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').then(reg => {
+    // Saving the app's files for next time waits until the page is up, so a first visit isn't slowed by it
+    const register = () => navigator.serviceWorker.register('sw.js').then(reg => {
       const offer = w => { waitingSW = w; $('updateBar').hidden = false; };
       if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
       reg.addEventListener('updatefound', () => {
@@ -1169,8 +1170,11 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
       setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
     }).catch(() => {});
-    let reloading = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
+    const later = () => setTimeout(register, 2500);
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+    // the very first save taking over a page is not a new version, so it must not reload what someone is typing into
+    let reloading = false, firstTake = !navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (firstTake) { firstTake = false; return; } if (reloading) return; reloading = true; location.reload(); });
   }
   $('updateBtn').addEventListener('click', () => {
     $('updateBtn').setAttribute('aria-busy', 'true');
