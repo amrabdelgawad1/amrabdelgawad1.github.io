@@ -40,7 +40,7 @@
   // Module certificates (one module's quiz passed): codes start MOD-, title from the check
   COURSES.MOD = { title:'Course module', short:'Module',
     lead:'has passed the quiz of this course module:',
-    renew:'', fine:'A module certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential.' };
+    renew:'A short refresher in the portal renews it.', fine:'A module certificate from Amr Abdelgawad. It isn\u2019t a state license or an accredited credential.' };
   CODE_RE = new RegExp('^(' + Object.keys(COURSES).join('|') + ')-[0-9A-F]{5}-[0-9A-F]{5}$');
   var courseOf = function(code){ return COURSES[String(code || '').split('-')[0]] || COURSES.ACQ; };
 

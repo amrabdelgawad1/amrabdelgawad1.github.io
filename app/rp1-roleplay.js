@@ -23,6 +23,8 @@
   const PARTS = ['Opening and upfront agreement', 'Rapport', 'Property discovery', 'Pain depth', 'Timeline, money, decision makers',
     'Getting their number', 'Offer framing', 'Objection handling', 'Listening and talk ratio', 'Close and next step'];
   const band = t => t >= 45 ? 'Ready for live leads' : t >= 38 ? 'Solid. Sharpen one or two areas' : t >= 30 ? 'Keep drilling the stages' : 'Back to the script daily';
+  const TRACK = { buyer:'Buyer', b2b:'B2B', ticket:'High-ticket', tenant:'Tenant', arabic:'Arabic' };
+  const speech = () => S.cur && S.cur.track === 'arabic' ? 'ar-EG' : 'en-US';
   const LEVEL = { easy:['Easy', 'ok'], medium:['Medium', ''], hard:['Hard', 'no'] };
   const ENDED = { agreed:'The seller agreed to a next step', hung_up:'The seller hung up', rep:'You ended the call' };
   const when = at => window.PortalUI ? window.PortalUI.when(at, { zone:false }) : new Date(at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
@@ -49,13 +51,13 @@
   // ---------- voice (optional, browser only) ----------
   function say(text){
     if (!S.voice || !canSpeak || !text) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = speech(); u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
   }
   function listen(){
     if (!Rec || S.busy || S.ended) return;
     if (S.listening && S.rec) { try { S.rec.stop(); } catch (e) {} return; }
     try { speechSynthesis.cancel(); } catch (e) {}
-    const r = S.rec = new Rec(); r.lang = 'en-US'; r.interimResults = true; r.continuous = false;
+    const r = S.rec = new Rec(); r.lang = speech(); r.interimResults = true; r.continuous = false;
     const box = document.getElementById('rpIn'); let got = '';
     r.onresult = ev => { got = Array.from(ev.results).map(x => x[0].transcript).join(' '); if (box) box.value = got; };
     r.onend = () => { S.listening = false; drawMic(); if (got.trim()) send(); };
@@ -72,8 +74,9 @@
   // and only where that level exists for the same kind of property.
   function locked(x){
     const u = S.unlock, below = { medium:'easy', hard:'medium' }[x.level];
-    if (!u || isOwner() || !below || !S.scen.some(y => y.kind === x.kind && y.level === below)) return false;
-    return !S.scen.some(y => y.kind === x.kind && y.level === below && u.passed.has(y.id));
+    const group = y => y.track || y.kind;
+    if (!u || isOwner() || !below || !S.scen.some(y => group(y) === group(x) && y.level === below)) return false;
+    return !S.scen.some(y => group(y) === group(x) && y.level === below && u.passed.has(y.id));
   }
   async function readUnlock(){
     const r = await safe(db().from('l7_rp_unlock').select('on_,pass').maybeSingle());
@@ -83,8 +86,8 @@
   }
   function scenCard(x){
     const lv = LEVEL[x.level] || ['', ''];
-    return '<article class="p-card sc-card rp-scen' + (S.focus && String(S.focus) === String(x.id) ? ' is-focus" id="rpFocus' : '') + '"><div class="sc-head">' + pill(x.kind === 'house' ? 'House' : 'Land', 'plain') + (lv[0] ? pill(lv[0], lv[1]) : '') + '</div>' +
-      '<h3>' + esc(x.title) + '</h3>' +
+    return '<article class="p-card sc-card rp-scen' + (S.focus && String(S.focus) === String(x.id) ? ' is-focus" id="rpFocus' : '') + '"><div class="sc-head">' + pill(TRACK[x.track] || (x.kind === 'house' ? 'House' : 'Land'), 'plain') + (lv[0] ? pill(lv[0], lv[1]) : '') + '</div>' +
+      '<h3 dir="auto">' + esc(x.title) + '</h3>' +
       (x.seller ? '<p><b>Who you’re calling:</b> ' + esc(x.seller) + '</p>' : '') + (x.know ? '<p><b>What you know:</b> ' + esc(x.know) + '</p>' : '') +
       (x.goal ? '<p><b>A good call ends with:</b> ' + esc(x.goal) + '</p>' : '') +
       (locked(x) ? '<p class="p-hint">' + esc(x.level === 'hard' ? 'Pass a medium call first to unlock this one.' : 'Pass an easy call first to unlock this one.') + '</p></article>'
@@ -147,7 +150,7 @@
     const log = document.getElementById('rpLog'); if (log) log.scrollTop = log.scrollHeight;
     const inp = document.getElementById('rpIn'); if (inp && !S.busy) inp.focus();
   }
-  const lines = () => S.lines.map(x => '<div class="rp-line is-' + x.r + '"><b>' + (x.r === 'rep' ? 'You' : 'Seller') + '</b><p>' + esc(x.t) + '</p></div>').join('') +
+  const lines = () => S.lines.map(x => '<div class="rp-line is-' + x.r + '"><b>' + (x.r === 'rep' ? 'You' : 'Seller') + '</b><p dir="auto">' + esc(x.t) + '</p></div>').join('') +
     (S.busy ? '<div class="rp-line is-seller is-typing"><b>Seller</b><p>…</p></div>' : '');
   const redrawLog = () => { const l = document.getElementById('rpLog'); if (l) { l.innerHTML = lines(); l.scrollTop = l.scrollHeight; } const b = document.getElementById('rpSend'); if (b) b.disabled = S.busy; };
 
@@ -186,14 +189,14 @@
   }
 
   function drawResult(x){
-    const marks = x.marks || [], n = x.notes || {}, parts = n.parts || [];
+    const marks = x.marks || [], n = x.notes || {}, parts = n.parts || [], names = n.partNames || PARTS;
     S.view = 'result';
     const total = +x.total || marks.reduce((a, m) => a + (+m || 0), 0);
     S.body.innerHTML =
       '<section class="p-card rp-result"><div class="p-card-head"><h2>' + esc(x.scenario_title || 'Practice call') + '</h2><span>' + esc(when(x.created_at)) + (x.who && isOwner() ? ' · ' + esc(x.who) : '') + '</span></div>' +
         '<div class="rp-score"><b>' + total + '</b><span>of 50</span><em>' + esc(band(total)) + '</em></div>' +
         (n.summary ? '<p class="rp-sum">' + esc(n.summary) + '</p>' : '') +
-        '<ol class="rp-parts">' + PARTS.map((p, i) => '<li><span class="rp-pn"><b>' + esc(p) + '</b>' + (parts[i] ? '<small>' + esc(parts[i]) + '</small>' : '') + '</span><span class="rp-mark is-' + (+marks[i] >= 4 ? 'ok' : +marks[i] <= 2 ? 'no' : 'mid') + '">' + (+marks[i] || 0) + '/5</span></li>').join('') + '</ol>' +
+        '<ol class="rp-parts">' + names.map((p, i) => '<li><span class="rp-pn"><b>' + esc(p) + '</b>' + (parts[i] ? '<small>' + esc(parts[i]) + '</small>' : '') + '</span><span class="rp-mark is-' + (+marks[i] >= 4 ? 'ok' : +marks[i] <= 2 ? 'no' : 'mid') + '">' + (+marks[i] || 0) + '/5</span></li>').join('') + '</ol>' +
         ((n.strengths || []).length ? '<h3>What went well</h3><ul class="rp-ul">' + n.strengths.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '') +
         ((n.fix || []).length ? '<h3>Fix next time</h3><ul class="rp-ul">' + n.fix.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '') +
         (n.next ? '<p class="rp-next"><b>Next drill:</b> ' + esc(n.next) + '</p>' : '') +
