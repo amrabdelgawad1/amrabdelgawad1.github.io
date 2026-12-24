@@ -460,7 +460,7 @@
         add('p', 'note', ab.what, b).dir = 'auto';
         el('h3', tr('Where it lives'), b);
         const wl = add('dl', 'where', null, b); ab.where.forEach(([k, v]) => { el('dt', tr(k), wl); const dd = el('dd', v, wl); dd.setAttribute('translate', 'no'); });
-        el('h3', tr('How Atlas uses it'), b); add('p', 'how', ab.how, b);
+        if (ab.how) { el('h3', tr('How Atlas uses it'), b); add('p', 'how', ab.how, b); }
         if (it.type === 'memory') {
           // idea 45: whether he said it or Atlas picked it up from a chat
           const fromChat = row.source === 'chat'; add('p', 'badge ' + (fromChat ? 'warn' : 'ok'), tr(fromChat ? 'Picked up from a chat. Check it reads right.' : 'Stated by you.'), b);
