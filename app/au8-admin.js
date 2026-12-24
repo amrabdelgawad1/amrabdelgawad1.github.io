@@ -90,15 +90,16 @@
     const f = el.querySelector('[data-au8-endform]');
     if (f) {
       const fld = n => f.querySelector('[name="' + n + '"]');
-      f.who = fld('who'); f.key = fld('key'); f.ends = fld('ends');
-      f.who.addEventListener('change', () => {
-        const m = (box.people || []).find(x => x.user_id === f.who.value);
-        f.key.innerHTML = m ? '<option value="">Choose</option>' + keysOf(m).map(k => '<option value="' + esc(k) + '">' + esc(KEY_NAME[k]) + '</option>').join('') : '<option value="">Choose a person first</option>';
+      // a form will not let you set f.who when it has a control named who, so keep them in variables
+      const who = fld('who'), key = fld('key'), ends = fld('ends');
+      who.addEventListener('change', () => {
+        const m = (box.people || []).find(x => x.user_id === who.value);
+        key.innerHTML = m ? '<option value="">Choose</option>' + keysOf(m).map(k => '<option value="' + esc(k) + '">' + esc(KEY_NAME[k]) + '</option>').join('') : '<option value="">Choose a person first</option>';
       });
       f.addEventListener('submit', async ev => {
         ev.preventDefault();
         const b = f.querySelector('button'); b.disabled = true;
-        const r = await safe(db().rpc('au8_access_end_set', { p_user:f.who.value, p_key:f.key.value, p_ends:f.ends.value }));
+        const r = await safe(db().rpc('au8_access_end_set', { p_user:who.value, p_key:key.value, p_ends:ends.value }));
         b.disabled = false;
         if (r.error) { toast('Could not save the end date. Try again.'); return; }
         toast('End date saved'); if (rerender) rerender();
