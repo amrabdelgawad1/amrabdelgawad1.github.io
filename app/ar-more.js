@@ -11104,3 +11104,15 @@
   Object.assign(L.AR, {"Driving for Dollars and Direct Mail": "القيادة بحثًا عن الفرص والبريد المباشر", "Driving and Mail": "القيادة والبريد", "Driving and Mail course": "دورة القيادة والبريد المباشر", "Find houses with your own eyes, mail their owners honestly, count what it costs and follow up every reply.": "اعثر على البيوت بعينك، وراسل أصحابها بصدق، واحسب التكلفة، وتابع كل رد.", "Field routine": "روتين ميداني", "Plain words": "كلمات بسيطة"});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l6b18 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Today, live": "اليوم مباشرة", "Adds a Today tab to this client’s portal: dials, conversations, appointments and offers as your picked reps tap them, and who is working now. Only reps assigned to this client are shown.": "يضيف تبويب اليوم إلى بوابة هذا العميل: الاتصالات والمحادثات والمواعيد والعروض كما يسجلها المندوبون المختارون، ومن يعمل الآن. يظهر فقط المندوبون المعينون لهذا العميل.", "This client can see today’s numbers": "يمكن لهذا العميل رؤية أرقام اليوم", "Accepted through the link": "تم القبول عبر الرابط", "What they saw": "ما رأوه", "A typed name, not a certified signature. Confirm with the person before you rely on it.": "اسم مكتوب وليس توقيعا معتمدا. أكّد مع الشخص قبل الاعتماد عليه.", "Counted as reps tap during the day, so final numbers can differ. Updated": "تُحسب مع تسجيل المندوبين خلال اليوم، وقد تختلف الأرقام النهائية. آخر تحديث", "Working now": "يعمل الآن", "No reps to show yet.": "لا يوجد مندوبون لعرضهم بعد."});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
+
+// l6b18 extra (Dec 23 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {'Good until {}':'ساري حتى {}'});
+  if (L.TPL) Object.assign(L.TPL, {'Good until {}':'ساري حتى {}'});
+})();
