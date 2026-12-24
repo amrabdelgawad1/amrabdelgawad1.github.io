@@ -101,6 +101,8 @@
       'Its steps':'خطواتها',
       'First part':'أول جزء',
       'Brain':'المخ',
+      'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
+      'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
       '{} things this answer used':'{} حاجة الرد ده استخدمها', 'Last answers that used it':'آخر ردود استخدمته', 'Looking…':'بندوّر…',
       'No saved answer has used it yet.':'مفيش رد محفوظ استخدمه لسه.', 'Couldn’t load them. Try again in a minute.':'مش قادر أحمّلهم. جرب كمان دقيقة.',
@@ -185,7 +187,7 @@
     const C = X.ctx(); if (!C || busy) return;
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
-      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=2')]);
+      const [data] = await Promise.all([load(C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=3')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({

@@ -27,7 +27,7 @@
     const L = window.AppLang; if (!L || !L.AR) return;
     Object.assign(L.AR, Object.assign({
       'Look default':'لون الشكل الأصلي', 'Ice blue':'أزرق ثلجي', 'Violet':'بنفسجي', 'Mint':'نعناعي', 'Amber':'كهرماني', 'Pink':'وردي', 'Coral':'مرجاني',
-      'Look and feel':'الشكل والإحساس', 'Look':'الشكل', 'Glass and glow':'زجاج وتوهج', 'Brain':'المخ', 'Dots and glow like your brain view':'نقط ولمعان زي عرض المخ', 'Stealth':'متخفي', 'Quiet and dark':'هادئ وداكن', 'Day':'نهار', 'Light for daytime':'فاتح لساعات النهار',
+      'Look and feel':'الشكل والإحساس', 'Look':'الشكل', 'Glass and glow':'زجاج وتوهج', 'Brain':'المخ', 'Dots and glow like your brain view':'نقط ولمعان زي عرض المخ', 'Day Brain':'مخ النهار', 'The brain look on soft white glass':'شكل المخ على زجاج أبيض هادي', 'Stealth':'متخفي', 'Quiet and dark':'هادئ وداكن', 'Day':'نهار', 'Light for daytime':'فاتح لساعات النهار',
       'Night':'ليل', 'Warm and easy on the eyes':'دافئ ومريح للعين', 'Follow my shift':'حسب شيفتي', 'Night during your shift, Day otherwise':'ليل أثناء شيفتك ونهار باقي الوقت',
       'Shift starts':'بداية الشيفت', 'Shift ends':'نهاية الشيفت', 'Cairo time. Evenings after 8 PM use Night too.':'بتوقيت القاهرة. بعد ٨ مساءً يكون الشكل ليلي أيضًا.',
       'Accent colour':'لون التمييز', 'Compact mode':'الوضع المضغوط', 'Smaller spacing so more fits on screen':'مسافات أصغر ليظهر محتوى أكثر على الشاشة', 'Sound cues':'تنبيهات صوتية',
@@ -132,7 +132,7 @@
     return a < b ? t >= a && t < b : t >= a || t < b;
   }
   const autoLook = () => { const t = cairoMins(); return inShift() || t < 7 * 60 || t >= 20 * 60 ? 'night' : 'day'; };
-  X.lookFor = v => v === 'stealth' ? 'stealth' : v === 'day' ? 'day' : v === 'night' ? 'night' : v === 'brain' ? 'brain' : v === 'auto' ? autoLook() : 'holo';
+  X.lookFor = v => v === 'stealth' ? 'stealth' : v === 'day' ? 'day' : v === 'night' ? 'night' : v === 'brain' ? 'brain' : v === 'brainday' ? 'brainday' : v === 'auto' ? autoLook() : 'holo';
   const storedLook = () => { try { return localStorage.getItem(LOOK_KEY) || 'holo'; } catch (_) { return 'holo'; } };
   function pickLook(v){
     if (v === 'holo' || v === 'stealth') C.setLook(v, true);   // these two are kept in Atlas settings too
@@ -170,7 +170,7 @@
     const look = (v, lab, sub) => '<button type="button" class="ax-look' + (cur === v ? ' is-on' : '') + '" data-axlook="' + v + '" aria-pressed="' + (cur === v) + '"><i class="ax-sw is-' + v + '"></i><b>' + T(lab) + '</b><small>' + T(sub) + '</small></button>';
     const box = overlay('ax-pick', tr('Look and feel'),
       '<div class="ax-sec"><h4>' + T('Look') + '</h4><div class="ax-looks">' +
-        look('brain', 'Brain', 'Dots and glow like your brain view') + look('holo', 'Holo Glass', 'Glass and glow') + look('stealth', 'Stealth', 'Quiet and dark') + look('day', 'Day', 'Light for daytime') +
+        look('brain', 'Brain', 'Dots and glow like your brain view') + look('brainday', 'Day Brain', 'The brain look on soft white glass') + look('holo', 'Holo Glass', 'Glass and glow') + look('stealth', 'Stealth', 'Quiet and dark') + look('day', 'Day', 'Light for daytime') +
         look('night', 'Night', 'Warm and easy on the eyes') + look('auto', 'Follow my shift', 'Night during your shift, Day otherwise') + '</div>' +
         '<div class="ax-shift"' + (cur === 'auto' ? '' : ' hidden') + '><label>' + T('Shift starts') + '<input type="time" id="axShA" value="' + esc(sh.start) + '"></label>' +
         '<label>' + T('Shift ends') + '<input type="time" id="axShB" value="' + esc(sh.end) + '"></label><small>' + T('Cairo time. Evenings after 8 PM use Night too.') + '</small></div></div>' +
@@ -698,7 +698,7 @@
     }
     st.insertAdjacentHTML('beforeend', '<div class="ax-drop" aria-hidden="true"><span>' + T('Drop to add it to Atlas') + '</span></div>');
     applyAccent(); applyCompact();
-    if (storedLook() === 'auto' || storedLook() === 'day' || storedLook() === 'night' || storedLook() === 'brain') st.dataset.look = X.lookFor(storedLook());
+    if (storedLook() === 'auto' || storedLook() === 'day' || storedLook() === 'night' || storedLook() === 'brain' || storedLook() === 'brainday') st.dataset.look = X.lookFor(storedLook());
 
     // clicks on the new buttons (the page's own click handler ignores data-act names it doesn't know)
     const onClick = e => {

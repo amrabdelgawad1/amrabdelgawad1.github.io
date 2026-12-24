@@ -59,7 +59,7 @@
     root.innerHTML = '<style>' + CSS + '</style><div id="ab-stage"><canvas id="ab-gl"></canvas><canvas id="ab-ov" aria-label="' + esc(tr('3D map of what Atlas keeps')) + '"></canvas>' +
       '<div id="ab-head">' + (opt.onClose ? '<button type="button" id="ab-back" aria-label="' + esc(tr('Back to Atlas')) + '">‹</button>' : '') + '<h1>' + esc(tr('Brain view')) + '<small id="ab-sub"></small></h1></div>' +
       '<div id="ab-top" class="ab-glass"><button type="button" id="ab-fly">' + esc(tr('Fly in')) + '</button><button type="button" id="ab-grow">' + esc(tr('Grow')) + '</button><button type="button" id="ab-recent">' + esc(tr('Recent')) + '</button>' +
-      '<button type="button" id="ab-stats">' + esc(tr('Stats')) + '</button><button type="button" id="ab-set">' + esc(tr('Settings')) + '</button><button type="button" id="ab-reset">' + esc(tr('Reset')) + '</button></div>' +
+      '<button type="button" id="ab-stats">' + esc(tr('Stats')) + '</button><button type="button" id="ab-video">' + esc(tr('Video')) + '</button><button type="button" id="ab-set">' + esc(tr('Settings')) + '</button><button type="button" id="ab-reset">' + esc(tr('Reset')) + '</button></div>' +
       '<div id="ab-list" class="ab-glass"></div><div id="ab-dock"><div id="ab-tabs" class="ab-glass"></div><form id="ab-chat" class="ab-glass"><input id="ab-q" placeholder="' + esc(tr('Search everything Atlas keeps')) + '" autocomplete="off" aria-label="' + esc(tr('Search everything Atlas keeps')) + '"><button aria-label="' + esc(tr('Search')) + '">→</button></form></div>' +
       '<div id="ab-panel" class="ab-glass" hidden></div><div id="ab-card" class="ab-glass" hidden></div><div id="ab-mem" class="ab-glass" hidden></div></div>';
     host.appendChild(root);
@@ -328,7 +328,7 @@
       rdr.setRenderTarget(rS); rdr.clear(); rdr.render(scene, cam);
       mTrail.uniforms.a.value = rS.texture; mTrail.uniforms.b.value = rB.texture; mTrail.uniforms.k.value = opt2.Trails && !still ? Math.exp(-dt * 15) : 0; run(mTrail, rA);
       blur(rA, b1t, b1); blur(b1, b2t, b2); mOut.uniforms.a.value = rA.texture; mOut.uniforms.b.value = b1.texture; mOut.uniforms.c.value = b2.texture; run(mOut, null); [rA, rB] = [rB, rA];
-      overlay(dt); raf = requestAnimationFrame(frame); }
+      overlay(dt); if (rec) rec.draw(); raf = requestAnimationFrame(frame); }
 
     // ---------- area list ----------
     const rows = []; const offRows = () => rows.forEach((o, i) => o.classList.toggle('off', only >= 0 && i !== only));
@@ -528,6 +528,29 @@
       const top = l.slice().sort((a, b) => (b.it.last || b.it.saved) - (a.it.last || a.it.saved)).slice(0, 6); if (top[0]) wave(top[0]);
       card(l.length ? tr('{} things used or added lately').replace('{}', l.length.toLocaleString()) : tr('Nothing used in the last week'), l.length ? tr('Tap one to read it') : tr('Dots light up here after Atlas uses them.'), top); };
     let pn = ''; function panel(n, h){ if (!$('mem').hidden) closeMem(); const pd = $('panel'); if (pn === n) { pd.hidden = true; pn = ''; return; } pn = n; pd.hidden = false; h(pd); }
+    // Dec 24 2026 (idea 101): a 20 second video of the brain growing, made in the browser and saved as a file (nothing is uploaded)
+    let rec = null;
+    $('video').onclick = () => {
+      if (rec) return rec.stop();
+      const C2 = document.createElement('canvas'), sc = Math.min(1, 1280 / W, 720 / H); C2.width = Math.round(W * sc) & ~1; C2.height = Math.round(H * sc) & ~1;
+      const g = C2.getContext('2d'); if (!C2.captureStream || !window.MediaRecorder) { card(tr('This browser can’t record video'), tr('Try Chrome or Edge on a computer.')); return; }
+      const types = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'], type = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+      const mr = new MediaRecorder(C2.captureStream(30), type ? { mimeType:type, videoBitsPerSecond:6e6 } : undefined), parts = [];
+      const vb = $('video'), dayLab = new Intl.DateTimeFormat('en-US', { month:'long', day:'numeric', year:'numeric', timeZone:'Africa/Cairo' }).format(new Date());
+      const sub = [[cnt('memory'), 'memories'], [cnt('skill'), 'skills'], [cnt('agent'), 'agents'], [cnt('source'), 'knowledge sources']].map(([n, w]) => n.toLocaleString() + ' ' + tr(w)).join(' · ');
+      mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      mr.onstop = () => { const blob = new Blob(parts, { type:mr.mimeType || 'video/webm' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = 'atlas-brain-' + keyFmt.format(new Date()) + (/mp4/.test(mr.mimeType) ? '.mp4' : '.webm'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        vb.textContent = tr('Video'); vb.classList.remove('on'); card(tr('Video saved'), tr('It is in your downloads. It plays in Chrome, Edge and most phones.')); };
+      reset(); $('panel').hidden = true; opt2['Auto spin'] = true; grow = 0; dirty = true;
+      const t0 = performance.now();
+      rec = { draw(){ g.fillStyle = '#000'; g.fillRect(0, 0, C2.width, C2.height); g.drawImage($('gl'), 0, 0, C2.width, C2.height); g.drawImage(ov, 0, 0, C2.width, C2.height);
+          const fs = Math.round(C2.height / 24); g.fillStyle = '#eef1f6'; g.font = '700 ' + fs + 'px "Space Grotesk",Inter,sans-serif'; g.fillText(tr('Atlas’s brain'), fs, C2.height - fs * 2.1);
+          g.fillStyle = '#9aa3b5'; g.font = '500 ' + Math.round(fs * .62) + 'px Inter,sans-serif'; g.fillText(dayLab + ' · ' + sub, fs, C2.height - fs * 1.1);
+          const left = Math.max(0, 20 - Math.floor((performance.now() - t0) / 1000)); vb.textContent = tr('Stop') + ' · ' + left + 's'; if (left <= 0) rec.stop(); },
+        stop(){ const r = rec; rec = null; if (r && mr.state !== 'inactive') mr.stop(); } };
+      vb.classList.add('on'); mr.start(500); card();
+    };
     $('stats').onclick = () => panel('stats', d => { const mx = Math.max(1, ...areaCount); d.innerHTML = AREAS.map((a, k) => '<div><b>' + esc(tr(a[1])) + '</b><span>' + areaCount[k].toLocaleString() + '</span></div><u><i style="width:' + Math.max(2, Math.round(Math.sqrt(areaCount[k] / mx) * 100)) + '%;background:' + a[3] + '"></i></u>').join('') + '<p>' + esc(tr('Bars use a square-root scale, so small areas still show.')) + '</p>'; });
     function drawSet(d){ d.innerHTML = ''; for (const k in opt2) { const r = document.createElement('div'), b = document.createElement('button'); b.type = 'button'; r.append(tr(k), b); b.textContent = tr(opt2[k] ? 'on' : 'off');
       b.onclick = () => { opt2[k] = !opt2[k]; if (k === 'Light mode') { Q = opt2[k] ? .7 : 1; if (opt2[k]) opt2.Trails = false; size(); dirty = true; } drawSet(d); }; d.appendChild(r); }
@@ -582,7 +605,7 @@
 #abRoot h1{font:700 22px/1.1 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.01em;margin-top:4px}
 #abRoot h1 small{display:block;font:500 12px Inter,system-ui,sans-serif;color:#8b93a5;margin-top:5px;letter-spacing:0}
 #ab-top{position:absolute;right:18px;top:18px;display:flex;gap:6px;padding:4px}
-#ab-top button{padding:7px 12px;border-radius:8px;font-weight:500;color:#cfd5e1;white-space:nowrap}
+#ab-top button{padding:7px 12px;border-radius:8px;font-weight:500;color:#cfd5e1;white-space:nowrap}#ab-top button.on{background:rgba(255,74,74,.16);color:#ff8a7a}
 #ab-top button:hover,#ab-tabs button:hover,#ab-tabs label:hover,#ab-list button:hover,#ab-card li button:hover{background:rgba(255,255,255,.08);color:#fff}
 #ab-list{position:absolute;left:16px;top:80px;width:206px;max-height:calc(100% - 96px);overflow-y:auto;padding:6px;scrollbar-width:none}
 #ab-list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:5px 9px;border-radius:8px}
