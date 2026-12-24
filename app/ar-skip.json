@@ -9,8 +9,8 @@
   "Barlow Condensed",
   "Bodoni Moda",
   "fbV_{}",
-    "badge warn",
-    "ed tagin",
+  "badge warn",
+  "ed tagin",
   "badge {}",
   "steps flow",
   "700 {}px \"Space Grotesk\",Inter,sans-serif",
@@ -1257,6 +1257,8 @@
   "clock Your day 8:00 AM - 10:00 AM | Calls | best pickup time 10:00 AM - 11:00 AM | Follow ups | yesterday’s leads",
   "kpi Your scorecard Contacts | 40 | this week | spark: 22,31,40 | target: 50 | people who answered",
   "Ask about the [[EMD::earnest money, the good faith deposit]] before you sign.",
-  "p-card l7pp"
+  "p-card l7pp",
+  "Your {} checkout",
+  "Hello, I saw that you started the checkout for the {} course but did not finish it. If something did not work, or you have a question about the course, just reply to this email. Thank you!"
  ]
 }

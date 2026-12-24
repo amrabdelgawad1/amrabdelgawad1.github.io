@@ -31,7 +31,7 @@
   const seg = (list, cur, n) => '<div class="p-seg r35-seg" role="group" aria-label="Show">' + list.map(([k, l]) =>
     '<button type="button" class="p-seg-b" data-f="' + k + '" aria-pressed="' + (cur === k) + '">' + l + ' <b>' + n[k] + '</b></button>').join('') + '</div>';
   const tile = (v, k, s, hot) => '<div class="p-tile' + (hot ? ' r19-hot' : '') + '"><b>' + esc(v) + '</b><span>' + esc(k) + '</span>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</div>';
-  let rows = [], rf = 'look';
+  let rows = [], unpaid = [], rf = 'look';
 
   // A real sale: live mode, money taken, not refunded or set aside
   const real = p => !p.sandbox && +p.amount > 0 && p.status !== 'refunded' && p.status !== 'handled';
@@ -113,7 +113,7 @@
       seg([['look', 'Needs a look'], ['open', 'Course open'], ['other', 'Handled or refunded'], ['all', 'All']], rf, n) +
       (list.length ? '<div class="r35-list">' + list.map(item).join('') + '</div>'
         : card('Nothing here', '', empty(rf === 'look' ? 'No purchases waiting. The sales page is amrabdelgawad.site/courses/acquisitions/.' : 'No purchases in this list.'))) +
-      '<p class="p-hint">Purchases come from the Polar checkout on the sales page. A paid checkout opens the course by itself; this list shows the ones that need you. Refunds are made in Polar, and a refund there doesn’t close course access: turn it off in People and access if it should close.</p>' + dash(sold);
+      '<p class="p-hint">Purchases come from the Polar checkout on the sales page. A paid checkout opens the course by itself; this list shows the ones that need you. Refunds are made in Polar, and a refund there doesn’t close course access: turn it off in People and access if it should close.</p>' + unpaidCard() + dash(sold);
     abCard(body);
   }
   function item(p){
@@ -147,6 +147,19 @@
     const r = await safe(db().rpc('course_purchases_admin'));
     if (r.error) throw r.error;
     rows = r.data || [];
+    const u = await safe(db().rpc('course_checkouts_unpaid'));
+    unpaid = u.data || [];
+  }
+  // Checkouts started but not paid. Nothing is sent from here: the button opens a draft in your own email app.
+  function unpaidCard(){
+    if (!unpaid.length) return '';
+    const mail = p => { const c = COURSE[p.course] || p.course;
+      return 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent('Your ' + c + ' checkout') +
+        '&body=' + encodeURIComponent('Hello,\n\nI saw that you started the checkout for the ' + c + ' course but did not finish it. If something did not work, or you have a question about the course, just reply to this email.\n\nThank you!'); };
+    return card('Started checkout, did not pay', '<span class="p-pill">' + unpaid.length + '</span>', unpaid.map(p =>
+      '<div class="p-row"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b data-no-ar dir="ltr">' + esc(p.email) + '</b><br><small>' + esc(COURSE[p.course] || p.course) + ' · ' + esc(when(p.created_at)) + '</small></span>' +
+      '<a class="p-btn is-ghost" href="' + esc(mail(p)) + '">Write email</a></div>').join('') +
+      '<p class="p-hint">From the last 30 days. Nothing is sent until you press send in your own email app.</p>');
   }
   async function click(e, body){
     const b = e.target.closest('[data-f],[data-ps],[data-invite]'); if (!b) return;

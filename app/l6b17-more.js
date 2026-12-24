@@ -73,7 +73,7 @@
   // ---------- #giftcodes ----------
   const courses = () => Object.values((window.LT1 && window.LT1.COURSES) || {}).map(c => [c.key, c.short || c.name]);
   V.giftcodes = { title:'Course gift codes', sec:'everyone', async open(el, ok){
-    const body = PX.page(el, 'Learning', 'Course gift codes', 'A gift code asks Amr to open a course for you. He approves it the same way as any access request.');
+    const body = PX.page(el, 'Learning', 'Course gift codes', 'Enter a gift code to get a course. Some codes open it at once; others send Amr a request to approve.');
     let rows = [];
     const owner = isOwner();
     const load = async () => { if (!owner) return {}; const r = await safe(db().from('course_gift').select('*').order('created_at', { ascending:false }).limit(200)); rows = r.data || []; return r; };
@@ -81,8 +81,8 @@
     const state = g => g.redeemed_at ? '<span class="p-pill is-ok">Redeemed</span>' : g.revoked_at || new Date(g.expires_at) < new Date() ? '<span class="p-pill">Switched off or expired</span>' : '<span class="p-pill">Not used</span>';
     const draw = () => {
       body.innerHTML = card('Use a code', '', '<form class="l6-form" data-l6-redeem>' + field('Gift code', '<input name="code" maxlength="40" required autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="GIFT-XXXXXXXXXXXX">') + '<button type="submit" class="p-btn">Use code</button></form>') +
-        (owner ? card('Make a code', '', '<form class="l6-form" data-l6-make>' + field('Course', '<select name="course">' + options(courses()) + '</select>') + field('Note for yourself', '<input name="note" maxlength="500" dir="auto">') + '<button type="submit" class="p-btn">Make code</button></form><p class="p-hint">Nothing is charged or sent. Copy the code and send it yourself. Redeeming it puts a request in your bell; you still open the course.</p>') +
-          card('Codes', rows.length ? '<span class="p-pill">' + rows.length + '</span>' : '', rows.length ? rows.map(g => '<div class="p-row l6-row"><span class="l6-grow"><b data-no-ar dir="ltr">' + esc(g.code) + '</b> ' + state(g) + '<br><small>' + esc(name(g.course)) + (g.note ? ' · <bdi data-no-ar>' + esc(g.note) + '</bdi>' : '') + ' · ' + esc(day(g.redeemed_at || g.created_at)) + '</small></span>' +
+        (owner ? card('Make a code', '', '<form class="l6-form" data-l6-make>' + field('Course', '<select name="course">' + options(courses()) + '</select>') + field('Note for yourself', '<input name="note" maxlength="500" dir="auto">') + '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="opens"> <span>Open the course as soon as it is used</span></label><button type="submit" class="p-btn">Make code</button></form><p class="p-hint">Nothing is charged or sent. Copy the code and send it yourself. Without the tick, redeeming it puts a request in your bell and you still open the course. With the tick, the first person to use the code gets the course at once.</p>') +
+          card('Codes', rows.length ? '<span class="p-pill">' + rows.length + '</span>' : '', rows.length ? rows.map(g => '<div class="p-row l6-row"><span class="l6-grow"><b data-no-ar dir="ltr">' + esc(g.code) + '</b> ' + state(g) + (g.opens ? ' <span class="p-pill">Opens at once</span>' : '') + '<br><small>' + esc(name(g.course)) + (g.note ? ' · <bdi data-no-ar>' + esc(g.note) + '</bdi>' : '') + ' · ' + esc(day(g.redeemed_at || g.created_at)) + '</small></span>' +
             (g.redeemed_at || g.revoked_at ? '' : btn('Copy code', 'data-l6-copy="' + esc(g.code) + '"') + btn('Switch off', 'data-l6-off="' + g.id + '"')) + '</div>').join('') : empty('No codes yet.')) : '') + msgLine;
     };
     const first = await load(); if (!ok()) return;
@@ -93,12 +93,13 @@
       e.preventDefault();
       const form = e.target, f = form.elements, b = form.querySelector('[type=submit]'); b.disabled = true;
       if ('l6Make' in form.dataset) {
-        const r = await safe(db().from('course_gift').insert({ course:f.course.value, note:f.note.value.trim() || null }));
+        const r = await safe(db().from('course_gift').insert({ course:f.course.value, note:f.note.value.trim() || null, opens:f.opens.checked }));
         if (r.error) { b.disabled = false; return say(body, 'Couldn’t save it. Try again.'); }
         return again('Saved.');
       }
       const r = await safe(db().rpc('gift_redeem', { p_code:f.code.value.trim() }));
       if (r.error || !r.data) { b.disabled = false; return say(body, r.error ? 'Couldn’t send it. Please try again later.' : 'That code is not valid or has already been used.'); }
+      if (String(r.data).indexOf('open:') === 0) { b.disabled = false; return say(body, 'The course is open. Reload the page to see it.'); }
       const ask = await safe(db().rpc('request_course_access', { p_course:r.data }));
       b.disabled = false;
       say(body, ask.error || !ask.data ? 'The code was accepted but the request did not go through. Press Use code again.' : ask.data === 'already' ? 'Already asked today' : 'Sent to Amr. The course opens once he approves it.');
