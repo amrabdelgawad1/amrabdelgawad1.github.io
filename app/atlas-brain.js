@@ -130,6 +130,7 @@
     const opt2 = { Trails:!phone, 'Auto spin':true, 'Names up close':true, 'Area labels':true, 'Light mode':phone };
     // ideas 85, 86 (Dec 24 2026): turn the brain by tilting the phone, and all the buttons in reach of one thumb
     if (phone) { opt2['Tilt to turn'] = false; opt2['One hand'] = false; }
+    opt2.Sound = false; opt2['Wall display'] = false;   // ideas 107, 108 (Dec 24 2026): soft tones, off until he turns them on, and a wall display mode
     const P = [], DUST = phone ? 7000 : 14000;
     const byTime = items.slice().sort((a, b) => a.saved - b.saved);   // Grow plays them in the order they were saved
     byTime.forEach((it, i) => { it.born = .03 + .95 * (byTime.length > 1 ? i / (byTime.length - 1) : 0) * (it.saved ? 1 : .2 + .8 * ((i * 7919) % 97) / 97); });
@@ -544,7 +545,7 @@
     }
     function shut(){ $('mem').hidden = true; stage.classList.remove('reading'); hist.length = 0; }
     function closeMem(){ shut(); sel = null; dirty = true; card(); home(); }
-    function pick(p, back){ if (!p) return; if (phone && navigator.vibrate) try { navigator.vibrate(8); } catch (_) {} /* idea 84: a small tap on phones */ tour = null; hits = null; pop = null; if (!back && sel && sel !== p) { hist.push(sel); if (hist.length > 20) hist.shift(); } sel = p; dirty = true; card(); reader(p); wave(p); aim(p, base() * (p.hub ? .9 : .74)); idle = performance.now(); }
+    function pick(p, back){ if (!p) return; if (phone && navigator.vibrate) try { navigator.vibrate(8); } catch (_) {} /* idea 84: a small tap on phones */ tone(p.hub ? 330 : 440 + (p.k || 0) * 45); tour = null; hits = null; pop = null; if (!back && sel && sel !== p) { hist.push(sel); if (hist.length > 20) hist.shift(); } sel = p; dirty = true; card(); reader(p); wave(p); aim(p, base() * (p.hub ? .9 : .74)); idle = performance.now(); }
 
     // ---------- shapes, buttons, search ----------
     const tabs = $('tabs');
@@ -599,7 +600,7 @@
     };
     $('stats').onclick = () => panel('stats', d => { const mx = Math.max(1, ...areaCount); d.innerHTML = AREAS.map((a, k) => '<div><b>' + esc(tr(a[1])) + '</b><span>' + areaCount[k].toLocaleString() + '</span></div><u><i style="width:' + Math.max(2, Math.round(Math.sqrt(areaCount[k] / mx) * 100)) + '%;background:' + a[3] + '"></i></u>').join('') + '<p>' + esc(tr('Bars use a square-root scale, so small areas still show.')) + '</p>'; });
     let drawSet = function (d){ d.innerHTML = ''; for (const k in opt2) { const r = document.createElement('div'), b = document.createElement('button'); b.type = 'button'; r.append(tr(k), b); b.textContent = tr(opt2[k] ? 'on' : 'off');
-      b.onclick = () => { opt2[k] = !opt2[k]; if (k === 'Light mode') { Q = opt2[k] ? .7 : 1; if (opt2[k]) opt2.Trails = false; size(); dirty = true; } if (k === 'Tilt to turn') tilt(opt2[k]); if (k === 'One hand') stage.classList.toggle('onehand', opt2[k]); drawSet(d); }; d.appendChild(r); }
+      b.onclick = () => { opt2[k] = !opt2[k]; if (k === 'Light mode') { Q = opt2[k] ? .7 : 1; if (opt2[k]) opt2.Trails = false; size(); dirty = true; } if (k === 'Tilt to turn') tilt(opt2[k]); if (k === 'One hand') stage.classList.toggle('onehand', opt2[k]); if (k === 'Wall display') wall(opt2[k]); if (k === 'Sound' && opt2[k]) tone(520); drawSet(d); }; d.appendChild(r); }
       const p = document.createElement('p'); p.textContent = tr('Light mode draws fewer dots and a smaller picture, so phones stay smooth.'); d.appendChild(p); }
     $('set').onclick = () => panel('set', drawSet);
     // ideas 30, 31, 32: same thing saved twice, memories not used in 60 days, and thin areas
@@ -688,6 +689,49 @@
     if (opt.focus) setTimeout(() => focusOn(opt.focus), 900);
     if (opt.area >= 0 && opt.area < NA) setTimeout(() => { only = opt.area; offRows(); dirty = true; }, 400);
     if (opt.panel === 'tidy') setTimeout(() => $('tidy').click(), 700);
+    // ---------- fun round (Dec 24 2026)
+    // idea 108: a soft tone when he picks a dot (only with Sound on in Settings)
+    let actx = null;
+    function tone(f){ if (!opt2.Sound) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.05, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .7); o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + .75); } catch (_) {} }
+    offs.push(() => { try { actx && actx.close(); } catch (_) {} });
+    // ideas 106, 107: wall display (only the brain, spinning, full screen) and a screensaver after 3 quiet minutes; any touch or key brings the buttons back
+    let wallAt = 0;
+    function wall(on){ if (dead) return; stage.classList.toggle('wall', !!on); opt2['Wall display'] = !!on;
+      if (on) { wallAt = performance.now(); closeMem(); $('panel').hidden = true; pn = ''; opt2['Auto spin'] = true; idle = 0; if (!phone && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {}); }
+      else if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {}); }
+    const wake = () => { if (stage.classList.contains('wall') && performance.now() - wallAt > 1200) wall(false); };
+    on(window, 'pointerdown', wake, true); on(window, 'keydown', wake, true);
+    const saver = setInterval(() => { if (!dead && !stage.classList.contains('wall') && document.visibilityState === 'visible' && $('mem').hidden && performance.now() - idle > 180e3 && idle > 0) wall(true); }, 15e3);
+    offs.push(() => clearInterval(saver));
+    if (opt.wall) setTimeout(() => wall(true), 600);
+    // idea 119: after 1 AM Cairo time the brain dims, until 6 AM
+    const cairoH = () => +new Intl.DateTimeFormat('en-GB', { hour:'numeric', hourCycle:'h23', timeZone:'Africa/Cairo' }).format(new Date());
+    const dim = () => { const h = cairoH(); stage.style.filter = h >= 1 && h < 6 ? 'brightness(.62)' : ''; }; dim();
+    const dimT = setInterval(dim, 60e3); offs.push(() => clearInterval(dimT));
+    // idea 109: seasonal looks, New Year fireworks and a Ramadan crescent
+    { const md = new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date()), mmdd = md.slice(5);
+      const ny = mmdd >= '12-31' || mmdd <= '01-02', ram = md >= '2027-02-08' && md <= '2027-03-09';
+      if (ram) { const c = el('div', '☾', stage); c.id = 'ab-season'; c.title = tr('Ramadan Kareem'); }
+      if (ny && !still) { const fc = el('canvas', null, stage); fc.id = 'ab-fw'; const g = fc.getContext('2d'), parts = []; let t0 = 0;
+        const sz = () => { fc.width = stage.clientWidth; fc.height = stage.clientHeight; }; sz();
+        const burst = () => { const cx = fc.width * (.2 + Math.random() * .6), cy = fc.height * (.15 + Math.random() * .35), col = AREAS[Math.random() * AREAS.length | 0][3]; for (let i = 0; i < 70; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 3.2; parts.push({ x:cx, y:cy, vx:Math.cos(a) * v, vy:Math.sin(a) * v, l:1, col }); } };
+        const step = ts => { if (dead) return; if (!t0) t0 = ts; const el2 = ts - t0; if (el2 < 6000 && Math.random() < .05) burst(); g.clearRect(0, 0, fc.width, fc.height);
+          for (const q of parts) { q.x += q.vx; q.y += q.vy; q.vy += .035; q.l -= .011; if (q.l > 0) { g.globalAlpha = q.l; g.fillStyle = q.col; g.fillRect(q.x, q.y, 2, 2); } }
+          for (let i = parts.length - 1; i >= 0; i--) if (parts[i].l <= 0) parts.splice(i, 1);
+          if (el2 < 9000 || parts.length) requestAnimationFrame(step); else fc.remove(); };
+        burst(); requestAnimationFrame(step); setTimeout(() => { if (!dead && !sel) card(tr('Happy New Year'), tr('Atlas starts the year with {} things in its brain.').replace('{}', (NM - NA).toLocaleString())); }, 1500); } }
+    // idea 120: what changed since the last visit lights up, once
+    { const KEY = 'ab-last-visit', lastV = +localStorage.getItem(KEY) || 0; try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
+      if (lastV && !opt.focus && !opt.panel && !opt.wall) { const ch = P.slice(NA, NM).filter(q => Math.max(q.it.saved || 0, q.it.row && q.it.row.updated_at ? Date.parse(q.it.row.updated_at) || 0 : 0) > lastV);
+        if (ch.length) setTimeout(() => { if (dead || sel || hits) return; hits = new Set(ch); dirty = true; card(tr(ch.length === 1 ? '1 thing changed since your last visit' : '{} things changed since your last visit').replace('{}', ch.length), tr('Tap one to read it.'), ch.slice(0, 6)); tone(600); }, 2600); } }
+    // idea 115: badges in Stats (100 memories, first agent report, a 7 day streak of opening the brain)
+    { const DK = 'ab-days', today = new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date());
+      let days = []; try { days = JSON.parse(localStorage.getItem(DK) || '[]'); } catch (_) {} if (!days.includes(today)) days.push(today); days = days.slice(-30); try { localStorage.setItem(DK, JSON.stringify(days)); } catch (_) {}
+      let streak = 0; for (let d = new Date(today + 'T12:00:00Z'); days.includes(d.toISOString().slice(0, 10)); d = new Date(d - 864e5)) streak++;
+      const mems = items.filter(it => it.type === 'memory').length, ran = items.some(it => it.type === 'agent' && it.row && +it.row.runs > 0);
+      const badges = [[tr('100 memories'), mems >= 100, Math.min(mems, 100) + '/100'], [tr('First agent report'), ran, ''], [tr('7 day streak'), streak >= 7, Math.min(streak, 7) + '/7']];
+      const st0 = $('stats').onclick; $('stats').onclick = () => { st0(); const d = $('panel'); if (d.hidden) return; el('h3', tr('Badges'), d); badges.forEach(([n, got, prog]) => { const r = el('div', null, d); r.className = 'badge' + (got ? ' got' : ''); el('b', (got ? '✓ ' : '') + n, r); el('span', got ? tr('Earned') : prog, r); }); }; }
     const api = { close, focus:focusOn, pick:id => { const p = P.find(q => q.it && q.it.id === id); if (p) pick(p); }, test:{ P, items, NA, proj, pick:p => pick(p), state:() => ({ shape, sel, hits, only }), view:(yaw, pitch, d, quiet) => { opt2['Auto spin'] = false; Z.yaw = C.yaw = yaw; Z.pitch = C.pitch = pitch; Z.d = C.d = d; if (quiet) { opt2['Area labels'] = false; popT = -1e9; pop = null; } } } };
     AB.live = api;
     return api;
@@ -733,6 +777,7 @@
 #ab-card ul{list-style:none;margin-top:10px;border-top:1px solid rgba(255,255,255,.09);padding-top:6px}
 #ab-card li button{display:block;width:100%;text-align:left;padding:5px 7px;border-radius:7px;font-size:12.5px;color:#d6dbe6}
 #ab-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:7px;color:#8b93a5;font-size:18px}
+#ab-stage.wall #ab-top,#ab-stage.wall #ab-list,#ab-stage.wall #ab-dock,#ab-stage.wall #ab-head,#ab-stage.wall #ab-card,#ab-stage.wall #ab-panel,#ab-stage.wall #ab-mem,#ab-stage.wall #ab-slider{display:none!important}#ab-stage{transition:filter 1.2s}#ab-season{position:absolute;right:26px;top:74px;font-size:30px;color:#f3d27a;text-shadow:0 0 18px rgba(243,210,122,.6);pointer-events:none}#ab-fw{position:absolute;inset:0;pointer-events:none}#ab-panel .badge{opacity:.55}#ab-panel .badge.got{opacity:1}#ab-panel .badge.got b{color:#9be7a5}
 #ab-panel{position:absolute;right:18px;top:68px;width:250px;padding:14px;font-size:12.5px;max-height:70%;overflow:auto}
 #ab-panel div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}#ab-panel button{padding:4px 12px;border-radius:7px;background:rgba(255,255,255,.1)}
 #ab-panel u{display:block;height:3px;border-radius:3px;background:#222a38;margin-bottom:4px;text-decoration:none}#ab-panel u i{display:block;height:3px;border-radius:3px}
