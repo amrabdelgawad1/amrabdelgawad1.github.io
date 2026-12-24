@@ -156,15 +156,20 @@
     const pick = (name, cur) => '<select data-set="' + name + '">' + opt('', 'Off') + chans.map(c => opt(c.id, '#' + c.name, c.id === cur)).join('') + '</select>';
     const slug = n => String(n).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40);
     const hours = [['', 'Off'], [2, '2 hours'], [6, '6 hours'], [12, '12 hours'], [24, '24 hours'], [48, '48 hours']];
+    const mailSet = await safe(db().from('fin_b1_daily_email').select('is_on').maybeSingle());
+    if (!host.isConnected) return;
     host.innerHTML = '<details class="p-card"><summary>Channel tools</summary>' +
       '<h3>Announcement channels</h3><p class="p-hint">Only you can post in a ticked channel. Everyone in it can read.</p>' + (chans.length ? chans.map(c => '<label class="px-check"><input type="checkbox" data-ann="' + c.id + '"' + (c.announce ? ' checked' : '') + '> #' + esc(c.name) + '</label>').join('') : empty('Make a channel first.')) +
       '<h3>A channel for each client</h3>' + ((cos.data || []).length ? cos.data.map(c => { const n = members.filter(m => m.company_id === c.id).length, has = chans.find(x => slug(x.name) === slug(c.name));
         return '<div class="p-row"><span><b dir="auto">' + esc(c.name) + '</b><br><small>' + n + ' reps</small></span><button type="button" class="p-btn is-ghost" data-co="' + c.id + '"' + (n ? '' : ' disabled') + '>' + (has ? 'Match members to reps' : 'Make the channel') + '</button></div>'; }).join('') : empty('No clients yet.')) +
       '<h3>Automatic posts</h3><div class="px-form">' + f('Post each shift report in', pick('shift_channel', s.shift_channel)) + f('Post the day’s team numbers in', pick('daily_channel', s.daily_channel)) +
         f('Remind me about unanswered messages after', '<select data-set="reply_hours">' + hours.map(h => opt(h[0], h[1], h[0] === (s.reply_hours || ''))).join('') + '</select>') + '</div>' +
+      (mailSet.error ? '' : '<label class="px-check"><input type="checkbox" data-mail' + (mailSet.data && mailSet.data.is_on ? ' checked' : '') + '> Also email me the day’s team numbers</label>') +
       '<p class="p-hint">A shift report goes out when a rep saves a shift. The team numbers go out once a day after the last shift, early morning Cairo time. A reminder is a bell for you only.</p><p class="p-hint" data-msg role="status"></p></details>';
     const msg = t => { host.querySelector('[data-msg]').textContent = t; };
     host.onchange = async e => {
+      const em = e.target.closest('[data-mail]');
+      if (em) { const x = await safe(db().from('fin_b1_daily_email').upsert({ id:1, is_on:em.checked }, { onConflict:'id' })); if (x.error) { em.checked = !em.checked; return msg('Couldn’t save that. Try again.'); } return msg('Saved.'); }
       const a = e.target.closest('[data-ann]');
       if (a) { const x = await safe(db().from('portal_channels').update({ announce:a.checked }).eq('id', +a.dataset.ann)); if (x.error) { a.checked = !a.checked; return msg('Couldn’t save that. Try again.'); } return msg('Saved.'); }
       const sel = e.target.closest('[data-set]');
