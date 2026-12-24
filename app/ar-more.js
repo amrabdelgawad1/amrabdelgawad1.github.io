@@ -11182,3 +11182,9 @@
   Object.assign(L.AR, {"and": "و", "With the row above": "مع الصف السابق", "Income or expense": "دخل أم مصروف", "Paid to or from": "مدفوع إلى أو من", "Amount as entered": "المبلغ كما أدخل", "A Cash entry is added (amount is in dollars)": "تمت إضافة قيد نقدي (المبلغ بالدولار)", "Rows joined by and must all be true. Choosing or starts another group, and any one group is enough.": "الصفوف المرتبطة بحرف العطف \"و\" يجب أن تتحقق كلها. اختيار \"أو\" يبدأ مجموعة جديدة، وتكفي أي مجموعة واحدة."});
   if (L.TPL) Object.assign(L.TPL, {});
 })();
+
+// l7b20 (Dec 22 2026)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Block library": "مكتبة العناصر التفاعلية", "Copy a block into a lesson, change the words, and check the preview.": "انسخ عنصرًا إلى الدرس، وغيّر الكلمات، وراجع المعاينة.", "Learning": "التعلّم", "This page is Amr’s.": "هذه الصفحة خاصة بعمرو.", "The lesson blocks did not load. Refresh the page.": "لم تُحمّل عناصر الدرس. حدّث الصفحة.", "Copy": "انسخ", "Copied.": "تم النسخ.", "Press copy on your keyboard.": "استخدم اختصار النسخ في لوحة المفاتيح.", "Flip cards": "بطاقات تقلب", "Steps": "خطوات", "Tabs": "تبويبات", "Hidden answer": "إجابة مخفية", "Scenario": "موقف", "Tap to explore": "اضغط واستكشف", "Deal split bar": "شريط تقسيم الصفقة", "Routine clock": "ساعة اليوم", "Scorecard numbers": "أرقام بطاقة الأداء", "Call dialogue": "حوار المكالمة", "Word meaning": "معنى الكلمة"});
+  if (L.TPL) Object.assign(L.TPL, {});
+})();
