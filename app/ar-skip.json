@@ -1229,6 +1229,8 @@
   "Rep: feedback after calls",
   "Your calls this week",
   "Seller: after no answer",
-  "Case number"
+  "Case number",
+  "’)?ll|i will|we(?",
+  "{} During the call, raise these objections in your own words, one at a time: {}"
  ]
 }
