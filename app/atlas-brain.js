@@ -53,13 +53,16 @@
     if (AB.live) AB.live.close();
     const THREE = window.THREE; if (!THREE) throw new Error('three.js is missing');
     const tr = opt.tr || (s => s), host = opt.mountIn || document.body;
-    const items = AB.items(opt.data || {}), now = Date.now(), WEEK = 7 * 864e5;
+    // ideas 102 to 105 (Dec 24 2026): the same view can show another brain (a course, clients, the team) with its own eight areas
+    const BR = opt.brain || null, AREAS0 = AREAS.map(a => a.slice());
+    if (BR) (BR.areas || []).forEach((a, i) => { if (AREAS[i]) { AREAS[i][1] = a[0]; AREAS[i][2] = a[1] || ''; } });
+    const items = BR ? (BR.items || []).map(x => Object.assign({ type:'note', uses:0, saved:0, last:0, row:{} }, x)) : AB.items(opt.data || {}), now = Date.now(), WEEK = 7 * 864e5;
     items.forEach(it => { if (it.type === 'refpage') it.title = tr(it.title); });
     const root = document.createElement('div'); root.id = 'abRoot'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', tr('Brain view'));
     root.innerHTML = '<style>' + CSS + '</style><div id="ab-stage"><canvas id="ab-gl"></canvas><canvas id="ab-ov" aria-label="' + esc(tr('3D map of what Atlas keeps')) + '"></canvas>' +
-      '<div id="ab-head">' + (opt.onClose ? '<button type="button" id="ab-back" aria-label="' + esc(tr('Back to Atlas')) + '">‹</button>' : '') + '<h1>' + esc(tr('Brain view')) + '<small id="ab-sub"></small></h1></div>' +
+      '<div id="ab-head">' + (opt.onClose ? '<button type="button" id="ab-back" aria-label="' + esc(tr('Back to Atlas')) + '">‹</button>' : '') + '<h1>' + esc(BR ? BR.name : tr('Brain view')) + '<small id="ab-sub"></small></h1></div>' +
       '<div id="ab-top" class="ab-glass"><button type="button" id="ab-fly">' + esc(tr('Fly in')) + '</button><button type="button" id="ab-grow">' + esc(tr('Grow')) + '</button><button type="button" id="ab-recent">' + esc(tr('Recent')) + '</button>' +
-      '<button type="button" id="ab-stats">' + esc(tr('Stats')) + '</button><button type="button" id="ab-video">' + esc(tr('Video')) + '</button><button type="button" id="ab-tidy">' + esc(tr('Tidy')) + '</button><button type="button" id="ab-proj">' + esc(tr('Projects')) + '</button><button type="button" id="ab-time">' + esc(tr('Time')) + '</button><button type="button" id="ab-set">' + esc(tr('Settings')) + '</button><button type="button" id="ab-reset">' + esc(tr('Reset')) + '</button></div>' +
+      '<button type="button" id="ab-stats">' + esc(tr('Stats')) + '</button><button type="button" id="ab-video">' + esc(tr('Video')) + '</button><button type="button" id="ab-tidy">' + esc(tr('Tidy')) + '</button><button type="button" id="ab-proj">' + esc(tr('Projects')) + '</button><button type="button" id="ab-time">' + esc(tr('Time')) + '</button><button type="button" id="ab-set">' + esc(tr('Settings')) + '</button>' + (opt.brains ? '<button type="button" id="ab-brains">' + esc(tr('Brains')) + '</button>' : '') + (BR && BR.compare ? '<button type="button" id="ab-cmp">' + esc(tr('Compare')) + '</button>' : '') + '<button type="button" id="ab-reset">' + esc(tr('Reset')) + '</button></div>' +
       '<div id="ab-list" class="ab-glass"></div><div id="ab-dock"><div id="ab-tabs" class="ab-glass"></div><form id="ab-chat" class="ab-glass"><input id="ab-q" placeholder="' + esc(tr('Search everything Atlas keeps')) + '" autocomplete="off" aria-label="' + esc(tr('Search everything Atlas keeps')) + '"><button type="button" id="ab-mic" aria-label="' + esc(tr('Search by voice')) + '" hidden>🎙</button><button aria-label="' + esc(tr('Search')) + '">→</button></form><div id="ab-slider" class="ab-glass" hidden><input type="range" id="ab-range" min="0" max="1000" value="1000" aria-label="' + esc(tr('Show the brain as it was on')) + '"><span id="ab-rlab"></span></div></div>' +
       '<div id="ab-panel" class="ab-glass" hidden></div><div id="ab-card" class="ab-glass" hidden></div><div id="ab-mem" class="ab-glass" hidden></div></div>';
     host.appendChild(root);
@@ -276,7 +279,7 @@
       x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, W, H); x.lineJoin = 'round';
       if (tour && !still) bot(dt);   // idea 118 (Dec 24 2026): Atlas rides along on the fly-through
       const reading = !$('mem').hidden, left = L, right = reading && !tall ? W - 372 : W, bot = tall ? (reading ? H * .43 : H - 160) : H - (W < 1000 ? 122 : 74), cp = [cam.position.x, cam.position.y, cam.position.z], near = C.d < base() * .62, placed = [], ez = 1 - Math.exp(-dt * 9);
-      const hub = hubsP.filter(p => p.born <= grow && (only < 0 || p.k === only) && (!sel || p.k === sel.c)).map(p => ({ p, s:proj(p.p), d:dst(p.p, cp) })).filter(o => o.s.z && o.s.X > left + 6 && o.s.X < right - 6 && o.s.Y > 56 && o.s.Y < bot);
+      const hub = hubsP.filter(p => p.born <= grow && !(BR && !areaCount[p.k]) && (only < 0 || p.k === only) && (!sel || p.k === sel.c)).map(p => ({ p, s:proj(p.p), d:dst(p.p, cp) })).filter(o => o.s.z && o.s.X > left + 6 && o.s.X < right - 6 && o.s.Y > 56 && o.s.Y < bot);
       hub.sort((a, b) => a.d - b.d); hub.forEach(o => placed.push([o.s.X - 9, o.s.Y - 9, 18, 18]));
       const c = proj(C.l), clash = b => placed.some(o => b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]);
       if (opt2['Area labels']) for (const o of hub) { const { p, s } = o, a = AREAS[p.k], roomy = !tall && W > 900, sub2 = areaCount[p.k].toLocaleString() + ' · ' + tr(a[2]); x.font = F(1, tall ? 12 : 13.5); const nw = x.measureText(tr(a[1])).width; x.font = F(0, 11); const rw = roomy ? x.measureText(sub2).width : 0, w = Math.max(nw, rw) + 18; o.w = w; o.h = roomy ? 36 : 22; o.sub = sub2;
@@ -313,6 +316,7 @@
       if (it.type === 'agent') return tr('Agent') + ' · ' + timesLab(it.uses, true);
       if (it.type === 'memory' || it.type === 'skill') return tr(it.tag) + ' · ' + (it.uses ? timesLab(it.uses, false) : tr('Not used yet'));
       if (it.type === 'source') return tr(it.tag) + (it.parts ? ' · ' + (it.parts === 1 ? tr('1 part') : tr('{} parts').replace('{}', it.parts.toLocaleString())) : '');
+      if (it.type === 'note') return tr(it.tag || '');
       return tr('Reference page');
     }
     function timesLab(n, ran){ return n === 1 ? tr(ran ? 'Ran once' : 'Used once') : tr(ran ? 'Ran {} times' : 'Used {} times').replace('{}', n.toLocaleString()); }
@@ -360,11 +364,12 @@
     const rows = []; const offRows = () => rows.forEach((o, i) => o.classList.toggle('off', only >= 0 && i !== only));
     const cnt = t => items.filter(it => it.type === t || (t === 'source' && it.type === 'refpage')).length;
     AREAS.forEach((a, k) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i style="color:' + a[3] + '"></i><span>' + esc(tr(a[1])) + '<small>' + esc(tr(a[2])) + '</small></span><b>' + areaCount[k].toLocaleString() + '</b>';
-      b.onclick = () => { shut(); only = only === k ? -1 : k; hits = sel = pop = null; offRows(); card(); home(); dirty = true; if (only === k) groups(k); }; rows.push(b); $('list').appendChild(b); });
+      b.onclick = () => { shut(); only = only === k ? -1 : k; hits = sel = pop = null; offRows(); card(); home(); dirty = true; if (only === k) groups(k); }; if (BR && !areaCount[k]) b.hidden = true; rows.push(b); $('list').appendChild(b); });
     // idea 33 (Dec 24 2026): an area splits into its groups, like Skills under Sales
     function groups(k){ const pts = P.slice(NA, NM).filter(q => q.k === k), g = new Map(); pts.forEach(q => { const n = q.it.type === 'skill' ? (q.it.group || tr('Skills')) : tr(q.it.tag); (g.get(n) || g.set(n, []).get(n)).push(q); });
       if (g.size < 2) return; card(tr(AREAS[k][1]), tr('{} groups. Tap one to light it up.').replace('{}', g.size), null, AREAS[k][3]); const c = $('card'), u = el('ul', null, c);
       [...g.entries()].sort((a2, b2) => b2[1].length - a2[1].length).slice(0, 10).forEach(([n, l]) => { const bb = el('button', n + ' · ' + l.length, el('li', null, u)); bb.type = 'button'; bb.onclick = () => { hits = new Set(l); dirty = true; if (l[0]) wave(l[0]); }; }); }
+    if (BR) $('list').insertAdjacentHTML('beforeend', '<div id="ab-foot">' + esc(tr('{} things in this brain.').replace('{}', items.length.toLocaleString()) + (BR.note ? ' ' + BR.note : '')) + '</div>'); else
     $('list').insertAdjacentHTML('beforeend', '<div id="ab-foot">' + esc([[cnt('memory'), 'memories'], [cnt('skill'), 'skills'], [cnt('agent'), 'agents'], [cnt('source'), 'knowledge sources']].map(([n, w]) => n.toLocaleString() + ' ' + tr(w)).join(' · ')) + '.<br>' + esc(tr('Bigger dot = used, run or read more.')) + '</div>');
     const kin = p => { if (p._k) return p._k; const seen = new Set([p.t]); const pool2 = P.slice(NA, NM).filter(q => q.k === p.k && q !== p && q.it.type !== 'refpage' && (q.it.type === p.it.type || p.it.type === 'agent' || q.it.type === 'agent'));
       return p._k = pool2.sort((a, b) => dst(a.brain, p.brain) - dst(b.brain, p.brain)).filter(q => !seen.has(q.t) && seen.add(q.t)).slice(0, 4); };
@@ -396,6 +401,7 @@
     // a short, careful write-up for every record: what it is, where it lives, how Atlas uses it
     function about(it){
       const row = it.row || {}, area = tr(AREAS[it.k][1]) + ' ' + tr('area'), tags = it.tags || [];
+      if (it.type === 'note') return { title:short(it.title, 160), what:it.what || '', where:[['In the brain', area]].concat(it.place ? [['In the portal', it.place]] : [], it.db ? [['Database', it.db]] : []), how:it.how || '', copy:it.title + (it.text && it.text !== it.title ? '\n\n' + it.text : '') };
       if (it.type === 'memory') {
         const kind = row.kind || 'fact';
         const what = { rule:'A standing rule you gave Atlas.', fact:'A fact Atlas keeps about you.', preference:'Something you prefer, saved so Atlas does it your way.', person:'A note about someone in your life or work.' }[kind] || 'Something Atlas keeps about you.';
@@ -445,6 +451,7 @@
       let copyText = p.t;
       if (p.hub) {
         el('h2', tr(a[1]), b); const n = t => items.filter(it => it.k === p.k && (it.type === t || (t === 'source' && it.type === 'refpage'))).length;
+        if (BR) add('p', 'note', tr(a[2]) + (a[2] ? '. ' : '') + tr('{} things here.').replace('{}', items.filter(it => it.k === p.k).length.toLocaleString()), b); else
         add('p', 'note', tr(a[2]) + '. ' + tr('Here Atlas keeps {}.').replace('{}', [[n('memory'), 'memories'], [n('skill'), 'skills'], [n('agent'), 'agents'], [n('source'), 'knowledge sources']].filter(q => q[0]).map(([v, w]) => v.toLocaleString() + ' ' + tr(w)).join(', ')), b);
       } else {
         const it = p.it, row = it.row || {}, ab = about(it);
@@ -518,7 +525,8 @@
           if (snipCache.has(it.id)) fill(snipCache.get(it.id));
           else if (opt.snippet) { note.textContent = tr('Loading the first part…'); Promise.resolve(opt.snippet(it)).then(s => { snipCache.set(it.id, s || ''); if (sel === p) fill(s); }).catch(() => { if (sel === p) note.textContent = tr('Couldn’t load the text. Try again in a minute.'); }); }
           else note.textContent = tr('The first part shows here in the portal.');
-        } else { const g = it.group || {}; stats([['Pages', (+g.n || 0).toLocaleString()], ['Parts', (+g.parts || 0).toLocaleString()], ['Kind', tr('Reference')]]); }
+        } else if (it.type === 'note') { if (it.text && it.text !== it.title) { el('h3', tr('What it says'), b); const qn = add('p', 'quote', it.text, b); qn.dir = 'auto'; } if (it.facts) stats(it.facts); }
+        else { const g = it.group || {}; stats([['Pages', (+g.n || 0).toLocaleString()], ['Parts', (+g.parts || 0).toLocaleString()], ['Kind', tr('Reference')]]); }
         if (it.recent) add('p', 'meta', tr('Active in the last week.'), b).classList.add('lit');
         if (copyText === p.t) copyText = ab.copy;
       }
@@ -764,7 +772,7 @@
       if (best) pick(best); else { if (hits) { hits = null; dirty = true; } if (sel) { shut(); sel = null; dirty = true; } card(); home(); } };
     function reset(){ shut(); only = -1; hits = sel = pop = null; offRows(); card(); $('panel').hidden = true; pn = ''; $('q').value = ''; grow = 1; dirty = true; setShape('brain', tabs.firstChild); }
     $('reset').onclick = reset;
-    function close(){ if (dead) return; dead = true; cancelAnimationFrame(raf); offs.forEach(f => f()); owned.forEach(o => { try { o.dispose(); } catch (_) {} }); try { rdr.dispose(); rdr.forceContextLoss(); } catch (_) {} root.remove(); if (AB.live === api) AB.live = null; if (opt.onClose) opt.onClose(); }
+    function close(){ if (dead) return; dead = true; AREAS.forEach((a, i) => { a[1] = AREAS0[i][1]; a[2] = AREAS0[i][2]; }); cancelAnimationFrame(raf); offs.forEach(f => f()); owned.forEach(o => { try { o.dispose(); } catch (_) {} }); try { rdr.dispose(); rdr.forceContextLoss(); } catch (_) {} root.remove(); if (AB.live === api) AB.live = null; if (opt.onClose) opt.onClose(); }
     if (opt.onClose) $('back').onclick = close;
     on(window, 'keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); if (!$('mem').hidden) closeMem(); else if (sel || hits || only >= 0 || !$('panel').hidden) reset(); else if (opt.onClose) close(); } else if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
       // idea 58: arrows move between memories, E edits, F forgets
@@ -781,6 +789,15 @@
     if (opt.focus) setTimeout(() => focusOn(opt.focus), 900);
     if (opt.area >= 0 && opt.area < NA) setTimeout(() => { only = opt.area; offRows(); dirty = true; }, 400);
     if (opt.panel === 'tidy') setTimeout(() => $('tidy').click(), 700);
+    // ideas 102 to 105: switch between brains, and compare a student's progress with what the course brain holds
+    if ($('brains')) $('brains').onclick = () => panel('brains', d => { d.innerHTML = ''; el('h3', tr('Brains'), d); el('p', tr('Each one shows a different set of what you keep, in the same view.'), d);
+      opt.brains.forEach(([id, n, sub]) => { const bb = el('button', tr(n), el('div', null, d)); bb.type = 'button'; bb.className = 'trow'; if ((BR ? BR.id : 'atlas') === id) el('em', '✓', bb); else if (sub) el('em', tr(sub), bb); bb.onclick = () => { if ((BR ? BR.id : 'atlas') !== id) opt.openBrain(id); }; }); });
+    if ($('cmp')) $('cmp').onclick = () => panel('cmp', d => { d.innerHTML = ''; el('h3', tr('Compare with a student'), d); el('p', tr('Bars show what share of each course the student has opened, next to how much the course brain holds.'), d);
+      if (!BR.compare.length) { el('p', tr('No student progress saved yet.'), d); return; }
+      BR.compare.forEach(st => { const bb = el('button', st.name, el('div', null, d)); bb.type = 'button'; bb.className = 'trow'; el('em', st.total + '%', bb);
+        bb.onclick = () => { [...d.querySelectorAll('.cmp')].forEach(x2 => x2.remove()); const box = document.createElement('div'); box.className = 'cmp'; bb.parentNode.after(box);
+          AREAS.forEach((a, k) => { const c = st.by[k]; if (c == null) return; const r = el('div', null, box); el('b', a[1], r); el('span', c + '%', r); const u = el('u', null, box), i2 = el('i', null, u); i2.style.width = Math.max(2, c) + '%'; i2.style.background = a[3]; });
+          hits = new Set(P.slice(NA, NM).filter(q => (st.by[q.k] || 0) > 0)); dirty = true; }; }); });
     // ---------- fun round (Dec 24 2026)
     // idea 108: a soft tone when he picks a dot (only with Sound on in Settings)
     let actx = null;
@@ -873,6 +890,7 @@
 #ab-card .ab-today{margin-top:10px;padding:7px 12px;border-radius:9px;background:rgba(255,255,255,.08);font-size:12px}
 #abRoot.split{left:50%;border-left:1px solid rgba(255,255,255,.12)}#abRoot.split #ab-list{display:none}#abRoot.split #ab-dock{left:18px}
 #ab-mem .tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#ab-mem .tag{padding:3px 9px;border-radius:999px;background:rgba(125,183,255,.14);font-size:12px}#ab-mem .tagin{flex:1;min-width:140px;margin:0}#ab-mem details.hist{margin:10px 0}#ab-mem details.hist summary{cursor:pointer;font-weight:600;padding:4px 0}
+#ab-panel .cmp{margin:4px 0 10px 8px}#ab-panel .cmp div{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-top:6px}#ab-panel .cmp u{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:3px}#ab-panel .cmp u i{display:block;height:100%;border-radius:2px}
 #ab-panel{position:absolute;right:18px;top:68px;width:250px;padding:14px;font-size:12.5px;max-height:70%;overflow:auto}
 #ab-panel div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}#ab-panel button{padding:4px 12px;border-radius:7px;background:rgba(255,255,255,.1)}
 #ab-panel u{display:block;height:3px;border-radius:3px;background:#222a38;margin-bottom:4px;text-decoration:none}#ab-panel u i{display:block;height:3px;border-radius:3px}

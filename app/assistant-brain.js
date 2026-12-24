@@ -143,6 +143,12 @@
       'Stop using it after':'وقف استخدامها بعد', 'Atlas stops using it after {}.':'أطلس هيبطل يستخدمها بعد {}.', 'No end date.':'من غير تاريخ نهاية.', 'History':'التاريخ', 'No changes saved yet. Changes from Dec 24 2026 on show here.':'لسه مفيش تغييرات محفوظة. التغييرات من ٢٤ ديسمبر ٢٠٢٦ وطالع بتظهر هنا.',
       'Saved':'اتحفظت', 'Edited':'اتعدلت', 'Status changed':'حالتها اتغيرت', 'Type changed':'نوعها اتغير', 'Tags or end date changed':'الوسوم أو تاريخ النهاية اتغيروا', 'was':'كانت', 'Couldn’t load it. Try again in a minute.':'معرفناش نحمله. جرب تاني كمان دقيقة.', 'Every change to this memory with the date':'كل تغيير في الذكرى دي بالتاريخ',
       'Past their end date':'عدّى تاريخ نهايتها', 'Atlas no longer uses these. Open one to give it a new date or forget it.':'أطلس مبقاش بيستخدم دول. افتح واحدة عشان تديها تاريخ جديد أو تنساها.',
+      'Atlas brain':'مخ أطلس', 'Course brain':'مخ الكورسات', 'Team brain':'مخ الفريق', 'Client brain':'مخ العملاء', 'everything Atlas keeps':'كل اللي أطلس فاكره', 'what your courses teach':'اللي كورساتك بتعلمه', 'your callers’ scripts and objections':'سكريبتات واعتراضات الكولرز بتوعك', 'what you keep on each client':'اللي محفوظ عن كل عميل',
+      'Brains':'العقول', 'Compare':'قارن', 'Each one shows a different set of what you keep, in the same view.':'كل واحد بيعرض جزء مختلف من اللي عندك، في نفس العرض.', 'Compare with a student':'قارن مع طالب', 'Bars show what share of each course the student has opened, next to how much the course brain holds.':'الأشرطة بتوري نسبة كل كورس الطالب فتحها، جنب اللي مخ الكورس فيه.',
+      'No student progress saved yet.':'لسه مفيش تقدم طلبة محفوظ.', '{} things here.':'{} حاجة هنا.', '{} things in this brain.':'{} حاجة في المخ ده.', 'What it says':'بيقول إيه', 'In the portal':'في البوابة', 'parts':'أجزاء', 'A passage of {}.':'جزء من {}.', 'A student':'طالب',
+      '{} passages from {} courses':'{} جزء من {} كورسات', 'A sample of each course, spread from its first part to its last.':'عينة من كل كورس، من أول جزء لآخر جزء.', 'Other':'تاني', 'A line your callers use.':'جملة الكولرز بتوعك بيستخدموها.', 'Library':'المكتبة', '{} scripts and objection answers':'{} سكريبت ورد على اعتراض',
+      'From Atlas’s memories':'من ذكريات أطلس', 'Clients':'العملاء', 'Script':'سكريبت', 'Proposal':'عرض', 'Proposals':'العروض', 'Memory page':'صفحة الذاكرة', '{} things on {} clients':'{} حاجة عن {} عملاء', 'It fills in as you add client notes, scripts and proposals.':'بيتملى لما تضيف ملاحظات وسكريبتات وعروض للعملاء.',
+      'Open Course brain':'افتح مخ الكورسات', 'Open Team brain':'افتح مخ الفريق', 'Open Client brain':'افتح مخ العملاء', 'Contact':'جهة اتصال', 'Notes':'ملاحظات', 'Objection':'اعتراض', 'Memory':'ذكرى', 'Status':'الحالة', 'Started':'بدأ', 'Ends':'بينتهي',
       'Video':'فيديو', 'This browser can’t record video':'المتصفح ده مش بيسجل فيديو', 'Try Chrome or Edge on a computer.':'جرب Chrome أو Edge على الكمبيوتر.',
       'Video saved':'الفيديو اتحفظ', 'It is in your downloads. It plays in Chrome, Edge and most phones.':'هتلاقيه في التنزيلات. بيشتغل على Chrome وEdge ومعظم الموبايلات.', 'Atlas’s brain':'مخ أطلس',
       'See in brain':'شوفه في المخ', 'Swipe up for your brain':'اسحب لفوق عشان تشوف المخ', 'What this answer used':'اللي الرد ده استخدمه', 'Your last answer used these':'آخر رد ليك استخدم دول',
@@ -257,6 +263,49 @@
     const up = () => { clearTimeout(t); if (held) { held = false; C.el.classList.remove('ab-listen'); setTimeout(() => { if (mic.getAttribute('aria-pressed') === 'true') mic.click(); }, 60); } };
     mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', up); mic.addEventListener('contextmenu', e => e.preventDefault());
     mic.addEventListener('click', e => { if (held) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
+  // ---------- ideas 102 to 105 (Dec 24 2026): other brains in the same view, read from the portal's own tables
+  const BRAINS = [['atlas', 'Atlas brain', 'everything Atlas keeps'], ['course', 'Course brain', 'what your courses teach'], ['team', 'Team brain', 'your callers’ scripts and objections'], ['clients', 'Client brain', 'what you keep on each client']];
+  function switchBrain(id){ const live = window.AtlasBrain && window.AtlasBrain.live; if (live) live.close(); busy = null; setTimeout(() => open({ brain:id }), 60); }
+  const SLOT = ['you', 'sales', 'marketing', 'deals', 'courses', 'work', 'life', 'world'];
+  const firstLine = t => { const l = String(t || '').split('\n').map(x => x.replace(/^#+\s*/, '').trim()).find(x => x.length > 3) || ''; return l.length > 90 ? l.slice(0, 89).trim() + '…' : l; };
+  const COURSE_KEY = [[/acq/i, /acquisition/i], [/own/i, /owner financ/i], [/psy/i, /psychology/i], [/mkt|market/i, /marketing/i], [/dsp|dispo/i, /disposition/i], [/hts/i, /\bhts\b/i], [/cold/i, /cold call/i], [/lead|list/i, /lead list/i]];
+  function modulesOpened(data){ const seen = new Set(); let all = 0;
+    if (data && data.m && typeof data.m === 'object') { const ks = Object.keys(data.m); all = ks.length; ks.forEach(k => { const v = data.m[k] || {}; if (v.seen || (v.parts && Object.keys(v.parts).length) || (v.quiz && v.quiz.tries)) seen.add(k); }); }
+    if (data && data.kv && typeof data.kv === 'object') Object.keys(data.kv).forEach(k => { const m = /:m(\d+)[:.]/.exec(k) || /#\/m(\d+)/.exec(String(data.kv[k])); if (m) seen.add('m' + m[1]); });
+    if (!all) all = Math.max(seen.size, ...[...seen].map(k => +k.replace(/\D/g, '') + 1), 1);
+    return Math.round(Math.min(1, seen.size / all) * 100); }
+  const BUILD = {
+    // idea 102: one area per course, one dot per passage (about 110 a course, spread from start to end)
+    async course(C){ const db = C.db();
+      const sr = await C.safe(db.from('assistant_knowledge_sources').select('id,title,parts,created_at').eq('kind', 'course').order('title').limit(8)); if (sr.error) throw new Error('read');
+      const src = sr.data || [], items = [], areas = SLOT.map((_, i) => src[i] ? [src[i].title.replace(/\s+course\b/i, ''), (src[i].parts || 0).toLocaleString() + ' ' + C.tr('parts')] : ['–', '']);
+      await Promise.all(src.map(async (so, k) => { const n = +so.parts || 0, step = Math.max(1, Math.ceil(n / 110)), list = []; for (let i = 0; i < n; i += step) list.push(i);
+        const r = await C.safe(db.from('assistant_knowledge').select('part,text,created_at').eq('source_id', so.id).in('part', list.length ? list : [0]).order('part')); (r.data || []).forEach(x => items.push({ area:SLOT[k], id:'kp-' + so.id + '-' + x.part, title:firstLine(x.text) || so.title, text:String(x.text || '').slice(0, 900), tag:'Part ' + (x.part + 1), what:C.tr('A passage of {}.').replace('{}', so.title), place:C.tr('Courses') + ', ' + so.title, db:'assistant_knowledge', how:C.tr('When you ask about a topic it covers, Atlas reads the closest passages and answers from them.'), saved:Date.parse(x.created_at) || 0 })); }));
+      // idea 105: each student's opened modules per course, next to the course brain
+      let compare = []; const lp = await C.safe(db.from('learn_progress').select('user_id,course,data')), pr = await C.safe(db.from('profiles').select('user_id,display_name'));
+      if (!lp.error && lp.data && lp.data.length) { const nm = {}; (pr.data || []).forEach(x => { nm[x.user_id] = x.display_name; }); const by = {};
+        lp.data.forEach(x => { const k = src.findIndex(so => { const m = COURSE_KEY.find(([a]) => a.test(x.course)); return m && m[1].test(so.title); }); if (k < 0) return; const u = by[x.user_id] || (by[x.user_id] = { name:nm[x.user_id] || C.tr('A student'), by:{} }); u.by[k] = Math.max(u.by[k] || 0, modulesOpened(x.data)); });
+        compare = Object.values(by).map(u => { const v = Object.values(u.by); return Object.assign(u, { total:v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0 }); }); }
+      return { id:'course', name:C.tr('Course brain'), sub:C.tr('{} passages from {} courses').replace('{}', items.length.toLocaleString()).replace('{}', src.length), areas, items, compare, note:C.tr('A sample of each course, spread from its first part to its last.') }; },
+    // idea 104: the shared call library, one area per stage of the call
+    async team(C){ const r = await C.safe(C.db().from('library_entries').select('id,kind,section,title,body,why,updated_at,active').order('sort')); if (r.error) throw new Error('read');
+      const rows = (r.data || []).filter(x => x.active !== false), secs = [...new Set(rows.map(x => x.section || C.tr('Other')))].slice(0, 8);
+      const areas = SLOT.map((_, i) => secs[i] ? [secs[i], ''] : ['–', '']);
+      const items = rows.map(x => { const k = Math.max(0, secs.indexOf(x.section || C.tr('Other'))); return { area:SLOT[k], id:'lib-' + x.id, title:String(x.title || ''), text:String(x.body || ''), tag:x.kind === 'objection' ? 'Objection' : 'Script', what:x.why ? String(x.why) : C.tr('A line your callers use.'), place:C.tr('Library'), db:'library_entries', saved:Date.parse(x.updated_at) || 0 }; });
+      return { id:'team', name:C.tr('Team brain'), sub:C.tr('{} scripts and objection answers').replace('{}', items.length), areas, items }; },
+    // idea 103: what you keep on each client, from the client pages and Atlas's memories (TerraCore left out for now)
+    async clients(C){ const db = C.db(); const [co, de, sc, pp, me] = await Promise.all([C.safe(db.from('companies').select('id,name')), C.safe(db.from('client_details').select('company_id,status,contact_name,contact_role,niche,notes,start_date,end_date,updated_at')),
+        C.safe(db.from('client_script').select('company_id,title,body,status,created_at')), C.safe(db.from('client_proposals').select('company_id,title,status,created_at')), C.safe(db.from('assistant_memories').select('id,text,created_at').eq('status', 'saved'))]);
+      const cos = (co.data || []).filter(x => !/terracore/i.test(x.name || '')).slice(0, 7), items = [], areas = SLOT.map((_, i) => cos[i] ? [cos[i].name, ''] : i === 7 ? ['SynQara clients', C.tr('From Atlas’s memories')] : ['–', '']);
+      cos.forEach((c, k) => { const a = SLOT[k], re = new RegExp('\\b' + String(c.name).split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        (de.data || []).filter(x => x.company_id === c.id).forEach(x => { if (x.contact_name) items.push({ area:a, id:'cd-' + c.id, title:x.contact_name + (x.contact_role ? ', ' + x.contact_role : ''), text:[x.status, x.niche].filter(Boolean).join(' · '), tag:'Contact', place:C.tr('Clients'), db:'client_details', saved:Date.parse(x.updated_at) || 0, facts:[['Status', x.status || '–'], ['Started', x.start_date || '–'], ['Ends', x.end_date || '–']] }); if (x.notes) items.push({ area:a, id:'cn-' + c.id, title:firstLine(x.notes), text:String(x.notes), tag:'Notes', place:C.tr('Clients'), db:'client_details' }); });
+        (sc.data || []).filter(x => x.company_id === c.id).forEach((x, i) => items.push({ area:a, id:'cs-' + c.id + i, title:x.title || C.tr('Script'), text:String(x.body || ''), tag:'Script', place:C.tr('Clients'), db:'client_script', saved:Date.parse(x.created_at) || 0 }));
+        (pp.data || []).filter(x => x.company_id === c.id).forEach((x, i) => items.push({ area:a, id:'cp-' + c.id + i, title:x.title || C.tr('Proposal'), text:x.status || '', tag:'Proposal', place:C.tr('Proposals'), db:'client_proposals', saved:Date.parse(x.created_at) || 0 }));
+        (me.data || []).filter(x => re.test(x.text)).forEach(x => items.push({ area:a, id:'m-' + x.id, title:x.text, text:x.text, tag:'Memory', place:C.tr('Memory page'), db:'assistant_memories', saved:Date.parse(x.created_at) || 0 })); });
+      (me.data || []).filter(x => /synqara|imelda|\bmel\b/i.test(x.text)).forEach(x => items.push({ area:'world', id:'m-' + x.id, title:x.text, text:x.text, tag:'Memory', place:C.tr('Memory page'), db:'assistant_memories', saved:Date.parse(x.created_at) || 0 }));
+      return { id:'clients', name:C.tr('Client brain'), sub:C.tr('{} things on {} clients').replace('{}', items.length).replace('{}', cos.length + (items.some(x => x.area === 'world') ? 1 : 0)), areas, items, note:C.tr('It fills in as you add client notes, scripts and proposals.') }; },
+  };
+  BRAINS.slice(1).forEach(([id, n]) => X.addCommand({ lab:'Open ' + n, group:'Go', run:() => open({ brain:id }) }));
   // ideas 29, 95, 55 (Dec 24 2026)
   async function vectors(C){
     const r = await C.safe(C.db().from('assistant_memories').select('id,embedding').eq('status', 'saved').eq('has_vec', true).limit(400)); if (r.error) throw new Error('read');
@@ -296,9 +345,16 @@
     const C = X.ctx(); if (!C || busy) return;
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
+      if (o.brain && o.brain !== 'atlas') {
+        const [br] = await Promise.all([BUILD[o.brain](C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=14')]);
+        if (!window.AtlasBrain || !window.THREE) throw new Error('load');
+        shade(C);
+        window.AtlasBrain.open({ brain:br, tr:C.tr, sub:br.sub, act:(kind, it) => act(C, kind, it), brains:BRAINS, openBrain:switchBrain, onClose:() => { busy = null; } });
+        return;
+      }
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
       const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
-      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=13')]);
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=14')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -307,7 +363,7 @@
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
         act:(kind, it) => act(C, kind, it),
         edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it), score:it => score(C, it),
-        area:o.area, panel:o.panel, wall:o.wall,
+        area:o.area, panel:o.panel, wall:o.wall, brains:BRAINS, openBrain:switchBrain,
         saveMeta:async (it, o) => { const r = await C.safe(C.db().from('assistant_memories').update(o).eq('id', it.id)); if (r && r.error) throw new Error('save'); const x = (C.S.mem || []).find(y => y.id === it.id); if (x) Object.assign(x, o); },
         history:async it => { const r = await C.safe(C.db().from('assistant_memory_history').select('change,old_text,changed_at').eq('memory_id', it.id).order('changed_at', { ascending:false }).limit(20)); if (r.error) throw new Error('read'); return r.data || []; },
         vectors:() => vectors(C), lastTalk:name => lastTalk(C, name), part:(it, n) => partText(C, it, n), onLogo:() => logoApply(C),
