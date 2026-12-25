@@ -25,7 +25,7 @@
     if (!isOwner()) { body.innerHTML = card('Block library', '', empty('This page is Amr’s.')); return; }
     const IX = window.CourseIX;
     if (!IX) { body.innerHTML = card('Block library', '', empty('The lesson blocks did not load. Refresh the page.')); return; }
-    body.innerHTML = '<link rel="stylesheet" href="/course-ix.css?v=2"><style>' + CSS + '</style>' + BLOCKS.map(([name, src], i) => card(name, '',
+    body.innerHTML = '<link rel="stylesheet" href="/course-ix.css?v=3"><style>' + CSS + '</style>' + BLOCKS.map(([name, src], i) => card(name, '',
       '<textarea data-src="' + i + '" rows="' + Math.min(9, src.split('\n').length + 1) + '" aria-label="' + esc(name) + '" dir="auto">' + esc(src) + '</textarea>' +
       '<p><button type="button" class="p-btn" data-copy="' + i + '">Copy</button> <span role="status" data-said="' + i + '"></span></p><div class="l7x-view" data-view="' + i + '"></div>')).join('');
     const paint = i => { body.querySelector('[data-view="' + i + '"]').innerHTML = IX.render(body.querySelector('[data-src="' + i + '"]').value, md); };

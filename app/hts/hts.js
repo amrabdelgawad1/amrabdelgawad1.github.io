@@ -85,6 +85,30 @@
   // Runs inside the module: in-page links (#l3, #quiz, the quiz review list) scroll within the frame instead of
   // resolving against this page's address.
   const LINKS = "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^=\"#\"]');if(!a)return;var id=a.getAttribute('href').slice(1);e.preventDefault();if(!id)return;var t=document.getElementById(id);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});";
+  // What a screen reader needs inside a lesson frame. Names and roles only: nothing changes on screen.
+  function forReaders(d){
+    d.querySelectorAll('header').forEach(e => e.setAttribute('role', 'group'));   // the page around the frame already has one
+    d.querySelectorAll('main').forEach(e => e.setAttribute('aria-label', 'Lesson text'));
+    let last = 1;
+    d.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
+      const n = +h.tagName[1], want = Math.min(n, last + 1);
+      if (want !== n) h.setAttribute('aria-level', want);
+      if (h.getClientRects().length) last = want;
+    });
+    d.querySelectorAll('th').forEach(th => { if (!th.textContent.trim() && !th.children.length) { const td = d.createElement('td'); td.className = th.className; th.replaceWith(td); } });
+    d.querySelectorAll('svg[role="img"]').forEach(s => { if (s.querySelector('[tabindex], [role="link"], [role="button"], a')) s.setAttribute('role', 'group'); });
+    d.querySelectorAll('g.tl-node[aria-label]').forEach(g => g.removeAttribute('aria-label'));   // named by the words it shows
+    d.querySelectorAll('button [data-g]').forEach(e => e.replaceWith(d.createTextNode(e.textContent)));   // no button inside a button
+    d.querySelectorAll('.stage-pill[style]').forEach(e => {   // white text on a stage colour: darken until it can be read
+      let c = (e.style.backgroundColor.match(/\d+/g) || []).slice(0, 3).map(Number);
+      const lum = v => v.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }).reduce((a, x, i) => a + x * [.2126, .7152, .0722][i], 0);
+      for (let n = 0; c.length === 3 && n < 12 && 1.05 / (lum(c) + .05) < 4.6; n++) c = c.map(x => Math.round(x * .9));
+      if (c.length === 3) e.style.backgroundColor = 'rgb(' + c.join(',') + ')';
+    });
+    d.querySelectorAll('table').forEach((e, i) => { if (e.scrollWidth > e.clientWidth + 1 && !e.querySelector('[tabindex], a[href], button')) { e.tabIndex = 0; e.setAttribute('aria-label', 'Table ' + (i + 1) + ', scrolls sideways'); } });
+    d.querySelectorAll('.diagram').forEach((e, i) => { if (e.querySelector('[tabindex], a[href], button')) return; e.tabIndex = 0; e.setAttribute('role', 'group'); if (!e.getAttribute('aria-label')) e.setAttribute('aria-label', 'Diagram ' + (i + 1)); });
+    d.querySelectorAll('nav.rd-pn').forEach((e, i) => e.setAttribute('aria-label', 'Lessons, block ' + (i + 1)));
+  }
   function show(html, m){
     urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
     const blob = code => { const u = URL.createObjectURL(new Blob([code], { type:'text/javascript' })); urls.push(u); return u; };
@@ -95,7 +119,7 @@
     // Round 79 reading look (new look only): the frame gets its own copy of the text order the other courses use.
     // Round 80: the frame gets the same fonts as the other courses (Bricolage Grotesque headings, Inter text).
     const ft = doc.createElement('link'); ft.rel = 'stylesheet'; ft.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap'; doc.head.appendChild(ft);
-    const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=4'; doc.head.appendChild(rd);
+    const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=5'; doc.head.appendChild(rd);
     if (document.documentElement.classList.contains('look2')) doc.documentElement.classList.add('rd79');
     arabicSummaries(doc);
     const f = document.createElement('iframe');
@@ -104,7 +128,7 @@
     document.body.classList.add('in-lesson'); main.classList.add('is-lesson');
     where.textContent = 'Module ' + (C.plan.indexOf(m) + 1) + ' · ' + m.t;
     document.title = 'Module ' + (C.plan.indexOf(m) + 1) + ': ' + m.t + ' | High-Ticket Sales';
-    f.addEventListener('load', () => { try { if (document.documentElement.classList.contains('look2')) { leads(f.contentDocument); shell(f.contentDocument); } } catch (e) {} });
+    f.addEventListener('load', () => { try { setTimeout(() => forReaders(f.contentDocument), 300); if (document.documentElement.classList.contains('look2')) { leads(f.contentDocument); shell(f.contentDocument); } } catch (e) {} });
     main.innerHTML = ''; main.appendChild(f);
     watchLook();
   }

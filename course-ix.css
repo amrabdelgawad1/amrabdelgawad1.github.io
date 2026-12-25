@@ -220,3 +220,10 @@ html[data-theme="dark"] .ix-tip{ background:#F2F4F7; color:#16140F; }
   .ix-bar, .ix-face-svg, .ix-spark{ print-color-adjust:exact; -webkit-print-color-adjust:exact; }
   .ix-sw{ print-color-adjust:exact; -webkit-print-color-adjust:exact; }
 }
+
+/* walk-through built from a numbered list in the lesson */
+.ix-auto{ margin:8px 0 16px; }
+.ix-auto > summary{ cursor:pointer; min-height:40px; display:flex; align-items:center; gap:8px; font-weight:700; }
+.ix-auto > summary::before{ content:"▸"; }
+.ix-auto[open] > summary::before{ content:"▾"; }
+@media print{ .ix-auto{ display:none; } }

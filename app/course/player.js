@@ -294,7 +294,7 @@
 
   // ---------- pages ----------
   const srcChips = list => (list || []).map(s => C.sources[s] ? `<span class="chip src" title="${esc(PL === 'ar' && AR.sources && AR.sources[s] || C.sources[s].d)}" dir="auto">${esc(PL === 'ar' && AR.sourceNames && AR.sourceNames[s] || C.sources[s].t)}</span>` : '').join('');
-  const crumb = parts => `<nav class="cp-crumb"><a href="#/">${t('brand')}</a>${parts.map(p => `<span>${t('crumbSep')}</span>` + (p[1] ? `<a href="${p[1]}">${esc(p[0])}</a>` : `<span>${esc(p[0])}</span>`)).join('')}</nav>`;
+  const crumb = parts => `<nav class="cp-crumb" aria-label="${t('brand')}"><a href="#/">${t('brand')}</a>${parts.map(p => `<span>${t('crumbSep')}</span>` + (p[1] ? `<a href="${p[1]}">${esc(p[0])}</a>` : `<span>${esc(p[0])}</span>`)).join('')}</nav>`;
   const caseT = () => PL === 'ar' && AR.case ? AR.case : C.case;
 
   function home(){

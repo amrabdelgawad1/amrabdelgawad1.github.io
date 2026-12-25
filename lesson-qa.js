@@ -43,8 +43,20 @@
     tqEx:['Give me an example', 'أعطني مثالاً'], tqExQ:['Give me one new example of the main idea of this lesson, different from the examples in the lesson.', 'أعطني مثالاً جديدًا على الفكرة الرئيسية لهذا الدرس، مختلفًا عن أمثلة الدرس.'],
     tqAr:['Explain in Arabic', 'اشرح بالعربية'], tqArQ:['اشرح الفكرة الرئيسية لهذا الدرس بالعربية وبكلمات بسيطة.', 'اشرح الفكرة الرئيسية لهذا الدرس بالعربية وبكلمات بسيطة.'],
     tutorLeft:['questions left today', 'أسئلة متبقية اليوم'], tutorFail:['Atlas couldn’t answer just now. Ask Amr below.', 'لم يستطع أطلس الإجابة الآن. اسأل عمرو بالأسفل.'],
-    findNote:['Found by matching your words in the lessons you can open. If none of them helps, send your question to Amr.', 'وجدناها بمطابقة كلماتك في الدروس المتاحة لك. إذا لم يساعدك أي منها، أرسل سؤالك إلى عمرو.']
+    findNote:['Found by matching your words in the lessons you can open. If none of them helps, send your question to Amr.', 'وجدناها بمطابقة كلماتك في الدروس المتاحة لك. إذا لم يساعدك أي منها، أرسل سؤالك إلى عمرو.'],
+    drillH:['Writing drill', 'تمرين كتابة'],
+    drillNote:['Write your answer in your own words. Atlas drafts the grade and Amr checks it before you see it. Only you and Amr can read it.', 'اكتب إجابتك بأسلوبك. يجهّز أطلس مسودة التقييم ويراجعها عمرو قبل أن تراها. لا يقرؤها غيرك أنت وعمرو.'],
+    drillPick:['Task', 'المهمة'],
+    drill1:['Explain the main idea of this lesson to a new teammate in 3 to 5 sentences.', 'اشرح الفكرة الرئيسية لهذا الدرس لزميل جديد في 3 إلى 5 جمل.'],
+    drill2:['Write the exact words you would say in one situation from this lesson.', 'اكتب الكلمات التي ستقولها بالضبط في موقف من هذا الدرس.'],
+    drill3:['Write a short follow-up message that applies this lesson.', 'اكتب رسالة متابعة قصيرة تطبّق فيها هذا الدرس.'],
+    drillPh:['Write your answer here', 'اكتب إجابتك هنا'], drillGo:['Send for grading', 'أرسل للتقييم'],
+    drillShort:['Write at least 25 words.', 'اكتب 25 كلمة على الأقل.'],
+    drillSent:['Sent. The grade appears here after Amr checks it.', 'تم الإرسال. يظهر التقييم هنا بعد أن يراجعه عمرو.'],
   };
+  // writing drills show only after the database part is in place (it keeps each learner's writing private)
+  let drillSt = null;
+  const drillsOn = db => drillSt || (drillSt = db.rpc('writing_drills_on').then(r => !!r && !r.error && r.data === true, () => false));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const para = s => esc(s).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
   let me = null, tutorSt = null;
@@ -136,6 +148,14 @@
     const uid = await myId(db);
     let rows = [], names = {}, editing = null;
     const tut = { on:false, q:'', a:'', left:null, err:'', busy:false };
+    let drills = false;
+    function drillHtml(){
+      if (owner || !drills) return '';
+      return '<details class="lqa-drill"><summary>' + esc(w('drillH')) + '</summary><p class="lqa-note">' + esc(w('drillNote')) + '</p>' +
+        '<form class="lqa-dform" novalidate><label>' + esc(w('drillPick')) + '<select class="lqa-in" data-drill-task>' + ['drill1', 'drill2', 'drill3'].map(k => '<option value="' + k + '">' + esc(w(k)) + '</option>').join('') + '</select></label>' +
+        '<textarea class="lqa-in" rows="6" maxlength="1700" placeholder="' + esc(w('drillPh')) + '" aria-label="' + esc(w('drillPh')) + '"></textarea>' +
+        '<div class="lqa-row"><button type="submit" class="lqa-btn">' + esc(w('drillGo')) + '</button><span class="lqa-msg" role="status" aria-live="polite"></span></div></form></details>';
+    }
     function tutorHtml(){
       if (owner || !tut.on) return '';
       return '<div class="lqa-tutor"><h3 class="lqa-h">' + esc(w('tutorH')) + '</h3><p class="lqa-note">' + esc(w('tutorNote')) + '</p>' +
@@ -195,7 +215,7 @@
       box.innerHTML = '<section class="lqa" aria-labelledby="lqaH"><h2 class="lqa-h" id="lqaH">' + esc(w('head')) + (list.length ? ' <span class="lqa-count">' + list.length + '</span>' : '') + '</h2>' +
         '<p class="lqa-note">' + esc(w(owner ? 'noteOwner' : 'note')) + '</p>' +
         (list.length ? '<ul class="lqa-list">' + list.map(item).join('') + '</ul>' : '<p class="lqa-empty">' + esc(w('none')) + '</p>') +
-        tutorHtml() + (owner ? '' : '<form class="lqa-form" novalidate><textarea class="lqa-in" rows="3" maxlength="2000" placeholder="' + esc(w('ph')) + '" aria-label="' + esc(w('ph')) + '"></textarea>' +
+        tutorHtml() + drillHtml() + (owner ? '' : '<form class="lqa-form" novalidate><textarea class="lqa-in" rows="3" maxlength="2000" placeholder="' + esc(w('ph')) + '" aria-label="' + esc(w('ph')) + '"></textarea>' +
           (typeof o.find === 'function' ? '<div class="lqa-find" aria-live="polite" hidden></div>' : '') +
           '<div class="lqa-row"><button type="submit" class="lqa-btn">' + esc(w('ask')) + '</button><span class="lqa-msg" role="status" aria-live="polite"></span></div></form>') +
         '</section>';
@@ -242,16 +262,22 @@
     };
     box.onsubmit = async e => {
       e.preventDefault();
-      const f = e.target, ta = f.querySelector('textarea'), btn = f.querySelector('button'), msg = f.querySelector('.lqa-msg'), v = ta.value.trim();
-      if (v.length < 3) { msg.textContent = w('tooShort'); ta.focus(); return; }
+      const f = e.target, ta = f.querySelector('textarea'), btn = f.querySelector('button'), msg = f.querySelector('.lqa-msg'), drill = f.classList.contains('lqa-dform');
+      let v = ta.value.trim();
+      if (drill) {
+        if (v.split(/\s+/).filter(Boolean).length < 25) { msg.textContent = w('drillShort'); ta.focus(); return; }
+        v = 'Writing drill: ' + w(f.querySelector('[data-drill-task]').value) + '\nMy answer:\n' + v;
+      } else if (v.length < 3) { msg.textContent = w('tooShort'); ta.focus(); return; }
       btn.disabled = true; btn.textContent = w('sending');
       try {
         await rpc('lesson_question_ask', { p_course:o.course, p_module:String(o.module), p_item:String(o.item || ''), p_title:o.title || '', p_link:o.link || location.pathname + location.hash, p_body:v });
         await reload();
-        const m2 = box.querySelector('.lqa-msg'); if (m2) m2.textContent = w('sent');
-      } catch (err) { btn.disabled = false; btn.textContent = w('ask'); msg.textContent = (err && err.message && !/permission|42501/i.test(err.message)) ? err.message : w('failed'); }
+        if (drill) { const d = box.querySelector('.lqa-drill'); if (d) d.open = true; }
+        const m2 = box.querySelector((drill ? '.lqa-dform' : '.lqa-form') + ' .lqa-msg'); if (m2) m2.textContent = w(drill ? 'drillSent' : 'sent');
+      } catch (err) { btn.disabled = false; btn.textContent = w(drill ? 'drillGo' : 'ask'); msg.textContent = (err && err.message && !/permission|42501/i.test(err.message)) ? err.message : w('failed'); }
     };
     if (await load()) draw();
+    if (!owner && await drillsOn(db)) { drills = true; draw(); }
     if (!owner && await tutorStatus(db)) { tut.on = true; draw(); }
   }
   window.LessonQA = { mount };

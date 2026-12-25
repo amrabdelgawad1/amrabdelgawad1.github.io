@@ -177,7 +177,7 @@
       if (typeof b === 'string') { html.push(b); return; }
       if (open) { html.push('</section>'); open = false; }
       const kind = sectionKind(b.h.replace(/[.:]$/, ''));
-      if (kind) { html.push('<section class="box ' + kind + '"' + (isArabic(b.h) ? ' dir="rtl"' : '') + '><h3 class="bl">' + inline(b.h.replace(/[.:]$/, '')) + '</h3>'); open = true; }
+      if (kind) { html.push('<section class="box ' + kind + '"' + (isArabic(b.h) ? ' dir="rtl"' : '') + '><h3 class="bl" aria-level="2">' + inline(b.h.replace(/[.:]$/, '')) + '</h3>'); open = true; }
       else html.push('<h2' + dirAttr(b.h) + '>' + inline(b.h) + '</h2>');
     });
     if (open) html.push('</section>');
