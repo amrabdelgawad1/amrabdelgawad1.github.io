@@ -20,13 +20,13 @@ const AR_MENU = [
   ['تواصل', '/ar/#talk'], ['السيرة الذاتية', '/cv/'],
 ];
 const EN_FOOT = [
-  ['Work with me', [['Hire a Team', '/team/'], ['Join the team', '/join/'], ['Cash buyers list', '/buyers/'], ['Contact', '/contact/'], ['For agents', '/partners/agents/'], ['Submit a deal', '/partners/submit-deal/'], ['Reviews', '/reviews/'], ['Sign-in help', '/help/login/'], ['Links', '/links/']]],
-  ['Learn', [['About', '/about/'], ['Watch and listen', '/watch/'], ['Start here', '/start/'], ['Free tools', '/resources/'], ['Deal of the week', '/deal-of-the-week/'], ['Events', '/events/'], ['Newsletter', '/newsletter/'], ['Past deals', '/past-deals/'], ['The Acquisitions Playbook', '/courses/acquisitions/'], ['Course access', '/signup/']]],
+  ['Work with me', [['Hire a Team', '/team/'], ['Join the team', '/join/'], ['Cash buyers list', '/buyers/'], ['Contact', '/contact/'], ['My company', '/company/'], ['Careers', '/careers/'], ['Volunteer', '/volunteer/'], ['For agents', '/partners/agents/'], ['Submit a deal', '/partners/submit-deal/'], ['Reviews', '/reviews/'], ['Sign-in help', '/help/login/'], ['Links', '/links/']]],
+  ['Learn', [['About', '/about/'], ['Watch and listen', '/watch/'], ['Start here', '/start/'], ['Free tools', '/resources/'], ['Deal of the week', '/deal-of-the-week/'], ['Events', '/events/'], ['Newsletter', '/newsletter/'], ['Past deals', '/past-deals/'], ['The Acquisitions Playbook', '/courses/acquisitions/'], ['Course access', '/signup/'], ['Scholarship', '/scholarship/']]],
   ['Site', [['Search', '/search/'], ['Site status', '/status/'], ['@LANG', ''], ['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Refunds', '/refunds/'], ['Accessibility', '/accessibility/']]],
 ];
 const AR_FOOT = [
-  ['تعاون معي', [['وظّف فريقًا', '/team/ar/'], ['انضم إلى الفريق', '/join/'], ['قائمة المشترين النقديين', '/buyers/'], ['تواصل', '/ar/#talk']]],
-  ['تعلّم', [['قصتي', '/ar/#story'], ['السيرة الذاتية', '/cv/'], ['الأدوات المجانية', '/free-calculators/'], ['الوصول إلى الدورات', '/signup/ar/']]],
+  ['تعاون معي', [['وظّف فريقًا', '/team/ar/'], ['انضم إلى الفريق', '/join/'], ['قائمة المشترين النقديين', '/buyers/'], ['تواصل', '/ar/#talk'], ['شركتي', '/company/ar/'], ['الوظائف', '/careers/ar/'], ['التطوع', '/volunteer/ar/']]],
+  ['تعلّم', [['قصتي', '/ar/#story'], ['السيرة الذاتية', '/cv/'], ['الأدوات المجانية', '/free-calculators/'], ['الوصول إلى الدورات', '/signup/ar/'], ['المنحة', '/scholarship/ar/']]],
   ['الموقع', [['حالة الموقع', '/status/'], ['@LANG', ''], ['الخصوصية', '/privacy/'], ['الشروط', '/terms/'], ['سياسة الاسترداد', '/refunds/']]],
 ];
 // ---------------------------------------------------------------------------------------------------------------
