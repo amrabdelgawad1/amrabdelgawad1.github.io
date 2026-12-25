@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <!-- Browser safety rules: only code from this site and the services listed here may run or load. Add a service here before using it. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com 'self' https://api.github.com https://open.er-api.com https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev https://amr-assistant.amrabdelgawad423.workers.dev https://amr-roleplay.amrabdelgawad423.workers.dev wss://vepqjjophogryvbkfgcu.supabase.co https://cloudflare-dns.com; media-src 'self' blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; frame-src 'self' https://vepqjjophogryvbkfgcu.supabase.co https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com 'self' https://api.github.com https://open.er-api.com https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev https://amr-assistant.amrabdelgawad423.workers.dev https://amr-roleplay.amrabdelgawad423.workers.dev wss://vepqjjophogryvbkfgcu.supabase.co https://cloudflare-dns.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; media-src 'self' blob: https://vepqjjophogryvbkfgcu.supabase.co https://amr-media.amrabdelgawad423.workers.dev; frame-src 'self' https://vepqjjophogryvbkfgcu.supabase.co https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <script src="../guard.js?v=2"></script>
 <script src="offline-go.js?v=1"></script>
@@ -963,6 +963,7 @@
 <script type="atlas/lazy" src="assistant-helpers.js?v=7"></script>
 <script type="atlas/lazy" src="assistant-plus.js?v=2"></script>
 <script type="atlas/lazy" src="assistant-x40.js?v=4"></script>
+<script type="atlas/lazy" src="atlas-offline.js?v=1"></script>
 <script type="atlas/lazy" src="assistant-guide.js?v=1"></script>
 <script type="atlas/lazy" src="assistant-extras.js?v=1"></script>
 <script type="atlas/lazy" src="assistant-smart.js?v=2"></script>
@@ -986,7 +987,7 @@
 <script type="atlas/lazy" src="assistant-smart20.js?v=2"></script>
 <script type="atlas/lazy" src="assistant-brain.js?v=17"></script>
 <script type="atlas/lazy" src="l8b6-atlas.js?v=2"></script>
-<script type="atlas/lazy" src="assistant.js?v=23"></script>
+<script type="atlas/lazy" src="assistant.js?v=24"></script>
 <!-- Atlas scripts above are type="atlas/lazy": atlas-lazy.js runs them when Atlas is opened (smoke check 12). -->
 <script src="atlas-lazy.js?v=1"></script>
 <script src="atlas-float.js?v=1"></script>
@@ -1206,7 +1207,7 @@
 <script src="l7b29-drip.js?v=1"></script>
 <script src="l2b15-work.js?v=1"></script>
 <script src="autosave.js?v=2"></script>
-<script type="text/x-lazy-ar" id="arMoreLazy" src="ar-more.js?v=302"></script>
+<script type="text/x-lazy-ar" id="arMoreLazy" src="ar-more.js?v=303"></script>
 <script src="ar-load.js?v=1"></script>
 <script src="fin-b3-lines.js?v=1"></script>
 <script src="fin-b2-warmup.js?v=1"></script>
