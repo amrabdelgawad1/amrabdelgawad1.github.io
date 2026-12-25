@@ -17,5 +17,7 @@
   function go(){ if (!window.AtlasBrain || !window.THREE) return;
     window.AtlasBrain.open({ brain:{ id:'demo', name:'Demo brain', sub:items.length + ' made-up things', areas:A.map(a => [a[0], a[1]]), items, compare:[], note:'Everything here is made up for the demo.' }, tr:s => s });
   }
+  // one visit counted per page view; only a number per day is kept, nothing about the visitor
+  try { if (!sessionStorage.getItem('bd-hit')) { sessionStorage.setItem('bd-hit', '1'); fetch('https://amr-assistant.amrabdelgawad423.workers.dev/public/hit', { method:'POST', keepalive:true, credentials:'omit', headers:{ 'Content-Type':'text/plain' }, body:'demo' }).catch(() => {}); } } catch (_) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
