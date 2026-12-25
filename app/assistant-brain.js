@@ -106,6 +106,7 @@
       'Not used in 60 days':'ما اتستخدمش من 60 يوم', 'Every memory was used or saved in the last 60 days.':'كل الذكريات اتستخدمت أو اتحفظت في آخر 60 يوم.', 'Thin areas':'مناطق خفيفة',
       'Areas with few memories and skills. Teach Atlas about them in a chat.':'مناطق فيها ذكريات ومهارات قليلة. علّم أطلس عنها في محادثة.', 'Every area has at least 5 memories or skills.':'كل منطقة فيها 5 ذكريات أو مهارات على الأقل.',
       'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت',
+'Your dashboard':'لوحة التحكم بتاعتك','Hide your dashboard':'اخفي لوحة التحكم',
 'Your brain':'عقلك','Learning and system':'التعلم والنظام','Back to the classic layout':'ارجع للشكل القديم','Try the new layout':'جرّب الشكل الجديد','Turn off the 3D background':'اقفل الخلفية الثلاثية الأبعاد','Turn on the 3D background':'شغّل الخلفية الثلاثية الأبعاد',
 'Layout: try the new layout or go back to the classic one':'الشكل: جرّب الشكل الجديد أو ارجع للقديم','3D background behind Atlas (on or off)':'الخلفية الثلاثية الأبعاد ورا أطلس (تشغيل أو إيقاف)','Helpers, team and tools in one place':'المساعدين والفريق والأدوات في مكان واحد',
 '* estimated':'* تقدير','1 memory to keep or forget':'ذكرى واحدة تحتفظ بيها أو تنساها','1 student went quiet this month':'طالب واحد وقف الشهر ده','Add a goal':'ضيف هدف',

@@ -21,6 +21,14 @@
   const ICON_WORK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
   const ICON_CHATS = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 
+
+  // constellation icons for the four rail buttons: dots joined by fine lines, like the brain itself
+  const ICONS = {
+    talk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v9H11l-4 3v-3H5z" stroke-opacity=".55"/><circle cx="5" cy="6.5" r="1.6"/><circle cx="19" cy="6.5" r="1.6"/><circle cx="19" cy="15.5" r="1.6"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="9" cy="11" r=".9"/><circle cx="12" cy="11" r=".9"/><circle cx="15" cy="11" r=".9"/></svg>',
+    brain:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M12 7 7.5 5 4.5 9l2 4-1 4 4 2.5L12 17M12 7l4.5-2 3 4-2 4 1 4-4 2.5L12 17M6.5 13H12M17.5 13H12" stroke-opacity=".55"/><circle cx="12" cy="4" r="1.4"/><circle cx="4.5" cy="9" r="1.4"/><circle cx="19.5" cy="9" r="1.4"/><circle cx="5.5" cy="17" r="1.4"/><circle cx="18.5" cy="17" r="1.4"/><circle cx="12" cy="20" r="1.4"/></svg>',
+    work:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 4.5 18h15z M12 4.5V13M4.5 18 12 13l7.5 5" stroke-opacity=".55"/><circle cx="12" cy="4.5" r="2"/><circle cx="4.5" cy="18" r="2"/><circle cx="19.5" cy="18" r="2"/><circle cx="12" cy="13" r="1.2"/></svg>',
+    more:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c4-6 12-6 16 0" stroke-opacity=".55"/><circle cx="4" cy="15" r="1.8"/><circle cx="12" cy="10.5" r="1.8"/><circle cx="20" cy="15" r="1.8"/></svg>',
+  };
   X.hook('init', C => { try { menu(C); } catch (_) {} if (on()) { try { apply(C); } catch (e) { console.warn('atlas-one', e); } } });
 
   // More menu and Ctrl K: switch layouts (a reload keeps it simple and safe) and the 3D background
@@ -52,6 +60,8 @@
     w.innerHTML = ICON_WORK + '<span>' + T(C, 'Work') + '</span>'; w.title = C.tr('Helpers, team and tools in one place');
     w.onclick = () => { const v = st.dataset.view; C.setView(WORK.includes(v) ? 'talk' : ls('atlas-work', 'helpers')); };
     brainBtn.after(w);
+    const setIcon = (b, k) => { if (!b) return; const o = b.querySelector('svg'); const t = document.createElement('span'); t.innerHTML = ICONS[k]; if (o) o.replaceWith(t.firstChild); else b.prepend(t.firstChild); b.classList.add('ab-ico-' + k); };
+    setIcon(rail.querySelector('.as-ni[data-act=talk]'), 'talk'); setIcon(rail.querySelector('[data-abrail]'), 'brain'); setIcon(w, 'work'); setIcon(rail.querySelector('.as-ni[data-act=more]'), 'more');
     // the Work screen: one bar to move between helpers, team and tools
     const seg = document.createElement('div'); seg.id = 'abWorkSeg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', C.tr('Work'));
     seg.innerHTML = [['helpers', 'Helpers'], ['team', 'Team'], ['hub', 'Tools']].map(([v, n]) => '<button type="button" data-w="' + v + '" aria-pressed="false">' + T(C, n) + '</button>').join('');
@@ -78,14 +88,45 @@
         wrap.appendChild(s); } });
       loose.forEach(c => { const id = String(c.dataset.axhome || '').split(':')[0]; const g = GROUPS.find(x => x.ids.includes(id)) || GROUPS[2];
         wrap.querySelector('[data-g="' + g.id + '"] .ab-grpb').appendChild(c); });
-      count(); busy = false; mo.observe(h, { childList:true, subtree:true });
+      count(); focus(); busy = false; mo.observe(h, { childList:true, subtree:true });
     };
     const count = () => st.querySelectorAll('.ab-grp').forEach(s => { const n = [...s.querySelectorAll('.ax-hc')].filter(c => !c.hidden).length; s.querySelector('.ab-grph b').textContent = n; s.hidden = !n; });
+    // a calm new chat: only the cards with something real today (at most 3) sit under the ask box; the rest wait in the dashboard
+    const EMPTY = /nothing due|no seller follow|will show here|nothing picked yet|0 answers used|loading|shows here once|reminders show here|no goals|nothing needs you|all clear/i;
+    const FOCUS = ['rems', 'deals', 'abshaky', 'abclean', 'abnudge', 'abdeals', 'one13', 'last14', 'abfind', 'abagents', 'ablimits', 'abrestore', 'abgoals'];
+    const real = c => { if (!c || c.hidden) return false; const id = String(c.dataset.axhome || '').split(':')[0], t = c.textContent || '';
+      if (EMPTY.test(t)) return false;
+      if (id === 'rems' || id === 'deals') { const n = c.querySelector('.ax-hh b'); return !!(n && +n.textContent > 0); }
+      if (id === 'abagents') return /late/i.test(t);
+      if (id === 'ablimits') return [...c.querySelectorAll('.ab-ring text')].some(x => +x.textContent >= 75);
+      if (id === 'abrestore') return /new|problem/i.test(t);
+      if (id === 'abgoals') return [...c.querySelectorAll('.ab-ring text')].some(x => +x.textContent > 0);
+      return true; };
+    let fT = 0;
+    const focus = () => { clearTimeout(fT); fT = setTimeout(() => {
+      const h = home(), wrap = h && h.querySelector('.ab-grps'); if (!wrap) return;
+      let row = wrap.querySelector('.ab-calm');
+      if (!row) { row = document.createElement('div'); row.className = 'ab-calm'; wrap.prepend(row);
+        const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'ab-dashb'; tb.setAttribute('aria-expanded', 'false'); wrap.insertBefore(tb, row.nextSibling);
+        tb.onclick = () => { const o = !st.classList.contains('ab-dash'); st.classList.toggle('ab-dash', o); tb.setAttribute('aria-expanded', o ? 'true' : 'false'); dashLab(); }; }
+      const pick = FOCUS.map(id => st.querySelector('.ax-hc[data-axhome="' + id + '"]')).filter(real).slice(0, 3);
+      const now = [...row.children];
+      if (now.length !== pick.length || now.some((c, i) => c !== pick[i])) {
+        busy = true; mo.disconnect();
+        now.forEach(c => { if (!pick.includes(c)) { const id = String(c.dataset.axhome || '').split(':')[0], g = GROUPS.find(x => x.ids.includes(id)) || GROUPS[2]; wrap.querySelector('[data-g="' + g.id + '"] .ab-grpb').appendChild(c); } });
+        pick.forEach(c => row.appendChild(c));
+        busy = false; const hh = home(); if (hh) mo.observe(hh, { childList:true, subtree:true });
+      }
+      row.hidden = !pick.length; count(); dashLab();
+    }, 250); };
+    const dashLab = () => { const tb = st.querySelector('.ab-dashb'); if (!tb) return; const n = [...st.querySelectorAll('.ab-grp .ax-hc')].filter(c => !c.hidden).length, o = st.classList.contains('ab-dash');
+      tb.innerHTML = '<span>' + T(C, o ? 'Hide your dashboard' : 'Your dashboard') + '</span><b>' + n + '</b><i aria-hidden="true"></i>'; };
     const mo = new MutationObserver(group);
-    const watch = () => { const h = home(); if (!h) return false; group(); mo.observe(h, { childList:true, subtree:true }); new MutationObserver(count).observe(h, { attributes:true, subtree:true, attributeFilter:['hidden'] }); return true; };
+    const watch = () => { const h = home(); if (!h) return false; group(); mo.observe(h, { childList:true, subtree:true }); new MutationObserver(() => { count(); focus(); }).observe(h, { attributes:true, subtree:true, attributeFilter:['hidden'] }); new MutationObserver(() => { if (!busy) focus(); }).observe(h, { characterData:true, subtree:true, childList:true }); return true; };
     if (!watch()) { const t = setInterval(() => { if (watch()) clearInterval(t); }, 400); setTimeout(() => clearInterval(t), 15000); }
     st.addEventListener('click', e => { const b = e.target.closest('.ab-grph'); if (!b) return; const s = b.closest('.ab-grp'), body = s.querySelector('.ab-grpb'), open = body.hidden;
       body.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); lsSet('atlas-grp-' + s.dataset.g, open ? '1' : '0'); });
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-act=new]')) { st.classList.remove('ab-dash'); dashLab(); } }, true);
     if (bgOn()) bg.start(C);
   }
 
@@ -167,7 +208,10 @@
       '#abWorkSeg button[aria-pressed=true]{background:rgba(125,183,255,.16);color:var(--ink,#eef1f6)}#abWorkSeg button:focus-visible,.ab-grph:focus-visible{outline:2px solid var(--acc,#7db7ff);outline-offset:2px}' +
       '.ab-chatsb{display:none}@media (max-width:1100px){.ab-one .ab-chatsb{display:inline-flex;align-items:center;gap:6px}}' +
       // Talk: a smaller core and the cards in three groups
-      '.ab-one[data-view=talk] .as-coreband{transform:scale(.78);margin:-18px 0 -22px}' +
+      '.ab-one:not(.ab-dash) .ab-grp{display:none!important}.ab-calm{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;max-width:900px;margin:0 auto;width:100%}.ab-calm[hidden]{display:none}' +
+      '.ab-dashb{justify-self:center;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(12,15,23,.55);color:var(--ink,#eef1f6);font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}' +
+      '.ab-dashb b{font-weight:600;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mut,#9aa3b5)}.ab-dashb i{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-3px;opacity:.6}' +
+      '.ab-dashb[aria-expanded=true] i{transform:rotate(-135deg);margin-top:3px}.ab-dashb:hover{border-color:rgba(125,183,255,.45)}.ab-dashb:focus-visible{outline:2px solid var(--acc,#7db7ff);outline-offset:2px}' +
       '.ab-one .ax-hcards:has(> .ab-grps){display:block}.ab-grps{display:grid;gap:12px}.ab-grp[hidden]{display:none}.ab-grph{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:6px 2px;color:var(--ink,#eef1f6);font:600 12px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}' +
       '.ab-grph b{font:600 11px Inter,system-ui,sans-serif;letter-spacing:0;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mut,#9aa3b5)}' +
       '.ab-grph i{margin-inline-start:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;opacity:.6}.ab-grph[aria-expanded=true] i{transform:rotate(-135deg)}' +
@@ -177,8 +221,72 @@
       '.ab-one .ax-hc:hover{border-color:rgba(125,183,255,.4);transform:translateY(-1px)}' +
       '.ab-one form.as-comp{background:rgba(12,15,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.45),0 0 0 1px rgba(125,183,255,.22)}' +
       '.ab-one .as-chats{background:rgba(8,10,16,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}' +
-      '@media (max-width:600px){.ab-grpb{grid-template-columns:1fr}.ab-one[data-view=talk] .as-coreband{transform:scale(.8);margin:-12px 0 -8px}}' +
+      '@media (max-width:600px){.ab-grpb,.ab-calm{grid-template-columns:1fr}.ab-one .ab-swipe{display:none}}' +
+      // Dec 25: the coloured dust that orbits Atlas's face, echoed on the active rail button, the send button and the group dots
+      '.ab-one .as-ni{position:relative}.ab-one .as-ni[aria-pressed=true]::after,.ab-one form.as-comp button[type=submit]::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;pointer-events:none;' +
+        'box-shadow:0 -22px 2px #3dff8f,19px -11px 2px #4fb4ff,19px 11px 2px #ff4fa0,0 22px 2px #ffd83d,-19px 11px 2px #b06bff,-19px -11px 2px #3fe0e0;opacity:.85;animation:abOrbit 9s linear infinite}' +
+      '.ab-one form.as-comp button[type=submit]{position:relative}.ab-one form.as-comp button[type=submit]::after{box-shadow:0 -27px 2px #3dff8f,23px -13px 2px #4fb4ff,23px 13px 2px #ff4fa0,0 27px 2px #ffd83d,-23px 13px 2px #b06bff,-23px -13px 2px #3fe0e0;opacity:.6;animation-duration:14s}' +
+      '.ab-one[data-st=thinking] form.as-comp button[type=submit]::after,.ab-one[data-st=talking] form.as-comp button[type=submit]::after{opacity:1;animation-duration:3s}' +
+      '@keyframes abOrbit{to{transform:rotate(360deg)}}' +
+      '@media (prefers-reduced-motion: reduce){.ab-one .as-ni[aria-pressed=true]::after,.ab-one form.as-comp button[type=submit]::after{animation:none}' +
+      '}' +
       '@media (prefers-reduced-motion: reduce){.ab-one .ax-hc{transition:none}.ab-grph i{transition:none}}';
     document.head.appendChild(s);
+    // ---------- the look: "constellation". Space Grotesk for names, a serif accent for his name, star dust and node dots instead of stock tiles
+    const k = document.createElement('style'); k.id = 'abConstCss';
+    const DUST = 'radial-gradient(1px 1px at 12% 22%,rgba(255,255,255,.28),transparent 60%),radial-gradient(1px 1px at 68% 14%,rgba(125,183,255,.32),transparent 60%),radial-gradient(1.2px 1.2px at 86% 72%,rgba(255,79,160,.28),transparent 60%),radial-gradient(1px 1px at 34% 84%,rgba(61,255,143,.26),transparent 60%),radial-gradient(1px 1px at 52% 48%,rgba(255,216,61,.22),transparent 60%)';
+    k.textContent =
+      '.ab-one{--ab-h:"Space Grotesk",Inter,system-ui,sans-serif;--ab-ink:#eef1f6;--ab-mut:#98a2b6;--ab-line:rgba(255,255,255,.08);--ab-glass:rgba(11,14,22,.6)}' +
+      // greeting: his name in a soft serif, the rest in Space Grotesk
+      '.ab-one .as-hello h1{font-family:var(--ab-h);font-weight:600;letter-spacing:-.02em}.ab-one .as-hello h1 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:0;background:linear-gradient(90deg,#3dff8f,#4fb4ff 45%,#ff4fa0);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}' +
+      '.ab-one .as-lab,.ab-one .as-hello .as-lab{font-family:var(--ab-h);letter-spacing:.08em}' +
+      // rail: constellation icons in the area colours, labels in Space Grotesk
+      '.ab-one .as-ni svg{width:24px;height:24px;stroke-width:1.4}.ab-one .as-ni svg circle{fill:currentColor;stroke:none}.ab-one .as-ni span{font-family:var(--ab-h);font-weight:500;letter-spacing:.02em}' +
+      '.ab-one .ab-ico-talk svg{color:#3dff8f}.ab-one .ab-ico-brain svg{color:#b06bff}.ab-one .ab-ico-work svg{color:#ffd83d}.ab-one .ab-ico-more svg{color:#4fb4ff}' +
+      '.ab-one .as-ni:not([aria-pressed=true]) svg{opacity:.7}.ab-one .as-ni:hover svg{opacity:1;filter:drop-shadow(0 0 6px currentColor)}' +
+      '.ab-one .as-rail{border-color:var(--ab-line);background-image:' + DUST + ',linear-gradient(rgba(10,13,20,.6),rgba(10,13,20,.6))}' +
+      // cards become nodes: a coloured node and a fine line lead into the title, star dust in the glass
+      '.ab-one .ax-hc{background-image:' + DUST + ',linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%);background-color:var(--ab-glass);border-color:var(--ab-line);padding-top:16px}' +
+      '.ab-one .ax-hc .ax-hh{font-family:var(--ab-h);font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ab-ink);display:flex;align-items:center;gap:8px}' +
+      '.ab-one .ax-hc .ax-hh::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--node,#7db7ff);box-shadow:0 0 0 3px color-mix(in srgb,var(--node,#7db7ff) 18%,transparent),0 0 12px var(--node,#7db7ff)}' +
+      '.ab-one .ax-hc .ax-hh::after{content:"";flex:1;height:1px;margin-inline-start:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--node,#7db7ff) 45%,transparent),transparent)}' +
+      '.ab-one .ax-hc .ax-hb{color:var(--ab-mut)}.ab-one .ax-hc .ax-hb b,.ab-one .ax-hc .ax-hh b{color:var(--ab-ink)}' +
+      '.ab-one .ab-grp[data-g=today] .ax-hc,.ab-one .ab-calm .ax-hc{--node:#3dff8f}.ab-one .ab-grp[data-g=brain] .ax-hc{--node:#b06bff}.ab-one .ab-grp[data-g=more] .ax-hc{--node:#4fb4ff}' +
+      '.ab-one .ax-hc[data-axhome=abshaky],.ab-one .ax-hc[data-axhome=abclean]{--node:#b06bff}.ab-one .ax-hc[data-axhome=abnudge]{--node:#3fe0e0}.ab-one .ax-hc[data-axhome=abdeals],.ab-one .ax-hc[data-axhome=deals]{--node:#ff4fa0}.ab-one .ax-hc[data-axhome=ablimits]{--node:#ffd83d}' +
+      '.ab-one .ax-hc:hover{border-color:color-mix(in srgb,var(--node,#7db7ff) 45%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--node,#7db7ff) 20%,transparent),0 12px 40px -18px var(--node,#7db7ff)}' +
+      '.ab-one .ax-hc>svg:first-child{display:none}' +
+      // cards drift in one after another
+      '@keyframes abRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.ab-one .ab-calm .ax-hc,.ab-one.ab-dash .ab-grpb .ax-hc{animation:abRise .45s ease both}' +
+      '.ab-one .ab-calm .ax-hc:nth-child(2),.ab-one .ab-grpb .ax-hc:nth-child(2){animation-delay:.06s}.ab-one .ab-calm .ax-hc:nth-child(3),.ab-one .ab-grpb .ax-hc:nth-child(3){animation-delay:.12s}.ab-one .ab-grpb .ax-hc:nth-child(n+4){animation-delay:.18s}' +
+      '.ab-one .ab-grph{font-family:var(--ab-h);letter-spacing:.06em}' +
+      // suggestions as small orbit chips with a coloured bead
+      '.ab-one .as-sugs button,.ab-one .ax-sugs button{font-family:Inter,system-ui,sans-serif;border-style:solid!important;border-color:var(--ab-line)!important;background:var(--ab-glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:inline-flex;align-items:center;gap:8px}' +
+      '.ab-one .as-sugs button::before,.ab-one .ax-sugs button::before{content:"";width:6px;height:6px;border-radius:50%;background:#4fb4ff;box-shadow:0 0 8px #4fb4ff}.ab-one .as-sugs button:nth-child(3n+2)::before{background:#ff4fa0;box-shadow:0 0 8px #ff4fa0}.ab-one .as-sugs button:nth-child(3n)::before{background:#3dff8f;box-shadow:0 0 8px #3dff8f}' +
+      // segmented switches: a dark track and a glowing bead instead of a white block (settings, answer menu, Work bar)
+      '.ab-one .as-seg{background:rgba(255,255,255,.035);border:1px solid var(--ab-line);padding:3px;border-radius:999px}.ab-one .as-seg button{font-family:var(--ab-h);font-weight:500;border-radius:999px;color:var(--ab-mut)}' +
+      '.ab-one .as-seg button[aria-pressed=true],.ab-one .as-seg button.is-on,.ab-one .as-seg button[aria-checked=true],#abWorkSeg button[aria-pressed=true]{background:radial-gradient(120% 140% at 50% 0%,rgba(125,183,255,.32),rgba(176,107,255,.14) 60%,rgba(255,255,255,.02));color:var(--ab-ink);box-shadow:inset 0 0 0 1px rgba(125,183,255,.45),0 0 14px -4px rgba(125,183,255,.8)}' +
+      '#abWorkSeg{border-radius:999px}#abWorkSeg button{font-family:var(--ab-h);border-radius:999px}' +
+      // settings: groups read as constellations, a node per group and dotted lines between rows
+      '.ab-one .as-sgrp{overflow:visible;background:transparent;border:0;border-left:1px solid var(--ab-line);border-radius:0;padding:4px 0 6px 22px;margin-left:8px;position:relative}' +
+      '.ab-one .as-sgrp>h3{font-family:var(--ab-h);font-size:12px;letter-spacing:.14em;color:var(--ab-ink);position:relative}.ab-one .as-sgrp>h3::before{content:"";position:absolute;left:-27px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--node,#4fb4ff);box-shadow:0 0 12px var(--node,#4fb4ff)}' +
+      '.ab-one .as-sgrp:nth-of-type(6n+1){--node:#3dff8f}.ab-one .as-sgrp:nth-of-type(6n+2){--node:#4fb4ff}.ab-one .as-sgrp:nth-of-type(6n+3){--node:#ff4fa0}.ab-one .as-sgrp:nth-of-type(6n+4){--node:#b06bff}.ab-one .as-sgrp:nth-of-type(6n+5){--node:#ffd83d}.ab-one .as-sgrp:nth-of-type(6n){--node:#3fe0e0}' +
+      '.ab-one .as-srow{border-top:1px dashed rgba(255,255,255,.07);background:transparent}.ab-one .as-srow:first-of-type{border-top:0}.ab-one .as-sl b{font-family:var(--ab-h);font-weight:500}' +
+      // the More menu: a floating glass sheet with each item on a node
+      '.ab-one .as-moremenu{background-color:rgba(9,12,19,.86);background-image:' + DUST + ';backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ab-line);border-radius:16px;padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(125,183,255,.08)}' +
+      '.ab-one .as-mi{font-family:var(--ab-h);border-radius:10px;gap:12px}.ab-one .as-mi svg{padding:5px;border-radius:50%;background:rgba(125,183,255,.1);box-shadow:inset 0 0 0 1px rgba(125,183,255,.25);box-sizing:content-box;color:#7db7ff}' +
+      '.ab-one .as-mi:hover{background:rgba(125,183,255,.08)}.ab-one .as-mi:hover svg{box-shadow:inset 0 0 0 1px rgba(125,183,255,.6),0 0 12px rgba(125,183,255,.5)}' +
+      // the side panel on wide screens and the answer menu share the glass and dust
+      '.ab-one .as-side>*{background-color:var(--ab-glass);background-image:' + DUST + ';border-color:var(--ab-line)}.ab-one .as-side h3,.ab-one .as-side h4{font-family:var(--ab-h)}' +
+      '.ab-one .as-amenu,.ab-one .as-xmenu{background-color:rgba(9,12,19,.9);background-image:' + DUST + ';backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ab-line);border-radius:14px}' +
+      '.ab-one .as-pill,.ab-one .as-btn{font-family:var(--ab-h);border-color:var(--ab-line);background:var(--ab-glass)}' +
+      // chats list: the open chat carries a node
+      '.ab-one .as-clist li[aria-current=true],.ab-one .as-clist .is-on{background:rgba(125,183,255,.08);box-shadow:inset 2px 0 0 #4fb4ff}.ab-one .as-chats-h h3{font-family:var(--ab-h)}' +
+      // Work screen tiles (helpers, team, tools) as nodes too
+      '.ab-one .ah-tile,.ab-one .ah-card,.ab-one .am-card{background-color:var(--ab-glass);background-image:' + DUST + ';border-color:var(--ab-line)!important;border-radius:14px}' +
+      '.ab-one .ah-tile:hover,.ab-one .ah-card:hover,.ab-one .am-card:hover{border-color:rgba(255,216,61,.4)!important;box-shadow:0 12px 40px -18px #ffd83d}' +
+      '.ab-one .ah-tile b,.ab-one .ah-card b,.ab-one .ah-gh,.ab-one .am-ch{font-family:var(--ab-h)}' +
+      '.ab-one .as-ph,.ab-one .as-ph h2{font-family:var(--ab-h)}' +
+      '@media (prefers-reduced-motion: reduce){.ab-one .ab-calm .ax-hc,.ab-one .ab-grpb .ax-hc{animation:none}}';
+    document.head.appendChild(k);
   }
 })();
