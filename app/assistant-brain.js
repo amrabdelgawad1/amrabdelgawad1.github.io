@@ -105,7 +105,7 @@
       'These say nearly the same thing. Open one to edit or forget it.':'دول بيقولوا تقريبًا نفس الحاجة. افتح واحدة عشان تعدلها أو تنساها.', 'Nothing saved twice.':'مفيش حاجة محفوظة مرتين.',
       'Not used in 60 days':'ما اتستخدمش من 60 يوم', 'Every memory was used or saved in the last 60 days.':'كل الذكريات اتستخدمت أو اتحفظت في آخر 60 يوم.', 'Thin areas':'مناطق خفيفة',
       'Areas with few memories and skills. Teach Atlas about them in a chat.':'مناطق فيها ذكريات ومهارات قليلة. علّم أطلس عنها في محادثة.', 'Every area has at least 5 memories or skills.':'كل منطقة فيها 5 ذكريات أو مهارات على الأقل.',
-      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت','Keep the chat list open':'خلي قايمة المحادثات مفتوحة','Fold the chat list away':'اقفل قايمة المحادثات',
+      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت','Full screen':'ملء الشاشة','Exit full screen':'اخرج من ملء الشاشة','Exit full screen (Esc)':'اخرج من ملء الشاشة (Esc)','Keep the chat list open':'خلي قايمة المحادثات مفتوحة','Fold the chat list away':'اقفل قايمة المحادثات',
 'Your dashboard':'لوحة التحكم بتاعتك','Hide your dashboard':'اخفي لوحة التحكم',
 'Your brain':'عقلك','Learning and system':'التعلم والنظام','Back to the classic layout':'ارجع للشكل القديم','Try the new layout':'جرّب الشكل الجديد','Turn off the 3D background':'اقفل الخلفية الثلاثية الأبعاد','Turn on the 3D background':'شغّل الخلفية الثلاثية الأبعاد',
 'Layout: try the new layout or go back to the classic one':'الشكل: جرّب الشكل الجديد أو ارجع للقديم','3D background behind Atlas (on or off)':'الخلفية الثلاثية الأبعاد ورا أطلس (تشغيل أو إيقاف)','Helpers, team and tools in one place':'المساعدين والفريق والأدوات في مكان واحد',

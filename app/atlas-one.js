@@ -135,7 +135,28 @@
     rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !brainOpen()) return;
       if (b.matches('[data-abrail]')) { e.stopImmediatePropagation(); e.preventDefault(); closeBrain(); return; }
       closeBrain(); }, true);
-    const brainSync = () => { const o = brainOpen(); st.classList.toggle('ab-brainon', o); const bb = rail.querySelector('[data-abrail]'); if (bb) bb.setAttribute('aria-pressed', o ? 'true' : 'false'); };
+    // full screen: the brain can fill the whole screen again, and so can the Atlas page; Esc steps back out
+    const FS_IN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    const FS_OUT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+    const docFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const goFs = el => { try { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } } catch (_) {} };
+    const exitFs = () => { try { if (docFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (_) {} };
+    const brainFull = on2 => { const h = st.querySelector('#abBrainHost'); if (!h) return; h.classList.toggle('ab-full', on2); document.documentElement.classList.toggle('ab-noscroll', on2);
+      if (on2) goFs(h); else if (document.fullscreenElement === h || document.webkitFullscreenElement === h) exitFs();
+      const b = h.querySelector('.ab-fsb'); if (b) { b.innerHTML = on2 ? FS_OUT : FS_IN; b.setAttribute('aria-label', C.tr(on2 ? 'Exit full screen' : 'Full screen')); b.title = C.tr(on2 ? 'Exit full screen (Esc)' : 'Full screen'); }
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 80); };
+    const addFsBtn = () => { const h = st.querySelector('#abBrainHost'), head = h && h.querySelector('#ab-head'); if (!head || head.querySelector('.ab-fsb')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ab-fsb'; head.insertBefore(b, head.querySelector('h1'));
+      b.onclick = () => brainFull(!h.classList.contains('ab-full')); brainFull(h.classList.contains('ab-full')); };
+    const onFsChange = () => { const h = st.querySelector('#abBrainHost'); if (h && h.classList.contains('ab-full') && !docFs()) brainFull(false); syncPageFs(); };
+    document.addEventListener('fullscreenchange', onFsChange); document.addEventListener('webkitfullscreenchange', onFsChange);
+    window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const h = st.querySelector('#abBrainHost.ab-full'); if (h) { e.stopImmediatePropagation(); e.preventDefault(); brainFull(false); } }, true);
+    let pfs = null;
+    const syncPageFs = () => { if (!pfs) return; const f = docFs() && !st.querySelector('#abBrainHost.ab-full'); pfs.innerHTML = (f ? FS_OUT : FS_IN) + '<span>' + C.tr(f ? 'Exit full screen' : 'Full screen') + '</span>'; pfs.setAttribute('aria-pressed', f ? 'true' : 'false'); };
+    if (top && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) {
+      pfs = document.createElement('button'); pfs.type = 'button'; pfs.className = 'as-pill ab-pfs'; top.appendChild(pfs);
+      pfs.onclick = () => { if (docFs()) exitFs(); else goFs(document.documentElement); }; syncPageFs(); }
+    const brainSync = () => { const o = brainOpen(); if (o) addFsBtn(); else { const h = st.querySelector('#abBrainHost.ab-full'); if (h) { h.classList.remove('ab-full'); document.documentElement.classList.remove('ab-noscroll'); exitFs(); } } st.classList.toggle('ab-brainon', o); const bb = rail.querySelector('[data-abrail]'); if (bb) bb.setAttribute('aria-pressed', o ? 'true' : 'false'); };
     new MutationObserver(brainSync).observe(center, { childList:true, subtree:false }); setInterval(brainSync, 1500);
     // chats fold into a drawer so the page has one side column, not three; a pin keeps them open
     const chatsOpen = () => ls('atlas-chats', '0') === '1';
@@ -310,6 +331,9 @@
         '.ab-one.ab-nochats.show-chats .as-scrim{display:block;position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.35);border:0}' +
         '.ab-one.ab-nochats .ab-chatsb{display:inline-flex;align-items:center;gap:6px}}' +
       '#abBrainHost #ab-top{overflow-x:auto;scrollbar-width:none}#abBrainHost #ab-top button{flex-shrink:0;white-space:nowrap}' +
+      '#abBrainHost.ab-full{position:fixed;inset:0;z-index:2147483000;border-radius:0;border:0}#abBrainHost.ab-full>#abRoot{border-radius:0}html.ab-noscroll{overflow:hidden}' +
+      '.ab-fsb{pointer-events:auto;width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;background:rgba(255,255,255,.08)!important;color:#eef1f6;flex:0 0 auto}.ab-fsb:hover{background:rgba(255,255,255,.18)!important}' +
+      '.ab-pfs{display:inline-flex;align-items:center;gap:6px}@media (max-width:600px){.ab-pfs span{display:none}}' +
       '.ab-pin[aria-pressed=true]{color:#4fb4ff;border-color:rgba(79,180,255,.5)}' +
       '.ab-one .as-center{position:relative}.ab-one .as-msgs,.ab-one .as-list,.ab-one .ax-home,.ab-one form.as-comp{max-width:980px;margin-inline:auto;width:100%}' +
       '.ab-one .as-top{max-width:1180px;margin-inline:auto;width:100%}' +
