@@ -5,10 +5,10 @@
 (function(){
   const X = window.AtlasX; if (!X) return;
   const qs = new URLSearchParams(location.search);
-  if (qs.has('one')) { try { localStorage.setItem('atlas-one', qs.get('one') === '0' ? '0' : '1'); } catch (_) {} }
+  if (qs.has('one')) { try { localStorage.setItem('atlas-layout', qs.get('one') === '0' ? '0' : '1'); } catch (_) {} }
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
-  const on = () => ls('atlas-one', '0') === '1';
+  const on = () => ls('atlas-layout', '1') === '1';   // Dec 25: the new layout is the default (Kyle's yes); a new key so the old preview switch doesn't hold anyone on classic
   const bgOn = () => ls('atlas-bg', '1') !== '0';
   const T = (C, s) => C.esc(C.tr(s));
   const COLS = ['#3dff8f', '#4fb4ff', '#ff4fa0', '#b06bff', '#3fe0e0', '#ffd83d', '#ff6a4a', '#b8f03a'];
@@ -36,7 +36,7 @@
     const m = C.el && C.el.querySelector('#asMoreMenu'); if (!m || m.querySelector('[data-abone]')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'as-mi'; b.dataset.abone = '1';
     b.innerHTML = ICON_WORK + '<span>' + T(C, on() ? 'Back to the classic layout' : 'Try the new layout') + '</span>';
-    b.onclick = () => { lsSet('atlas-one', on() ? '0' : '1'); location.reload(); };
+    b.onclick = () => { lsSet('atlas-layout', on() ? '0' : '1'); location.reload(); };
     m.appendChild(b);
     if (on()) {
       const g = document.createElement('button'); g.type = 'button'; g.className = 'as-mi'; g.dataset.abbg = '1';
@@ -46,7 +46,7 @@
       m.appendChild(g);
     }
   }
-  X.addCommand({ lab:'Layout: try the new layout or go back to the classic one', group:'Look', run:() => { lsSet('atlas-one', on() ? '0' : '1'); location.reload(); } });
+  X.addCommand({ lab:'Layout: try the new layout or go back to the classic one', group:'Look', run:() => { lsSet('atlas-layout', on() ? '0' : '1'); location.reload(); } });
   X.addCommand({ lab:'3D background behind Atlas (on or off)', group:'Look', run:() => { lsSet('atlas-bg', bgOn() ? '0' : '1'); const C = X.ctx(); if (C && on()) bgOn() ? bg.start(C) : bg.stop(); } });
 
   function apply(C){
@@ -235,7 +235,7 @@
     const s = document.createElement('style'); s.id = 'abLayoutCss';
     s.textContent =
       // the stage holds the 3D layer under everything
-      '.as-stage.ab-one{position:relative;isolation:isolate}.as-stage.ab-one>#abBg3d{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.9}' +
+      '.as-stage.ab-one{isolation:isolate}.as-stage.ab-one>#abBg3d{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.9}' +
       '.as-stage.ab-one::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 30% 100%,rgba(5,7,12,.78),rgba(5,7,12,.2) 60%,transparent)}' +
       // rail: four buttons, no Chats, Helpers, Team or Tools
       '.ab-one .as-rail .as-ni[data-act=chats],.ab-one .as-rail .as-ni[data-act=helpers],.ab-one .as-rail .as-ni[data-act=team],.ab-one .as-rail .as-ni[data-act=hub]{display:none!important}' +
