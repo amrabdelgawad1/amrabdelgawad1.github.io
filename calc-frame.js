@@ -31,6 +31,42 @@ window.CalcFrame = async function (o) {
     window.addEventListener('error', e => { if (e && e.message) send(e.message, e.filename, e.lineno, e.error && e.error.stack); });
     window.addEventListener('unhandledrejection', e => { const r = e && e.reason; send(r && r.message ? r.message : String(r), '', null, r && r.stack); });
     if (/calculator/.test(o.file)) explain();
+    if (o.file === 'crm.html') crmAsk();
+  }
+  // Checklist 560 (Dec 24 2026): Atlas for the deal that is open in the Deal CRM. The CRM is unlocked only in this browser,
+  // so the deal's details are read here from the open deal and nowhere else. "Ask Atlas about this deal" opens Atlas in a new
+  // tab with the deal in the ask box (the CRM stays open and unlocked); nothing goes to Atlas until he presses Send. Owner only.
+  function crmAsk(){
+    const dr = document.getElementById('drawer'); if (!dr) return;
+    let owner = false; try { const me = window.top.document.getElementById('me'); owner = !!(me && me.classList.contains('owner')); } catch (e) {}
+    if (!owner) return;
+    const txt = el => String(el && el.textContent || '').replace(/\s+/g, ' ').trim();
+    const deal = () => {
+      const out = [], name = txt(dr.querySelector('h2'));
+      dr.querySelectorAll('input, select, textarea').forEach(f => {
+        if (f.type === 'hidden' || f.type === 'password' || f.type === 'file' || f.type === 'button' || f.type === 'submit') return;
+        let v = f.tagName === 'SELECT' ? txt(f.options[f.selectedIndex]) : f.type === 'checkbox' ? (f.checked ? 'yes' : '') : String(f.value || '').trim();
+        if (!v) return;
+        const lab = (f.id && dr.querySelector('label[for="' + f.id + '"]')) || f.closest('label');
+        const k = txt(lab).replace(v, '').trim() || f.getAttribute('aria-label') || f.name || f.placeholder || '';
+        out.push((k ? k.slice(0, 40) + ': ' : '') + v.replace(/\s+/g, ' ').slice(0, 300));
+      });
+      return { name, lines:out.slice(0, 30) };
+    };
+    const add = () => {
+      if (dr.hidden || dr.querySelector('#cfAtlas') || !dr.querySelector('h2')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'cfAtlas'; b.className = 'btn ghost sm'; b.style.cssText = 'margin:10px 0 4px';
+      b.textContent = 'Ask Atlas about this deal';
+      b.addEventListener('click', () => {
+        const d = deal();
+        const text = ('About this deal from my Deal CRM' + (d.name ? ' (' + d.name + ')' : '') + ': what stands out, what is missing, and the next step I should take?\n' + d.lines.join('\n')).slice(0, 1800);
+        try { window.top.sessionStorage.setItem('atlas-ask', text); } catch (e) {}
+        const w = window.top.open('/app/#assistant', '_blank');
+        if (!w) try { window.top.location.href = '/app/#assistant'; } catch (e) {}
+      });
+      dr.querySelector('h2').insertAdjacentElement('afterend', b);
+    };
+    new MutationObserver(add).observe(dr, { childList:true, attributes:true, attributeFilter:['hidden'] });
   }
   // Checklist 561 (Dec 23 2026): an Explain button beside the calculator's verdict. It says in plain words why the deal
   // passed or failed, from the numbers the calculator is showing right now (nothing is saved or sent). On the owner's
