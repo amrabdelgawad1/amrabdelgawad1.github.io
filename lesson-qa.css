@@ -47,3 +47,7 @@
 .lqa-find li small{opacity:.75;text-decoration:none}
 .lqa-find li span{display:block;font-size:14px;line-height:1.5;opacity:.85;margin-top:2px}
 .lqa-find-n{margin:10px 0 0;font-size:13px;opacity:.75}
+.lqa-drill{margin:12px 0}
+.lqa-drill>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700}
+.lqa-drill label{display:block;font-size:14px;margin:6px 0}
+.lqa-drill textarea{margin:6px 0}

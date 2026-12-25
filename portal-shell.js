@@ -305,7 +305,10 @@
         if (me.photo) { const img = new Image(); img.alt = ''; img.onload = () => { b.photo = img; if (b.meAv.isConnected && me && me.photo === img.src) b.meAv.replaceChildren(img); }; img.src = me.photo; }   // swaps in only once it has loaded
       }
     }
-    if (b.meBtn) b.meBtn.setAttribute('aria-label', 'Your account' + (me.name ? ': ' + me.name : ''));
+    if (b.meBtn && b.meBtn.classList.contains('p-me')) {
+      b.meBtn.removeAttribute('aria-label');
+      if (!b.meBtn.querySelector('.p-me-sr')) { const x = document.createElement('span'); x.className = 'p-me-sr'; x.textContent = 'Your account'; x.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; b.meBtn.append(x); }
+    } else if (b.meBtn) b.meBtn.setAttribute('aria-label', 'Your account' + (me.name ? ': ' + me.name : ''));
   }
   const drawAll = () => bars.forEach(draw);
   // Round 39 (H3): load /quick-add.js once, then open its panel under the + button

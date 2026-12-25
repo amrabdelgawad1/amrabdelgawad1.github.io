@@ -20,6 +20,8 @@ jobs:
       - name: Install the browser
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: node .github/a11y.mjs
+      - name: Screen reader check of lessons
+        run: npm install --no-save axe-core@4 playwright@1 && node .github/a11y-lessons.mjs
   libraries:
     if: github.event_name != 'schedule' || github.event.schedule == '41 6 3 * *'
     runs-on: ubuntu-latest

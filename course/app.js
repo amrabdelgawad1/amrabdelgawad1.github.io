@@ -293,11 +293,11 @@
   function header(o){
     // o: { back, backLabel, close, ctx, title, aside, home }
     if (o.home) return '';
-    return '<div class="crumb"><div class="col">' +
+    return '<nav class="crumb" aria-label="Breadcrumb"><div class="col">' +
       '<a class="crumb-back" href="' + esc(o.back || '#/') + '" aria-label="' + esc(o.backLabel || 'Back') + '">' + (o.close ? IC.close : IC.back) + '</a>' +
       '<span class="ttl">' + (o.ctx ? '<span class="ctx">' + esc(o.ctx) + '</span>' : '') + '<span class="t">' + esc(o.title) + '</span></span>' +
       (o.aside ? '<span class="aside">' + esc(o.aside) + '</span>' : '') +
-      '</div></div>';
+      '</div></nav>';
   }
   const bar = (n, cls) => '<div class="' + (cls || 'progress') + '"><i data-w="' + Math.max(0, Math.min(100, n)) + '"></i></div>';
   const chip = (text, tone) => '<span class="chip' + (tone ? ' ' + tone : '') + '">' + esc(text) + '</span>';
@@ -713,7 +713,7 @@
         '<div id="extrasBox"></div>' +
         (files.length ? '<section class="stack" aria-labelledby="filesH"><h2 class="sub" id="filesH" data-s="fs16">Files</h2><p class="note">Original guide page. Where it differs from the lesson, the lesson is correct.</p><div class="files">' + files.join('') + '</div></section>' : '') +
       '</article></main>' +
-      '<div class="bar-foot lesson-foot"><div class="col">' +
+      '<div class="bar-foot lesson-foot" role="region" aria-label="Lesson actions"><div class="col">' +
         '<button class="btn ' + (done ? 'done' : 'line') + '" type="button" data-act="done" aria-pressed="' + done + '">' + (done ? 'Completed ✓' : 'Mark complete') + '</button>' +
         (it.quiz ? '<a class="btn dark wide" href="' + esc(quizHref(mod, it).includes('/r/') ? '#/m/' + mod.id + '/q/' + it.id + '/new' : quizHref(mod, it)) + '">' + (qState(mod, it).latest && !qState(mod, it).open ? 'Retake the quiz' : qState(mod, it).open ? 'Continue the quiz' : 'Take the quiz') + '</a>' : '') +
       '</div></div>',
@@ -977,7 +977,7 @@
             '<div class="vmenu vchapm" id="vchapM" role="menu" hidden>' + CH.map(c => '<button type="button" role="menuitem" data-t="' + c[0] + '"><span class="ct">' + fmt(c[0] / 1000) + '</span>' + esc(c[1]) + '</button>').join('') + '</div></div>' : '') +
           (capLangs.length ? '<div class="vspeedw"><button class="vb" type="button" id="vccB" aria-label="Captions" aria-haspopup="true" aria-expanded="false">' + svg(P.cc) + '</button>' +
             '<div class="vmenu" id="vccM" role="menu" hidden><button type="button" role="menuitemradio" data-l="off">Off</button>' + capLangs.map(([k, n]) => '<button type="button" role="menuitemradio" data-l="' + k + '"' + (k === 'ar' ? ' lang="ar"' : '') + '>' + n + '</button>').join('') + '</div></div>' : '') +
-          '<div class="vspeedw"><button class="vb vspeed" type="button" id="vspeed" aria-label="Playback speed" aria-haspopup="true" aria-expanded="false">1x</button>' +
+          '<div class="vspeedw"><button class="vb vspeed" type="button" id="vspeed" aria-label="Playback speed, 1x" aria-haspopup="true" aria-expanded="false">1x</button>' +
             '<div class="vmenu" id="vmenu" role="menu" hidden>' + SPEEDS.map(s => '<button type="button" role="menuitemradio" data-s="' + s + '" aria-checked="' + (s === 1) + '">' + s + 'x</button>').join('') + '</div></div>' +
           '<button class="vb" type="button" id="vfs" aria-label="Full screen">' + svg(P.fs) + '</button>' +
         '</div>' +
@@ -1052,7 +1052,7 @@
     syncVol();
     // Speed: remembered for the learner on this device.
     const setSpeed = s => {
-      v.playbackRate = s; spB.textContent = s + 'x';
+      v.playbackRate = s; spB.textContent = s + 'x'; spB.setAttribute('aria-label', 'Playback speed, ' + s + 'x');
       menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.s === s)));
       try { localStorage.setItem('lessonSpeed', String(s)); } catch(e){}
     };

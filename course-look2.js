@@ -336,7 +336,7 @@
     var top = document.querySelector('.cp-top'); if (!top) return;
     if (!document.getElementById('clpSide')) {
       var side = el('nav', 'clp-side'); side.id = 'clpSide'; side.setAttribute('aria-label', t('Portal menu'));
-      var head = el('div', 'clp-head'), logo = el('a', 'clp-logo'); logo.href = '/app/#home'; logo.setAttribute('aria-label', 'Portal');
+      var head = el('div', 'clp-head'), logo = el('a', 'clp-logo'); logo.href = '/app/#home';
       logo.appendChild(document.createTextNode('AMR')); logo.appendChild(el('em', '', '.')); logo.appendChild(document.createTextNode('PORTAL'));
       var x = el('button', 'clp-x', '×'); x.type = 'button'; x.setAttribute('aria-label', t('Close menu')); x.addEventListener('click', function(){ toggle(false); });
       head.appendChild(logo); head.appendChild(x); side.appendChild(head);

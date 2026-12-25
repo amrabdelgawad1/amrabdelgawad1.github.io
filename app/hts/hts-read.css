@@ -112,3 +112,14 @@ html.rd79 .rd-pn small{ font:800 11.5px/1.3 var(--rd-text); letter-spacing:.1em;
 html.rd79 .rd-pn b{ font:700 15px/1.3 var(--rd-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 html.rd79 .rd-pn .rd-pn-next{ text-align:end; }
 @media (max-width:640px){ html.rd79 .rd-pn b{ font-size:14px; white-space:normal; } }
+
+/* small coloured labels: dark enough to read */
+.flag{ color:#b91c1c !important; }
+
+/* Flip cards take the height of their longer side, so an answer never sits in its own scroll box (keyboard users could not reach it). */
+@media screen{
+  .flip{ height:auto !important; }
+  .flip-in{ display:grid !important; height:auto !important; min-height:200px; }
+  .face{ position:static !important; grid-area:1 / 1; }
+  .face.back{ overflow:visible !important; }
+}

@@ -42,7 +42,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 /* ---------- sidebar (course content) ---------- */
 .cp-side h2{ font-size:13px; font-family:var(--body); font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:4px 18px 10px; }
 .cp-sideview{ display:flex; gap:8px; align-items:center; margin:0 18px 8px; padding:8px 10px; border:1px dashed var(--line2); border-radius:8px; font-size:13px; color:var(--ink2); cursor:pointer; }
-.cp-stage{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); padding:14px 18px 6px; }
+.cp-stage{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--p-accent-deep,#9A3412); padding:14px 18px 6px; }
 .cp-mod{ border-top:1px solid var(--line); }
 .cp-mod > button{ width:100%; display:grid; grid-template-columns:30px 1fr 18px; gap:10px; align-items:center; text-align:start; padding:12px 18px; background:none; border:0; cursor:pointer; }
 .cp-mod > button .n{ width:30px; height:30px; border-radius:8px; background:var(--soft); display:grid; place-items:center; font:800 14px var(--display); }

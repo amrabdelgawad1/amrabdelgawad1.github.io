@@ -185,8 +185,8 @@
       for (let h = 1; h <= 12; h++) { const [x, y] = pt(134, ang(h)); face += '<text class="ix-hr" x="' + x.toFixed(1) + '" y="' + (y + 5).toFixed(1) + '" text-anchor="middle">' + h + '</text>'; }
       const arcs = bl.map((b, i) => { let d = b.b - b.a; if (d <= 0) d += 12; const [x, y] = pt(91, ang(b.a + d / 2));
         // a block under 30 minutes is too thin for its own dot; its legend row still opens it
-        return '<path class="ix-arc ix-c' + (i % 6) + '" d="' + arc(b.a, b.b, 72, 110) + '"/>' + (d < .5 ? '' : '<g class="ix-spot ix-svgdot" data-i="' + i + '" role="button" tabindex="0" aria-label="' + esc(b.span + ', ' + b.t) + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11"/><text x="' + x.toFixed(1) + '" y="' + (y + 4.5).toFixed(1) + '" text-anchor="middle">' + (i + 1) + '</text></g>'); }).join('');
-      return shell('clock', title, L, '<div class="ix-clockwrap"><svg class="ix-face-svg" viewBox="0 0 320 320" role="img" aria-label="' + esc(title || L.clock) + '">' + face + arcs + '<circle class="ix-hub" cx="160" cy="160" r="5"/></svg>' +
+        return '<path class="ix-arc ix-c' + (i % 6) + '" d="' + arc(b.a, b.b, 72, 110) + '"/>' + (d < .5 ? '' : '<g class="ix-spot ix-svgdot" data-i="' + i + '" role="button" tabindex="0" aria-label="' + esc((i + 1) + '. ' + b.span + ', ' + b.t) + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11"/><text x="' + x.toFixed(1) + '" y="' + (y + 4.5).toFixed(1) + '" text-anchor="middle">' + (i + 1) + '</text></g>'); }).join('');
+      return shell('clock', title, L, '<div class="ix-clockwrap"><svg class="ix-face-svg" viewBox="0 0 320 320" role="group" aria-label="' + esc(title || L.clock) + '">' + face + arcs + '<circle class="ix-hub" cx="160" cy="160" r="5"/></svg>' +
         '<div class="ix-legend" role="list">' + bl.map((b, i) => '<div role="listitem"><button type="button" class="ix-spot" data-i="' + i + '" aria-expanded="false"><span class="ix-sw ix-c' + (i % 6) + '">' + (i + 1) + '</span><span class="ix-tm">' + esc(b.span) + '</span><span class="ix-lab">' + lab(b.t) + '</span></button></div>').join('') + '</div></div>' +
         panel(L, bl.length) + bl.map((b, i) => tipSrc(i, '<b>' + esc(b.span) + ', ' + inl(b.t) + '.</b> ' + inl(b.why))).join(''));
     },
@@ -363,7 +363,85 @@
   function prep(root){
     // remember each scenario's own order once, so "try again" can put it back
     root.querySelectorAll('.ix-scenario .ix-path:not([data-o])').forEach(p => { p.dataset.o = 1; p.querySelectorAll('.ix-node').forEach((n, i) => { n.dataset.o = i; }); });
+    autoSteps(root);
+    forReaders(root);
   }
+  // ---------- screen readers ----------
+  // Lesson text comes from many writers. A heading that skips a level is announced one level under the one before it,
+  // and an empty corner cell of a table is read as a plain cell. Nothing changes on screen.
+  function forReaders(root){
+    let last = 1;
+    root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
+      const own = h.hasAttribute('data-lv') ? 0 : +h.getAttribute('aria-level'), n = own || +h.tagName[1], want = Math.min(n, last + 1);
+      if (want !== n) { h.setAttribute('aria-level', want); h.setAttribute('data-lv', ''); }
+      else if (h.hasAttribute('data-lv')) { h.removeAttribute('aria-level'); h.removeAttribute('data-lv'); }
+      if (!h.closest('[hidden]')) last = want;
+    });
+    root.querySelectorAll('th').forEach(th => {
+      if (th.textContent.trim() || th.querySelector('img, svg, input') || th.hasAttribute('aria-label')) return;
+      const td = th.ownerDocument.createElement('td'); td.className = th.className; th.replaceWith(td);
+    });
+  }
+
+  // ---------- walk-throughs for numbered process lists that are already in a lesson ----------
+  // A numbered list whose lead-in says it is a process (how to, order, steps, checklist, routine) gets a
+  // step-by-step view under it. Every title and line is copied from the list itself, in the lesson's own language.
+  const PROC = /\bhow (to|a|an|it|the|you)\b|\bsteps?\b|step by step|\bsequence\b|\ba simple order\b|\bthe order\b|in this order|checklist|timeline|routine|protocol|\bprocess\b|general path|decision tree|one (question )?at a time|three.way call|\breset\b|\bflow\b|before (the call|you dial)|managing the|running a|run them|putting it to work|the comp stack|practice plan|weekly review|finding .{0,30} in a data tool|layers deep|moves through the|what the .{0,30} does on a call|خطوة|خطوات|كيف|بالترتيب|الترتيب|تسلسل|مراحل|قائمة (التحقق|المراجعة)|روتين|إجراءات|قبل المكالمة/i;
+  const NOTPROC = /mistake|\brisks?\b|\brules\b|belief|\breasons?\b|\bsigns\b|\bthings\b|\blines\b|questions (to|that)|أخطاء|أسئلة|علامات|مخاطر|أسباب/i;
+  const headTag = e => /^H[1-6]$/.test(e.tagName);
+  function leadIn(ol){
+    const out = []; let e = ol.previousElementSibling, n = 0, text = false;
+    while (e && n++ < 8) {
+      if (e.classList.contains('ix') || e.tagName === 'OL') break;
+      if (headTag(e)) { out.push(e.textContent); break; }
+      const strong = e.tagName === 'P' && e.children.length === 1 && /^(STRONG|B)$/.test(e.children[0].tagName) && e.textContent.trim() === e.children[0].textContent.trim();
+      if (strong) { out.push(e.textContent); break; }
+      if (!text) { out.push(e.textContent.trim().slice(-160)); text = true; }
+      e = e.previousElementSibling;
+    }
+    return out.join(' \n ');
+  }
+  function isProcess(ol){
+    if (ol.closest('.ix, details, form, nav, table, .quiz, .cp-q, .cp-quiz, .sources, .refs, [data-no-steps]')) return false;
+    const li = [...ol.children].filter(x => x.tagName === 'LI');
+    if (li.length < 3 || li.length > 12 || ol.querySelector('input, textarea, select, ol')) return false;
+    if (li.every(x => x.querySelector(':scope > a[href]') && x.textContent.trim() === x.querySelector('a').textContent.trim())) return false;   // a list of links
+    const lead = leadIn(ol);
+    return !NOTPROC.test(lead) && (PROC.test(lead) || /^\s*(step 1|day [01]\b|first[,:])/i.test(li[0].textContent));
+  }
+  function walk(ol){
+    ol.setAttribute('data-ixauto', '1');
+    const li = [...ol.children].filter(x => x.tagName === 'LI');
+    const ar = isAr(ol.textContent), L = ar ? S.ar : S.en, doc = ol.ownerDocument;
+    const bodies = [], titles = li.map((x, i) => {
+      const c = x.cloneNode(true);
+      c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      let f = c.firstElementChild;
+      if (f && f.tagName === 'P') f = f.firstElementChild;
+      let title = '';
+      const lead = f && /^(STRONG|B)$/.test(f.tagName) && c.textContent.trim().startsWith(f.textContent.trim());
+      if (lead && f.textContent.trim().length <= 90 && c.textContent.trim().length > f.textContent.trim().length + 3) { title = f.textContent.trim().replace(/[.:،]$/, ''); f.remove(); }
+      bodies.push(c);
+      return title || L.stepOf(i + 1, li.length);
+    });
+    const d = doc.createElement('details');
+    d.className = 'ix-auto';
+    d.setAttribute('data-nr-skip', '');
+    d.innerHTML = '<summary>' + (ar ? 'مرّ عليها خطوة بخطوة' : 'Walk through it step by step') + '</summary>' + R.steps('', titles.map((t, i) => '# x' + i), L);
+    d.querySelectorAll('.ix-step').forEach((sec, i) => {
+      sec.querySelector('h4').textContent = titles[i];
+      const p = doc.createElement('div'); while (bodies[i].firstChild) p.appendChild(bodies[i].firstChild); sec.appendChild(p);
+    });
+    d.querySelectorAll('.ix-dot').forEach((b, i) => b.setAttribute('aria-label', titles[i] === L.stepOf(i + 1, li.length) ? titles[i] : L.stepOf(i + 1, li.length) + ': ' + titles[i]));
+    ol.after(d);
+  }
+  function autoSteps(root){
+    if (!root || root.querySelector('.ix-steps:not(.ix-auto .ix-steps)')) return 0;   // the lesson already has a stepper
+    const found = [...root.querySelectorAll('ol:not([data-ixauto])')].filter(isProcess);
+    found.forEach(walk);
+    return found.length;
+  }
+
   function mount(root){
     if (!root) return;
     prep(root);
@@ -411,5 +489,5 @@
     } catch(e){ return {}; }
   }
 
-  window.CourseIX = { extras, render, expand, mount, speak, plain, has, parts, version:1 };
+  window.CourseIX = { autoSteps, extras, render, expand, mount, speak, plain, has, parts, version:1 };
 })();

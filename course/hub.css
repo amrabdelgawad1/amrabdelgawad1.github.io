@@ -113,7 +113,7 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus{ outline:none; }
 
 /* sidebar */
 .cp-side h2{ font:700 13px var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:4px 18px 8px; margin:0; }
-.cp-stage{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--orange-btn); padding:16px 18px 6px; }
+.cp-stage{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--orange-chip); padding:16px 18px 6px; }
 .cp-tool{ display:grid; grid-template-columns:20px 1fr; gap:10px; align-items:center; padding:8px 18px; text-decoration:none; color:var(--ink-2); font-size:14.5px; }
 .cp-tool:hover{ background:var(--track); color:var(--ink); }
 .cp-tool[aria-current="page"]{ background:var(--orange-soft); color:var(--ink); font-weight:600; }
