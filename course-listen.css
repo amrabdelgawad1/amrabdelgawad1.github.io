@@ -1,0 +1,17 @@
+/* Listening drills (course-listen.js). A file, not an inline style: the Acquisitions page allows styles from files only. */
+.ls{margin:18px 0;padding:18px;border:1px solid rgba(127,127,127,.35);border-radius:16px;background:var(--card,var(--panel,#fff));color:var(--ink,var(--text,#14161a));box-sizing:border-box;max-width:100%}
+.ls *{box-sizing:border-box}
+.ls h2{margin:4px 0 6px;font-size:1.25rem}
+.ls-kick{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.ls p{margin:6px 0}
+.ls-bar,.ls-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.ls-acts{margin:6px 0 0}
+.ls button,.ls select{font:inherit;font-size:.9rem;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.55);background:transparent;color:inherit;cursor:pointer}
+.ls button.ls-main{background:#1a56db;border-color:#1a56db;color:#fff}
+.ls button:disabled{opacity:.5;cursor:default}
+.ls ol{list-style:none;margin:0;padding:0}
+.ls li{border-top:1px solid rgba(127,127,127,.28);padding:10px 0;overflow-wrap:anywhere}
+.ls li.on{background:rgba(26,86,219,.09)}
+.ls li.hit{background:rgba(22,163,74,.14)}
+.ls li.miss b{opacity:.55}
+.ls-fb{font-weight:600;min-height:1.4em}
