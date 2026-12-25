@@ -105,7 +105,24 @@
       'These say nearly the same thing. Open one to edit or forget it.':'دول بيقولوا تقريبًا نفس الحاجة. افتح واحدة عشان تعدلها أو تنساها.', 'Nothing saved twice.':'مفيش حاجة محفوظة مرتين.',
       'Not used in 60 days':'ما اتستخدمش من 60 يوم', 'Every memory was used or saved in the last 60 days.':'كل الذكريات اتستخدمت أو اتحفظت في آخر 60 يوم.', 'Thin areas':'مناطق خفيفة',
       'Areas with few memories and skills. Teach Atlas about them in a chat.':'مناطق فيها ذكريات ومهارات قليلة. علّم أطلس عنها في محادثة.', 'Every area has at least 5 memories or skills.':'كل منطقة فيها 5 ذكريات أو مهارات على الأقل.',
-      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت', 'Ask':'اسأل', 'Read-only copy to share':'نسخة للقراءة بس عشان تشاركها', 'Pick the areas to include. Private areas start unticked. The file opens in any browser and holds only names, no links into Atlas.':'اختار المجالات اللي تدخل. المجالات الخاصة بتبدأ من غير علامة. الملف بيفتح في أي متصفح وفيه أسامي بس، من غير روابط لأطلس.', 'Title, for example Our sales playbook':'العنوان، مثلًا دليل المبيعات بتاعنا', 'Save the copy':'احفظ النسخة', 'Pick at least one area':'اختار مجال واحد على الأقل', 'Copy saved':'النسخة اتحفظت', 'It is in your downloads. It goes nowhere unless you send it.':'موجودة في التنزيلات. مش هتروح لأي حد إلا لو انت بعتها.', 'Save a read-only copy to share':'احفظ نسخة للقراءة بس عشان تشاركها', 'Agents that missed their run':'الوكلاء اللي فاتهم ميعادهم', 'Ask Atlas':'اسأل أطلس', 'Type your question in the box, then press Ask Atlas.':'اكتب سؤالك في الخانة وبعدين دوس اسأل أطلس.', 'Atlas is answering…':'أطلس بيرد…', 'Atlas couldn’t answer just now':'أطلس مقدرش يرد دلوقتي', 'Try again, or close the brain to see the chat.':'جرب تاني، أو اقفل المخ عشان تشوف المحادثة.', 'The full answer is in your chat.':'الرد كامل في المحادثة.', 'Atlas answered':'أطلس رد', 'Open the brain':'افتح المخ', 'In Atlas’s memory':'في ذاكرة أطلس', 'From your search':'من البحث', 'Everything Atlas used today':'كل اللي أطلس استخدمه النهارده', 'Atlas hasn’t used any memories today yet':'أطلس لسه ما استخدمش أي ذكرى النهارده', 'Brain: everything Atlas used today':'المخ: كل اللي أطلس استخدمه النهارده', 'Sound when Atlas saves a memory (on or off)':'صوت لما أطلس يحفظ ذكرى (تشغيل أو إيقاف)', 'Ask anything here. As you type, Atlas shows the memories it will most likely use.':'اسأل أي حاجة هنا. وانت بتكتب، أطلس بيوريك الذكريات اللي غالبًا هيستخدمها.', 'This is Atlas. The dots are your memories in their area colours. Tap it to open your brain.':'ده أطلس. النقط هي ذكرياتك بألوان مجالاتها. دوس عليه عشان تفتح المخ.', 'Your brain. The number shows memories that are new this week. Ctrl B opens it from anywhere.':'ده مخك. الرقم بيوري الذكريات الجديدة الأسبوع ده. Ctrl B بيفتحه من أي مكان.', 'Your memory list. Every memory here is a dot in the brain, and you can edit or forget it.':'قايمة ذكرياتك. كل ذكرى هنا نقطة في المخ، وتقدر تعدلها أو تنساها.', 'Each day Atlas shows what it used and learned. Under every answer, coloured dots open the memories it used.':'كل يوم أطلس بيوريك اللي استخدمه واتعلمه. تحت كل رد، النقط الملونة بتفتح الذكريات اللي استخدمها.', 'Atlas tour':'جولة أطلس', 'Skip':'تخطي', 'Next':'التالي', 'Done':'تم', 'Take the Atlas tour':'خد جولة في أطلس', 'Memories this answer used':'الذكريات اللي الرد ده استخدمها', 'Atlas will likely use':'أطلس غالبًا هيستخدم', '{} new memories this week':'{} ذكرى جديدة الأسبوع ده', 'Yesterday':'امبارح', '{a} answers used {u} memories':'{a} رد استخدموا {u} ذكرى', 'Learned 1 new thing':'اتعلم حاجة جديدة واحدة', 'Learned {} new things':'اتعلم {} حاجات جديدة', 'Read the tour aloud':'اقرا الجولة بصوت عالي', 'Headset view':'عرض النضارة', 'Save a poster to print':'احفظ بوستر للطباعة', 'Atlas brain':'مخ أطلس', 'things Atlas keeps':'حاجة أطلس محتفظ بيها', 'Couldn’t make the poster':'معرفناش نعمل البوستر', 'Try again with Light mode off.':'جرب تاني والوضع الخفيف مقفول.', 'Poster saved':'البوستر اتحفظ', 'It is in your downloads, sized to print. Any print shop can print it.':'موجود في التنزيلات بمقاس الطباعة. أي مطبعة تقدر تطبعه.', 'Teach Atlas how I write (paste a few of your messages)':'علّم أطلس طريقة كتابتي (الصق كام رسالة من رسايلك)', 'It is in your downloads.':'هتلاقيها في التنزيلات.', 'Saved views':'العروض المحفوظة', 'Remove':'شيل',
+      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت',
+'* estimated':'* تقدير','1 memory to keep or forget':'ذكرى واحدة تحتفظ بيها أو تنساها','1 student went quiet this month':'طالب واحد وقف الشهر ده','Add a goal':'ضيف هدف',
+'Atlas is not sure about this one. Tap to check it once.':'أطلس مش متأكد من دي. اضغط علشان تراجعها مرة واحدة.','Atlas only drafts. Nothing is sent to a student.':'أطلس بيكتب مسودة بس. مفيش حاجة بتتبعت لأي طالب.',
+'Backup restore test':'اختبار استرجاع النسخة الاحتياطية','Client search':'البحث عن عملاء','Cloudflare units':'وحدات Cloudflare','Course nudges':'تذكير الطلاب','Demo brain visits':'زيارات العقل التجريبي','Draft a nudge':'اكتب مسودة تذكير',
+'Fix it':'صلّحها','Fix this memory':'صلّح الذكرى دي','Forget it':'انساها','Free limits':'الحدود المجانية','GitHub minutes':'دقايق GitHub','Goals this week':'أهداف الأسبوع ده','Groq requests':'طلبات Groq','Is this still right?':'لسه ده صح؟',
+'Keep stays for 90 days without being asked again. Forget removes it from Atlas.':'احتفظ معناها مش هنسألك عنها تاني لمدة 90 يوم. انسى معناها تتشال من أطلس.','Lessons from your deals':'دروس من صفقاتك',
+'No goals here yet.':'مفيش أهداف هنا لسه.','Not used in over two months':'ماتستخدمتش من أكتر من شهرين','Not used once since it was saved a month ago':'ماتستخدمتش ولا مرة من ساعة ما اتحفظت من شهر',
+'Old or saved twice. Takes a minute.':'قديمة أو محفوظة مرتين. هتاخد دقيقة.','Only a count per day is kept. Nothing about visitors.':'بيتحفظ عدد كل يوم بس. مفيش أي حاجة عن الزوار.','Own deals':'صفقاتي',
+'Percent of each free limit used. A phone alert comes at 75%.':'نسبة المستخدم من كل حد مجاني. هيوصلك تنبيه على الموبايل عند 75%.','Picked up from a chat':'اتاخدت من محادثة',
+'Read from your Deal CRM numbers only. Names and addresses stay locked.':'متاخدة من أرقام الـ Deal CRM بس. الأسامي والعناوين فاضلة مقفولة.','Save to memory':'احفظ في الذاكرة','Saved from your notes':'متحفظة من ملاحظاتك',
+'Says nearly the same as: {}':'بتقول تقريبًا نفس: {}','Tap for a nudge draft you can read first.':'اضغط علشان مسودة تذكير تقراها الأول.','Tap to save the lessons Atlas should remember.':'اضغط علشان تحفظ الدروس اللي أطلس يفتكرها.',
+'Tested in a separate copy. Your live data was not touched. Runs on the 2nd of each month.':'اتجرب على نسخة منفصلة. بياناتك الحقيقية ماتلمستش. بيشتغل يوم 2 كل شهر.','The restore test on {} found a problem':'اختبار الاسترجاع يوم {} لقى مشكلة',
+'This week, from your portal. Tap to see your goals.':'الأسبوع ده، من البورتال بتاعك. اضغط علشان تشوف أهدافك.','Weekly brain clean-up':'تنظيف العقل الأسبوعي','Weekly target for {}':'الهدف الأسبوعي لـ {}',
+'Weeks start on Saturday. Dials come from your dial log, applications from your job log, course steps from your goal steps.':'الأسبوع بيبدأ يوم السبت. المكالمات من سجل المكالمات، والتقديمات من سجل الشغل، وخطوات الكورسات من خطوات أهدافك.',
+'Yes, keep it':'أيوه، خليها','Your backup restored cleanly on {}':'النسخة الاحتياطية اترجعت سليمة يوم {}','applications sent':'تقديمات اتبعتت','course steps done':'خطوات كورسات خلصت','dials logged':'مكالمات متسجلة',
+'stopped at {}':'وقف عند {}','{} memories to keep or forget':'{} ذكريات تحتفظ بيها أو تنساها','{} of {} files match':'{} من {} ملف مطابقين','{} students went quiet this month':'{} طلاب وقفوا الشهر ده','{} tables':'{} جدول',
+'{} visits this week, {} in all':'{} زيارة الأسبوع ده، {} في المجموع','Kept':'اتحفظت','Forgotten':'اتنست','Confidence: {}':'الثقة: {}','Check it reads right.':'اتأكد إنها مكتوبة صح.',
+'Voice chat: read answers to spoken questions aloud (on or off)':'المحادثة الصوتية: اقرا الردود بصوت عالي لما السؤال يكون بالصوت (تشغيل أو إيقاف)', 'Ask':'اسأل', 'Read-only copy to share':'نسخة للقراءة بس عشان تشاركها', 'Pick the areas to include. Private areas start unticked. The file opens in any browser and holds only names, no links into Atlas.':'اختار المجالات اللي تدخل. المجالات الخاصة بتبدأ من غير علامة. الملف بيفتح في أي متصفح وفيه أسامي بس، من غير روابط لأطلس.', 'Title, for example Our sales playbook':'العنوان، مثلًا دليل المبيعات بتاعنا', 'Save the copy':'احفظ النسخة', 'Pick at least one area':'اختار مجال واحد على الأقل', 'Copy saved':'النسخة اتحفظت', 'It is in your downloads. It goes nowhere unless you send it.':'موجودة في التنزيلات. مش هتروح لأي حد إلا لو انت بعتها.', 'Save a read-only copy to share':'احفظ نسخة للقراءة بس عشان تشاركها', 'Agents that missed their run':'الوكلاء اللي فاتهم ميعادهم', 'Ask Atlas':'اسأل أطلس', 'Type your question in the box, then press Ask Atlas.':'اكتب سؤالك في الخانة وبعدين دوس اسأل أطلس.', 'Atlas is answering…':'أطلس بيرد…', 'Atlas couldn’t answer just now':'أطلس مقدرش يرد دلوقتي', 'Try again, or close the brain to see the chat.':'جرب تاني، أو اقفل المخ عشان تشوف المحادثة.', 'The full answer is in your chat.':'الرد كامل في المحادثة.', 'Atlas answered':'أطلس رد', 'Open the brain':'افتح المخ', 'In Atlas’s memory':'في ذاكرة أطلس', 'From your search':'من البحث', 'Everything Atlas used today':'كل اللي أطلس استخدمه النهارده', 'Atlas hasn’t used any memories today yet':'أطلس لسه ما استخدمش أي ذكرى النهارده', 'Brain: everything Atlas used today':'المخ: كل اللي أطلس استخدمه النهارده', 'Sound when Atlas saves a memory (on or off)':'صوت لما أطلس يحفظ ذكرى (تشغيل أو إيقاف)', 'Ask anything here. As you type, Atlas shows the memories it will most likely use.':'اسأل أي حاجة هنا. وانت بتكتب، أطلس بيوريك الذكريات اللي غالبًا هيستخدمها.', 'This is Atlas. The dots are your memories in their area colours. Tap it to open your brain.':'ده أطلس. النقط هي ذكرياتك بألوان مجالاتها. دوس عليه عشان تفتح المخ.', 'Your brain. The number shows memories that are new this week. Ctrl B opens it from anywhere.':'ده مخك. الرقم بيوري الذكريات الجديدة الأسبوع ده. Ctrl B بيفتحه من أي مكان.', 'Your memory list. Every memory here is a dot in the brain, and you can edit or forget it.':'قايمة ذكرياتك. كل ذكرى هنا نقطة في المخ، وتقدر تعدلها أو تنساها.', 'Each day Atlas shows what it used and learned. Under every answer, coloured dots open the memories it used.':'كل يوم أطلس بيوريك اللي استخدمه واتعلمه. تحت كل رد، النقط الملونة بتفتح الذكريات اللي استخدمها.', 'Atlas tour':'جولة أطلس', 'Skip':'تخطي', 'Next':'التالي', 'Done':'تم', 'Take the Atlas tour':'خد جولة في أطلس', 'Memories this answer used':'الذكريات اللي الرد ده استخدمها', 'Atlas will likely use':'أطلس غالبًا هيستخدم', '{} new memories this week':'{} ذكرى جديدة الأسبوع ده', 'Yesterday':'امبارح', '{a} answers used {u} memories':'{a} رد استخدموا {u} ذكرى', 'Learned 1 new thing':'اتعلم حاجة جديدة واحدة', 'Learned {} new things':'اتعلم {} حاجات جديدة', 'Read the tour aloud':'اقرا الجولة بصوت عالي', 'Headset view':'عرض النضارة', 'Save a poster to print':'احفظ بوستر للطباعة', 'Atlas brain':'مخ أطلس', 'things Atlas keeps':'حاجة أطلس محتفظ بيها', 'Couldn’t make the poster':'معرفناش نعمل البوستر', 'Try again with Light mode off.':'جرب تاني والوضع الخفيف مقفول.', 'Poster saved':'البوستر اتحفظ', 'It is in your downloads, sized to print. Any print shop can print it.':'موجود في التنزيلات بمقاس الطباعة. أي مطبعة تقدر تطبعه.', 'Teach Atlas how I write (paste a few of your messages)':'علّم أطلس طريقة كتابتي (الصق كام رسالة من رسايلك)', 'It is in your downloads.':'هتلاقيها في التنزيلات.', 'Saved views':'العروض المحفوظة', 'Remove':'شيل',
       'Save this view':'احفظ العرض ده', 'Save a picture':'احفظ صورة', 'Here is what you should know about my {} work, so you can help me better: ':'ده اللي لازم تعرفه عن شغلي في {} عشان تساعدني أحسن: ',
       'Picked up from a chat. Check it reads right.':'اتاخدت من محادثة. اتأكد إنها مكتوبة صح.', 'Stated by you.':'إنت اللي قلتها.', 'Changed':'اتغيرت', 'Open the chat it came from':'افتح المحادثة اللي جت منها',
       'Chat':'محادثة', 'People in it':'الناس اللي فيها', 'Always use':'استخدمها دايمًا', 'Always use it, like a rule':'استخدمها دايمًا زي القاعدة', 'Rewrite':'أعد الكتابة', 'Ask Atlas to rewrite it more clearly':'خلي أطلس يكتبها أوضح',
@@ -346,7 +363,7 @@
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
       if (o.brain && o.brain !== 'atlas') {
-        const [br] = await Promise.all([BUILD[o.brain](C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=18')]);
+        const [br] = await Promise.all([BUILD[o.brain](C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=19')]);
         if (!window.AtlasBrain || !window.THREE) throw new Error('load');
         shade(C);
         window.AtlasBrain.open({ brain:br, tr:C.tr, sub:br.sub, act:(kind, it) => act(C, kind, it), brains:BRAINS, openBrain:switchBrain, onClose:() => { busy = null; } });
@@ -354,7 +371,7 @@
       }
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
       const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
-      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=18')]);
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=19')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
@@ -362,7 +379,7 @@
         sub:(n => data.offline ? C.tr('Saved copy from {}, no connection').replace('{}', new Date(data.offline).toLocaleString()) + ' · ' + n : C.tr('Live from Atlas · {} things').replace('{}', n))((data.memories.length + data.skills.length + data.agents.length + data.sources.length).toLocaleString()),
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
         act:(kind, it) => act(C, kind, it),
-        edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it), score:it => score(C, it),
+        edit:(it, text, kind) => editMem(C, it, text, kind), add:(text, kind) => addMem(C, text, kind), forget:it => forgetMem(C, it), usedIn:it => usedIn(C, it), score:it => score(C, it), conf:it => window.AtlasConf ? window.AtlasConf(it.row || {}) : null,
         area:o.area, panel:o.panel, wall:o.wall, pick:o.pick, ask:askFromBrain, brains:BRAINS, openBrain:switchBrain,
         saveMeta:async (it, o) => { const r = await C.safe(C.db().from('assistant_memories').update(o).eq('id', it.id)); if (r && r.error) throw new Error('save'); const x = (C.S.mem || []).find(y => y.id === it.id); if (x) Object.assign(x, o); },
         history:async it => { const r = await C.safe(C.db().from('assistant_memory_history').select('change,old_text,changed_at').eq('memory_id', it.id).order('changed_at', { ascending:false }).limit(20)); if (r.error) throw new Error('read'); return r.data || []; },
@@ -744,4 +761,233 @@
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-axhome="abagents"] .ab-late'); if (!b || !H2.agents) return; e.preventDefault(); e.stopPropagation();
     const C = X.ctx(); if (!C) return; const now = Date.now(), ids = H2.agents.filter(x => x.enabled !== false && x.status !== 'paused' && x.next_run && Date.parse(x.next_run) < now - 36e5).map(x => x.id).filter(Boolean);
     keepSpot(C); open({ focus:{ ids, names:[], title:C.tr('Agents that missed their run') } }); }, true);
+  // ---------- Dec 25 2026, round 4: warm-up, clean-up, deal lessons, course nudges, limits, restore check, goals, voice, confidence
+  // Atlas warms its library search when the page opens and when the box gets focus (at most every 5 minutes), so the first word comes sooner
+  let warmAt = 0;
+  const warm = C => { if (Date.now() - warmAt < 5 * 60e3 || !C || !C.api) return; warmAt = Date.now(); C.api('/warm').catch(() => {}); };
+  X.hook('init', () => { const C = X.ctx(); warm(C); const ta = C && C.el && C.el.querySelector('form.as-comp textarea'); if (ta) ta.addEventListener('focus', () => warm(X.ctx())); });
+  // the "Atlas will likely use" box goes away once the question is sent, by Enter or by the button
+  const hideLikely = () => { const b = document.getElementById('abLikely'); if (b) b.hidden = true; };
+  X.hook('send', hideLikely); X.hook('done', hideLikely);
+
+  // a small sheet over the page for lists with buttons (home cards are buttons themselves, so their choices open here)
+  function sheet(C, title, body, wire){
+    const old = document.getElementById('abSheet'); if (old) old.remove();
+    const d = document.createElement('div'); d.id = 'abSheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', C.tr(title));
+    d.innerHTML = '<div class="ab-sh"><div class="ab-shh"><b>' + C.esc(C.tr(title)) + '</b><button type="button" data-shx aria-label="' + C.esc(C.tr('Close')) + '">×</button></div><div class="ab-shb">' + body + '</div></div>';
+    document.body.appendChild(d);
+    const close = () => { d.remove(); document.removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc);
+    d.addEventListener('click', e => { if (e.target === d || (e.target.closest && e.target.closest('[data-shx]'))) close(); });
+    if (wire) wire(d, close);
+    const f = d.querySelector('button'); if (f) f.focus();
+    return d;
+  }
+  const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const setCard = (id, html) => { const c = document.querySelector('[data-axhome="' + id + '"]'); if (!c) return; if (html == null) { c.hidden = true; return; } c.hidden = false; const b = c.querySelector('.ax-hb'); if (b) b.innerHTML = html; };
+  const card = (C, id, title) => '<button type="button" class="ax-hc" data-axhome="' + id + '" hidden><span class="ax-hh">' + T(C, title) + '</span><span class="ax-hb"></span></button>';
+  const daysAgo = t => Math.max(0, Math.floor((Date.now() - t) / 864e5));
+
+  // idea (Dec 25): how sure Atlas is about a memory and where it came from
+  const SHAKY = /\b(maybe|probably|i think|might|not sure|perhaps|for now|currently|this week|this month)\b/i;
+  function confOf(row){
+    row = row || {}; const used = +row.uses || 0, upd = Date.parse(row.updated_at || row.created_at || '') || Date.now(), last = Date.parse(row.last_used || '') || 0;
+    const src = row.source === 'chat' ? 'Picked up from a chat' : row.source === 'seed' ? 'Saved from your notes' : 'Added by you';
+    let lv = 'high';
+    if (row.kind !== 'rule') {
+      if (row.source === 'chat' && !used) lv = 'low';
+      else if (SHAKY.test(row.text || '')) lv = 'low';
+      else if (row.expires_on && Date.parse(row.expires_on) - Date.now() < 7 * 864e5) lv = 'low';
+      else if (row.source === 'chat' || (Date.now() - upd > 180 * 864e5 && (!last || Date.now() - last > 90 * 864e5))) lv = 'medium';
+    }
+    return { lv, label:lv === 'high' ? 'High' : lv === 'medium' ? 'Medium' : 'Low', src, day:upd };
+  }
+  window.AtlasConf = confOf;
+  // once per memory: "Is this still right?" for the shakiest one
+  X.addHome({ id:'abshaky', order:9, html:C => { setTimeout(() => shakyCard(C), 0); return card(C, 'abshaky', 'Is this still right?'); }, click:C => shakyOpen(C) });
+  const shakyPick = C => { const asked = lsGet('ab-asked', {}); return ((C.S && C.S.mem) || []).find(x => !asked[x.id] && confOf(x).lv === 'low'); };
+  function shakyCard(C){ const m = shakyPick(C); setCard('abshaky', m ? '<span translate="no">' + C.esc(String(m.text).slice(0, 110)) + '</span><span>' + C.esc(C.tr('Atlas is not sure about this one. Tap to check it once.')) + '</span>' : null); }
+  function shakyOpen(C){
+    const m = shakyPick(C); if (!m) return; const cf = confOf(m);
+    sheet(C, 'Is this still right?', '<p class="ab-shq" translate="no" dir="auto">' + C.esc(m.text) + '</p><p class="ab-shm">' + C.esc(C.tr(cf.src)) + ' · ' + C.esc(new Date(cf.day).toLocaleDateString()) + '</p>' +
+      '<div class="ab-sha"><button type="button" data-sh="yes">' + T(C, 'Yes, keep it') + '</button><button type="button" data-sh="fix">' + T(C, 'Fix it') + '</button><button type="button" data-sh="forget" class="ab-danger">' + T(C, 'Forget it') + '</button></div>',
+      (d, close) => d.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-sh]'); if (!b) return;
+        const asked = lsGet('ab-asked', {}); asked[m.id] = Date.now(); lsSet('ab-asked', asked);
+        if (b.dataset.sh === 'yes') { C.safe(C.db().from('assistant_memories').update({ updated_at:new Date().toISOString() }).eq('id', m.id)); m.updated_at = new Date().toISOString(); }
+        if (b.dataset.sh === 'forget') { try { await forgetMem(C, m); } catch (_) {} }
+        close(); shakyCard(C);
+        if (b.dataset.sh === 'fix') open({ focus:{ ids:[m.id], names:[], title:C.tr('Fix this memory') }, pick:m.id }); }));
+  }
+
+  // weekly brain clean-up: memories not used in a long time, or saying nearly the same as another, each with Keep or Forget
+  let clean = { at:0, list:[] };
+  async function cleanLoad(C){
+    if (Date.now() - clean.at < 10 * 60e3) return clean.list; clean.at = Date.now();
+    const r = await C.safe(C.db().from('assistant_memories').select('id,text,kind,source,uses,last_used,created_at,updated_at').eq('status', 'saved').neq('kind', 'rule').limit(600));
+    const m = (r && r.data) || [], kept = lsGet('ab-kept', {}), now = Date.now(), out = [], seen = new Set();
+    const ok = x => !(kept[x.id] && now - kept[x.id] < 90 * 864e5);
+    const W = t => new Set(String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 2)), ws = m.map(x => W(x.text));
+    for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) {
+      const a = ws[i], b = ws[j]; if (a.size < 3 || b.size < 3) continue; let n = 0; a.forEach(w => { if (b.has(w)) n++; });
+      if (n / (a.size + b.size - n) < .55) continue;
+      const newer = Date.parse(m[i].created_at) > Date.parse(m[j].created_at) ? m[i] : m[j], older = newer === m[i] ? m[j] : m[i];
+      if (ok(newer) && !seen.has(newer.id)) { seen.add(newer.id); out.push({ x:newer, why:'Says nearly the same as: {}', twin:older.text }); }
+    }
+    m.forEach(x => { if (seen.has(x.id) || !ok(x)) return; const last = Date.parse(x.last_used || '') || 0, made = Date.parse(x.created_at) || now;
+      if (last && now - last > 60 * 864e5) out.push({ x, why:'Not used in over two months' });
+      else if (!last && now - made > 30 * 864e5) out.push({ x, why:'Not used once since it was saved a month ago' }); });
+    clean.list = out.slice(0, 30); return clean.list;
+  }
+  X.addHome({ id:'abclean', order:6, html:C => { cleanLoad(C).then(l => setCard('abclean', l.length ? '<span>' + C.esc((l.length === 1 ? C.tr('1 memory to keep or forget') : C.tr('{} memories to keep or forget').replace('{}', l.length))) + '</span><span>' + C.esc(C.tr('Old or saved twice. Takes a minute.')) + '</span>' : null)).catch(() => {}); return card(C, 'abclean', 'Weekly brain clean-up'); },
+    click:C => cleanOpen(C) });
+  async function cleanOpen(C){
+    const l = await cleanLoad(C).catch(() => []); if (!l.length) return;
+    const row = (o, k) => '<div class="ab-shr" data-k="' + k + '"><p translate="no" dir="auto">' + C.esc(o.x.text) + '</p><p class="ab-shm">' + C.esc(C.tr(o.why).replace('{}', String(o.twin || '').slice(0, 90))) + '</p>' +
+      '<div class="ab-sha"><button type="button" data-cl="keep">' + T(C, 'Keep') + '</button><button type="button" data-cl="forget" class="ab-danger">' + T(C, 'Forget') + '</button></div></div>';
+    sheet(C, 'Weekly brain clean-up', '<p class="ab-shm">' + C.esc(C.tr('Keep stays for 90 days without being asked again. Forget removes it from Atlas.')) + '</p>' + l.map(row).join(''),
+      d => d.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-cl]'); if (!b) return; const r = b.closest('.ab-shr'), o = l[+r.dataset.k]; b.disabled = true;
+        if (b.dataset.cl === 'keep') { const k = lsGet('ab-kept', {}); k[o.x.id] = Date.now(); lsSet('ab-kept', k); }
+        else { try { await forgetMem(C, o.x); } catch (_) { b.disabled = false; b.textContent = C.tr('Try again'); return; } }
+        r.classList.add('done'); r.querySelector('.ab-sha').innerHTML = '<em>' + C.esc(C.tr(b.dataset.cl === 'keep' ? 'Kept' : 'Forgotten')) + '</em>';
+        clean.list = clean.list.filter(y => y !== o); setCard('abclean', clean.list.length ? '<span>' + C.esc(C.tr('{} memories to keep or forget').replace('{}', clean.list.length)) + '</span>' : null); }));
+  }
+
+  // deal lessons: what closed and dead deals have in common, read from the CRM's plain columns only (the locked details stay locked)
+  async function dealLessons(C){
+    const r = await C.safe(C.db().from('deals').select('kind,state,county,stage,result,profit,sold,closed_on,created_at').limit(1000));
+    const d = (r && r.data) || [];
+    const won = d.filter(x => /closed|won|sold|funded/i.test((x.result || '') + ' ' + (x.stage || '')) || +x.profit > 0);
+    const dead = d.filter(x => won.indexOf(x) < 0 && /dead|lost|no deal|cancel|passed/i.test((x.result || '') + ' ' + (x.stage || '')));
+    const out = [], top = (l, f) => { const c = {}; l.forEach(x => { const v = f(x); if (v) c[v] = (c[v] || 0) + 1; }); const e = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return e && e[1] > 1 ? e : null; };
+    if (won.length) {
+      const p = won.filter(x => +x.profit > 0), avg = p.length ? Math.round(p.reduce((n, x) => n + +x.profit, 0) / p.length) : 0;
+      const days = won.filter(x => x.closed_on && x.created_at).map(x => daysAgo(Date.parse(x.created_at)) - daysAgo(Date.parse(x.closed_on)));
+      out.push('Closed deals so far: ' + won.length + (avg ? ', about $' + avg.toLocaleString('en-US') + ' profit each' : '') + (days.length ? ', about ' + Math.round(days.reduce((a, b) => a + b, 0) / days.length) + ' days from lead to close' : '') + '.');
+      const st = top(won, x => x.state); if (st) out.push('Most closed deals are in ' + st[0] + ' (' + st[1] + ' of ' + won.length + ').');
+      const k = top(won, x => x.kind); if (k) out.push('Most closed deals are ' + k[0] + ' deals (' + k[1] + ' of ' + won.length + ').');
+    }
+    if (dead.length) {
+      const sg = top(dead, x => x.stage); out.push('Dead deals so far: ' + dead.length + (sg ? ', most often at the ' + sg[0] + ' stage' : '') + '.');
+      const st = top(dead, x => x.state); if (st) out.push('Most dead deals were in ' + st[0] + ' (' + st[1] + ' of ' + dead.length + ').');
+    }
+    const have = new Set(((C.S && C.S.mem) || []).map(x => String(x.text).toLowerCase())), skipped = lsGet('ab-dskip', {});
+    return out.filter(t => !have.has(t.toLowerCase()) && !skipped[t]);
+  }
+  X.addHome({ id:'abdeals', order:10, html:C => { dealLessons(C).then(l => setCard('abdeals', l.length ? '<span>' + C.esc(l[0]) + '</span><span>' + C.esc(C.tr('Tap to save the lessons Atlas should remember.')) + '</span>' : null)).catch(() => {}); return card(C, 'abdeals', 'Lessons from your deals'); },
+    click:async C => { const l = await dealLessons(C).catch(() => []); if (!l.length) return;
+      sheet(C, 'Lessons from your deals', '<p class="ab-shm">' + C.esc(C.tr('Read from your Deal CRM numbers only. Names and addresses stay locked.')) + '</p>' + l.map((t, k) => '<div class="ab-shr" data-k="' + k + '"><p>' + C.esc(C.tr(t)) + '</p><div class="ab-sha"><button type="button" data-dl="save">' + T(C, 'Save to memory') + '</button><button type="button" data-dl="skip">' + T(C, 'Skip') + '</button></div></div>').join(''),
+        d => d.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-dl]'); if (!b) return; const r = b.closest('.ab-shr'), t = l[+r.dataset.k]; b.disabled = true;
+          if (b.dataset.dl === 'save') { try { await addMem(C, t, 'fact'); } catch (_) { b.disabled = false; b.textContent = C.tr('Try again'); return; } } else { const s = lsGet('ab-dskip', {}); s[t] = 1; lsSet('ab-dskip', s); }
+          r.classList.add('done'); r.querySelector('.ab-sha').innerHTML = '<em>' + C.esc(C.tr(b.dataset.dl === 'save' ? 'Saved' : 'Skipped')) + '</em>'; })); } });
+
+  // course nudges: students who went quiet; "Draft a nudge" puts a request in the box for him to read. Nothing goes to a student.
+  const COURSE_NAME = { 'acq-ink':'Acquisitions Playbook', dsp1:'Dispositions', mkt2:'Marketing', own1:'Own Business', psy:'Psychology and Coaching', hts:'High-Ticket Sales' };
+  async function quiet(C){
+    const me = await Promise.resolve().then(() => C.db().auth.getUser()).then(r => r.data && r.data.user && r.data.user.id).catch(() => null);
+    const r = await C.safe(C.db().from('learn_progress').select('user_id,course,data,updated_at').lt('updated_at', new Date(Date.now() - 7 * 864e5).toISOString()).gt('updated_at', new Date(Date.now() - 60 * 864e5).toISOString()).limit(300));
+    const done = lsGet('ab-nudged', {});
+    return ((r && r.data) || []).filter(x => x.user_id !== me && !done[x.user_id + x.course]).map(x => {
+      const d = x.data || {}, last = d.kv && d.kv.last ? String(d.kv.last).replace(/^#\//, '') : Object.keys(d.m || {}).filter(k => d.m[k] && d.m[k].seen).sort().pop() || '';
+      return { key:x.user_id + x.course, course:COURSE_NAME[x.course] || x.course, spot:last.replace(/^m0?(\d+)/, 'module $1').replace(/\//, ', part ') || 'the start', days:daysAgo(Date.parse(x.updated_at)) };
+    }).sort((a, b) => a.days - b.days).slice(0, 12);
+  }
+  X.addHome({ id:'abnudge', order:11, html:C => { quiet(C).then(l => setCard('abnudge', l.length ? '<span>' + C.esc(l.length === 1 ? C.tr('1 student went quiet this month') : C.tr('{} students went quiet this month').replace('{}', l.length)) + '</span><span>' + C.esc(C.tr('Tap for a nudge draft you can read first.')) + '</span>' : null)).catch(() => {}); return card(C, 'abnudge', 'Course nudges'); },
+    click:async C => { const l = await quiet(C).catch(() => []); if (!l.length) return;
+      sheet(C, 'Course nudges', '<p class="ab-shm">' + C.esc(C.tr('Atlas only drafts. Nothing is sent to a student.')) + '</p>' + l.map((s, k) => '<div class="ab-shr" data-k="' + k + '"><p><b translate="no">' + C.esc(s.course) + '</b> · ' + C.esc(C.tr('stopped at {}').replace('{}', s.spot)) + ' · ' + C.esc(C.tr('{} days ago').replace('{}', s.days)) + '</p><div class="ab-sha"><button type="button" data-nd="draft">' + T(C, 'Draft a nudge') + '</button><button type="button" data-nd="skip">' + T(C, 'Skip') + '</button></div></div>').join(''),
+        (d, close) => d.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-nd]'); if (!b) return; const s = l[+b.closest('.ab-shr').dataset.k];
+          const n = lsGet('ab-nudged', {}); n[s.key] = Date.now(); lsSet('ab-nudged', n);
+          if (b.dataset.nd === 'skip') { b.closest('.ab-shr').classList.add('done'); b.closest('.ab-sha').innerHTML = '<em>' + C.esc(C.tr('Skipped')) + '</em>'; return; }
+          close(); if (!C.ask) return; C.setView('talk');
+          C.ask.value = 'Draft a short, warm nudge (plain text, under 60 words) that I can send myself to a student in my ' + s.course + ' course who stopped at ' + s.spot + ' ' + s.days + ' days ago. Encourage the next small step. Do not send anything.';
+          C.grow(); C.ask.focus(); })); } });
+
+  // free limits meter: GitHub minutes, Cloudflare units and Groq requests (the server sends a phone alert at 75%)
+  let lim = { at:0, v:null };
+  const ring = (pct, col) => '<svg class="ab-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="' + col + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + (pct * .974).toFixed(1) + ' 97.4" transform="rotate(-90 18 18)"/><text x="18" y="21" text-anchor="middle">' + pct + '</text></svg>';
+  const limCol = p => p >= 90 ? '#ff6a4a' : p >= 75 ? '#ffd83d' : '#3dff8f';
+  X.addHome({ id:'ablimits', order:12, html:C => {
+    const draw = v => setCard('ablimits', '<span class="ab-rings">' + v.items.map(i => '<span title="' + C.esc(i.used.toLocaleString() + ' / ' + i.limit.toLocaleString() + ' ' + C.tr(i.per)) + '">' + ring(i.pct, limCol(i.pct)) + '<em>' + C.esc(C.tr(i.name)) + (i.guess ? ' *' : '') + '</em></span>').join('') + '</span>' +
+      '<span>' + C.esc(C.tr('Percent of each free limit used. A phone alert comes at 75%.')) + (v.items.some(i => i.guess) ? ' ' + C.esc(C.tr('* estimated')) : '') + '</span>');
+    if (lim.v && Date.now() - lim.at < 10 * 60e3) setTimeout(() => draw(lim.v), 0);
+    else C.api('/limits').then(v => { lim = { at:Date.now(), v }; draw(v); }).catch(() => {});
+    return card(C, 'ablimits', 'Free limits'); }, click:() => {} });
+
+  // monthly restore test: the newest result, and a heads-up the first time Atlas sees a new one
+  X.addHome({ id:'abrestore', order:13, html:C => {
+    C.safe(C.db().from('tracker_settings').select('value').eq('key', 'offsite_restore_test').maybeSingle()).then(r => {
+      let v = null; try { v = JSON.parse(r && r.data && r.data.value || 'null'); } catch (_) {}
+      if (!v || !v.at) { setCard('abrestore', null); return; }
+      const fresh = localStorage.getItem('ab-restore-seen') !== v.at, when = new Date(v.at).toLocaleDateString();
+      const dbm = /(\d+) tables/.exec(v.db || ''), stm = /(\d+) of (\d+) files/.exec(v.storage || '');
+      setCard('abrestore', '<span><b class="' + (v.ok ? 'ab-ok' : 'ab-late') + '">' + C.esc(v.ok ? C.tr('Your backup restored cleanly on {}').replace('{}', when) : C.tr('The restore test on {} found a problem').replace('{}', when)) + '</b>' + (fresh ? ' · ' + C.esc(C.tr('New')) : '') + '</span>' +
+        '<span>' + C.esc([dbm ? C.tr('{} tables').replace('{}', dbm[1]) : '', stm ? C.tr('{} of {} files match').replace('{}', stm[1]).replace('{}', stm[2]) : ''].filter(Boolean).join(' · ')) + '</span><span>' + C.esc(C.tr('Tested in a separate copy. Your live data was not touched. Runs on the 2nd of each month.')) + '</span>');
+      const c = document.querySelector('[data-axhome="abrestore"]'); if (c) c.dataset.at = v.at;
+    }).catch(() => {});
+    return card(C, 'abrestore', 'Backup restore test'); },
+    click:() => { const c = document.querySelector('[data-axhome="abrestore"]'); if (c && c.dataset.at) { try { localStorage.setItem('ab-restore-seen', c.dataset.at); } catch (_) {} const n = c.querySelector('.ax-hb span'); if (n) n.innerHTML = n.innerHTML.replace(/ · [^<]*$/, ''); } } });
+
+  // goals: courses, own deals and client search, each with a weekly ring from real portal data
+  const GOALS = [
+    { id:'courses', name:'Courses', area:'courses', col:'#3fe0e0', unit:'course steps done', def:3 },
+    { id:'deals', name:'Own deals', area:'deals', col:'#b06bff', unit:'dials logged', def:150 },
+    { id:'clients', name:'Client search', area:'clients', col:'#4fb4ff', unit:'applications sent', def:10 },
+  ];
+  const weekStart = () => { const d = new Date(new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo' }).format(new Date()) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 1) % 7)); return d.toISOString().slice(0, 10); };   // weeks start Saturday
+  let gl = { at:0, v:null };
+  async function goalData(C){
+    if (gl.v && Date.now() - gl.at < 5 * 60e3) return gl.v;
+    const db = C.db(), ws = weekStart();
+    const [g, steps, dials, apps] = await Promise.all([
+      C.safe(db.from('me_goals').select('id,title,area,status,due').neq('status', 'done').order('sort')),
+      C.safe(db.from('me_goal_steps').select('goal_id,done_at').gte('done_at', ws)),
+      C.safe(db.from('me_dial_log').select('dials').gte('day', ws)),
+      C.safe(db.from('me_job_apps').select('id').gte('sent_on', ws)),
+    ]);
+    const goals = (g && g.data) || [], byArea = a => goals.filter(x => String(x.area || '').toLowerCase().includes(a === 'clients' ? 'client' : a === 'deals' ? 'deal' : 'course'));
+    const courseIds = new Set(byArea('courses').map(x => x.id));
+    const n = { courses:((steps && steps.data) || []).filter(s => courseIds.has(s.goal_id)).length, deals:((dials && dials.data) || []).reduce((a, x) => a + (+x.dials || 0), 0), clients:((apps && apps.data) || []).length };
+    const tg = lsGet('ab-goal-targets', {});
+    gl = { at:Date.now(), v:GOALS.map(x => ({ ...x, n:n[x.id], target:+tg[x.id] || x.def, goals:byArea(x.id) })) };
+    return gl.v;
+  }
+  X.addHome({ id:'abgoals', order:2, html:C => { goalData(C).then(v => setCard('abgoals', '<span class="ab-rings">' + v.map(x => { const p = Math.min(100, Math.round(x.n / x.target * 100)); return '<span title="' + C.esc(x.n + ' / ' + x.target + ' ' + C.tr(x.unit)) + '">' + ring(p, x.col) + '<em>' + C.esc(C.tr(x.name)) + '</em></span>'; }).join('') + '</span><span>' + C.esc(C.tr('This week, from your portal. Tap to see your goals.')) + '</span>')).catch(() => {}); return card(C, 'abgoals', 'Goals this week'); },
+    click:async C => { const v = await goalData(C).catch(() => null); if (!v) return;
+      sheet(C, 'Goals this week', v.map(x => '<div class="ab-shr"><p><b style="color:' + x.col + '">' + C.esc(C.tr(x.name)) + '</b> · ' + x.n.toLocaleString() + ' / <input type="number" min="1" max="9999" value="' + x.target + '" data-gt="' + x.id + '" aria-label="' + C.esc(C.tr('Weekly target for {}').replace('{}', C.tr(x.name))) + '"> ' + C.esc(C.tr(x.unit)) + '</p>' +
+        (x.goals.length ? '<ul>' + x.goals.map(g => '<li translate="no" dir="auto">' + C.esc(g.title) + (g.due ? ' <em>' + C.esc(C.tr('due {}').replace('{}', g.due)) + '</em>' : '') + '</li>').join('') + '</ul>' : '<p class="ab-shm">' + C.esc(C.tr('No goals here yet.')) + '</p>') +
+        '<div class="ab-sha"><input type="text" maxlength="140" placeholder="' + C.esc(C.tr('Add a goal')) + '" data-gn="' + x.area + '"><button type="button" data-ga="' + x.area + '">' + T(C, 'Add') + '</button></div></div>').join('') + '<p class="ab-shm">' + C.esc(C.tr('Weeks start on Saturday. Dials come from your dial log, applications from your job log, course steps from your goal steps.')) + '</p>',
+        d => { d.addEventListener('change', e => { const i = e.target.closest && e.target.closest('[data-gt]'); if (!i) return; const t = lsGet('ab-goal-targets', {}); t[i.dataset.gt] = Math.max(1, +i.value || 1); lsSet('ab-goal-targets', t); gl.at = 0; X.ctx() && goalData(X.ctx()); });
+          d.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-ga]'); if (!b) return; const inp = d.querySelector('[data-gn="' + b.dataset.ga + '"]'), t = inp && inp.value.trim(); if (!t) return; b.disabled = true;
+            const r = await C.safe(C.db().from('me_goals').insert({ title:t, area:b.dataset.ga, status:'open' }));
+            b.disabled = false; if (r && r.error) { b.textContent = C.tr('Try again'); return; } const ul = b.closest('.ab-shr').querySelector('ul') || b.closest('.ab-shr').insertBefore(document.createElement('ul'), b.closest('.ab-sha')); const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); inp.value = ''; gl.at = 0; }); }); } });
+
+  // voice chat: a question asked with the mic gets its answer read aloud (switch in Ctrl K)
+  let micAt = 0, speakNext = false;
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="mic"]'); if (b && b.getAttribute('aria-pressed') === 'true') micAt = Date.now(); }, true);
+  X.hook('send', () => { speakNext = localStorage.getItem('ab-voice-reply') !== '0' && Date.now() - micAt < 30e3; });
+  X.hook('done', (ans, err) => { if (!speakNext) return; speakNext = false; if (err) return;
+    setTimeout(() => { const l = document.querySelectorAll('.as-m.as-ai [data-say]'); const b = l[l.length - 1]; if (b && !/Stop|إيقاف/.test(b.textContent)) b.click(); }, 350); });
+  X.addCommand({ lab:'Voice chat: read answers to spoken questions aloud (on or off)', group:'Atlas', run:() => { try { localStorage.setItem('ab-voice-reply', localStorage.getItem('ab-voice-reply') === '0' ? '1' : '0'); } catch (_) {} } });
+
+  // demo brain visits (counted on the public demo page, one number per day)
+  X.addHome({ id:'abdemo', order:14, html:C => { C.api('/demo-visits').then(v => setCard('abdemo', v && v.total ? '<span>' + C.esc(C.tr('{} visits this week, {} in all').replace('{}', v.week).replace('{}', v.total)) + '</span><span>' + C.esc(C.tr('Only a count per day is kept. Nothing about visitors.')) + '</span>' : null)).catch(() => {}); return card(C, 'abdemo', 'Demo brain visits'); },
+    click:() => window.open('/brain-demo/', '_blank', 'noopener') });
+  (function(){
+    const st = document.createElement('style'); st.id = 'abR4Css';
+    st.textContent = '.ax-hc[hidden]{display:none!important}' +
+      '#abSheet{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}' +
+      '#abSheet .ab-sh{width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:16px;background:#0b0d12;border:1px solid rgba(255,255,255,.14);color:#eef1f6;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.6)}' +
+      '#abSheet .ab-shh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}#abSheet .ab-shh b{font-size:15px}' +
+      '#abSheet .ab-shh button{background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:8px}#abSheet .ab-shh button:focus-visible{outline:2px solid var(--acc,#7db7ff)}' +
+      '#abSheet .ab-shb{overflow:auto;padding:12px 16px 16px}#abSheet .ab-shm{color:#9aa3b5;font-size:12.5px;margin:4px 0 10px}#abSheet .ab-shq{font-size:16px;margin:4px 0}' +
+      '#abSheet .ab-shr{padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}#abSheet .ab-shr p{margin:0 0 4px}#abSheet .ab-shr.done{opacity:.55}#abSheet ul{margin:4px 0 8px;padding-left:18px}#abSheet li em{color:#9aa3b5;font-style:normal;font-size:12px}' +
+      '#abSheet .ab-sha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}#abSheet .ab-sha button{padding:6px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:inherit;cursor:pointer;font:inherit;font-size:13px}' +
+      '#abSheet .ab-sha button:hover{background:rgba(255,255,255,.12)}#abSheet .ab-sha button.ab-danger{border-color:rgba(255,106,74,.5);color:#ffb3a3}#abSheet .ab-sha em{color:#9aa3b5;font-style:normal}' +
+      '#abSheet input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:8px;color:inherit;font:inherit;padding:5px 8px}#abSheet input[type=number]{width:72px}#abSheet input[type=text]{flex:1;min-width:140px}' +
+      '.ab-rings{display:flex!important;gap:12px;flex-wrap:wrap;margin:2px 0 4px}.ab-rings>span{display:flex;flex-direction:column;align-items:center;gap:2px}.ab-rings em{font-style:normal;font-size:11px;color:var(--mut,#9aa3b5)}' +
+      '.ab-ring{width:46px;height:46px}.ab-ring text{font:600 10px Inter,system-ui,sans-serif;fill:currentColor}.ab-ok{color:#3dff8f}' +
+      '@media (max-width:600px){#abSheet{align-items:flex-end;padding:0}#abSheet .ab-sh{border-radius:16px 16px 0 0;max-height:90vh}}';
+    document.head.appendChild(st);
+  })();
 })();

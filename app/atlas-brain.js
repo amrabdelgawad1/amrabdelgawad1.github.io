@@ -465,7 +465,10 @@
         if (ab.how) { el('h3', tr('How Atlas uses it'), b); add('p', 'how', ab.how, b); }
         if (it.type === 'memory') {
           // idea 45: whether he said it or Atlas picked it up from a chat
-          const fromChat = row.source === 'chat'; add('p', 'badge ' + (fromChat ? 'warn' : 'ok'), tr(fromChat ? 'Picked up from a chat. Check it reads right.' : 'Stated by you.'), b);
+          const fromChat = row.source === 'chat', cf = opt.conf ? opt.conf(it) : null;
+          // Dec 25 2026: how sure Atlas is about it, and where it came from
+          if (cf) add('p', 'badge ' + (cf.lv === 'low' ? 'warn' : 'ok'), tr('Confidence: {}').replace('{}', tr(cf.label)) + ' · ' + tr(cf.src) + (cf.lv === 'low' ? '. ' + tr('Check it reads right.') : ''), b);
+          else add('p', 'badge ' + (fromChat ? 'warn' : 'ok'), tr(fromChat ? 'Picked up from a chat. Check it reads right.' : 'Stated by you.'), b);
           const changed = row.updated_at && Date.parse(row.updated_at) - (it.saved || 0) > 120e3 ? Date.parse(row.updated_at) : 0;
           stats([['Saved', day(it.saved)], ['Last used', day(it.last)], ['Used', it.uses ? it.uses.toLocaleString() + '×' : tr('Not yet')]].concat(changed ? [['Changed', day(changed)]] : []));
           // idea 94 (Dec 24 2026): how the answers that used it were rated
