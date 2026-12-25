@@ -1,6 +1,9 @@
 {
  "note": "Text in the portal scripts that is not shown as words to translate: names, brands, codes, copied messages. The Arabic check (.github/smoke.mjs) ignores these.",
  "skip": [
+    "as-pill ab-chatsb",
+    "atlas-one 3D",
+    "as-ni ab-workni",
     "600 {}px \"Space Grotesk\",Inter,sans-serif",
   "Bricolage Grotesque",
   "DM Serif Display",
