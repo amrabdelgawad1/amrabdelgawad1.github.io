@@ -70,12 +70,19 @@
       if ((r.data || []).length < 1000) return { data:out };
     }
   }
+  // the video looks the PC knows (video/batch/video_prefs.py)
+  const LOOKS = { studio:'Black and white', green:'Deep green', notebook:'Navy and amber', print:'Yellow print' };
+  async function readPresets(K){
+    const cols = 'course,mood,pace,feel,pause';
+    const full = await K.safe(K.db.from('voice_course_presets').select(cols + ',music,look'));
+    return full.error ? K.safe(K.db.from('voice_course_presets').select(cols)) : Object.assign(full, { video:true });
+  }
   async function projects(main, K, reopen){
     const tools = main.querySelector('.vs-ops'); if (!tools || !K.owner) return;
     const [jobs, pre] = await Promise.all([allJobs(K, 'id,status,priority,language,target,parent_id', q => q.in('status', ['queued', 'running', 'done'])),
-      K.safe(K.db.from('voice_course_presets').select('course,mood,pace,feel,pause'))]);
+      readPresets(K)]);
     if (!document.contains(tools) || main.querySelector('#fbCourse') || jobs.error) return;
-    const ready = !pre.error, presets = {}; (pre.data || []).forEach(p => { presets[p.course] = p; });
+    const ready = !pre.error, video = !!pre.video, presets = {}; (pre.data || []).forEach(p => { presets[p.course] = p; });
     const keys = [...new Set(jobs.data.map(courseOf).concat(Object.keys(presets), ['re']))].sort((a, b) => courseName(a).localeCompare(courseName(b)));
     if (!keys.includes(chosen)) chosen = keys[0];
     const moods = ['teaching', 'warm', 'serious', 'energetic'];
@@ -89,6 +96,9 @@
       '<details><summary class="vs-sub">Narration preset for this course</summary>' + (ready ?
         '<label class="vs-sub" for="fbMood">Mood</label><select id="fbMood" class="vs-input vs-narrow">' + moods.map(m => '<option value="' + m + '">' + K.MOOD_NAMES[m] + '</option>').join('') + '</select>' +
         range('pace', 'Pace') + range('feel', 'Expressiveness') + range('pause', 'Pause between sentences') +
+        (video ? '<label class="vs-slide" for="fbMusic"><span>Music level under the voice</span><span class="vs-val" id="fbV_music"></span></label><input type="range" id="fbMusic" min="0" max="60" step="5">' +
+          '<label class="vs-sub" for="fbLook">Video look</label><select id="fbLook" class="vs-input vs-narrow">' + Object.keys(LOOKS).map(k => '<option value="' + k + '">' + LOOKS[k] + '</option>').join('') + '</select>' +
+          '<p class="vs-note">Music level and look apply to videos your PC renders from now on. They need the updated PC app.</p>' : '') +
         '<div class="vs-btns"><button type="button" class="vs-go" id="fbSave">Save preset</button><button type="button" class="vs-btn" id="fbApply">Use it on waiting lessons</button></div>' +
         '<p class="vs-note">New lessons of this course get these settings when they are sent. The mood applies to English only. Pace, expressiveness and pause for lessons need the updated PC app.</p>'
         : '<p class="vs-note">Presets need the database update first.</p>') + '<p class="vs-note" id="fbMsg" role="status"></p></details></section>');
@@ -96,7 +106,8 @@
     const say = (id, t) => { const e = $(id); if (e) e.textContent = t; };
     const mine = () => jobs.data.filter(j => courseOf(j) === chosen);
     const word = (k, v) => k === 'pause' ? Math.round(50 + v) + '%' : v < 35 ? (k === 'pace' ? 'Calmer' : 'Steady') : v > 65 ? (k === 'pace' ? 'Brisker' : 'Lively') : 'Natural';
-    const values = () => { const o = { course:chosen, mood:$('fbMood').value }; card.querySelectorAll('.fb-range').forEach(r => { o[r.dataset.k] = +r.value; }); return o; };
+    const values = () => { const o = { course:chosen, mood:$('fbMood').value }; card.querySelectorAll('.fb-range').forEach(r => { o[r.dataset.k] = +r.value; });
+      if (video) { o.music = +$('fbMusic').value; o.look = $('fbLook').value; } return o; };
     const show = () => {
       const l = mine(), w = l.filter(j => j.status === 'queued').length, d = l.filter(j => j.status === 'done').length;
       say('fbQueue', w + ' waiting, ' + d + ' narrated'); say('fbMsg', ''); say('fbBookMsg', '');
@@ -105,8 +116,10 @@
       const p = presets[chosen] || { mood:'teaching', pace:50, feel:50, pause:50 };
       $('fbMood').value = p.mood; card.querySelectorAll('.fb-range').forEach(r => { r.value = p[r.dataset.k]; say('fbV_' + r.dataset.k, word(r.dataset.k, +r.value)); });
       $('fbApply').disabled = !presets[chosen] || !w;
+      if (video) { $('fbMusic').value = p.music == null ? 25 : p.music; $('fbLook').value = p.look || 'studio'; say('fbV_music', $('fbMusic').value + '%'); }
     };
     card.querySelectorAll('.fb-range').forEach(r => r.addEventListener('input', () => say('fbV_' + r.dataset.k, word(r.dataset.k, +r.value))));
+    if (video) $('fbMusic').addEventListener('input', ev => say('fbV_music', ev.target.value + '%'));
     $('fbCourse').addEventListener('change', ev => { chosen = ev.target.value; show(); });
     // queued rows of one course; Acquisitions jobs may carry course "re" or none at all
     const ofCourse = q => chosen === 're' ? q.or('target->>course.eq.re,target->>course.is.null') : q.eq('target->>course', chosen);
