@@ -105,7 +105,7 @@
       'These say nearly the same thing. Open one to edit or forget it.':'دول بيقولوا تقريبًا نفس الحاجة. افتح واحدة عشان تعدلها أو تنساها.', 'Nothing saved twice.':'مفيش حاجة محفوظة مرتين.',
       'Not used in 60 days':'ما اتستخدمش من 60 يوم', 'Every memory was used or saved in the last 60 days.':'كل الذكريات اتستخدمت أو اتحفظت في آخر 60 يوم.', 'Thin areas':'مناطق خفيفة',
       'Areas with few memories and skills. Teach Atlas about them in a chat.':'مناطق فيها ذكريات ومهارات قليلة. علّم أطلس عنها في محادثة.', 'Every area has at least 5 memories or skills.':'كل منطقة فيها 5 ذكريات أو مهارات على الأقل.',
-      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت',
+      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت','Keep the chat list open':'خلي قايمة المحادثات مفتوحة','Fold the chat list away':'اقفل قايمة المحادثات',
 'Your dashboard':'لوحة التحكم بتاعتك','Hide your dashboard':'اخفي لوحة التحكم',
 'Your brain':'عقلك','Learning and system':'التعلم والنظام','Back to the classic layout':'ارجع للشكل القديم','Try the new layout':'جرّب الشكل الجديد','Turn off the 3D background':'اقفل الخلفية الثلاثية الأبعاد','Turn on the 3D background':'شغّل الخلفية الثلاثية الأبعاد',
 'Layout: try the new layout or go back to the classic one':'الشكل: جرّب الشكل الجديد أو ارجع للقديم','3D background behind Atlas (on or off)':'الخلفية الثلاثية الأبعاد ورا أطلس (تشغيل أو إيقاف)','Helpers, team and tools in one place':'المساعدين والفريق والأدوات في مكان واحد',
@@ -369,7 +369,7 @@
         const [br] = await Promise.all([BUILD[o.brain](C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=19')]);
         if (!window.AtlasBrain || !window.THREE) throw new Error('load');
         shade(C);
-        window.AtlasBrain.open({ brain:br, tr:C.tr, sub:br.sub, act:(kind, it) => act(C, kind, it), brains:BRAINS, openBrain:switchBrain, onClose:() => { busy = null; } });
+        window.AtlasBrain.open({ mountIn:(window.AtlasOneMount && window.AtlasOneMount()) || undefined, brain:br, tr:C.tr, sub:br.sub, act:(kind, it) => act(C, kind, it), brains:BRAINS, openBrain:switchBrain, onClose:() => { busy = null; } });
         return;
       }
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
@@ -378,6 +378,7 @@
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
+        mountIn:(window.AtlasOneMount && window.AtlasOneMount()) || undefined,   // Dec 25: inside the Atlas page in the new layout
         data, tr:C.tr,
         sub:(n => data.offline ? C.tr('Saved copy from {}, no connection').replace('{}', new Date(data.offline).toLocaleString()) + ' · ' + n : C.tr('Live from Atlas · {} things').replace('{}', n))((data.memories.length + data.skills.length + data.agents.length + data.sources.length).toLocaleString()),
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },

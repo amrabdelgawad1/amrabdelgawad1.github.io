@@ -127,6 +127,23 @@
     st.addEventListener('click', e => { const b = e.target.closest('.ab-grph'); if (!b) return; const s = b.closest('.ab-grp'), body = s.querySelector('.ab-grpb'), open = body.hidden;
       body.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); lsSet('atlas-grp-' + s.dataset.g, open ? '1' : '0'); });
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-act=new]')) { st.classList.remove('ab-dash'); dashLab(); } }, true);
+    // the brain opens inside the Atlas page (over the main column), with the rail still there to go back
+    const center = st.querySelector('.as-center');
+    window.AtlasOneMount = () => { let h = st.querySelector('#abBrainHost'); if (!h) { h = document.createElement('div'); h.id = 'abBrainHost'; center.appendChild(h); } return h; };
+    const brainOpen = () => !!st.querySelector('#abBrainHost #abRoot');
+    const closeBrain = () => { const b = st.querySelector('#abBrainHost #ab-back'); if (b) b.click(); };
+    rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !brainOpen()) return;
+      if (b.matches('[data-abrail]')) { e.stopImmediatePropagation(); e.preventDefault(); closeBrain(); return; }
+      closeBrain(); }, true);
+    const brainSync = () => { const o = brainOpen(); st.classList.toggle('ab-brainon', o); const bb = rail.querySelector('[data-abrail]'); if (bb) bb.setAttribute('aria-pressed', o ? 'true' : 'false'); };
+    new MutationObserver(brainSync).observe(center, { childList:true, subtree:false }); setInterval(brainSync, 1500);
+    // chats fold into a drawer so the page has one side column, not three; a pin keeps them open
+    const chatsOpen = () => ls('atlas-chats', '0') === '1';
+    const applyChats = () => { st.classList.toggle('ab-nochats', !chatsOpen()); const p = st.querySelector('.ab-pin'); if (p) { p.setAttribute('aria-pressed', chatsOpen() ? 'true' : 'false'); p.title = C.tr(chatsOpen() ? 'Fold the chat list away' : 'Keep the chat list open'); } setTimeout(() => window.dispatchEvent(new Event('resize')), 260); };
+    const ch = st.querySelector('.as-chats-b');
+    if (ch) { const p = document.createElement('button'); p.type = 'button'; p.className = 'as-btn ab-pin'; p.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>';
+      p.setAttribute('aria-label', C.tr('Keep the chat list open')); p.onclick = () => { lsSet('atlas-chats', chatsOpen() ? '0' : '1'); st.classList.remove('show-chats'); applyChats(); }; ch.prepend(p); }
+    applyChats();
     if (bgOn()) bg.start(C);
   }
 
@@ -286,7 +303,20 @@
       '.ab-one .ah-tile:hover,.ab-one .ah-card:hover,.ab-one .am-card:hover{border-color:rgba(255,216,61,.4)!important;box-shadow:0 12px 40px -18px #ffd83d}' +
       '.ab-one .ah-tile b,.ab-one .ah-card b,.ab-one .ah-gh,.ab-one .am-ch{font-family:var(--ab-h)}' +
       '.ab-one .as-ph,.ab-one .as-ph h2{font-family:var(--ab-h)}' +
-      '@media (prefers-reduced-motion: reduce){.ab-one .ab-calm .ax-hc,.ab-one .ab-grpb .ax-hc{animation:none}}';
+      // layout: one side column (the rail), chats as a drawer unless pinned, a centred reading column, the brain inside the page
+      '@media (min-width:601px){.as-stage.ab-one.ab-nochats{grid-template-columns:72px minmax(0,1fr)!important}' +
+        '.ab-one.ab-nochats .as-chats{position:absolute;z-index:8;top:10px;bottom:10px;inset-inline-start:84px;width:min(320px,80vw);border:1px solid var(--ab-line);border-radius:16px;background-color:rgba(9,12,19,.9);background-image:' + DUST + ';backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 24px 70px rgba(0,0,0,.6);transform:translateX(-115%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}' +
+        '.ab-one.ab-nochats.show-chats .as-chats{transform:none;visibility:visible;transition:transform .25s ease}' +
+        '.ab-one.ab-nochats.show-chats .as-scrim{display:block;position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.35);border:0}' +
+        '.ab-one.ab-nochats .ab-chatsb{display:inline-flex;align-items:center;gap:6px}}' +
+      '#abBrainHost #ab-top{overflow-x:auto;scrollbar-width:none}#abBrainHost #ab-top button{flex-shrink:0;white-space:nowrap}' +
+      '.ab-pin[aria-pressed=true]{color:#4fb4ff;border-color:rgba(79,180,255,.5)}' +
+      '.ab-one .as-center{position:relative}.ab-one .as-msgs,.ab-one .as-list,.ab-one .ax-home,.ab-one form.as-comp{max-width:980px;margin-inline:auto;width:100%}' +
+      '.ab-one .as-top{max-width:1180px;margin-inline:auto;width:100%}' +
+      '#abBrainHost:empty{display:none}#abBrainHost{position:absolute;inset:8px;z-index:9;border-radius:18px;overflow:hidden;border:1px solid var(--ab-line);box-shadow:0 30px 80px rgba(0,0,0,.6)}' +
+      '#abBrainHost>#abRoot{position:absolute!important;inset:0!important;z-index:1!important;border-radius:18px}' +
+      '@media (max-width:600px){#abBrainHost{inset:0;border-radius:0;border:0}#abBrainHost>#abRoot{border-radius:0}}' +
+      '@media (prefers-reduced-motion: reduce){.ab-one .ab-calm .ax-hc,.ab-one .ab-grpb .ax-hc{animation:none}.ab-one.ab-nochats .as-chats{transition:none}}';
     document.head.appendChild(k);
   }
 })();
