@@ -6,6 +6,9 @@
 // Sending only makes the links. Nobody is emailed until Amr presses Email link for that person. Signers open
 // /sign/#t=<token>, need no account, and sign by typing or drawing (sign/sign.js, edge function "esign").
 // The signed PDF (signatures stamped, ID line on each page, certificate page) is kept in R2 at esign/<id>/signed.pdf.
+// Deal folder (Dec 25 2026): pick the deal when you prepare a contract (or on its page). The link is one row in
+// l4_signed_files, so the signed copy shows under that deal in Signed contracts by deal as soon as everyone has signed.
+// Arabic (Dec 25 2026): a draft can be set to Arabic (esign_envelopes.lang): right-to-left signing page and emails.
 // PandaDoc-style extras: templates (save a placed contract, start new ones from it), text and checkbox boxes the signer
 // fills in, signing order (the next person is emailed when the one before signs), reminders every few days (pg_cron, 3 at most).
 // Database (migration es1_esign): esign_envelopes, esign_docs, esign_signers, esign_fields, esign_events, esign_templates; RPCs esign_*.
@@ -101,6 +104,16 @@
     return { bytes, pages:pdf.getPageCount(), fields, roles };
   }
 
+  // ---------- the deal folder ----------
+  // Deal names are encrypted: they are readable here only while the Deal CRM is unlocked in this browser, and they are
+  // never copied into the contract's plain "deal" label. Only the deal's id is saved with the link.
+  const dealRows = async () => { try { const d = window.L4Tools ? await window.L4Tools.deals() : null; return (d && d.rows) || []; } catch (e) { return []; } };
+  const dealSelect = (id, deals, cur) => '<select id="' + id + '">' + opt('', 'No deal', !cur) + deals.map(d => opt(String(d.id), d.label, String(d.id) === String(cur || ''))).join('') + '</select>';
+  const fileUnder = (envelope, deal) => safe(db().from('l4_signed_files').upsert({ envelope_id:envelope, deal_id:String(deal) }, { onConflict:'envelope_id' }));
+  const norm = v => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const AR_NOTE = 'No Egyptian attorney has reviewed the legal effect of signing this way. The signing page says so to the signers too.';
+  const hasArabic = v => /[\u0600-\u06FF]/.test(String(v || ''));
+
   // ---------- the list ----------
   async function list(el, ok){
     const body = PX.page(el, 'Deals', 'E-sign', 'Send a contract to sign inside the portal. Sellers open a private link, read it, and sign by typing or drawing, with no account. You get a signed PDF with a signing certificate.');
@@ -137,7 +150,7 @@
   async function start(el, ok){
     const body = PX.page(el, 'Deals › E-sign', 'New contract to sign', 'Use a contract you filled on the Contracts page, or upload a PDF. You add the people and place the boxes next, before anything is sent.');
     let draft = null; try { draft = JSON.parse(sessionStorage.getItem('es1Draft') || 'null'); } catch (e) {}
-    const [info, tp] = await Promise.all([safe(db().rpc('seller_page_info')), draft ? Promise.resolve({ data:[] }) : safe(db().from('esign_templates').select('id,name,roles,doc_pages,used_count,ordered,updated_at').order('updated_at', { ascending:false }))]);
+    const [info, tp, deals] = await Promise.all([safe(db().rpc('seller_page_info')), draft ? Promise.resolve({ data:[] }) : safe(db().from('esign_templates').select('id,name,roles,doc_pages,used_count,ordered,updated_at').order('updated_at', { ascending:false })), dealRows()]);
     if (!ok()) return;
     const brand = (info.data && info.data.brand) || '';
     const tpls = tp.data || [];
@@ -147,6 +160,7 @@
       card(draft ? 'From Fill a contract' : 'The document', '', '<form class="px-form es1-new" id="esNew" novalidate>' +
       f('Title the signers see', '<input type="text" id="esTitle" maxlength="160" value="' + esc(draft ? draft.title : '') + '" placeholder="Purchase agreement, 12 Oak St">', 'px-wide') +
       f('Deal (only you see this, optional)', '<input type="text" id="esDeal" maxlength="160" value="' + esc(draft ? draft.deal || '' : '') + '" placeholder="Property address or deal name">', 'px-wide') +
+      (deals.length ? f('Deal folder for the signed copy (optional)', dealSelect('esFolder', deals, (draft && draft.deal && (deals.filter(d => norm(d.label) === norm(draft.deal)).length === 1 ? deals.find(d => norm(d.label) === norm(draft.deal)).id : '')) || ''), 'px-wide') : '') +
       (draft ? '<p class="tp-note px-wide">The filled text of <b>' + esc(draft.template || 'your contract') + '</b> becomes a PDF. Signature and date boxes go on each signature line by themselves. <button type="button" class="link es1-link" id="esForget">Use a PDF instead</button></p>'
         : f('PDF file (up to 5 MB)', '<input type="file" id="esFile" accept="application/pdf,.pdf">', 'px-wide') + '<p class="tp-note px-wide">Have a Word file? In Word: File, Save As, PDF. Then pick it here.</p>') +
       f('Note to the signers (optional)', '<textarea id="esMsg" rows="2" maxlength="1000" placeholder="Shows above the document and in the email"></textarea>', 'px-wide') +
@@ -187,9 +201,11 @@
       go.disabled = true;
       try {
         let bytes, pages, fields = [], roles = [], name;
+        if (draft && hasArabic(draft.text)) throw new Error('This page can’t make a PDF from Arabic text. In Word: File, Save As, PDF. Then press “Use a PDF instead” and pick it.');
         if (draft) {
           m('Making the PDF…');
-          const r = await textToPdf(title, String(draft.text).replace(/^STARTING TEMPLATE, NOT LEGAL ADVICE\.[^\n]*\n+/, ''));   // that note is for Amr, not the signer bytes = r.bytes; pages = r.pages; fields = r.fields; roles = r.roles; name = fileSafe(title) + '.pdf';
+          const r = await textToPdf(title, String(draft.text).replace(/^STARTING TEMPLATE, NOT LEGAL ADVICE\.[^\n]*\n+/, ''));   // that note is for Amr, not the signer
+          bytes = r.bytes; pages = r.pages; fields = r.fields; roles = r.roles; name = fileSafe(title) + '.pdf';
         } else {
           const file = $('esFile').files && $('esFile').files[0];
           if (!file) throw new Error('Pick a PDF file.');
@@ -204,6 +220,8 @@
         const c = await safe(db().rpc('esign_create', { p_title:title, p_deal_label:$('esDeal').value.trim() || null, p_doc_name:String(name).slice(0, 160), p_pdf_b64:b64(bytes), p_pages:pages, p_message:$('esMsg').value.trim() || null, p_email_copy:$('esCopy').checked }));
         if (c.error) throw new Error(errText(c, 'Couldn’t save it. Try again.'));
         const id = c.data;
+        const folder = $('esFolder') && $('esFolder').value;
+        if (folder) { const l = await fileUnder(id, folder); if (l.error) toast('Saved, but the deal folder wasn’t set. Pick it again on the contract’s page.'); }
         // People from the signature lines (the seller's name from the form), in the order they appear
         const people = (roles.length ? roles : ['Seller']).map(role => ({ role, name:/^seller$/i.test(role) && draft && draft.seller ? draft.seller : (/^(buyer|assignor|company)$/i.test(role) && brand ? brand : ''), email:/^seller$/i.test(role) && draft && draft.email ? draft.email : '' }));
         if (people.every(p => p.name)) {
@@ -229,7 +247,15 @@
     const env = e.data; if (!env) { body.innerHTML = card('Not found', '', empty('This contract was deleted or the link is wrong.') + '<a class="p-btn" href="#esign">Back to E-sign</a>'); return; }
     const hero = el.querySelector('.p-hero h1'); if (hero) hero.textContent = env.title;
     const sub = el.querySelector('.p-hero p'); if (sub) sub.textContent = [env.deal_label, STATUS[env.status][0], env.sent_at ? 'sent ' + day(env.sent_at) : 'created ' + day(env.created_at)].filter(Boolean).join(' · ');
-    if (env.status === 'draft') return editDraft(body, el, ok, env, s.data || [], fl.data || []);
+    const [deals, link] = await Promise.all([dealRows(), safe(db().from('l4_signed_files').select('deal_id').eq('envelope_id', id).maybeSingle())]);
+    if (!ok()) return;
+    const folder = (link.data && link.data.deal_id) || '';
+    const folderCard = !deals.length || link.error ? '' : card('Deal folder', '', '<div class="px-form">' + f('The signed copy is filed under', dealSelect('esFolder', deals, folder), 'px-wide') + '</div>' +
+      '<p class="tp-note">' + (env.status === 'completed' ? 'The signed copy shows under this deal in ' : 'Once everyone signs, the signed copy shows under this deal in ') + '<a href="#signedfiles' + (folder ? '/' + esc(folder) : '') + '">Signed contracts by deal</a>.</p><p class="p-empty" id="esFolderMsg" role="status"></p>');
+    const bindFolder = () => { const sel = $('esFolder'); if (sel) sel.addEventListener('change', async () => {
+      const r = await fileUnder(id, sel.value); PX.say('esFolderMsg', r.error ? 'Couldn’t save the deal folder. Try again.' : 'Deal folder saved.');
+      const a = sel.closest('.p-card'), l = a && a.querySelector('a[href^="#signedfiles"]'); if (l && !r.error) l.setAttribute('href', '#signedfiles' + (sel.value ? '/' + sel.value : '')); }); };
+    if (env.status === 'draft') { editDraft(body, el, ok, env, s.data || [], fl.data || [], folderCard); bindFolder(); return; }
     const signers = s.data || [], events = ev.data || [], names = {}; signers.forEach(x => names[x.id] = x.name);
     const fills = (fl.data || []).filter(x => FILL(x.kind));
     const filled = x => { const v = x.field_values || {}, mine = fills.filter(b => b.signer_id === x.id && v[b.id]);
@@ -243,7 +269,7 @@
     if ((env.status === 'voided' || env.status === 'declined') && !signers.some(x => x.status === 'signed')) actions.push('<button class="p-btn is-ghost" type="button" id="esDel">Delete</button>');
     body.innerHTML =
       '<div class="es1-state">' + pill(st[0], st[1]) + (env.status === 'out' && env.expires_at ? '<span>Links work until ' + esc(day(env.expires_at)) + '</span>' : '') +
-        (env.ordered ? '<span>Signed in order</span>' : '') + (env.status === 'out' ? '<span>' + esc((REMIND.find(r => r[0] === env.remind_days) || [0, 'Every ' + env.remind_days + ' days'])[1]) + '</span>' : '') +
+        (env.ordered ? '<span>Signed in order</span>' : '') + (env.lang === 'ar' ? '<span>Arabic signing page</span>' : '') + (env.status === 'out' ? '<span>' + esc((REMIND.find(r => r[0] === env.remind_days) || [0, 'Every ' + env.remind_days + ' days'])[1]) + '</span>' : '') +
         (env.status === 'completed' ? '<span>Everyone signed ' + esc(when(env.completed_at)) + '</span>' : '') + (env.status === 'voided' ? '<span>Cancelled ' + esc(when(env.voided_at)) + (env.void_reason ? ': ' + esc(env.void_reason) : '') + '</span>' : '') + '</div>' +
       (env.finish_error && env.status === 'out' ? '<div class="r5-warn" role="alert"><b>Everyone signed, but the signed copy wasn’t made.</b> Press “Make the signed copy again”. It also retries by itself when a signer opens their link.</div>' : '') +
       '<div class="wk-row">' + actions.join('') + '</div><div id="esVoidBox"></div><p class="p-empty" id="esMsg" role="status"></p>' +
@@ -255,9 +281,11 @@
             x.declined_at ? 'declined ' + esc(when(x.declined_at)) + (x.decline_reason ? ': “' + esc(x.decline_reason) + '”' : '') : ''].filter(Boolean).join(' · ') + '</p>' + filled(x) +
           (open ? '<div class="wk-row"><button type="button" class="p-btn is-ghost" data-copy="' + esc(x.token) + '">Copy link</button>' + (x.email ? '<button type="button" class="p-btn is-ghost" data-mail="' + x.id + '">' + (x.emailed_at ? 'Email the link again' : 'Email link') + '</button>' : '') + '</div>' : '') + '</div>';
       }).join('')) +
+      folderCard +
       card('What happened', plural(events.length, 'step'), '<ol class="es1-log">' + events.map(x => '<li><time>' + esc(when(x.at)) + '</time> ' + esc(EVENT[x.kind] || x.kind) + (x.signer_id ? ' · ' + esc(names[x.signer_id] || '') : '') + (x.ip ? ' · ' + esc(x.ip) : '') + '</li>').join('') + '</ol>') +
       '<p class="p-hint"><a href="#esign">Back to E-sign</a></p>';
     const msg = t => PX.say('esMsg', t);
+    bindFolder();
     body.addEventListener('click', async ev2 => {
       const c = ev2.target.closest('[data-copy]');
       if (c) { try { await navigator.clipboard.writeText(SIGN_URL + c.dataset.copy); toast('Link copied. It’s private to this person.'); } catch (er) { window.prompt('Copy this private link:', SIGN_URL + c.dataset.copy); } return; }
@@ -288,13 +316,13 @@
   }
 
   // ---------- a draft: people and boxes ----------
-  async function editDraft(body, el, ok, env, signers, fields){
+  async function editDraft(body, el, ok, env, signers, fields, folderCard){
     let people = signers.map(x => ({ id:x.id, name:x.name, email:x.email || '', role:x.role }));
     let boxes = fields.map(x => ({ signer:signers.findIndex(y => y.id === x.signer_id), kind:x.kind, page:x.page, x:x.x, y:x.y, w:x.w, h:x.h, label:x.label || '', required:x.required !== false })).filter(b => b.signer >= 0);
     try { const pre = JSON.parse(sessionStorage.getItem('es1People:' + env.id) || 'null');
       if (pre && !people.length) { people = pre.people; boxes = pre.fields.map(x => ({ signer:people.findIndex(p => p.role === x.role), kind:x.kind, page:x.page, x:x.x, y:x.y, w:x.w, h:x.h })); } } catch (e) {}
     if (!people.length) people = [{ name:'', email:'', role:'Seller' }];
-    let who = 0, kind = 'signature', dirty = false, label = '', need = true, ordered = !!env.ordered, remind = env.remind_days == null ? 3 : env.remind_days, docBytes = null;
+    let who = 0, kind = 'signature', dirty = false, label = '', need = true, ordered = !!env.ordered, remind = env.remind_days == null ? 3 : env.remind_days, lang = env.lang || 'en', docBytes = null;
     body.innerHTML =
       card('1. Who signs', 'in signing order', '<div id="esPeople"></div><div class="wk-row"><button type="button" class="p-btn is-ghost" id="esAdd">Add a person</button></div>' +
         '<p class="tp-note">You sign too if you’re a party: add yourself, and sign from your own link after you send it. Email is optional: without it you copy the link and send it yourself.</p>') +
@@ -303,6 +331,10 @@
       card('3. Order and reminders', '', '<label class="es1-check"><input type="checkbox" id="esOrd"' + (ordered ? ' checked' : '') + '> Sign in order: each person can sign only after the one before them, and gets their link by email then (once you email the first person)</label>' +
         '<div class="px-form">' + f('Reminders to people who haven’t signed', '<select id="esRem">' + REMIND.map(([v, l]) => opt(v, l, v === remind)).join('') + '</select>') + '</div>' +
         '<p class="tp-note">Reminders go only to people whose link was emailed, at 3 PM your time, 3 at most.</p>') +
+      // env.lang is missing until the database change for Arabic has run; the choice stays hidden until then
+      (env.lang === undefined ? '' : card('Signing language', '', '<div class="px-form">' + f('The signing page and emails are in', '<select id="esLang">' + opt('en', 'English', lang === 'en') + opt('ar', 'Arabic (right to left)', lang === 'ar') + '</select>') + '</div>' +
+        '<p class="tp-note">This changes the page and the emails, not your document. For an Egyptian contract, upload the Arabic PDF.</p><div class="r5-warn" id="esArNote"' + (lang === 'ar' ? '' : ' hidden') + '>' + AR_NOTE + '</div>')) +
+      (folderCard || '') +
       card('4. Send', '', '<p class="tp-note">Sending locks the document and makes a private link for each person. Nobody is emailed until you press Email link for them.</p>' +
         '<div class="wk-row"><button class="p-btn" type="button" id="esSend">Send for signing</button><button class="p-btn is-ghost" type="button" id="esSave">Save draft</button><button class="p-btn is-ghost" type="button" id="esTpl">Save as template</button><button class="p-btn is-ghost" type="button" id="esDelD">Delete draft</button></div>' +
         '<div id="esTplBox"></div><p class="p-empty" id="esMsg" role="status"></p>');
@@ -338,6 +370,7 @@
     drawPeople();
     body.addEventListener('input', ev => { if (ev.target.id === 'esLabel') { label = ev.target.value; return; } const k = ev.target.dataset.p; if (!k) return; const i = +ev.target.closest('[data-i]').dataset.i; people[i][k] = ev.target.value; dirty = true; if (k !== 'email') drawTools(); });
     body.addEventListener('change', ev => { if (ev.target.id === 'esNeed') { need = ev.target.checked; return; } if (ev.target.id === 'esOrd') { ordered = ev.target.checked; dirty = true; return; } if (ev.target.id === 'esRem') { remind = +ev.target.value; dirty = true; return; }
+      if (ev.target.id === 'esLang') { lang = ev.target.value; dirty = true; $('esArNote').hidden = lang !== 'ar'; return; }
       if (ev.target.id === 'esWho') who = +ev.target.value; else if (ev.target.dataset.p === 'role') { drawTools(); } });
     body.addEventListener('click', async ev => {
       const k = ev.target.closest('[data-k]'); if (k) { kind = k.dataset.k; if (FILL(kind)) need = kind === 'text'; drawTools(); return; }
@@ -386,6 +419,11 @@
         const u = await safe(db().rpc('esign_update', { p_id:env.id, p_title:env.title, p_deal_label:env.deal_label, p_message:env.message, p_email_copy:env.email_copy, p_ordered:ordered, p_remind_days:remind }));
         if (u.error) { msg(errText(u, 'Couldn’t save the order and reminders. Try again.')); return false; }
         env.ordered = ordered; env.remind_days = remind;
+      }
+      if (env.lang !== undefined && lang !== env.lang) {
+        const u = await safe(db().rpc('esign_set_lang', { p_id:env.id, p_lang:lang }));
+        if (u.error) { msg(errText(u, 'Couldn’t save the signing language. Try again.')); return false; }
+        env.lang = lang;
       }
       (r.data || []).forEach((sid, i) => { if (people[i]) people[i].id = sid; });
       sessionStorage.removeItem('es1People:' + env.id); dirty = false; return true;

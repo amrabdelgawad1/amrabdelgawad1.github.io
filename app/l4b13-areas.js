@@ -326,9 +326,11 @@
     const label = {}; deals.forEach(x => { label[String(x.id)] = x.label; });
     const groups = new Map();
     envs.forEach(x => { const k = label[filed.get(x.id)] ? filed.get(x.id) : ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
-    const keys = [...groups.keys()].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : label[a].localeCompare(label[b])));
+    // #signedfiles/<deal id> shows one deal's signed contracts (the link from the contract's page, and from the CRM)
+    const one = decodeURIComponent(location.hash.split('/')[1] || '');
+    const keys = [...groups.keys()].filter(k => !one || String(k) === one).sort((a, b) => (a === '' ? -1 : b === '' ? 1 : label[a].localeCompare(label[b])));
     const pick = x => '<select data-file="' + esc(x.id) + '" aria-label="Deal">' + opt('', 'No deal', !filed.get(x.id)) + deals.map(q => opt(String(q.id), q.label, filed.get(x.id) === String(q.id))).join('') + '</select>';
-    box.innerHTML = keys.map(k => card(k ? label[k] : 'Not filed yet', '', table(['Contract', 'Signed', 'Deal', ''], groups.get(k).map(x => tr([
+    box.innerHTML = (one ? '<p class="p-hint"><a href="#signedfiles">Show every deal</a></p>' + (keys.length ? '' : card(label[one] || 'Deal', '', empty('No signed contracts for this deal yet.'))) : '') + keys.map(k => card(k ? label[k] : 'Not filed yet', '', table(['Contract', 'Signed', 'Deal', ''], groups.get(k).map(x => tr([
       '<a href="#esign/' + esc(x.id) + '">' + esc(x.title) + '</a>', esc(day(x.completed_at)), pick(x), x.signed_key ? btn('data-pdf="' + esc(x.id) + '"', 'Download', true) : '-']))))).join('') +
       '<p class="p-hint" role="status" data-say></p>';
     const say = t => { const el = box.querySelector('[data-say]'); if (el) el.textContent = t; };

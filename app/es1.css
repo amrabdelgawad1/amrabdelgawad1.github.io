@@ -37,3 +37,4 @@
 #pView .es1-fillopt{display:flex;flex-wrap:wrap;gap:12px;align-items:end;flex-basis:100%}
 #pView .es1-fillopt label:first-child{min-width:260px;flex:1}
 #pView .es1-filled{margin-top:2px}
+#pView .es1-tools .p-seg{flex-wrap:wrap;max-width:100%}
