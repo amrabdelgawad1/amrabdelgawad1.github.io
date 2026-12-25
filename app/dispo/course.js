@@ -15,15 +15,15 @@ window.DSP_COURSE = {
   stages:["The dispo seat and your buyers","Launching and selling the deal","Closing, saving and other exits"],
   plan:[
     {id:"m01",stage:0,t:"The Dispo Seat",ready:true},
-    {id:"m02",stage:0,t:"Underwriting Like a Buyer"},
-    {id:"m03",stage:0,t:"The Buyer List"},
-    {id:"m04",stage:1,t:"Launching a Deal"},
-    {id:"m05",stage:1,t:"Marketing and the Law by State"},
-    {id:"m06",stage:1,t:"Buyer Calls and Negotiation"},
-    {id:"m07",stage:2,t:"Contract to Closing (the dispo side)"},
-    {id:"m08",stage:2,t:"Saving Deals"},
-    {id:"m09",stage:2,t:"Other Exits"},
-    {id:"m10",stage:2,t:"Certification"}
+    {id:"m02",stage:0,t:"Underwriting Like a Buyer",ready:true},
+    {id:"m03",stage:0,t:"The Buyer List",ready:true},
+    {id:"m04",stage:1,t:"Launching a Deal",ready:true},
+    {id:"m05",stage:1,t:"Marketing and the Law by State",ready:true},
+    {id:"m06",stage:1,t:"Buyer Calls and Negotiation",ready:true},
+    {id:"m07",stage:2,t:"Contract to Closing (the dispo side)",ready:true},
+    {id:"m08",stage:2,t:"Saving Deals",ready:true},
+    {id:"m09",stage:2,t:"Other Exits",ready:true},
+    {id:"m10",stage:2,t:"Certification",ready:true}
   ],
   // Thumbnails in this course's own look (player.js reads these)
   look:{ bg:"#CFEDE3", kick:"#0B5D4E", num:"#0F8A72",
