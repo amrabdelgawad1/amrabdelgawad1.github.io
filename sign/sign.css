@@ -10,7 +10,7 @@ a{ color:var(--accent2); }
 h1{ font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(--ink); font-size:clamp(30px, 5.5vw, 44px); line-height:1.08; margin:0; }
 h2{ font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(--ink); font-size:26px; margin:0 0 14px; }
 .lede{ font-size:17px; color:var(--light); margin:12px 0 0; max-width:62ch; }
-.msgbox{ background:var(--card); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:12px 14px; white-space:pre-line; margin:18px 0 0; }
+.msgbox{ background:var(--card); border:1px solid var(--border); border-inline-start:4px solid var(--accent); border-radius:10px; padding:12px 14px; white-space:pre-line; margin:18px 0 0; }
 .who{ list-style:none; padding:0; margin:18px 0 0; display:flex; flex-wrap:wrap; gap:8px; }
 .who li{ background:var(--card); border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:14px; }
 .who li.done::before{ content:"✓ "; color:var(--ok); font-weight:700; }
@@ -38,7 +38,7 @@ canvas#cType, canvas#cDraw{ width:100%; height:auto; background:#fff; border:1px
 canvas#cDraw{ touch-action:none; cursor:crosshair; }
 .hint{ font-size:13px; color:var(--light); margin:6px 0 0; display:flex; justify-content:space-between; }
 .consent{ margin:20px 0 6px; font-size:14px; color:var(--text); }
-.consent ul{ margin:6px 0 12px; padding-left:20px; color:var(--light); }
+.consent ul{ margin:6px 0 12px; padding-inline-start:20px; color:var(--light); }
 .check{ display:flex; gap:10px; align-items:flex-start; font-weight:600; font-size:14.5px; }
 .check input{ margin-top:3px; width:20px; height:20px; flex:none; accent-color:var(--accent2); }
 .btn{ display:inline-block; border:0; cursor:pointer; font:700 15px Inter, sans-serif; background:var(--accent); color:var(--on-accent); padding:14px 24px; border-radius:999px; text-decoration:none; }
@@ -50,3 +50,12 @@ canvas#cDraw{ touch-action:none; cursor:crosshair; }
 .foot{ margin-top:28px; font-size:13px; color:var(--light); text-align:center; }
 .box.fill{ border-style:solid; } .box.fill.set{ background:rgba(255,255,255,.85); color:#14213D; font-weight:500; justify-content:flex-start; padding:0 4px; }
 .fillin{ margin-bottom:22px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+/* Arabic (right to left). No letter spacing: it breaks the joins between Arabic letters. */
+html[lang=ar] body, html[lang=ar] h1, html[lang=ar] h2, html[lang=ar] button, html[lang=ar] input, html[lang=ar] textarea, html[lang=ar] .box{ font-family:Cairo, Inter, system-ui, sans-serif; }
+html[lang=ar] body{ line-height:1.75; }
+html[lang=ar] h1{ font-weight:700; line-height:1.35; }
+html[lang=ar] h2{ font-weight:700; }
+html[lang=ar] .eyebrow{ letter-spacing:0; font-size:14px; }
+.legal{ margin:14px 0; padding:12px 14px; border:1px solid var(--accent); border-radius:10px; font-size:14px; font-weight:600; color:var(--ink); background:var(--mine); }
+.lede, .msgbox, .who li, h1{ overflow-wrap:anywhere; }
+#gOpen:not([hidden]) ~ #gLegal{ display:none; }
