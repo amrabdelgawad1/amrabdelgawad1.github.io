@@ -925,6 +925,16 @@
         if (!ans.content && run.msgs.includes(ans)) fail('The assistant sent an empty answer. Try asking again.');
       } catch (e) {
         if (e && e.name === 'AbortError') { if (!ans.content) fail('Stopped.'); }
+        else if (window.AtlasOffline && window.AtlasOffline.ready()) {
+          // Dec 24 2026: no server, so the offline brain on this device answers (atlas-offline.js, checklist 660)
+          try {
+            if (ok() && here()) setState('thinking', 'Answering offline…');
+            ans.content = '';
+            await window.AtlasOffline.answer(history, p => { ans.content += p; if (ok() && here()) updateLive(ans); });
+            ans.content += '\n\n_' + tr('Answered offline on this device. Atlas couldn’t reach its server, so it saw none of your portal, mail or the web.') + '_';
+            ans.model = 'Offline brain'; ans.service = 'offline';
+          } catch (_) { fail('The assistant can’t be reached right now. Check your connection and try again.'); }
+        }
         else fail('The assistant can’t be reached right now. Check your connection and try again.');
       } finally {
         const attached = S.run === run;
