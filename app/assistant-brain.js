@@ -105,7 +105,7 @@
       'These say nearly the same thing. Open one to edit or forget it.':'دول بيقولوا تقريبًا نفس الحاجة. افتح واحدة عشان تعدلها أو تنساها.', 'Nothing saved twice.':'مفيش حاجة محفوظة مرتين.',
       'Not used in 60 days':'ما اتستخدمش من 60 يوم', 'Every memory was used or saved in the last 60 days.':'كل الذكريات اتستخدمت أو اتحفظت في آخر 60 يوم.', 'Thin areas':'مناطق خفيفة',
       'Areas with few memories and skills. Teach Atlas about them in a chat.':'مناطق فيها ذكريات ومهارات قليلة. علّم أطلس عنها في محادثة.', 'Every area has at least 5 memories or skills.':'كل منطقة فيها 5 ذكريات أو مهارات على الأقل.',
-      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت','Full screen':'ملء الشاشة','Exit full screen':'اخرج من ملء الشاشة','Exit full screen (Esc)':'اخرج من ملء الشاشة (Esc)','Keep the chat list open':'خلي قايمة المحادثات مفتوحة','Fold the chat list away':'اقفل قايمة المحادثات',
+      'Teach me':'علّمني', 'Everything':'كل حاجة', 'Picture saved':'الصورة اتحفظت','How long the link works':'اللينك يشتغل قد إيه','Link works for 1 hour':'اللينك يشتغل ساعة','Link works for 24 hours':'اللينك يشتغل ٢٤ ساعة','Link works for a week':'اللينك يشتغل أسبوع','Make a link to share':'اعمل لينك للمشاركة','Making the link…':'بيتعمل اللينك…','Link copied':'اللينك اتنسخ','It works until {}. Anyone with the link can see the titles you picked.':'يشتغل لحد {}. أي حد معاه اللينك يقدر يشوف العناوين اللي اخترتها.','Link ready':'اللينك جاهز','Copy it from the box. It works until {}.':'انسخه من الخانة. يشتغل لحد {}.','Couldn’t make the link':'معرفتش أعمل اللينك','Links still open':'لينكات لسه شغالة','until {}':'لحد {}','End now':'اقفله دلوقتي','Try again in a minute.':'جرب تاني بعد دقيقة.','Full screen':'ملء الشاشة','Exit full screen':'اخرج من ملء الشاشة','Exit full screen (Esc)':'اخرج من ملء الشاشة (Esc)','Keep the chat list open':'خلي قايمة المحادثات مفتوحة','Fold the chat list away':'اقفل قايمة المحادثات',
 'Your dashboard':'لوحة التحكم بتاعتك','Hide your dashboard':'اخفي لوحة التحكم',
 'Your brain':'عقلك','Learning and system':'التعلم والنظام','Back to the classic layout':'ارجع للشكل القديم','Try the new layout':'جرّب الشكل الجديد','Turn off the 3D background':'اقفل الخلفية الثلاثية الأبعاد','Turn on the 3D background':'شغّل الخلفية الثلاثية الأبعاد',
 'Layout: try the new layout or go back to the classic one':'الشكل: جرّب الشكل الجديد أو ارجع للقديم','3D background behind Atlas (on or off)':'الخلفية الثلاثية الأبعاد ورا أطلس (تشغيل أو إيقاف)','Helpers, team and tools in one place':'المساعدين والفريق والأدوات في مكان واحد',
@@ -366,7 +366,7 @@
     busy = true; fonts(); shade(C, T(C, 'Opening your brain view…'));
     try {
       if (o.brain && o.brain !== 'atlas') {
-        const [br] = await Promise.all([BUILD[o.brain](C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=19')]);
+        const [br] = await Promise.all([BUILD[o.brain](C), window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=20')]);
         if (!window.AtlasBrain || !window.THREE) throw new Error('load');
         shade(C);
         window.AtlasBrain.open({ mountIn:(window.AtlasOneMount && window.AtlasOneMount()) || undefined, brain:br, tr:C.tr, sub:br.sub, act:(kind, it) => act(C, kind, it), brains:BRAINS, openBrain:switchBrain, onClose:() => { busy = null; } });
@@ -374,11 +374,12 @@
       }
       // idea 88: the last copy is kept in this browser, so the brain still opens without internet
       const fresh = load(C).then(d => { try { localStorage.setItem(CACHE, JSON.stringify({ at:Date.now(), d })); } catch (_) {} return d; }, e => { const c = cached(); if (c) { c.d.offline = c.at; return c.d; } throw e; });
-      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=19')]);
+      const [data] = await Promise.all([fresh, window.THREE ? null : script('vendor/three/three.min.js?v=1'), window.AtlasBrain ? null : script('atlas-brain.js?v=20')]);
       if (!window.AtlasBrain || !window.THREE) throw new Error('load');
       shade(C);
       window.AtlasBrain.open({
         mountIn:(window.AtlasOneMount && window.AtlasOneMount()) || undefined,   // Dec 25: inside the Atlas page in the new layout
+        share:p => C.api('/share/make', p), shares:() => C.api('/share/list', {}), stopShare:id => C.api('/share/stop', { id }),   // Dec 26: brain links that end by themselves
         data, tr:C.tr,
         sub:(n => data.offline ? C.tr('Saved copy from {}, no connection').replace('{}', new Date(data.offline).toLocaleString()) + ' · ' + n : C.tr('Live from Atlas · {} things').replace('{}', n))((data.memories.length + data.skills.length + data.agents.length + data.sources.length).toLocaleString()),
         snippet:async it => { const r = await C.safe(C.db().from('assistant_knowledge').select('text').eq('source_id', it.id).order('part').limit(1)); if (r.error) throw new Error('read'); const t = r.data && r.data[0] ? String(r.data[0].text || '') : ''; return t.length > 900 ? t.slice(0, 900).trim() + '…' : t; },
