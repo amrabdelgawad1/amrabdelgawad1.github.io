@@ -151,11 +151,17 @@
     const onFsChange = () => { const h = st.querySelector('#abBrainHost'); if (h && h.classList.contains('ab-full') && !docFs()) brainFull(false); syncPageFs(); };
     document.addEventListener('fullscreenchange', onFsChange); document.addEventListener('webkitfullscreenchange', onFsChange);
     window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const h = st.querySelector('#abBrainHost.ab-full'); if (h) { e.stopImmediatePropagation(); e.preventDefault(); brainFull(false); } }, true);
-    let pfs = null;
-    const syncPageFs = () => { if (!pfs) return; const f = docFs() && !st.querySelector('#abBrainHost.ab-full'); pfs.innerHTML = (f ? FS_OUT : FS_IN) + '<span>' + C.tr(f ? 'Exit full screen' : 'Full screen') + '</span>'; pfs.setAttribute('aria-pressed', f ? 'true' : 'false'); };
-    if (top && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) {
+    let pfs = null, pageFsNative = false;
+    const pageFull = on2 => { document.documentElement.classList.toggle('ab-pagefs', on2); syncPageFs(); setTimeout(() => window.dispatchEvent(new Event('resize')), 80); };
+    const syncPageFs = () => { if (!pfs) return; if (!docFs() && document.documentElement.classList.contains('ab-pagefs') && pageFsNative) { pageFsNative = false; document.documentElement.classList.remove('ab-pagefs'); } const f = document.documentElement.classList.contains('ab-pagefs'); pfs.innerHTML = (f ? FS_OUT : FS_IN) + '<span>' + C.tr(f ? 'Exit full screen' : 'Full screen') + '</span>'; pfs.setAttribute('aria-pressed', f ? 'true' : 'false'); };
+    // the page's Full screen hides the portal's top bar so Atlas takes the whole window, and asks the browser for full screen too when it can
+    if (top) {
       pfs = document.createElement('button'); pfs.type = 'button'; pfs.className = 'as-pill ab-pfs'; top.appendChild(pfs);
-      pfs.onclick = () => { if (docFs()) exitFs(); else goFs(document.documentElement); }; syncPageFs(); }
+      pfs.onclick = () => { const html = document.documentElement;
+        if (html.classList.contains('ab-pagefs')) { pageFsNative = false; html.classList.remove('ab-pagefs'); exitFs(); syncPageFs(); setTimeout(() => window.dispatchEvent(new Event('resize')), 80); return; }
+        pageFull(true); if (html.requestFullscreen || html.webkitRequestFullscreen) { goFs(html); setTimeout(() => { pageFsNative = docFs(); }, 400); } };
+      window.addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('ab-pagefs') && !st.querySelector('#abBrainHost.ab-full') && !brainOpen()) { pageFsNative = false; pageFull(false); } });
+      syncPageFs(); }
     const brainSync = () => { const o = brainOpen(); if (o) addFsBtn(); else { const h = st.querySelector('#abBrainHost.ab-full'); if (h) { h.classList.remove('ab-full'); document.documentElement.classList.remove('ab-noscroll'); exitFs(); } } st.classList.toggle('ab-brainon', o); const bb = rail.querySelector('[data-abrail]'); if (bb) bb.setAttribute('aria-pressed', o ? 'true' : 'false'); };
     new MutationObserver(brainSync).observe(center, { childList:true, subtree:false }); setInterval(brainSync, 1500);
     // chats fold into a drawer so the page has one side column, not three; a pin keeps them open
@@ -333,6 +339,7 @@
       '#abBrainHost #ab-top{overflow-x:auto;scrollbar-width:none}#abBrainHost #ab-top button{flex-shrink:0;white-space:nowrap}' +
       '#abBrainHost.ab-full{position:fixed;inset:0;z-index:2147483000;border-radius:0;border:0}#abBrainHost.ab-full>#abRoot{border-radius:0}html.ab-noscroll{overflow:hidden}' +
       '.ab-fsb{pointer-events:auto;width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;background:rgba(255,255,255,.08)!important;color:#eef1f6;flex:0 0 auto}.ab-fsb:hover{background:rgba(255,255,255,.18)!important}' +
+      'html.ab-pagefs header.p-top{display:none!important}html.ab-pagefs .as-stage.ab-one{top:0!important}' +
       '.ab-pfs{display:inline-flex;align-items:center;gap:6px}@media (max-width:600px){.ab-pfs span{display:none}}' +
       '.ab-pin[aria-pressed=true]{color:#4fb4ff;border-color:rgba(79,180,255,.5)}' +
       '.ab-one .as-center{position:relative}.ab-one .as-msgs,.ab-one .as-list,.ab-one .ax-home,.ab-one form.as-comp{max-width:980px;margin-inline:auto;width:100%}' +
