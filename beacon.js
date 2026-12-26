@@ -23,6 +23,12 @@
     try { var h = new URL(document.referrer).hostname.replace(/^www\./, ""); if (h && !/(^|\.)amrabdelgawad\.site$/.test(h)) ref = h; } catch (e) {}
     src = { r: ref, s: clean(q.get("utm_source")), m: clean(q.get("utm_medium")), c: clean(q.get("utm_campaign")) };
     try { sessionStorage.setItem(KEY, JSON.stringify(src)); } catch (e) {}
+    // Dec 26 2026: the device's first outside source, kept 30 days, so a course checkout can say where the buyer came from
+    try {
+      var first = src.s ? "utm:" + src.s.replace(/[^a-z0-9._-]/g, "").slice(0, 40) : src.r.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 60);
+      var kept = JSON.parse(localStorage.getItem("cs-src") || "null");
+      if (first && first !== "utm:" && !(kept && Date.now() - kept.at < 30 * 864e5)) localStorage.setItem("cs-src", JSON.stringify({ s: first, at: Date.now() }));
+    } catch (e) {}
   }
 
   function send(kind, form) {

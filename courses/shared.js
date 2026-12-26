@@ -17,7 +17,18 @@
     if (!r.ok) throw new Error((j && j.message) || 'Something went wrong. Please try again.');
     return j;
   }
+  const TZ_COUNTRY = {'America/New_York':'US','America/Detroit':'US','America/Chicago':'US','America/Denver':'US','America/Phoenix':'US','America/Los_Angeles':'US','America/Anchorage':'US','Pacific/Honolulu':'US','America/Indiana/Indianapolis':'US','America/Kentucky/Louisville':'US','America/Boise':'US','America/Toronto':'CA','America/Vancouver':'CA','America/Edmonton':'CA','America/Winnipeg':'CA','America/Halifax':'CA','America/Mexico_City':'MX','America/Sao_Paulo':'BR','America/Bogota':'CO','America/Lima':'PE','America/Argentina/Buenos_Aires':'AR','America/Santiago':'CL','America/Puerto_Rico':'PR','Europe/London':'GB','Europe/Dublin':'IE','Europe/Paris':'FR','Europe/Berlin':'DE','Europe/Madrid':'ES','Europe/Rome':'IT','Europe/Amsterdam':'NL','Europe/Brussels':'BE','Europe/Lisbon':'PT','Europe/Stockholm':'SE','Europe/Oslo':'NO','Europe/Copenhagen':'DK','Europe/Warsaw':'PL','Europe/Istanbul':'TR','Europe/Athens':'GR','Europe/Kiev':'UA','Europe/Kyiv':'UA','Europe/Bucharest':'RO','Europe/Zurich':'CH','Europe/Vienna':'AT','Europe/Moscow':'RU','Africa/Cairo':'EG','Africa/Lagos':'NG','Africa/Nairobi':'KE','Africa/Johannesburg':'ZA','Africa/Casablanca':'MA','Africa/Algiers':'DZ','Africa/Tunis':'TN','Africa/Accra':'GH','Africa/Khartoum':'SD','Africa/Tripoli':'LY','Asia/Riyadh':'SA','Asia/Dubai':'AE','Asia/Qatar':'QA','Asia/Kuwait':'KW','Asia/Bahrain':'BH','Asia/Muscat':'OM','Asia/Amman':'JO','Asia/Beirut':'LB','Asia/Baghdad':'IQ','Asia/Jerusalem':'IL','Asia/Gaza':'PS','Asia/Hebron':'PS','Asia/Damascus':'SY','Asia/Karachi':'PK','Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Dhaka':'BD','Asia/Manila':'PH','Asia/Jakarta':'ID','Asia/Singapore':'SG','Asia/Kuala_Lumpur':'MY','Asia/Bangkok':'TH','Asia/Ho_Chi_Minh':'VN','Asia/Shanghai':'CN','Asia/Hong_Kong':'HK','Asia/Tokyo':'JP','Asia/Seoul':'KR','Asia/Tehran':'IR','Australia/Sydney':'AU','Australia/Melbourne':'AU','Australia/Brisbane':'AU','Australia/Perth':'AU','Pacific/Auckland':'NZ'};
+  // Dec 26 2026: where the buyer came from (first outside source, kept 30 days by /stats.js) and their country from the visit counter
+  const origin = () => {
+    const o = {};
+    try { const x = JSON.parse(localStorage.getItem('cs-src') || 'null'); if (x && Date.now() - x.at < 30 * 864e5 && /^[a-z0-9._:-]{1,60}$/.test(x.s)) o.src = x.s; } catch(e) {}
+    try { const c = (localStorage.getItem('cnt-country') || '').split('|')[1] || ''; if (/^[A-Z]{2}$/.test(c)) o.country = c; } catch(e) {}
+    // No saved country (that counter runs on the main pages only): guess it from the device's time zone, no outside lookup
+    if (!o.country) try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; if (TZ_COUNTRY[z]) o.country = TZ_COUNTRY[z]; } catch(e) {}
+    return o;
+  };
   async function fn(body){
+    if (body && body.action === 'start') body = Object.assign(origin(), body);
     const r = await fetch(cfg.supabaseUrl + '/functions/v1/course-checkout', { method:'POST', headers:H, body:JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok && !j.state) throw new Error(j.error || (lang === 'ar' ? 'الدفع متعطل الآن. حاول مرة أخرى بعد دقيقة.' : 'Checkout is having trouble right now. Please try again in a minute.'));
