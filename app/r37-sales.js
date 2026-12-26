@@ -8,7 +8,9 @@
 //              Mark handled / Mark refunded / Back to needs a look
 //            Nothing here charges, refunds or emails anyone by itself. Refunds are made in Polar.
 //   Waiting  the command center's "Waiting for you" gets purchases that need a look (R37Sales.waits).
-//   Sales by course   totals and a month chart by course from the same purchases. Country and source are not recorded at checkout.
+//   Sales by course   totals and a month chart by course from the same purchases.
+//   Country and source (Dec 26 2026)  checkouts started, paid sales and money per first outside source and country, from
+//            course_sales_origins(). The sales pages send them with each checkout; checkouts before Dec 26 show as unknown.
 //   Page test         A/B test of the sales page headline and a line under the price (page_ab_tests, page_ab_counts). Off until Start.
 // Database (talents-database migration round37_course_sales_admin): course_purchases_admin(), course_purchase_set(),
 // course_purchases.status adds 'handled'.
@@ -58,7 +60,36 @@
         '<h3 class="r20-h">By month</h3>' + (first < 0 ? empty('No sales in the last 12 months.') : perMonth.slice(first).map(x => bar(name(x[0]), x[1], maxM, money(x[1], cur) + ' (' + x[2] + ')')).join('')) +
         (first < 0 ? '' : '<details><summary>Month by course</summary>' + perMonth.slice(first).reverse().filter(x => x[2]).map(x => '<p class="p-hint"><b>' + esc(name(x[0])) + '</b>: ' +
           esc(by.map(c => { const l = mine.filter(p => month(p.created_at) === x[0] && (COURSE[p.course] || p.course) === c[0]); return l.length ? c[0] + ' ' + money(sum(l), cur) + ' (' + l.length + ')' : ''; }).filter(Boolean).join(', ')) + '</p>').join('') + '</details>');
-    }).join('') + '<p class="p-hint">Money before Polar’s fees; the number in brackets is sales. Country and source are not saved at checkout, so they are not shown.</p>');
+    }).join('') + '<p class="p-hint">Money before Polar’s fees; the number in brackets is sales. Country and source are under Sales by country and source.</p>');
+  }
+
+  // ---------- Sales by country and source (Dec 26 2026) ----------
+  let origTest = false, origCourse = '';
+  const srcName = v => !v ? 'Direct or unknown' : /^utm:/.test(v) ? v.slice(4) + ' (tagged link)' : v;
+  const ctryName = v => { if (!v) return 'Unknown'; try { return new Intl.DisplayNames(['en'], { type:'region' }).of(v) || v; } catch(e) { return v; } };
+  async function origCard(body){
+    const box = body.querySelector('#r37orig'); if (!box) return;
+    const r = await safe(db().rpc('course_sales_origins', { p_test:origTest, p_days:365 }));
+    if (!box.isConnected) return;
+    if (r.error) { box.innerHTML = card('Sales by country and source', '', failed(r.error)); return; }
+    const all = r.data || [], keys = [...new Set(all.map(x => x.course))];
+    const rows = all.filter(x => !origCourse || x.course === origCourse);
+    const group = k => {
+      const m = {};
+      rows.forEach(x => { const g = m[x[k]] = m[x[k]] || { started:0, paid:0, money:{} }; g.started += +x.started || 0; g.paid += +x.paid || 0; g.money[x.currency] = (g.money[x.currency] || 0) + (+x.amount || 0); });
+      return Object.keys(m).map(v => [v, m[v]]).sort((a, b) => b[1].paid - a[1].paid || b[1].started - a[1].started);
+    };
+    const tbl = (k, label, name) => PX.table([label, 'Checkouts started', 'Paid', 'Paid of started', 'Money in'], group(k).map(([v, g]) => PX.tr([
+      esc(name(v)), String(g.started), String(g.paid), g.started ? Math.round(g.paid / g.started * 100) + '%' : '–',
+      esc(Object.keys(g.money).filter(c => g.money[c]).map(c => money(g.money[c], c)).join(' + ') || '–')])));
+    box.innerHTML = card('Sales by country and source', 'last 12 months',
+      '<div class="r35-acts"><label>Course <select data-oc><option value="">All courses</option>' + keys.map(k => '<option value="' + esc(k) + '"' + (k === origCourse ? ' selected' : '') + '>' + esc(COURSE[k] || k) + '</option>').join('') + '</select></label>' +
+      '<label><input type="checkbox" data-ot' + (origTest ? ' checked' : '') + '> Show test-mode checkouts instead</label></div>' +
+      (rows.length ? '<h3 class="r20-h">By source</h3>' + tbl('source', 'Source', srcName) + '<h3 class="r20-h">By country</h3>' + tbl('country', 'Country', ctryName)
+        : empty(origTest ? 'No test-mode checkouts in the last 12 months.' : 'No live checkouts in the last 12 months.')) +
+      '<p class="p-hint">Source is the first outside site or tagged link (utm_source) that brought the buyer, kept 30 days on their device. Country comes from the visit counter or the device’s time zone. Checkouts from before Dec 26, 2026 show as unknown. Paid leaves out refunds, handled purchases and free checkouts. Money is before Polar’s fees.</p>');
+    box.querySelector('[data-oc]').addEventListener('change', e => { origCourse = e.target.value; origCard(body); });
+    box.querySelector('[data-ot]').addEventListener('change', e => { origTest = e.target.checked; origCard(body); });
   }
 
   // ---------- A/B test of the sales page ----------
@@ -113,7 +144,8 @@
       seg([['look', 'Needs a look'], ['open', 'Course open'], ['other', 'Handled or refunded'], ['all', 'All']], rf, n) +
       (list.length ? '<div class="r35-list">' + list.map(item).join('') + '</div>'
         : card('Nothing here', '', empty(rf === 'look' ? 'No purchases waiting. The sales page is amrabdelgawad.site/courses/acquisitions/.' : 'No purchases in this list.'))) +
-      '<p class="p-hint">Purchases come from the Polar checkout on the sales page. A paid checkout opens the course by itself; this list shows the ones that need you. Refunds are made in Polar, and a refund there doesn’t close course access: turn it off in People and access if it should close.</p>' + unpaidCard() + dash(sold);
+      '<p class="p-hint">Purchases come from the Polar checkout on the sales page. A paid checkout opens the course by itself; this list shows the ones that need you. Refunds are made in Polar, and a refund there doesn’t close course access: turn it off in People and access if it should close.</p>' + unpaidCard() + dash(sold) + '<div id="r37orig"></div>';
+    origCard(body);
     abCard(body);
   }
   function item(p){
