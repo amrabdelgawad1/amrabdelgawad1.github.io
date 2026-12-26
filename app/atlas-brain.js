@@ -765,8 +765,26 @@
       const picks = AREAS.map((a, k) => { const r = el('label', null, d); r.className = 'trow'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !PRIV.has(a[0]) && areaCount[k] > 0; r.prepend(cb); r.append(' ' + tr(a[1]) + ' · ' + areaCount[k]); return cb; });
       const ti = document.createElement('input'); ti.className = 'ed'; ti.placeholder = tr('Title, for example Our sales playbook'); d.appendChild(ti);
       const go = el('button', tr('Save the copy'), el('div', null, d)); go.type = 'button'; go.className = 'trow';
-      go.onclick = () => { const keep = AREAS.map((a, k) => picks[k].checked ? k : -1).filter(k => k >= 0); if (!keep.length) return card(tr('Pick at least one area'));
-        const data = keep.map(k => ({ n:tr(AREAS[k][1]), c:AREAS[k][3], d:tr(AREAS[k][2]), it:items.filter(it => it.k === k && it.type !== 'refpage' && it.type !== 'agent').slice(0, 120).map(it => [String(it.title || '').slice(0, 140), tr(it.tag || '')]) }));
+      const pickData = () => AREAS.map((a, k) => picks[k].checked ? k : -1).filter(k => k >= 0).map(k => ({ n:tr(AREAS[k][1]), c:AREAS[k][3], d:tr(AREAS[k][2]), it:items.filter(it => it.k === k && it.type !== 'refpage' && it.type !== 'agent').slice(0, 120).map(it => [String(it.title || '').slice(0, 140), tr(it.tag || '')]) }));
+      // Dec 26 2026: or a link that ends by itself (1 hour, 24 hours or a week); the brain stays private, only these titles go in the link
+      if (opt.share) {
+        const row = el('div', null, d); row.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)'; const hs = document.createElement('select'); hs.className = 'ed'; hs.style.margin = '0'; hs.setAttribute('aria-label', tr('How long the link works'));
+        [[1, tr('Link works for 1 hour')], [24, tr('Link works for 24 hours')], [168, tr('Link works for a week')]].forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; if (v === 24) o.selected = true; hs.appendChild(o); }); row.appendChild(hs);
+        const mk = el('button', tr('Make a link to share'), row); mk.type = 'button'; mk.className = 'trow';
+        const out = el('div', null, d); out.style.cssText = 'display:block;margin-top:6px';
+        mk.onclick = async () => { const data = pickData(); if (!data.length) return card(tr('Pick at least one area')); mk.disabled = true; mk.textContent = tr('Making the link…');
+          try { const r = await opt.share({ title:ti.value.trim() || tr('Atlas brain'), hours:+hs.value, areas:data }); if (!r || !r.url) throw new Error(r && r.error || 'share');
+            out.innerHTML = ''; const inp = document.createElement('input'); inp.className = 'ed'; inp.readOnly = true; inp.value = r.url; inp.style.width = '100%'; out.appendChild(inp); inp.select();
+            try { await navigator.clipboard.writeText(r.url); card(tr('Link copied'), tr('It works until {}. Anyone with the link can see the titles you picked.').replace('{}', new Date(r.exp).toLocaleString())); } catch (_) { card(tr('Link ready'), tr('Copy it from the box. It works until {}.').replace('{}', new Date(r.exp).toLocaleString())); }
+            listLinks(); } catch (e) { card(tr('Couldn’t make the link'), tr('Try again in a minute.')); }
+          mk.disabled = false; mk.textContent = tr('Make a link to share'); };
+        const lw = el('div', null, d); lw.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-top:8px';
+        const listLinks = async () => { if (!opt.shares) return; let r; try { r = await opt.shares(); } catch (_) { return; } lw.innerHTML = ''; const L = (r && r.items) || []; if (!L.length) return;
+          el('h4', tr('Links still open'), lw); L.forEach(x => { const li = el('div', null, lw); li.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#c9cfdb'; li.append((x.title || tr('Atlas brain')) + ' · ' + tr('until {}').replace('{}', new Date(x.exp).toLocaleString()) + ' ');
+            const sb = el('button', tr('End now'), li); sb.type = 'button'; sb.onclick = async () => { sb.disabled = true; try { await opt.stopShare(x.id); } catch (_) {} listLinks(); }; }); };
+        listLinks();
+      }
+      go.onclick = () => { const data = pickData(); if (!data.length) return card(tr('Pick at least one area'));
         const title = ti.value.trim() || tr('Atlas brain'), esc2 = t => String(t).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[ch]);
         const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc2(title) + '</title><style>body{margin:0;background:#000;color:#eef1f6;font:15px/1.5 Inter,system-ui,sans-serif}canvas{display:block;width:100%;height:46vh}main{max-width:900px;margin:0 auto;padding:16px 20px 60px}h1{font-size:28px;margin:0 0 4px}.a{margin:22px 0;padding:14px 16px;border-radius:14px;background:#0b0d12;border-left:4px solid var(--c)}.a h2{margin:0;font-size:18px;color:var(--c)}.a p{margin:2px 0 10px;color:#9aa3b5}.a li{margin:3px 0}.a small{color:#8b93a5}</style></head><body><canvas id="c"></canvas><main><h1>' + esc2(title) + '</h1><p style="color:#9aa3b5">' + esc2(new Date().toLocaleDateString()) + '</p>' +
           data.map(a => '<section class="a" style="--c:' + a.c + '"><h2>' + esc2(a.n) + ' · ' + a.it.length + '</h2><p>' + esc2(a.d) + '</p><ul>' + a.it.map(x => '<li>' + esc2(x[0]) + (x[1] ? ' <small>' + esc2(x[1]) + '</small>' : '') + '</li>').join('') + '</ul></section>').join('') +
