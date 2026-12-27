@@ -2,8 +2,8 @@
 // Load it early in <head>, so the page never shows the old layout first. Dec 27 2026.
 //
 // On or off: ?wide=1 turns it on, ?wide=0 turns it off; the choice is saved on this device (localStorage "cw-look").
-// While it is a preview, DEFAULT is "off" and a small note above each lesson lets you switch between the two looks.
-// To make it everyone's look, set DEFAULT to "on" (anyone who switched it off keeps their choice).
+// DEFAULT is "on" since Dec 27 2026 (Kyle's OK): everyone gets this look, and a small note above each lesson lets anyone
+// switch back; that choice is kept on their device. Set DEFAULT to "off" to go back to the old look for everyone.
 //
 // What it adds to a lesson (all of it is removed again when the look is off):
 //   - class "cw-drop" on the first paragraph, for the drop cap (only when it starts with a letter, in left-to-right text)
@@ -13,7 +13,7 @@
 // It never changes lesson content, saved progress or anything stored.
 (function () {
   'use strict';
-  var DEFAULT = 'off';
+  var DEFAULT = 'on';
   var KEY = 'cw-look', SEEN = 'cw-seen';
   var root = document.documentElement;
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -37,7 +37,7 @@
 
   var AR = function () { return root.lang === 'ar' || root.dir === 'rtl'; };
   var T = {
-    chipOn: ['<b>New reading look</b> (preview): wider page, side notes, new fonts and flip cards.', '<b>شكل القراءة الجديد</b> (معاينة): صفحة أعرض وملاحظات جانبية وخطوط وبطاقات جديدة.'],
+    chipOn: ['<b>New reading look</b>: wider page, side notes, new fonts and flip cards.', '<b>شكل القراءة الجديد</b>: صفحة أعرض وملاحظات جانبية وخطوط وبطاقات جديدة.'],
     chipOff: ['Try the <b>new reading look</b>: it uses the whole screen.', 'جرّب <b>شكل القراءة الجديد</b>: يستخدم الشاشة كلها.'],
     back: ['Switch back', 'ارجع للشكل الحالي'], tryIt: ['Turn it on', 'شغّله'],
     turned: function (a, n) { return AR() ? 'قلبت ' + a + ' من ' + n : a + ' of ' + n + ' turned'; },
@@ -196,7 +196,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=9']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=10']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },
