@@ -369,3 +369,7 @@ html.cw.rd79 .flips .face.back{ background:var(--surface, #fff); border:1px soli
  /* the reading-look chip must not drop below the reading panel */
  html.cw.look2.look2 .cw-rail ~ .cw-chip{ clear:none; }
 }
+@container cwmain (min-width:1060px){
+ /* tables inside a table box stretch across the lesson too (some courses set them to display:block for phone scrolling) */
+ html.cw.look2.look2 .cp-page :is(.ds-table, .table-wrap) > table{ display:table !important; width:100% !important; }
+}
