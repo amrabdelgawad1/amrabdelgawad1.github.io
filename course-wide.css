@@ -318,3 +318,42 @@ html.cw.rd79 .flips .face.front small{ color:var(--rd-acc); font-weight:600; }
 html.cw.rd79 .flips .face.back{ background:var(--surface, #fff); border:1px solid var(--rd-line); border-top:4px solid var(--rd-acc); color:var(--rd-ink);
   font:400 15.5px/1.55 var(--cw-serif); text-align:start; box-shadow:0 18px 34px -24px rgba(20,18,12,.45); }
 
+
+/* ---------- full page width (Dec 27 2026, Kyle's ask) ----------
+   The lesson fills the whole page instead of a centred column: the spread runs edge to edge, the text grows with the
+   screen, plain text keeps a readable line (at most 46 x the text size, or 64% of the room) and the side column takes
+   the rest. The reading panel, step bar, tables and key terms scale with it. Doubled .look2 so these win over the
+   rules above without reordering them. */
+@container cwmain (min-width:1060px){
+ html.cw.look2.look2 :is(.cp-wrap, main.col:has(> .lesson)){
+  --rd-body:clamp(19.5px, .62cqw + 10.5px, 31px);
+  --rd-h1:calc(var(--rd-body)*2.9); --rd-h2:calc(var(--rd-body)*1.72); --rd-h3:calc(var(--rd-body)*1.25); --rd-h4:var(--rd-body);
+  --cw-edge:clamp(16px, 1.4cqw, 56px); --cw-pad:clamp(36px, 2.4cqw, 84px); --cw-gap:clamp(36px, 2.6cqw, 90px); --cw-railw:0px;
+  --cw-avail:calc(100cqw - 2 * var(--cw-edge) - 2 * var(--cw-pad) - var(--cw-railw) - 2px);
+  --cw-text:min(calc(var(--rd-body) * 46), calc(var(--cw-avail) * .64));
+  --cw-out:calc(var(--cw-avail) - var(--cw-text)); --cw-side:calc(var(--cw-out) - var(--cw-gap));
+  max-width:none !important; margin-inline:var(--cw-edge) !important; }
+ html.cw.look2.look2 :is(.cp-lesson, .lesson) .cw-side{ width:min(var(--cw-side), calc(var(--rd-body) * 24)) !important; font-size:calc(var(--rd-body) * .78) !important; }
+ html.cw.look2.look2 :is(.cp-lesson, .lesson) .cw-side :is(p, li){ font-size:inherit !important; }
+ html.cw.look2.look2 .cp-wrap > .cp-thumb{ width:min(38%, calc(var(--rd-body) * 30)) !important; }
+ html.cw.look2.look2 :is(.cl-dots, .cl-pn){ --cw-edge:clamp(16px, 1.4cqw, 56px); max-width:none !important; margin-inline:var(--cw-edge) !important; box-sizing:border-box; }
+ html.cw.look2.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > table{ display:table !important; width:calc(100% + var(--cw-out)) !important; font-size:calc(var(--rd-body) * .66) !important; }
+ html.cw.look2.look2 .cp-page .ds-table table{ font-size:calc(var(--rd-body) * .66) !important; }
+ html.cw.look2.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose) :is(th, td){ padding:.7em 1em !important; }
+ html.cw.look2.look2 .cp-lesson .cp-terms{ grid-template-columns:repeat(auto-fit, minmax(calc(var(--rd-body) * 6.5), 1fr) minmax(calc(var(--rd-body) * 11), 2fr)) !important; }
+ html.cw.look2.look2 .cp-lesson .cp-terms :is(dt, dd){ font-size:calc(var(--rd-body) * .62) !important; padding:.9em 1.1em !important; }
+ html.cw.look2.look2 .cp-lesson .l7f-go{ font-size:calc(var(--rd-body) * .6) !important; }
+}
+@container cwmain (min-width:1640px){
+ html.cw.look2.look2 :is(.cp-wrap, main.col:has(> .lesson)){ --cw-railw:calc(var(--rd-body) * 13 + var(--rd-body) * 1.2); }
+ html.cw.look2.look2 .cp-wrap:has(.cw-rail){ padding-inline-end:var(--cw-railw) !important; box-sizing:border-box !important; }
+ html.cw.look2.look2 .cw-rail{ width:calc(var(--rd-body) * 13) !important; margin-inline-start:calc(var(--cw-pad) + var(--rd-body) * 1.2) !important; margin-inline-end:calc(-1 * (var(--rd-body) * 14.2 + var(--cw-pad))) !important; font-size:calc(var(--rd-body) * .62) !important; }
+ html.cw.look2.look2 :is(.cl-dots, .cl-pn){ padding-inline-end:calc(clamp(19.5px, .62cqw + 10.5px, 31px) * 14.2) !important; }
+ html.cw.look2.look2 .cw-rail :is(.cw-toc button, .cw-terms dt, .cw-terms dd, .cw-left, .cw-top){ font-size:calc(var(--rd-body) * .56) !important; }
+ html.cw.look2.look2 .cw-rail h4{ font-size:calc(var(--rd-body) * .46) !important; }
+ html.cw.look2.look2 .cw-rail-in{ gap:calc(var(--rd-body) * .9) !important; padding:calc(var(--rd-body) * .9) !important; }
+}
+@container cwmain (min-width:1640px){
+ html.cw.look2.look2 main.col:has(.cw-rail){ padding-inline-end:var(--cw-railw) !important; box-sizing:border-box !important; }
+ html.cw.look2.look2 main.col > .cw-rail{ margin-inline-start:calc(var(--rd-body) * 1.2) !important; margin-inline-end:calc(-1 * var(--cw-railw)) !important; }
+}
