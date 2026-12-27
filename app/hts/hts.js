@@ -121,6 +121,7 @@
     const ft = doc.createElement('link'); ft.rel = 'stylesheet'; ft.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap'; doc.head.appendChild(ft);
     const rd = doc.createElement('link'); rd.rel = 'stylesheet'; rd.href = '/app/hts/hts-read.css?v=5'; doc.head.appendChild(rd);
     if (document.documentElement.classList.contains('look2')) doc.documentElement.classList.add('rd79');
+    if (window.CourseWide) window.CourseWide.frame(doc);   // full-width reading look (/course-wide.js), only when it is on
     arabicSummaries(doc);
     const f = document.createElement('iframe');
     f.className = 'ht-frame'; f.title = m.t; f.setAttribute('allow', 'clipboard-write');
@@ -128,7 +129,7 @@
     document.body.classList.add('in-lesson'); main.classList.add('is-lesson');
     where.textContent = 'Module ' + (C.plan.indexOf(m) + 1) + ' · ' + m.t;
     document.title = 'Module ' + (C.plan.indexOf(m) + 1) + ': ' + m.t + ' | High-Ticket Sales';
-    f.addEventListener('load', () => { try { setTimeout(() => forReaders(f.contentDocument), 300); if (document.documentElement.classList.contains('look2')) { leads(f.contentDocument); shell(f.contentDocument); } } catch (e) {} });
+    f.addEventListener('load', () => { try { setTimeout(() => forReaders(f.contentDocument), 300); if (document.documentElement.classList.contains('look2')) { leads(f.contentDocument); shell(f.contentDocument); } if (window.CourseWide) window.CourseWide.frameLoaded(f.contentDocument); } catch (e) {} });
     main.innerHTML = ''; main.appendChild(f);
     watchLook();
   }
