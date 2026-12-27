@@ -1,4 +1,5 @@
-# Cloudflare Pages staging copy only (Dec 27 2026). GitHub Pages ignores this file, so the live site is unchanged.
-# The staging copy is for trying rounds first, so search engines are told not to index it.
-/*
-  X-Robots-Tag: noindex, nofollow
+# Only used by the Cloudflare Pages test copy (GitHub Pages ignores this file). Keeps the test copy out of search results.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:branch.:project.pages.dev/*
+  X-Robots-Tag: noindex
