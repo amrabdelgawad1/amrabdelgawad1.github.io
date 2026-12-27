@@ -361,3 +361,11 @@ html.cw.rd79 .flips .face.back{ background:var(--surface, #fff); border:1px soli
  /* Acquisitions: main.col is a flex item, so let it shrink by its side margins instead of running past the page edge */
  html.cw.look2.look2 main.col:has(> .lesson){ width:auto !important; min-width:0; flex:1 1 auto; }
 }
+@container cwmain (min-width:1060px){
+ /* Psychology: the lesson text sits in the same box as the cover, so it starts below the cover instead of squeezing beside it */
+ html.cw.look2.look2 .cp-wrap > .cp-thumb ~ .content{ clear:inline-end; }
+}
+@container cwmain (min-width:1640px){
+ /* the reading-look chip must not drop below the reading panel */
+ html.cw.look2.look2 .cw-rail ~ .cw-chip{ clear:none; }
+}
