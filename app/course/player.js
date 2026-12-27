@@ -950,6 +950,8 @@
     const pub = new Set(['id', 'title', 'pass', 'team', 'access', 'sub', 'stages', 'plan']);
     Object.keys(body).forEach(k => { if (!pub.has(k)) C[k] = body[k]; });
     AR = C.ar || { modules:{} };
+    // Dec 27 2026: an English-only course (noAr) opens in Arabic by itself once its Arabic has arrived (the nightly Arabic job)
+    if (C.noAr && AR.modules && Object.keys(AR.modules).length) { try { if (localStorage.getItem('cp-lang') === 'ar') { lang = 'ar'; chrome(); } } catch(e){} }
     if (db && window.CourseIX && window.CourseIX.extras) EX = await window.CourseIX.extras(db, C.access);
     let chosen = null; try { chosen = localStorage.getItem('cp-lang'); } catch(e){}
     if (!chosen && D.lang) { lang = D.lang; chrome(); }
