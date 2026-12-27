@@ -36,3 +36,15 @@ html.rc-c body :is(input, select, textarea, button):not(.rc-ui *){ border-color:
 .rc-foot{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .rc-foot small{ color:#6A6F76; font-size:12px; text-align:end; }
 @media print{ .rc-ui{ display:none !important; } }
+
+/* Dec 27 2026: accessibility mode. Calm motion stops animations; "show everything at once" opens steppers, tabs and flip
+   cards fully so a screen reader (or anyone) reads them top to bottom without pressing through. */
+html.rc-m *, html.rc-m *::before, html.rc-m *::after{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+html.rc-a .ix-steps .ix-step[hidden], html.rc-a .ix-tabs .ix-tabp[hidden]{ display:block !important; }
+html.rc-a .ix-steps .ix-dots, html.rc-a .ix-steps .ix-row, html.rc-a .ix-tabs .ix-tablist{ display:none !important; }
+html.rc-a .ix-steps .ix-step + .ix-step, html.rc-a .ix-tabs .ix-tabp + .ix-tabp{ margin-top:14px; padding-top:12px; border-top:1px solid currentColor; border-top-color:color-mix(in srgb, currentColor 18%, transparent); }
+html.rc-a .ix-tabs .ix-ponly{ display:block !important; position:static !important; width:auto !important; height:auto !important; clip:auto !important; overflow:visible !important; }
+html.rc-a .ix-card .ix-f{ display:none !important; }
+html.rc-a .ix-card .ix-b{ display:block !important; }
+html.rc-a .ix-card{ cursor:default; grid-column:1 / -1; transform:none !important; }
+html.rc-a .ix-cards + .ix-meta, html.rc-a .ix-flip > .ix-meta:first-of-type{ display:none; }

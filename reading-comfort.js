@@ -1,7 +1,7 @@
 // Round 66 (E18) of the Portal Master Feature Plan: reading comfort on every course page.
 // An "Aa" button opens a small panel: text size, line spacing and an easy-to-read font (Atkinson Hyperlegible; Arabic text
 // keeps its own font). Settings stay on this device (localStorage) and, when signed in, follow the person to other devices
-// (portal_user_prefs.reading). Works only through classes on <html>, so it is fine under the /course page's strict style rules.
+// (portal_user_prefs.reading). Dec 27 2026: calm motion and show everything at once (accessibility mode). Works only through classes on <html>, so it is fine under the /course page's strict style rules.
 (function(){
   'use strict';
   if (window.ReadingComfort) return;
@@ -11,12 +11,13 @@
   const T = {
     'Reading comfort':'راحة القراءة', 'Text size':'حجم النص', 'Line spacing':'تباعد الأسطر', 'Easy-read font':'خط سهل القراءة', 'High contrast':'تباين عالٍ', 'Reset':'إعادة الضبط', 'Close':'إغلاق',
     'Smaller':'أصغر', 'Bigger':'أكبر', 'Normal':'عادي', 'Roomy':'واسع', 'Extra roomy':'واسع جداً', 'Saved on this device and your account.':'محفوظ على هذا الجهاز وفي حسابك.',
-    'Saved on this device.':'محفوظ على هذا الجهاز.', 'Arabic text keeps its own font.':'النص العربي يحتفظ بخطه.'
+    'Saved on this device.':'محفوظ على هذا الجهاز.', 'Arabic text keeps its own font.':'النص العربي يحتفظ بخطه.',
+    'Calm motion':'حركة هادئة', 'No sliding, flipping or fading.':'بدون انزلاق أو قلب أو تلاشٍ.', 'Show everything at once':'اعرض كل شيء مرة واحدة', 'Steps, tabs and flip cards open fully, easier with a screen reader.':'تُفتح الخطوات والتبويبات والبطاقات بالكامل، وهذا أسهل مع قارئ الشاشة.'
   };
   const t = s => ar() ? (T[s] || s) : s;
-  let S = { size:1, line:0, font:false, contrast:false };
+  let S = { size:1, line:0, font:false, contrast:false, calm:false, all:false };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
-  const clamp = () => { const n = Number(S.size); S.size = Number.isFinite(n) ? Math.max(0, Math.min(SIZES.length - 1, Math.round(n))) : 1; S.line = LINES.includes(+S.line) ? +S.line : 0; S.font = !!S.font; S.contrast = !!S.contrast; };
+  const clamp = () => { const n = Number(S.size); S.size = Number.isFinite(n) ? Math.max(0, Math.min(SIZES.length - 1, Math.round(n))) : 1; S.line = LINES.includes(+S.line) ? +S.line : 0; S.font = !!S.font; S.contrast = !!S.contrast; S.calm = !!S.calm; S.all = !!S.all; };
   let fontLoaded = false;
   function apply(){
     clamp();
@@ -24,6 +25,8 @@
     root.classList.toggle('rc-l1', S.line === 1); root.classList.toggle('rc-l2', S.line === 2);
     root.classList.toggle('rc-f', S.font);
     root.classList.toggle('rc-c', S.contrast);
+    root.classList.toggle('rc-m', S.calm);
+    root.classList.toggle('rc-a', S.all);
     if (S.font && !fontLoaded) { fontLoaded = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap'; document.head.appendChild(l); }
     const p = document.getElementById('rcPanel'); if (p) draw(p);
   }
@@ -63,6 +66,8 @@
       '<div class="rc-row"><span>' + t('Line spacing') + '</span>' + seg('Line spacing', [[0, 'Normal'], [1, 'Roomy'], [2, 'Extra roomy']], S.line) + '</div>' +
       '<label class="rc-row rc-chk"><span>' + t('Easy-read font') + '<small>' + t('Arabic text keeps its own font.') + '</small></span><input type="checkbox" data-rc="font"' + (S.font ? ' checked' : '') + '></label>' +
       '<label class="rc-row rc-chk"><span>' + t('High contrast') + '</span><input type="checkbox" data-rc="contrast"' + (S.contrast ? ' checked' : '') + '></label>' +
+      '<label class="rc-row rc-chk"><span>' + t('Calm motion') + '<small>' + t('No sliding, flipping or fading.') + '</small></span><input type="checkbox" data-rc="calm"' + (S.calm ? ' checked' : '') + '></label>' +
+      '<label class="rc-row rc-chk"><span>' + t('Show everything at once') + '<small>' + t('Steps, tabs and flip cards open fully, easier with a screen reader.') + '</small></span><input type="checkbox" data-rc="all"' + (S.all ? ' checked' : '') + '></label>' +
       '<div class="rc-foot"><button type="button" data-rc="reset">' + t('Reset') + '</button><small>' + t(uid ? 'Saved on this device and your account.' : 'Saved on this device.') + '</small></div>';
   }
   function mount(){
@@ -76,15 +81,15 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { toggle(false); b.focus(); } });
     document.addEventListener('click', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) toggle(false); });
     p.addEventListener('click', e => {
-      const x = e.target.closest('[data-rc]'); if (!x || x.dataset.rc === 'font' || x.dataset.rc === 'contrast') return;
+      const x = e.target.closest('[data-rc]'); if (!x || ['font', 'contrast', 'calm', 'all'].includes(x.dataset.rc)) return;
       const [k, v] = x.dataset.rc.split(':');
       if (k === 'close') { toggle(false); b.focus(); return; }
-      if (k === 'reset') S = { size:1, line:0, font:false, contrast:false };
+      if (k === 'reset') S = { size:1, line:0, font:false, contrast:false, calm:false, all:false };
       if (k === 'size') S.size += +v;
       if (k === 'Line spacing') S.line = +v;
       apply(); save();
     });
-    p.addEventListener('change', e => { const k = e.target.dataset.rc; if (k === 'font' || k === 'contrast') { S[k] = e.target.checked; apply(); save(); } });
+    p.addEventListener('change', e => { const k = e.target.dataset.rc; if (['font', 'contrast', 'calm', 'all'].includes(k)) { S[k] = e.target.checked; apply(); save(); } });
   }
   apply();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { mount(); pull(); }); else { mount(); pull(); }
