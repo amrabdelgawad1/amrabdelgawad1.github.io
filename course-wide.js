@@ -1,0 +1,204 @@
+// course-wide.js: switches the full-width reading look (course-wide.css) on lesson pages in every Learning Hub course.
+// Load it early in <head>, so the page never shows the old layout first. Dec 27 2026.
+//
+// On or off: ?wide=1 turns it on, ?wide=0 turns it off; the choice is saved on this device (localStorage "cw-look").
+// While it is a preview, DEFAULT is "off" and a small note above each lesson lets you switch between the two looks.
+// To make it everyone's look, set DEFAULT to "on" (anyone who switched it off keeps their choice).
+//
+// What it adds to a lesson (all of it is removed again when the look is off):
+//   - class "cw-drop" on the first paragraph, for the drop cap (only when it starts with a letter, in left-to-right text)
+//   - class "cw-side" on short callouts, which then sit in the side column on a wide screen
+//   - a "turned" counter and a Turn all button on flip cards
+//   - a reading companion on very wide screens: how far you are, minutes left, the sections and the key terms
+// It never changes lesson content, saved progress or anything stored.
+(function () {
+  'use strict';
+  var DEFAULT = 'off';
+  var KEY = 'cw-look', SEEN = 'cw-seen';
+  var root = document.documentElement;
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  var q = /[?&]wide=([01])\b/.exec(location.search);
+  if (q) { set(KEY, q[1] === '1' ? 'on' : 'off'); set(SEEN, '1'); }
+  var on = (get(KEY) || DEFAULT) === 'on';
+
+  function fonts() {
+    if (document.querySelector('link[data-cw-fonts]')) return;
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/fonts/cw-read.css?v=1'; l.setAttribute('data-cw-fonts', '');
+    (document.head || root).appendChild(l);
+  }
+  function apply() {
+    root.classList.toggle('cw', on);
+    root.classList.toggle('cw-offer', !on && (get(SEEN) === '1' || DEFAULT === 'on'));
+    if (on) fonts();
+  }
+  apply();
+
+  var AR = function () { return root.lang === 'ar' || root.dir === 'rtl'; };
+  var T = {
+    chipOn: ['<b>New reading look</b> (preview): wider page, side notes, new fonts and flip cards.', '<b>شكل القراءة الجديد</b> (معاينة): صفحة أعرض وملاحظات جانبية وخطوط وبطاقات جديدة.'],
+    chipOff: ['Try the <b>new reading look</b>: it uses the whole screen.', 'جرّب <b>شكل القراءة الجديد</b>: يستخدم الشاشة كلها.'],
+    back: ['Switch back', 'ارجع للشكل الحالي'], tryIt: ['Turn it on', 'شغّله'],
+    turned: function (a, n) { return AR() ? 'قلبت ' + a + ' من ' + n : a + ' of ' + n + ' turned'; },
+    all: ['Turn all', 'اقلب الكل'], none: ['Turn back', 'أرجعها'], allDone: ['All turned', 'قلبتها كلها'],
+    reading: ['Your reading', 'قراءتك'], left: function (m) { return AR() ? (m <= 1 ? 'أقل من دقيقة متبقية' : 'حوالي ' + m + ' دقائق متبقية') : (m <= 1 ? 'Under a minute left' : 'About ' + m + ' min left'); },
+    inLesson: ['In this lesson', 'في هذا الدرس'], terms: ['Key terms', 'المصطلحات'], top: ['Back to top', 'إلى الأعلى'], done: ['Finished', 'انتهيت']
+  };
+  var t = function (k) { var v = T[k]; return Array.isArray(v) ? v[AR() ? 1 : 0] : v; };
+
+  function lessonRoots(doc) {
+    return [].slice.call((doc || document).querySelectorAll('.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose'));
+  }
+  var text = function (el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); };
+
+  // ---------- drop cap ----------
+  function dropCap(r) {
+    if (r.querySelector('p.cw-drop')) return;
+    var p = r.matches('.cp-page') ? r.querySelector(':scope > .cp-sec:first-child > p, :scope > .cp-sec:first-child > .ds-words + p') : r.querySelector(':scope > p');
+    if (!p) return;
+    var s = text(p);
+    if (s.length < 60 || !/^[A-Za-z]/.test(s) || p.closest('[lang="ar"], [dir="rtl"]') || getComputedStyle(p).direction === 'rtl') return;
+    p.classList.add('cw-drop');
+  }
+
+  // ---------- side notes ----------
+  function sideNotes(r) {
+    var list = r.matches('.cp-page')
+      ? r.querySelectorAll(':scope > .cp-sec > .ds-box, :scope > .cp-sec > .cp-box:not(.case)')
+      : r.querySelectorAll(':scope > .box:not(.sum):not(.case):not(.ar):not(.work), :scope > section.box:not(.sum):not(.case):not(.ar):not(.work)');
+    [].forEach.call(list, function (b) {
+      if (b.classList.contains('cw-side') || b.classList.contains('cw-noside')) return;
+      var long = text(b).length > 460, heavy = b.querySelector('table, img, svg, video, .ix, .dw, pre, ol li:nth-child(6), ul li:nth-child(6)');
+      var arabic = b.matches('.ds-ar, [lang="ar"], [dir="rtl"]');
+      b.classList.add(long || heavy || arabic ? 'cw-noside' : 'cw-side');
+    });
+  }
+
+  // ---------- flip cards ----------
+  function flipBars(r) {
+    [].forEach.call(r.querySelectorAll('.ix-cards, .dw-cards'), function (grid) {
+      var box = grid.closest('.ix, .dw') || grid.parentNode;
+      if (box.querySelector('.cw-flipbar')) return;
+      var cards = grid.querySelectorAll('.ix-card, .dw-card'), n = cards.length;
+      if (!n) return;
+      var bar = document.createElement('div'); bar.className = 'cw-flipbar'; bar.setAttribute('aria-live', 'polite');
+      var dots = document.createElement('span'); dots.className = 'cw-dots'; dots.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < n; i++) dots.appendChild(document.createElement('i'));
+      var label = document.createElement('span');
+      var btn = document.createElement('button'); btn.type = 'button';
+      bar.appendChild(dots); bar.appendChild(label); bar.appendChild(btn);
+      grid.parentNode.insertBefore(bar, grid);
+      var update = function () {
+        var seen = 0, flipped = 0;
+        [].forEach.call(cards, function (c, i) { var s = c.classList.contains('seen'); if (s) seen++; if (c.classList.contains('flipped')) flipped++; dots.children[i].classList.toggle('on', s); });
+        label.textContent = seen >= n ? t('allDone') : t('turned')(seen, n);
+        bar.classList.toggle('all', seen >= n);
+        btn.textContent = flipped >= n ? t('none') : t('all');
+      };
+      btn.addEventListener('click', function () {
+        var anyDown = [].some.call(cards, function (c) { return !c.classList.contains('flipped'); });
+        [].forEach.call(cards, function (c) { if (c.classList.contains('flipped') !== anyDown) c.click(); });
+        setTimeout(update, 30);
+      });
+      grid.addEventListener('click', function () { setTimeout(update, 30); });
+      update();
+    });
+  }
+
+  // ---------- reading companion (very wide screens) ----------
+  var railState = null;
+  function rail(r) {
+    var host = r.closest('.cp-lesson, .lesson');
+    if (!host || host.querySelector(':scope > .cw-rail')) return;
+    var heads = [].slice.call(r.querySelectorAll(':scope > .cp-sec > h3, :scope > h2'));
+    var terms = [].slice.call(host.querySelectorAll('dl.cp-terms dt')).slice(0, 10).map(function (dt) { var dd = dt.nextElementSibling; return [text(dt), dd && dd.tagName === 'DD' ? text(dd) : '']; });
+    if (!terms.length) terms = [].slice.call(r.querySelectorAll('.ix-flip .ix-card')).slice(0, 10).map(function (c) { var f = c.querySelector('.ix-f b'), b = c.querySelector('.ix-b'); var bt = b && b.querySelector('.ix-bt'); return [f ? text(f) : '', b ? text(b).replace(bt ? text(bt) : '', '').trim() : '']; }).filter(function (x) { return x[0]; });
+    var aside = document.createElement('aside'); aside.className = 'cw-rail'; aside.setAttribute('aria-label', t('reading'));
+    var html = '<div class="cw-rail-in"><div><h4>' + t('reading') + '</h4><div class="cw-meter"><i></i></div><p class="cw-left"></p></div>';
+    if (heads.length > 1) html += '<div><h4>' + t('inLesson') + '</h4><ol class="cw-toc">' + heads.map(function (h, i) { return '<li><button type="button" data-i="' + i + '"></button></li>'; }).join('') + '</ol></div>';
+    if (terms.length) html += '<div><h4>' + t('terms') + '</h4><dl class="cw-terms">' + terms.map(function () { return '<div><dt></dt><dd></dd></div>'; }).join('') + '</dl></div>';
+    html += '<button type="button" class="cw-top">' + t('top') + '</button></div>';
+    aside.innerHTML = html;
+    var btns = aside.querySelectorAll('.cw-toc button');
+    heads.forEach(function (h, i) { if (btns[i]) btns[i].textContent = text(h); });
+    var dts = aside.querySelectorAll('.cw-terms dt'), dds = aside.querySelectorAll('.cw-terms dd');
+    terms.forEach(function (x, i) { dts[i].textContent = x[0]; dds[i].textContent = x[1]; });
+    aside.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('cw-top')) { (host.closest('.cp-wrap, main') || host).scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+      var h = heads[+b.dataset.i]; if (h) h.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+    host.insertBefore(aside, host.firstChild);
+    var words = text(r).split(' ').length;
+    railState = { r:r, aside:aside, heads:heads, btns:btns, words:words };
+    track();
+  }
+  function track() {
+    var s = railState; if (!s || !s.aside.isConnected) return;
+    var vh = window.innerHeight, box = s.r.getBoundingClientRect();
+    var done = Math.max(0, Math.min(1, (vh * .35 - box.top) / Math.max(1, box.height - vh * .35)));
+    s.aside.querySelector('.cw-meter i').style.width = Math.round(done * 100) + '%';
+    var left = Math.ceil(s.words * (1 - done) / 220);
+    s.aside.querySelector('.cw-left').textContent = done > .985 ? t('done') : t('left')(left);
+    var cur = -1; s.heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < vh * .4) cur = i; });
+    [].forEach.call(s.btns, function (b, i) { b.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; track(); }); }, { passive:true, capture:true });
+
+  // ---------- the preview note above the lesson ----------
+  function chip(r) {
+    var host = r.closest('.cp-lesson, .lesson'); if (!host) return;
+    var parent = host.parentNode; if (!parent || parent.querySelector(':scope > .cw-chip')) return;
+    if (!on && !root.classList.contains('cw-offer')) return;
+    var c = document.createElement('div'); c.className = 'cw-chip';
+    c.innerHTML = '<span>' + (on ? t('chipOn') : t('chipOff')) + '</span><button type="button"' + (on ? ' class="ghost"' : '') + '>' + (on ? t('back') : t('tryIt')) + '</button>';
+    c.querySelector('button').addEventListener('click', function () { on = !on; set(KEY, on ? 'on' : 'off'); set(SEEN, '1'); location.reload(); });
+    var ref = host.matches('.lesson') ? host : (parent.querySelector(':scope > .cp-thumb') || host);
+    parent.insertBefore(c, ref);
+  }
+
+  function enhance() {
+    lessonRoots().forEach(function (r) {
+      chip(r);
+      if (!on) return;
+      dropCap(r); sideNotes(r); flipBars(r);
+      var main = r.closest('.cp-main, #cpMain, main');
+      if (main && main.getBoundingClientRect().width >= 1640) rail(r);
+    });
+  }
+  var timer = 0;
+  function soon() { clearTimeout(timer); timer = setTimeout(enhance, 120); }
+  function start() {
+    enhance();
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i].target;
+        if (n.nodeType === 1 && !(n.closest && n.closest('.cw-rail, .cw-flipbar, .cw-chip, canvas'))) { soon(); return; }
+      }
+    }).observe(document.body, { childList:true, subtree:true });
+    window.addEventListener('resize', soon);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+
+  // High-Ticket Sales shows each module page in a frame: hts.js calls this on the frame's document.
+  window.CourseWide = {
+    on: function () { return on; },
+    frame: function (doc) {
+      if (!on || !doc) return;
+      doc.documentElement.classList.add('cw');
+      [['/assets/fonts/cw-read.css?v=1'], ['/course-wide.css?v=1']].forEach(function (h) {
+        var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
+      });
+    },
+    frameLoaded: function (doc) {
+      if (!on || !doc) return;
+      [].forEach.call(doc.querySelectorAll('.card-body'), function (b) {
+        var p = b.querySelector(':scope > p'); if (!p) return;
+        var s = text(p);
+        if (s.length >= 60 && /^[A-Za-z]/.test(s) && !p.closest('[lang="ar"], [dir="rtl"]')) p.classList.add('cw-drop');
+      });
+    }
+  };
+})();

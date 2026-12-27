@@ -1,0 +1,273 @@
+/* course-wide.css: the full-width reading look for lesson pages in every Learning Hub course (Dec 27 2026).
+   Switched on by /course-wide.js, which adds class "cw" to <html> (preview: ?wide=1 turns it on, ?wide=0 turns it off,
+   saved on this device). Everything here is scoped to html.cw.look2, so the current look and Classic are untouched
+   and switching off brings the old page back at once.
+
+   What it changes
+   - Layout: on a wide screen the lesson becomes a book spread. Text keeps a comfortable line length in the main column,
+     short callouts move into a side column beside the text they belong to, and wide pieces (flip cards, steppers, tabs,
+     scenarios, tables, diagrams, video) run across the whole width. The part's cover sits beside the title.
+     It is measured on the lesson area itself (container queries), so it works with the side menus open or closed,
+     at any browser zoom, and falls back to one column on a laptop, tablet or phone.
+   - Type: Literata for reading text, Fraunces for titles and headings, Inter for labels and tables, Noto Naskh Arabic
+     for Arabic text. A novel-style drop cap opens each lesson, with the first line in small capitals.
+   - Flip cards: real two-sided cards that turn over, numbered, with a "turned" counter (course-wide.js).
+   Lesson roots: .cp-lesson .cp-page (player courses), .cp-lesson .content (Psychology), .lesson .prose (Acquisitions).
+   High-Ticket Sales module pages get the html.cw.rd79 rules at the end (hts.js links this file into its frame). */
+
+html.cw{
+  --cw-serif:'Literata', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Naskh Arabic', serif;
+  --cw-display:'Fraunces', 'Literata', Georgia, 'Noto Naskh Arabic', serif;
+  --cw-sans:'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --cw-ar:'Noto Naskh Arabic', 'IBM Plex Sans Arabic', serif;
+}
+html.cw.look2{
+  --rd-text:var(--cw-serif); --rd-head:var(--cw-display); --rd-ui:var(--cw-sans);
+  --rd-body:18.5px; --rd-lh:1.72; --rd-h1:clamp(34px, 1.9vw + 20px, 60px); --rd-h2:31px; --rd-h3:23px; --rd-h4:18.5px;
+  --cw-side:300px; --cw-gap:48px; --cw-out:calc(var(--cw-side) + var(--cw-gap)); --cw-text:42rem; --cw-pad:48px;
+}
+@media (max-width:640px){ html.cw.look2{ --rd-body:17.5px; --rd-lh:1.68; --rd-h2:26px; --rd-h3:20.5px; --cw-pad:20px; } }
+html.cw.look2[lang="ar"]{ --rd-lh:2; }
+
+/* ---------- type ---------- */
+html.cw.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose){ font-family:var(--rd-text); font-size:var(--rd-body); line-height:var(--rd-lh);
+  font-optical-sizing:auto; font-kerning:normal; font-variant-ligatures:common-ligatures; hanging-punctuation:first; text-rendering:optimizeLegibility; }
+html.cw.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose) :is(p, li){ text-wrap:pretty; }
+html.cw.look2 :is(.cp-page > .cp-sec, .cp-lesson .content, .lesson .prose) > :is(p, ul, ol, blockquote){ max-width:none; }
+html.cw.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose) strong{ font-weight:650; }
+html.cw.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose) em{ font-style:italic; }
+/* labels, tables, quizzes and interactive pieces stay in the clean sans */
+html.cw.look2 :is(.cp-lesson, .lesson) :is(table, .ix, .dw, .cp-q, .cp-qs, .cp-terms, figcaption, .ds-box, .cp-box, .box, button, input, textarea, select, label, small, code){ font-family:var(--cw-sans); }
+html.cw.look2 :is(.cp-lesson, .lesson) :is(.ds-box, .cp-box, .box) :is(p, li){ font-family:var(--cw-serif); }
+html.cw.look2 :is(.cp-lesson, .lesson) .ix .ix-b{ font-family:var(--cw-serif); }
+/* Arabic text reads like a printed book */
+html.cw :is(.cp-lesson, .lesson, .card-body) :is([lang="ar"], [dir="rtl"], .ds-ar, .box.ar){ font-family:var(--cw-ar); }
+html.cw[lang="ar"] :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose){ font-family:var(--cw-ar); }
+html.cw.look2 .cp-page .ds-ar, html.cw.look2 .lesson .prose .box.ar{ font-size:calc(var(--rd-body) + 1.5px); line-height:2.05; }
+
+/* the lesson title */
+html.cw.look2 :is(.cp-lesson .cp-h1, .lesson > h1, .cp-h1){ font-family:var(--cw-display); font-weight:620; font-size:var(--rd-h1); line-height:1.04; letter-spacing:-.022em;
+  font-variation-settings:"opsz" 144; text-transform:none; text-wrap:balance; }
+html.cw.look2[lang="ar"] :is(.cp-lesson .cp-h1, .lesson > h1, .cp-h1){ font-family:var(--cw-ar); letter-spacing:0; line-height:1.35; font-weight:700; }
+
+/* section headings: Fraunces, with the "Section 01" label as a short rule and small capitals */
+html.cw.look2 :is(.cp-page > .cp-sec > h3, .lesson .prose > h2, .cp-lesson .content > h2){ font-family:var(--cw-display); font-weight:600; font-size:var(--rd-h2);
+  line-height:1.14; letter-spacing:-.018em; font-variation-settings:"opsz" 72; }
+html.cw.look2 :is(.cp-page > .cp-sec > h3, .lesson .prose > h2)::before{ display:flex; align-items:center; gap:12px; font-family:var(--cw-sans); font-weight:700; font-size:12px; letter-spacing:.18em; margin-bottom:12px; }
+html.cw.look2:not([lang="ar"]) :is(.cp-page > .cp-sec > h3, .lesson .prose > h2)::before{ background:linear-gradient(currentColor, currentColor) no-repeat left center / 28px 1.5px; padding-inline-start:40px; }
+html.cw.look2[dir="rtl"] :is(.cp-page > .cp-sec > h3, .lesson .prose > h2)::before{ background-position:right center; }
+html.cw.look2 :is(.cp-page > .cp-sec > h4, .lesson .prose > h3:not(.sub):not(.bl), .cp-lesson .content > h3){ font-family:var(--cw-display); font-weight:600; font-size:var(--rd-h3); letter-spacing:-.01em; font-variation-settings:"opsz" 36; }
+html.cw.look2 :is(.cp-page > .cp-sec > h5, .lesson .prose > h4, .cp-lesson .content > h4){ font-family:var(--cw-sans); font-weight:700; letter-spacing:-.005em; }
+html.cw.look2[lang="ar"] :is(.cp-page > .cp-sec > :is(h3, h4), .lesson .prose > :is(h2, h3), .cp-lesson .content > :is(h2, h3)){ font-family:var(--cw-ar); font-weight:700; letter-spacing:0; }
+
+/* the lead paragraph and the drop cap (course-wide.js marks the paragraph: it must start with a letter, in a left-to-right text) */
+html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop{ font-size:calc(var(--rd-body) * 1.1); line-height:1.66; color:var(--rd-ink); }
+html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-letter{
+  float:left; font-family:var(--cw-display); font-weight:700; font-style:normal; font-variation-settings:"opsz" 144;
+  font-size:4.15em; line-height:.8; margin:.07em .09em -.04em -.02em; padding:0; color:var(--rd-acc); text-transform:uppercase; }
+html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-line{ font-variant-caps:all-small-caps; letter-spacing:.045em; font-weight:600; color:var(--rd-ink); }
+@supports (initial-letter:3) or (-webkit-initial-letter:3){
+  html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-letter{ float:none; -webkit-initial-letter:3; initial-letter:3; font-size:1em; line-height:1; margin:0 .1em 0 0; }
+}
+/* a quiet fleuron between sections, like a chapter break */
+html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec{ border-top:0; position:relative; }
+html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ content:"❦"; position:absolute; top:calc(var(--rd-gap) * -.5); inset-inline-start:0; width:calc(100% - var(--cw-sec-out, 0px));
+  display:flex; align-items:center; gap:18px; color:var(--rd-acc); font:400 18px/1 var(--cw-display); opacity:.75;
+  background:linear-gradient(var(--rd-line), var(--rd-line)) no-repeat center / 100% 1px; justify-content:center; }
+html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ text-shadow:0 0 0 var(--rd-card); }
+html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ -webkit-text-stroke:8px transparent; paint-order:stroke; }
+
+/* callouts: a softer card with the serif inside */
+html.cw.look2 :is(.cp-page .ds-box, .cp-page .cp-box, .lesson .prose .box:not(.sum), .cp-lesson .content .box){ border-radius:16px; padding:20px 22px; line-height:1.62;
+  box-shadow:0 1px 0 color-mix(in srgb, var(--bx, var(--rd-acc)) 10%, transparent), 0 14px 30px -24px rgba(20,18,12,.35); }
+
+/* quotes become pull quotes */
+html.cw.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose) blockquote{ font-family:var(--cw-display); font-style:italic; font-weight:400; font-size:calc(var(--rd-body) * 1.3);
+  line-height:1.45; font-variation-settings:"opsz" 72; border-inline-start-width:3px; padding-inline-start:30px; }
+html.cw.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose) blockquote cite{ font-style:normal; }
+
+/* ---------- the wide layout ---------- */
+html.cw.look2 .cp-main, html.cw.look2 #cpMain, html.cw.look2 .ht-main{ container:cwmain / inline-size; }
+
+@container cwmain (min-width:1060px){
+  /* player courses: a wider page, the part's cover beside its title */
+  html.cw.look2 .cp-wrap{ --cw-side:clamp(270px, 20cqw, 400px); --cw-gap:clamp(40px, 3.4cqw, 76px); --cw-text:clamp(40rem, 30cqw, 46rem);
+    display:block; max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2 + 2px); }
+  html.cw.look2 .cp-wrap > * + *{ margin-top:22px; }
+  html.cw.look2 .cp-wrap > .cp-thumb{ float:inline-end; width:min(42%, 520px); margin:0 0 18px 40px; aspect-ratio:16/9; }
+  html.cw.look2[dir="rtl"] .cp-wrap > .cp-thumb{ margin:0 40px 18px 0; }
+  html.cw.look2 .cp-wrap > .cp-thumb + *{ margin-top:clamp(20px, 3cqw, 70px); }
+  html.cw.look2 .cp-wrap > :is(.cp-card, .cp-lesson, .cp-qs, .cp-foot, section, nav.cp-foot){ clear:both; }
+  html.cw.look2 .cp-wrap > .cp-tools{ clear:none; }
+  html.cw.look2 .cp-wrap .cp-lesson{ padding:clamp(28px, 3cqw, 56px) var(--cw-pad); }
+
+  /* the spread: text column + side column; each block keeps the text width unless it is wide or a side note */
+  html.cw.look2 .cp-lesson .cp-page > *{ padding-inline-end:var(--cw-out); --cw-sec-out:var(--cw-out); display:flow-root; }
+  html.cw.look2 .cp-lesson .cp-page > .cp-box{ margin-inline-end:var(--cw-out); padding-inline-end:22px; }
+  html.cw.look2 :is(.cp-lesson .content, .lesson .prose){ padding-inline-end:var(--cw-out); display:flow-root; }
+
+  /* side notes: short callouts sit in the side column next to the text they belong to */
+  html.cw.look2 :is(.cp-lesson, .lesson) .cw-side{ float:inline-end; clear:inline-end; width:var(--cw-side); box-sizing:border-box;
+    margin-block:6px 22px !important; margin-inline:var(--cw-gap) calc(-1 * var(--cw-out)) !important; font-size:15.5px !important; line-height:1.58; padding:16px 18px !important; }
+  html.cw.look2 :is(.cp-lesson, .lesson) .cw-side :is(p, li){ font-size:15.5px; line-height:1.58; }
+  html.cw.look2 :is(.cp-lesson, .lesson) .cw-side > :is(ul, ol) > li{ padding-inline-start:22px; }
+
+  /* wide pieces run across both columns */
+  html.cw.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > :is(.ix:not(.ix-call), .dw, .ds-table, .table-wrap, figure, .md-fig, .dg, .ds-fig, .vwrap, .lt-wrap, video, .cp-terms, .l7f, .cw-wide){
+    margin-inline-end:calc(-1 * var(--cw-out)); max-width:none; width:auto; clear:inline-end; }
+  html.cw.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > table{ width:calc(100% + var(--cw-out)); clear:inline-end; }
+  html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ width:calc(100% + var(--cw-out)); }
+  html.cw.look2 .lesson .prose > h2{ margin-inline-end:calc(-1 * var(--cw-out)); padding-inline-end:var(--cw-out); clear:both; }
+  html.cw.look2 .lesson .prose > h2::after{ content:none; }
+
+  /* Acquisitions: the reading column widens to the same spread */
+  html.cw.look2 main.col:has(> .lesson){ max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2); }
+  html.cw.look2 main.col > .lesson{ --cw-side:clamp(270px, 20cqw, 400px); --cw-gap:clamp(40px, 3.4cqw, 76px); --cw-text:clamp(40rem, 30cqw, 46rem); }
+  html.cw.look2 .cl-dots{ max-width:calc(var(--cw-text, 42rem) + 470px); }
+  html.cw.look2 .cl-pn{ max-width:calc(var(--cw-text, 42rem) + 470px); }
+
+  /* Psychology */
+  html.cw.look2 .cp-lesson .content{ --cw-side:clamp(270px, 20cqw, 400px); --cw-gap:clamp(40px, 3.4cqw, 76px); }
+}
+
+/* very wide screens: a reading companion on the far side (built by course-wide.js) */
+.cw-rail{ display:none; }
+@container cwmain (min-width:1640px){
+  html.cw.look2 .cw-rail{ display:block; }
+}
+html.cw.look2 .cw-rail{ position:sticky; top:calc(var(--top, 60px) + 24px); float:inline-end; width:260px; margin-inline-start:28px; margin-inline-end:calc(-1 * (260px + 28px));
+  max-height:calc(100vh - var(--top, 60px) - 48px); overflow:auto; font:14px/1.45 var(--cw-sans); color:var(--rd-ink2, #3D3A33); }
+html.cw.look2 .cw-rail-in{ display:grid; gap:18px; padding:18px; border:1px solid var(--rd-line, #E4E1D9); border-radius:16px; background:var(--rd-card, #fff); }
+html.cw.look2 .cw-rail h4{ margin:0 0 8px; font:700 11.5px/1.3 var(--cw-sans); letter-spacing:.14em; text-transform:uppercase; color:var(--rd-acc, #B0005F); }
+html.cw.look2[lang="ar"] .cw-rail h4{ letter-spacing:0; text-transform:none; font-size:13px; }
+html.cw.look2 .cw-meter{ height:6px; border-radius:99px; background:var(--rd-soft, #F2F0EB); overflow:hidden; }
+html.cw.look2 .cw-meter i{ display:block; height:100%; width:0; border-radius:inherit; background:var(--rd-acc, #B0005F); transition:width .2s; }
+html.cw.look2 .cw-left{ margin:8px 0 0; font-size:13px; color:var(--rd-muted, #625D53); }
+html.cw.look2 .cw-toc{ list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+html.cw.look2 .cw-toc button{ display:block; width:100%; text-align:start; padding:6px 10px; border:0; border-inline-start:2px solid var(--rd-line, #E4E1D9); background:none; border-radius:0 8px 8px 0;
+  font:500 13.5px/1.35 var(--cw-sans); color:var(--rd-muted, #625D53); cursor:pointer; }
+html.cw.look2[dir="rtl"] .cw-toc button{ border-radius:8px 0 0 8px; }
+html.cw.look2 .cw-toc button:hover{ color:var(--rd-ink, #16140F); background:var(--rd-soft, #F2F0EB); }
+html.cw.look2 .cw-toc button[aria-current="true"]{ color:var(--rd-ink, #16140F); font-weight:700; border-inline-start-color:var(--rd-acc, #B0005F); }
+html.cw.look2 .cw-terms{ margin:0; display:grid; gap:8px; }
+html.cw.look2 .cw-terms dt{ font:700 13.5px/1.3 var(--cw-sans); color:var(--rd-ink, #16140F); }
+html.cw.look2 .cw-terms dd{ margin:2px 0 0; font:400 13.5px/1.45 var(--cw-serif); color:var(--rd-ink2, #3D3A33); }
+html.cw.look2 .cw-top{ justify-self:start; padding:6px 12px; border:1px solid var(--rd-line, #E4E1D9); border-radius:99px; background:none; font:600 13px var(--cw-sans); color:var(--rd-ink, #16140F); cursor:pointer; }
+@container cwmain (min-width:1640px){
+  html.cw.look2 .cp-wrap:has(.cw-rail), html.cw.look2 main.col:has(.cw-rail){ padding-inline-end:288px; box-sizing:content-box; }
+}
+
+/* the preview chip above the lesson */
+.cw-chip{ display:none; }
+html.cw .cw-chip, html.cw-offer .cw-chip{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; clear:both;
+  padding:10px 14px; border:1px dashed var(--rd-acc, #B0005F); border-radius:12px; background:color-mix(in srgb, var(--rd-acc, #B0005F) 6%, transparent); font:500 14px/1.4 var(--cw-sans); color:var(--rd-ink, #16140F); }
+.cw-chip b{ font-weight:700; }
+.cw-chip button{ padding:6px 12px; border:1px solid var(--rd-acc, #B0005F); border-radius:99px; background:var(--rd-acc, #B0005F); color:#fff; font:600 13px var(--cw-sans); cursor:pointer; }
+.cw-chip button.ghost{ background:transparent; color:var(--rd-acc, #B0005F); }
+main.col > .cw-chip{ margin:0 auto 16px; max-width:100%; box-sizing:border-box; }
+
+/* ---------- flip cards: real two-sided cards ---------- */
+html.cw.look2 :is(.ix-cards, .dw-cards){ grid-template-columns:repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap:16px; perspective:1400px; counter-reset:cwcard; }
+html.cw.look2 :is(.ix-card, .dw-card){ counter-increment:cwcard; position:relative; display:grid; min-height:176px; padding:0; border:0; border-radius:18px; background:none; box-shadow:none;
+  transform-style:preserve-3d; transition:transform .62s cubic-bezier(.2,.75,.25,1), translate .2s ease; animation:none; text-align:start; color:var(--ix-ink, var(--ink)); }
+html.cw.look2 :is(.ix-card, .dw-card):hover{ translate:0 -3px; border:0; }
+html.cw.look2 :is(.ix-card, .dw-card).flipped{ transform:rotateY(180deg); background:none; border:0; grid-column:auto; }
+html.cw.look2 :is(.ix-card, .dw-card) > :is(.ix-f, .ix-b, .dw-f, .dw-b),
+html.cw.look2 :is(.ix-card, .dw-card).flipped > :is(.ix-f, .ix-b, .dw-f, .dw-b){
+  grid-area:1 / 1; display:flex; flex-direction:column; min-width:0; border-radius:18px; padding:20px 20px 18px; box-sizing:border-box;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+/* front: a coloured card with its number, the word and a turn hint */
+html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f){ justify-content:center; gap:10px; text-align:center;
+  --cw-c:var(--ix-acc, var(--accent, #C2410C));
+  background:
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--cw-c) 22%, transparent) 0 60px, transparent 61px),
+    radial-gradient(circle at 0 100%, color-mix(in srgb, var(--cw-c) 10%, transparent) 0 90px, transparent 91px),
+    linear-gradient(160deg, color-mix(in srgb, var(--cw-c) 13%, var(--ix-card, var(--card, #fff))), var(--ix-card, var(--card, #fff)) 85%);
+  border:1px solid color-mix(in srgb, var(--cw-c) 28%, var(--ix-line, var(--line, #E4E1D9)));
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 2px 3px rgba(20,18,12,.05), 0 18px 34px -22px color-mix(in srgb, var(--cw-c) 70%, rgba(20,18,12,.5)); }
+html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f)::before{ content:counter(cwcard, decimal-leading-zero); position:absolute; top:14px; inset-inline-start:16px;
+  font:700 11.5px/1 var(--cw-sans); letter-spacing:.12em; color:var(--cw-c); opacity:.85; }
+html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .dw-card > .dw-f{ font-family:var(--cw-display); font-weight:600; font-size:21px; line-height:1.2; letter-spacing:-.01em;
+  color:var(--ix-ink, var(--ink, #16140F)); font-variation-settings:"opsz" 48; overflow-wrap:anywhere; }
+html.cw.look2 .ix-card > .ix-f small{ display:inline-flex; align-items:center; justify-content:center; gap:6px; font:600 12px/1 var(--cw-sans); color:var(--cw-c); letter-spacing:.04em; }
+html.cw.look2 .ix-card > .ix-f small::before{ content:"↻"; font-size:14px; }
+html.cw.look2 .dw-card > .dw-f::after{ content:"↻"; display:block; margin-top:10px; font:600 14px/1 var(--cw-sans); color:var(--cw-c); }
+/* back: a clean white card, the word as a small label and the meaning in the reading serif */
+html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b){ transform:rotateY(180deg); justify-content:flex-start; gap:8px;
+  background:var(--ix-card, var(--card, #fff)); border:1px solid var(--ix-line, var(--line, #E4E1D9)); border-top:4px solid var(--ix-acc, var(--accent, #C2410C));
+  box-shadow:0 2px 3px rgba(20,18,12,.05), 0 18px 34px -24px rgba(20,18,12,.45);
+  font:400 15.5px/1.55 var(--cw-serif); color:var(--ix-ink, var(--ink, #16140F)); overflow-wrap:break-word; }
+html.cw.look2 .ix-card > .ix-b .ix-bt{ margin:0 0 2px; font:700 11.5px/1.3 var(--cw-sans); letter-spacing:.12em; text-transform:uppercase; color:var(--ix-acc, var(--accent)); }
+html.cw.look2[lang="ar"] .ix-card > .ix-b .ix-bt, html.cw.look2 .ix[lang="ar"] .ix-card > .ix-b .ix-bt{ letter-spacing:0; text-transform:none; font-size:13px; }
+/* a turned card gets a small tick on its front */
+html.cw.look2 :is(.ix-card, .dw-card).seen::after{ content:"✓"; position:absolute; top:10px; inset-inline-end:12px; width:22px; height:22px; border-radius:50%;
+  display:grid; place-items:center; background:var(--ix-ok, #157347); color:#fff; font:800 12px/22px var(--cw-sans); transform:translateZ(1px); backface-visibility:hidden; }
+html.cw.look2 :is(.ix-card, .dw-card).seen.flipped::after{ display:none; }
+html.cw.look2 :is(.ix-card, .dw-card):focus-visible{ outline:none; }
+html.cw.look2 :is(.ix-card, .dw-card):focus-visible > :is(.ix-f, .dw-f, .ix-b, .dw-b){ outline:3px solid var(--ix-acc, var(--accent)); outline-offset:3px; }
+/* the counter and Turn all, added by course-wide.js */
+html.cw.look2 .cw-flipbar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:2px 0 14px; font:500 13.5px/1.3 var(--cw-sans); color:var(--ix-muted, var(--muted)); }
+html.cw.look2 .cw-flipbar .cw-dots{ display:flex; gap:4px; flex-wrap:wrap; }
+html.cw.look2 .cw-flipbar .cw-dots i{ width:16px; height:6px; border-radius:99px; background:var(--ix-line, var(--line, #E4E1D9)); }
+html.cw.look2 .cw-flipbar .cw-dots i.on{ background:var(--ix-ok, #157347); }
+html.cw.look2 .cw-flipbar button{ margin-inline-start:auto; padding:6px 12px; border:1px solid var(--ix-line, var(--line)); border-radius:99px; background:var(--ix-card, var(--card)); font:600 13px var(--cw-sans); color:var(--ix-ink, var(--ink)); cursor:pointer; }
+html.cw.look2 .cw-flipbar button:hover{ border-color:var(--ix-acc, var(--accent)); }
+html.cw.look2 .cw-flipbar.all{ color:var(--ix-ok, #157347); font-weight:700; }
+html.cw.look2 .ix-flip > .ix-meta{ display:none; }
+/* the flip card box itself */
+html.cw.look2 .ix.ix-flip, html.cw.look2 .dw:has(.dw-cards){ padding:20px 22px 22px; border-radius:20px; }
+html[data-theme="dark"].cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f){ box-shadow:0 18px 34px -24px rgba(0,0,0,.8); }
+/* the key-term cards (lesson-rate.js) get the same card look, turning by swapping their text */
+html.cw.look2 .l7f{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap:16px; }
+html.cw.look2 .l7f button{ min-height:150px; padding:20px; border-radius:18px; text-align:center; font:600 20px/1.25 var(--cw-display); font-variation-settings:"opsz" 48;
+  border:1px solid color-mix(in srgb, var(--rd-acc) 28%, var(--rd-line)); color:var(--rd-ink);
+  background:radial-gradient(circle at 100% 0, color-mix(in srgb, var(--rd-acc) 20%, transparent) 0 56px, transparent 57px), linear-gradient(160deg, color-mix(in srgb, var(--rd-acc) 12%, var(--rd-card)), var(--rd-card) 85%);
+  box-shadow:0 18px 34px -24px color-mix(in srgb, var(--rd-acc) 60%, rgba(20,18,12,.5)); transition:translate .2s ease; }
+html.cw.look2 .l7f button:hover{ translate:0 -3px; }
+html.cw.look2 .l7f button[aria-pressed="true"]{ border-style:solid; border-top:4px solid var(--rd-acc); background:var(--rd-card); font:400 15.5px/1.55 var(--cw-serif); text-align:start; animation:cw-turn .45s ease; }
+@keyframes cw-turn{ from{ transform:perspective(900px) rotateY(-90deg); } to{ transform:none; } }
+@media (prefers-reduced-motion:reduce){
+  html.cw.look2 :is(.ix-card, .dw-card){ transition:none; }
+  html.cw.look2 .l7f button[aria-pressed="true"]{ animation:none; }
+}
+@media (max-width:560px){
+  html.cw.look2 :is(.ix-cards, .dw-cards){ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  html.cw.look2 :is(.ix-card, .dw-card){ min-height:150px; }
+  html.cw.look2 :is(.ix-card, .dw-card) > :is(.ix-f, .ix-b, .dw-f, .dw-b){ padding:16px 12px 12px; }
+  html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .dw-card > .dw-f{ font-size:17px; }
+  html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b){ font-size:14px; }
+}
+
+/* wide interactive pieces use the extra width: steppers and tabs get room, scenarios put choices side by side */
+@container cwmain (min-width:1060px){
+  html.cw.look2 .ix-steps .ix-step{ padding:20px 24px; font-size:16.5px; }
+  html.cw.look2 .ix-scenario .ix-opts{ grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); }
+  html.cw.look2 .cp-page .cp-terms{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+}
+
+/* print keeps one plain column */
+@media print{
+  html.cw.look2 .cw-rail, html.cw .cw-chip, html.cw.look2 .cw-flipbar{ display:none !important; }
+  html.cw.look2 .cw-side{ float:none !important; width:auto !important; margin:20px 0 !important; }
+  html.cw.look2 :is(.ix-card, .dw-card){ transform:none !important; }
+}
+
+/* ---------- High-Ticket Sales module pages (inside their frame) ---------- */
+html.cw.rd79{ --rd-body:18.5px; --rd-lh:1.72; --rd-measure:none; }
+html.cw.rd79 body{ font-optical-sizing:auto; }
+html.cw.rd79 .card-body > :is(p, ul:not([class]), ol:not([class])){ font-family:var(--cw-serif); font-size:var(--rd-body); line-height:var(--rd-lh); text-wrap:pretty; }
+html.cw.rd79 .card-body > h2{ font-family:var(--cw-display); font-weight:600; font-size:34px; letter-spacing:-.02em; font-variation-settings:"opsz" 96; }
+html.cw.rd79 .card-body > h3{ font-family:var(--cw-display); font-weight:600; font-size:24px; letter-spacing:-.012em; }
+html.cw.rd79 .card-body p.cw-drop::first-letter{ float:left; font-family:var(--cw-display); font-weight:700; font-size:4.15em; line-height:.8; margin:.07em .09em -.04em -.02em; color:var(--rd-acc); }
+html.cw.rd79 .card-body p.cw-drop::first-line{ font-variant-caps:all-small-caps; letter-spacing:.045em; font-weight:600; }
+@supports (initial-letter:3) or (-webkit-initial-letter:3){
+  html.cw.rd79 .card-body p.cw-drop::first-letter{ float:none; -webkit-initial-letter:3; initial-letter:3; font-size:1em; line-height:1; margin:0 .1em 0 0; }
+}
+html.cw.rd79{ container:cwhts / inline-size; }
+@container cwhts (min-width:1180px){
+  html.cw.rd79 body :is(.wrap, .container, main, .page){ max-width:min(1500px, 94cqw) !important; }
+  html.cw.rd79 .card-body{ --cw-side:clamp(260px, 22cqw, 380px); --cw-gap:56px; padding-inline-end:calc(var(--cw-side) + var(--cw-gap)); display:flow-root; }
+  html.cw.rd79 .card-body > :is(p, ul, ol, h2, h3, h4){ max-width:none; }
+  html.cw.rd79 .card-body > :not(p):not(ul):not(ol):not(h2):not(h3):not(h4):not(.lesson-head):not(.cw-side){ margin-inline-end:calc(-1 * (var(--cw-side) + var(--cw-gap))); }
+  html.cw.rd79 .card-body > .cw-side{ float:inline-end; clear:inline-end; width:var(--cw-side); box-sizing:border-box; margin-inline:var(--cw-gap) calc(-1 * (var(--cw-side) + var(--cw-gap))) !important; font-size:15.5px; }
+}
