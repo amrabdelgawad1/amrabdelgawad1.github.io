@@ -130,7 +130,8 @@ html.cw.look2 .cp-main, html.cw.look2 #cpMain, html.cw.look2 .ht-main{ container
   html.cw.look2 .ix-call .ix-say{ font-family:var(--cw-serif); font-size:calc(var(--rd-body) * .9); line-height:1.55; }
 
   /* Acquisitions: the reading column widens to the same spread */
-  html.cw.look2 main.col:has(> .lesson){ max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2); }
+  html.cw.look2 main.col:has(> .lesson){ max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2 + 2px); }
+  html.cw.look2 main.col > .lesson{ max-width:none; padding-inline:var(--cw-pad); box-sizing:border-box; }
   html.cw.look2 .cl-dots, html.cw.look2 .cl-pn{ max-width:calc(var(--cw-text, 42rem) + 470px); }
 }
 
@@ -173,7 +174,7 @@ main.col > .cw-chip{ margin:0 auto 16px; max-width:100%; box-sizing:border-box; 
 /* ---------- flip cards: real two-sided cards ---------- */
 html.cw.look2 :is(.ix-cards, .dw-cards){ grid-template-columns:repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap:16px; perspective:1400px; counter-reset:cwcard; }
 html.cw.look2 :is(.ix-card, .dw-card){ counter-increment:cwcard; position:relative; display:grid; min-height:176px; padding:0; border:0; border-radius:18px; background:none; box-shadow:none;
-  transform-style:preserve-3d; transition:transform .62s cubic-bezier(.2,.75,.25,1), translate .2s ease; animation:none; text-align:start; color:var(--ix-ink, var(--ink)); }
+  place-items:stretch; align-items:stretch; justify-items:stretch; transform-style:preserve-3d; transition:transform .62s cubic-bezier(.2,.75,.25,1), translate .2s ease; animation:none; text-align:start; color:var(--ix-ink, var(--ink)); }
 html.cw.look2 :is(.ix-card, .dw-card):hover{ translate:0 -3px; border:0; }
 html.cw.look2 :is(.ix-card, .dw-card).flipped{ transform:rotateY(180deg); background:none; border:0; grid-column:auto; }
 html.cw.look2 :is(.ix-card, .dw-card) > :is(.ix-f, .ix-b, .dw-f, .dw-b),
