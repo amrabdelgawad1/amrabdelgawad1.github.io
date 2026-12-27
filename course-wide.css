@@ -373,3 +373,16 @@ html.cw.rd79 .flips .face.back{ background:var(--surface, #fff); border:1px soli
  /* tables inside a table box stretch across the lesson too (some courses set them to display:block for phone scrolling) */
  html.cw.look2.look2 .cp-page :is(.ds-table, .table-wrap) > table{ display:table !important; width:100% !important; }
 }
+/* High-Ticket Sales module pages: the same full page width inside their frame */
+@container cwhts (min-width:1180px){
+ html.cw.rd79.rd79 body{ --rd-body:clamp(18.5px, .6cqw + 9.5px, 30px); --h-edge:clamp(16px, 1.4cqw, 56px); --h-nav:clamp(280px, 11cqw, 400px);
+  --h-card:calc(100cqw - 2 * var(--h-edge) - 40px - var(--h-nav) - 28px - 4px - 30px);
+  --h-text:min(calc(var(--rd-body) * 46), calc(var(--h-card) * .64)); }
+ html.cw.rd79.rd79 .layout{ max-width:none !important; margin-inline:var(--h-edge) !important; grid-template-columns:var(--h-nav) minmax(0, 1fr) !important; }
+ html.cw.rd79.rd79 body :is(.wrap, .container, main, .page){ max-width:none !important; }
+ html.cw.rd79.rd79 .card-body{ --cw-gap:clamp(40px, 2.6cqw, 90px); --cw-side:calc(var(--h-card) - var(--h-text) - var(--cw-gap)); padding-inline-end:calc(var(--cw-side) + var(--cw-gap)) !important; }
+ html.cw.rd79.rd79 .card-body > h2{ font-size:calc(var(--rd-body) * 1.8) !important; }
+ html.cw.rd79.rd79 .card-body > h3{ font-size:calc(var(--rd-body) * 1.3) !important; }
+ html.cw.rd79.rd79 .card-body > :not(p):not(ul):not(ol):not(h2):not(h3):not(h4):not(.lesson-head):not(.cw-side){ clear:inline-end; }
+ html.cw.rd79.rd79 .card-body > .cw-side{ width:min(var(--cw-side), calc(var(--rd-body) * 24)) !important; font-size:calc(var(--rd-body) * .8) !important; }
+}
