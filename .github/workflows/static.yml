@@ -47,6 +47,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site"
           tar --exclude='./.git' --exclude='./.github' --exclude='./tools' --exclude='./supabase' --exclude='*.md' -cf - . | tar -xf - -C "$RUNNER_TEMP/site"
           test -f "$RUNNER_TEMP/site/index.html" && test -f "$RUNNER_TEMP/site/CNAME" && test -f "$RUNNER_TEMP/site/app/index.html"
+      # Michigan market note (Dec 27 2026): this month's free FRED numbers into the published copy. Main only takes pull
+      # requests, so the numbers are made here on each deploy instead of being committed. A failed fetch keeps the deploy going.
+      - name: Michigan market numbers
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node .github/scripts/market-mi.mjs "$RUNNER_TEMP/site/market/michigan/data.json"
       # Sitemap on publish (Round AU8): list today's public pages with the date each last changed
       - name: Update the sitemap
         run: node .github/sitemap.mjs "$RUNNER_TEMP/site"
