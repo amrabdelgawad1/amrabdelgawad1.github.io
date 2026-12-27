@@ -72,7 +72,13 @@
       var long = text(b).length > 460, heavy = b.querySelector('table, img, svg, video, .ix, .dw, pre, ol li:nth-child(6), ul li:nth-child(6)');
       var arabic = b.matches('.ds-ar, [lang="ar"], [dir="rtl"]');
       b.classList.add(long || heavy || arabic ? 'cw-noside' : 'cw-side');
+      if (b.classList.contains('cw-side')) besidePrevious(b);
     });
+  }
+  // A side note floats from where it starts, so it moves up to start beside the paragraph or list just before it.
+  function besidePrevious(b) {
+    var prev = b.previousElementSibling;
+    if (prev && prev.matches('p, ul, ol') && !prev.classList.contains('cw-side')) prev.parentNode.insertBefore(b, prev);
   }
 
   // ---------- flip cards ----------
@@ -150,11 +156,12 @@
   // ---------- the preview note above the lesson ----------
   function chip(r) {
     var host = r.closest('.cp-lesson, .lesson'); if (!host) return;
-    var parent = host.parentNode; if (!parent || parent.querySelector(':scope > .cw-chip')) return;
+    var parent = host.parentNode; if (!parent || parent.querySelector(':scope > .cw-chip') || host.querySelector(':scope > .cw-chip')) return;
     if (!on && !root.classList.contains('cw-offer')) return;
     var c = document.createElement('div'); c.className = 'cw-chip';
     c.innerHTML = '<span>' + (on ? t('chipOn') : t('chipOff')) + '</span><button type="button"' + (on ? ' class="ghost"' : '') + '>' + (on ? t('back') : t('tryIt')) + '</button>';
     c.querySelector('button').addEventListener('click', function () { on = !on; set(KEY, on ? 'on' : 'off'); set(SEEN, '1'); location.reload(); });
+    if (!parent.matches('.cp-wrap, main.col')) { host.insertBefore(c, host.firstChild); return; }
     var ref = host.matches('.lesson') ? host : (parent.querySelector(':scope > .cp-thumb') || host);
     parent.insertBefore(c, ref);
   }
@@ -198,6 +205,10 @@
         var p = b.querySelector(':scope > p'); if (!p) return;
         var s = text(p);
         if (s.length >= 180 && /^[A-Za-z]/.test(s) && !p.closest('[lang="ar"], [dir="rtl"]')) p.classList.add('cw-drop');
+      });
+      [].forEach.call(doc.querySelectorAll('.card-body > :is(.callout, .relevance, .why, .plain)'), function (b) {
+        if (b.classList.contains('cw-side') || text(b).length > 460 || b.querySelector('table, img, svg, video, button')) return;
+        b.classList.add('cw-side'); besidePrevious(b);
       });
     }
   };
