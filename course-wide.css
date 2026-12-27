@@ -357,3 +357,7 @@ html.cw.rd79 .flips .face.back{ background:var(--surface, #fff); border:1px soli
  html.cw.look2.look2 main.col:has(.cw-rail){ padding-inline-end:var(--cw-railw) !important; box-sizing:border-box !important; }
  html.cw.look2.look2 main.col > .cw-rail{ margin-inline-start:calc(var(--rd-body) * 1.2) !important; margin-inline-end:calc(-1 * var(--cw-railw)) !important; }
 }
+@container cwmain (min-width:1060px){
+ /* Acquisitions: main.col is a flex item, so let it shrink by its side margins instead of running past the page edge */
+ html.cw.look2.look2 main.col:has(> .lesson){ width:auto !important; min-width:0; flex:1 1 auto; }
+}
