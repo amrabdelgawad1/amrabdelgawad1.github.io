@@ -141,8 +141,9 @@ html.cw.look2 .cp-main, html.cw.look2 #cpMain, html.cw.look2 .ht-main{ container
 @container cwmain (min-width:1640px){
   html.cw.look2 .cw-rail{ display:block; }
 }
-html.cw.look2 .cw-rail{ position:sticky; top:calc(var(--top, 60px) + 24px); float:inline-end; width:260px; margin-inline-start:28px; margin-inline-end:calc(-1 * (260px + 28px));
+html.cw.look2 .cw-rail{ position:sticky; top:calc(var(--top, 60px) + 24px); float:inline-end; width:260px; margin-inline-start:calc(var(--cw-pad) + 28px); margin-inline-end:calc(-1 * (260px + 28px + var(--cw-pad)));
   max-height:calc(100vh - var(--top, 60px) - 48px); overflow:auto; font:14px/1.45 var(--cw-sans); color:var(--rd-ink2, #3D3A33); }
+html.cw.look2 .lesson .prose > .cw-rail{ margin-inline-start:calc(var(--cw-out) + var(--cw-pad) + 28px); margin-inline-end:calc(-1 * (260px + 28px + var(--cw-pad) + var(--cw-out))); }
 html.cw.look2 .cw-rail-in{ display:grid; gap:18px; padding:18px; border:1px solid var(--rd-line, #E4E1D9); border-radius:16px; background:var(--rd-card, #fff); }
 html.cw.look2 .cw-rail h4{ margin:0 0 8px; font:700 11.5px/1.3 var(--cw-sans); letter-spacing:.14em; text-transform:uppercase; color:var(--rd-acc, #B0005F); }
 html.cw.look2[lang="ar"] .cw-rail h4{ letter-spacing:0; text-transform:none; font-size:13px; }

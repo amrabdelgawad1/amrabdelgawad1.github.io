@@ -116,7 +116,8 @@
   var railState = null;
   function rail(r) {
     var host = r.closest('.cp-lesson, .lesson');
-    if (!host || host.querySelector(':scope > .cw-rail')) return;
+    var into = host && host.matches('.lesson') ? r : host;   // the Acquisitions lesson is a flex box, so the rail goes in its text
+    if (!host || into.querySelector(':scope > .cw-rail')) return;
     var heads = [].slice.call(r.querySelectorAll(':scope > .cp-sec > h3, :scope > h2'));
     var terms = [].slice.call(host.querySelectorAll('dl.cp-terms dt')).slice(0, 10).map(function (dt) { var dd = dt.nextElementSibling; return [text(dt), dd && dd.tagName === 'DD' ? text(dd) : '']; });
     if (!terms.length) terms = [].slice.call(r.querySelectorAll('.ix-flip .ix-card')).slice(0, 10).map(function (c) { var f = c.querySelector('.ix-f b'), b = c.querySelector('.ix-b'); var bt = b && b.querySelector('.ix-bt'); return [f ? text(f) : '', b ? text(b).replace(bt ? text(bt) : '', '').trim() : '']; }).filter(function (x) { return x[0]; });
@@ -135,8 +136,8 @@
       if (b.classList.contains('cw-top')) { (host.closest('.cp-wrap, main') || host).scrollIntoView({ behavior:'smooth', block:'start' }); return; }
       var h = heads[+b.dataset.i]; if (h) h.scrollIntoView({ behavior:'smooth', block:'start' });
     });
-    host.insertBefore(aside, host.firstChild);
     var words = text(r).split(' ').length;
+    into.insertBefore(aside, into.firstChild);
     railState = { r:r, aside:aside, heads:heads, btns:btns, words:words };
     track();
   }
@@ -195,7 +196,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=1'], ['/course-wide.css?v=3']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=1'], ['/course-wide.css?v=4']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },
