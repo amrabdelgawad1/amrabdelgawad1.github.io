@@ -196,7 +196,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=1'], ['/course-wide.css?v=3']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=1'], ['/course-wide.css?v=4']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },
