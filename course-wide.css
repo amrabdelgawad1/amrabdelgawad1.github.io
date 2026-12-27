@@ -63,11 +63,11 @@ html.cw.look2[lang="ar"] :is(.cp-page > .cp-sec > :is(h3, h4), .lesson .prose > 
 /* the lead paragraph and the drop cap (course-wide.js marks the paragraph: it must start with a letter, in a left-to-right text) */
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop{ font-size:calc(var(--rd-body) * 1.1); line-height:1.66; color:var(--rd-ink); }
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-letter{
-  /* A floated capital three lines tall: its cap height runs from the top of the first line's capitals to the third line's
-     baseline. The numbers come from Fraunces' and Literata's own measurements at this paragraph's 1.66 line height.
+  /* A floated capital two lines tall (Kyle's pick, Dec 27): its cap height runs from the top of the first line's capitals to the
+     second line's baseline. The numbers come from Fraunces' and Literata's own measurements at this paragraph's 1.66 line height.
      It is set back to normal capitals because the first line below is in small capitals. */
   float:left; font-family:var(--cw-display); font-weight:700; font-style:normal; font-variation-settings:"opsz" 144; font-variant-caps:normal; text-transform:none; letter-spacing:0;
-  font-size:5.47em; line-height:1; margin:-.018em .07em -.12em -.03em; padding:0; color:var(--rd-acc); }
+  font-size:3.22em; line-height:1; margin:.048em .08em -.03em -.03em; padding:0; color:var(--rd-acc); }
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-line{ font-variant-caps:all-small-caps; letter-spacing:.045em; font-weight:600; color:var(--rd-ink); }
 /* a quiet fleuron between sections, like a chapter break */
 html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec{ border-top:0; position:relative; }
@@ -277,7 +277,7 @@ html.cw.rd79 .card-body > h2{ font-family:var(--cw-display); font-weight:600; fo
 html.cw.rd79 .card-body > h3{ font-family:var(--cw-display); font-weight:600; font-size:24px; letter-spacing:-.012em; }
 html.cw.rd79 .card-body p.cw-drop{ line-height:1.66; }
 html.cw.rd79 .card-body p.cw-drop::first-letter{ float:left; font-family:var(--cw-display); font-weight:700; font-variation-settings:"opsz" 144; font-variant-caps:normal; text-transform:none; letter-spacing:0;
-  font-size:5.47em; line-height:1; margin:-.018em .07em -.12em -.03em; padding:0; color:var(--rd-acc); }
+  font-size:3.22em; line-height:1; margin:.048em .08em -.03em -.03em; padding:0; color:var(--rd-acc); }
 html.cw.rd79 .card-body p.cw-drop::first-line{ font-variant-caps:all-small-caps; letter-spacing:.045em; font-weight:600; }
 html.cw.rd79{ container:cwhts / inline-size; }
 @container cwhts (min-width:1180px){
