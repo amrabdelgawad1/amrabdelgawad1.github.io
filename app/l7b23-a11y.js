@@ -19,6 +19,7 @@
       if (!t && !named(e) && !e.querySelector('img[alt]:not([alt=""]),svg title')) out.push('Link or button with no name');
       else if (VAGUE.test(t) && !named(e)) out.push('Link text that says nothing on its own');
     });
+    d.body.querySelectorAll('video').forEach(e => { if (!e.querySelector('track[kind="captions"],track[kind="subtitles"]') && !hidden(e)) out.push('Video with no captions'); });   // Dec 27 2026
     d.body.querySelectorAll('table').forEach(e => { if (!e.querySelector('th')) out.push('Table with no header cells'); });
     let last = 0;
     d.body.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(e => { const n = +e.tagName[1]; if (last && n > last + 1) out.push('Heading level skipped'); last = n; });
