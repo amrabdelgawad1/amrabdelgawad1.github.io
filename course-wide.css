@@ -76,6 +76,9 @@ html.cw.look2 :is(.cp-lesson, .lesson) :is(.cp-page, .content, .prose) :is(p, li
   background:linear-gradient(transparent 58%, color-mix(in srgb, var(--rd-acc) 22%, transparent) 58%); padding:0 .08em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 html.cw.look2 :is(.cp-lesson, .lesson) :is(.cp-page, .content, .prose) :is(p, li) em{ font-style:italic; color:color-mix(in srgb, var(--rd-acc) 70%, var(--rd-ink)); }
 html.cw.look2 :is(.cp-lesson, .lesson) :is(.ds-box, .cp-box, .box) :is(p, li) :is(strong, b){ background:none; }
+/* Newsreader is a fine-lined face, so the text runs a little heavier and darker to read easily */
+html.cw.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose){ font-weight:450; color:color-mix(in srgb, var(--rd-ink) 88%, var(--rd-ink2)); }
+html.cw.look2 :is(.cp-page > .cp-sec, .lesson .prose, .cp-lesson .content, .ds-box, .cp-box, .box) > :is(ul, ol) > li{ color:color-mix(in srgb, var(--rd-ink) 88%, var(--rd-ink2)); }
 /* small labels use Space Grotesk */
 html.cw.look2 :is(.ix-k, .ix-who, .ix-bt, .cw-rail h4, .cw-flipbar, .cp-kick, .lf-head){ font-family:var(--cw-label) !important; }
 html.cw.look2 .ix-card > .ix-f small, html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f)::before{ font-family:var(--cw-label); }
