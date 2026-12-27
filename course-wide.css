@@ -119,6 +119,7 @@ html.cw.look2 .cp-main, html.cw.look2 #cpMain, html.cw.look2 .ht-main{ container
   /* wide pieces run across both columns */
   html.cw.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > :is(.ix, .dw, .ds-table, .table-wrap, figure, .md-fig, .dg, .ds-fig, .vwrap, .lt-wrap, video, .cp-terms, .l7f, .cw-wide){
     margin-inline-end:calc(-1 * var(--cw-out)); max-width:none; width:auto; clear:inline-end; }
+  html.cw.look2 .cp-page .ds-table table{ width:100%; max-width:none; }
   html.cw.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > table{ width:calc(100% + var(--cw-out)); max-width:none; clear:inline-end; }
   html.cw.look2 .lesson .prose > h2{ margin-inline-end:calc(-1 * var(--cw-out)); padding-inline-end:var(--cw-out); clear:both; }
   html.cw.look2 .lesson .prose > h2::after{ content:none; }
@@ -130,7 +131,8 @@ html.cw.look2 .cp-main, html.cw.look2 #cpMain, html.cw.look2 .ht-main{ container
   html.cw.look2 .ix-call .ix-say{ font-family:var(--cw-serif); font-size:calc(var(--rd-body) * .9); line-height:1.55; }
 
   /* Acquisitions: the reading column widens to the same spread */
-  html.cw.look2 main.col:has(> .lesson){ max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2); }
+  html.cw.look2 main.col:has(> .lesson){ max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2 + 2px); }
+  html.cw.look2 main.col > .lesson{ max-width:none; padding-inline:var(--cw-pad); box-sizing:border-box; }
   html.cw.look2 .cl-dots, html.cw.look2 .cl-pn{ max-width:calc(var(--cw-text, 42rem) + 470px); }
 }
 
@@ -173,7 +175,7 @@ main.col > .cw-chip{ margin:0 auto 16px; max-width:100%; box-sizing:border-box; 
 /* ---------- flip cards: real two-sided cards ---------- */
 html.cw.look2 :is(.ix-cards, .dw-cards){ grid-template-columns:repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap:16px; perspective:1400px; counter-reset:cwcard; }
 html.cw.look2 :is(.ix-card, .dw-card){ counter-increment:cwcard; position:relative; display:grid; min-height:176px; padding:0; border:0; border-radius:18px; background:none; box-shadow:none;
-  transform-style:preserve-3d; transition:transform .62s cubic-bezier(.2,.75,.25,1), translate .2s ease; animation:none; text-align:start; color:var(--ix-ink, var(--ink)); }
+  place-items:stretch; align-items:stretch; justify-items:stretch; transform-style:preserve-3d; transition:transform .62s cubic-bezier(.2,.75,.25,1), translate .2s ease; animation:none; text-align:start; color:var(--ix-ink, var(--ink)); }
 html.cw.look2 :is(.ix-card, .dw-card):hover{ translate:0 -3px; border:0; }
 html.cw.look2 :is(.ix-card, .dw-card).flipped{ transform:rotateY(180deg); background:none; border:0; grid-column:auto; }
 html.cw.look2 :is(.ix-card, .dw-card) > :is(.ix-f, .ix-b, .dw-f, .dw-b),
@@ -269,9 +271,25 @@ html.cw.rd79 .card-body p.cw-drop::first-line{ font-variant-caps:all-small-caps;
 }
 html.cw.rd79{ container:cwhts / inline-size; }
 @container cwhts (min-width:1180px){
+  html.cw.rd79 .layout{ max-width:min(1960px, 96cqw) !important; grid-template-columns:280px minmax(0, 1fr) !important; }
   html.cw.rd79 body :is(.wrap, .container, main, .page){ max-width:min(1500px, 94cqw) !important; }
   html.cw.rd79 .card-body{ --cw-side:clamp(260px, 22cqw, 380px); --cw-gap:56px; padding-inline-end:calc(var(--cw-side) + var(--cw-gap)); display:flow-root; }
   html.cw.rd79 .card-body > :is(p, ul, ol, h2, h3, h4){ max-width:none; }
   html.cw.rd79 .card-body > :not(p):not(ul):not(ol):not(h2):not(h3):not(h4):not(.lesson-head):not(.cw-side){ margin-inline-end:calc(-1 * (var(--cw-side) + var(--cw-gap))); }
   html.cw.rd79 .card-body > .cw-side{ float:inline-end; clear:inline-end; width:var(--cw-side); box-sizing:border-box; margin-inline:var(--cw-gap) calc(-1 * (var(--cw-side) + var(--cw-gap))) !important; font-size:15.5px; }
 }
+html.cw.rd79 .card-body > .cw-side{ padding:16px 18px; border-radius:16px; }
+/* High-Ticket Sales flip cards keep their own turn, with the same card faces as the other courses */
+html.cw.rd79 .flips{ gap:16px; counter-reset:cwcard; }
+html.cw.rd79 .flips .flip{ counter-increment:cwcard; border-radius:18px; }
+html.cw.rd79 .flips .face{ border-radius:18px; padding:22px 20px 18px; box-sizing:border-box; }
+html.cw.rd79 .flips .face.front{ position:relative; text-align:center; justify-content:center;
+  background:radial-gradient(circle at 100% 0, color-mix(in srgb, var(--rd-acc) 22%, transparent) 0 60px, transparent 61px), radial-gradient(circle at 0 100%, color-mix(in srgb, var(--rd-acc) 10%, transparent) 0 90px, transparent 91px), linear-gradient(160deg, color-mix(in srgb, var(--rd-acc) 13%, var(--surface, #fff)), var(--surface, #fff) 85%);
+  border:1px solid color-mix(in srgb, var(--rd-acc) 28%, var(--rd-line)); color:var(--rd-ink);
+  box-shadow:0 2px 3px rgba(20,18,12,.05), 0 18px 34px -22px color-mix(in srgb, var(--rd-acc) 70%, rgba(20,18,12,.5)); }
+html.cw.rd79 .flips .face.front::before{ content:counter(cwcard, decimal-leading-zero); position:absolute; top:14px; inset-inline-start:16px; font:700 11.5px/1 var(--cw-sans); letter-spacing:.12em; color:var(--rd-acc); }
+html.cw.rd79 .flips .face.front strong{ font-family:var(--cw-display); font-weight:600; font-size:20px; line-height:1.25; }
+html.cw.rd79 .flips .face.front small{ color:var(--rd-acc); font-weight:600; }
+html.cw.rd79 .flips .face.back{ background:var(--surface, #fff); border:1px solid var(--rd-line); border-top:4px solid var(--rd-acc); color:var(--rd-ink);
+  font:400 15.5px/1.55 var(--cw-serif); text-align:start; box-shadow:0 18px 34px -24px rgba(20,18,12,.45); }
+
