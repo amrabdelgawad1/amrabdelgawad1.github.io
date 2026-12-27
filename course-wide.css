@@ -9,21 +9,23 @@
      scenarios, tables, diagrams, video) run across the whole width. The part's cover sits beside the title.
      It is measured on the lesson area itself (container queries), so it works with the side menus open or closed,
      at any browser zoom, and falls back to one column on a laptop, tablet or phone.
-   - Type: Literata for reading text, Fraunces for titles and headings, Inter for labels and tables, Noto Naskh Arabic
+   - Type: Newsreader for reading text, Playfair Display for titles and headings, Space Grotesk for small labels,
+     Inter for tables and controls, Noto Naskh Arabic
      for Arabic text. A novel-style drop cap opens each lesson, with the first line in small capitals.
    - Flip cards: real two-sided cards that turn over, numbered, with a "turned" counter (course-wide.js).
    Lesson roots: .cp-lesson .cp-page (player courses), .cp-lesson .content (Psychology), .lesson .prose (Acquisitions).
    High-Ticket Sales module pages get the html.cw.rd79 rules at the end (hts.js links this file into its frame). */
 
 html.cw{
-  --cw-serif:'Literata', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Naskh Arabic', serif;
-  --cw-display:'Fraunces', 'Literata', Georgia, 'Noto Naskh Arabic', serif;
+  --cw-serif:'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Naskh Arabic', serif;
+  --cw-display:'Playfair Display', 'Newsreader', Georgia, 'Noto Naskh Arabic', serif;
+  --cw-label:'Space Grotesk', 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --cw-sans:'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --cw-ar:'Noto Naskh Arabic', 'IBM Plex Sans Arabic', serif;
 }
 html.cw.look2{
   --rd-text:var(--cw-serif); --rd-head:var(--cw-display); --rd-ui:var(--cw-sans);
-  --rd-body:18.5px; --rd-lh:1.72; --rd-h1:clamp(34px, 1.9vw + 20px, 60px); --rd-h2:31px; --rd-h3:23px; --rd-h4:18.5px;
+  --rd-body:19.5px; --rd-lh:1.72; --rd-h1:clamp(34px, 1.9vw + 20px, 60px); --rd-h2:31px; --rd-h3:23px; --rd-h4:18.5px;
   --cw-side:300px; --cw-gap:48px; --cw-out:calc(var(--cw-side) + var(--cw-gap)); --cw-text:42rem; --cw-pad:48px;
 }
 @media (max-width:640px){ html.cw.look2{ --rd-body:17.5px; --rd-lh:1.68; --rd-h2:26px; --rd-h3:20.5px; --cw-pad:20px; } }
@@ -46,17 +48,17 @@ html.cw[lang="ar"] :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose)
 html.cw.look2 .cp-page .ds-ar, html.cw.look2 .lesson .prose .box.ar{ font-size:calc(var(--rd-body) + 1.5px); line-height:2.05; }
 
 /* the lesson title */
-html.cw.look2 :is(.cp-lesson .cp-h1, .lesson > h1, .cp-h1){ font-family:var(--cw-display); font-weight:620; font-size:var(--rd-h1); line-height:1.04; letter-spacing:-.022em;
+html.cw.look2 :is(.cp-lesson .cp-h1, .lesson > h1, .cp-h1){ font-family:var(--cw-display); font-weight:800; font-size:var(--rd-h1); line-height:1.06; letter-spacing:-.015em;
   font-variation-settings:"opsz" 144; text-transform:none; text-wrap:balance; }
 html.cw.look2[lang="ar"] :is(.cp-lesson .cp-h1, .lesson > h1, .cp-h1){ font-family:var(--cw-ar); letter-spacing:0; line-height:1.35; font-weight:700; }
 
-/* section headings: Fraunces, with the "Section 01" label as a short rule and small capitals */
-html.cw.look2 :is(.cp-page > .cp-sec > h3, .lesson .prose > h2, .cp-lesson .content > h2){ font-family:var(--cw-display); font-weight:600; font-size:var(--rd-h2);
+/* section headings: Playfair Display, with the "Section 01" label as a short rule and small capitals */
+html.cw.look2 :is(.cp-page > .cp-sec > h3, .lesson .prose > h2, .cp-lesson .content > h2){ font-family:var(--cw-display); font-weight:700; font-size:var(--rd-h2);
   line-height:1.14; letter-spacing:-.018em; font-variation-settings:"opsz" 72; }
-html.cw.look2 :is(.cp-page > .cp-sec > h3, .lesson .prose > h2)::before{ display:flex; align-items:center; gap:12px; font-family:var(--cw-sans); font-weight:700; font-size:12px; letter-spacing:.18em; margin-bottom:12px; }
+html.cw.look2 :is(.cp-page > .cp-sec > h3, .lesson .prose > h2)::before{ display:flex; align-items:center; gap:12px; font-family:var(--cw-label); font-weight:700; font-size:12px; letter-spacing:.2em; margin-bottom:12px; }
 html.cw.look2:not([lang="ar"]) :is(.cp-page > .cp-sec > h3, .lesson .prose > h2)::before{ background:linear-gradient(currentColor, currentColor) no-repeat left center / 28px 1.5px; padding-inline-start:40px; }
 html.cw.look2[dir="rtl"] :is(.cp-page > .cp-sec > h3, .lesson .prose > h2)::before{ background-position:right center; }
-html.cw.look2 :is(.cp-page > .cp-sec > h4, .lesson .prose > h3:not(.sub):not(.bl), .cp-lesson .content > h3){ font-family:var(--cw-display); font-weight:600; font-size:var(--rd-h3); letter-spacing:-.01em; font-variation-settings:"opsz" 36; }
+html.cw.look2 :is(.cp-page > .cp-sec > h4, .lesson .prose > h3:not(.sub):not(.bl), .cp-lesson .content > h3){ font-family:var(--cw-serif); font-style:italic; font-weight:600; font-size:calc(var(--rd-h3) * 1.04); letter-spacing:-.005em; }
 html.cw.look2 :is(.cp-page > .cp-sec > h5, .lesson .prose > h4, .cp-lesson .content > h4){ font-family:var(--cw-sans); font-weight:700; letter-spacing:-.005em; }
 html.cw.look2[lang="ar"] :is(.cp-page > .cp-sec > :is(h3, h4), .lesson .prose > :is(h2, h3), .cp-lesson .content > :is(h2, h3)){ font-family:var(--cw-ar); font-weight:700; letter-spacing:0; }
 
@@ -64,11 +66,21 @@ html.cw.look2[lang="ar"] :is(.cp-page > .cp-sec > :is(h3, h4), .lesson .prose > 
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop{ font-size:calc(var(--rd-body) * 1.1); line-height:1.66; color:var(--rd-ink); }
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-letter{
   /* A floated capital two lines tall (Kyle's pick, Dec 27): its cap height runs from the top of the first line's capitals to the
-     second line's baseline. The numbers come from Fraunces' and Literata's own measurements at this paragraph's 1.66 line height.
+     second line's baseline. The numbers come from Playfair Display's and Newsreader's own measurements at this paragraph's 1.66 line height.
      It is set back to normal capitals because the first line below is in small capitals. */
   float:left; font-family:var(--cw-display); font-weight:700; font-style:normal; font-variation-settings:"opsz" 144; font-variant-caps:normal; text-transform:none; letter-spacing:0;
-  font-size:3.22em; line-height:1; margin:.048em .08em -.03em -.03em; padding:0; color:var(--rd-acc); }
+  font-size:3.35em; line-height:1; margin:-.102em .08em 0 -.03em; padding:0; color:var(--rd-acc); }
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-line{ font-variant-caps:all-small-caps; letter-spacing:.045em; font-weight:600; color:var(--rd-ink); }
+/* bold words get a highlighter stroke in the course colour; emphasis turns italic in a deeper tint */
+html.cw.look2 :is(.cp-lesson, .lesson) :is(.cp-page, .content, .prose) :is(p, li) :is(strong, b){ font-weight:700; color:var(--rd-ink);
+  background:linear-gradient(transparent 58%, color-mix(in srgb, var(--rd-acc) 22%, transparent) 58%); padding:0 .08em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+html.cw.look2 :is(.cp-lesson, .lesson) :is(.cp-page, .content, .prose) :is(p, li) em{ font-style:italic; color:color-mix(in srgb, var(--rd-acc) 70%, var(--rd-ink)); }
+html.cw.look2 :is(.cp-lesson, .lesson) :is(.ds-box, .cp-box, .box) :is(p, li) :is(strong, b){ background:none; }
+/* small labels use Space Grotesk */
+html.cw.look2 :is(.ix-k, .ix-who, .ix-bt, .cw-rail h4, .cw-flipbar, .cp-kick, .lf-head){ font-family:var(--cw-label) !important; }
+html.cw.look2 .ix-card > .ix-f small, html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f)::before{ font-family:var(--cw-label); }
+html.cw.look2 .ix-call .ix-say{ font-size:calc(var(--rd-body) * .92); }
+
 /* a quiet fleuron between sections, like a chapter break */
 html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec{ border-top:0; position:relative; }
 html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ content:"❦"; position:absolute; top:calc(var(--rd-gap) * -.5 - 10px); inset-inline:0; height:20px;
@@ -92,8 +104,8 @@ html.cw.look2 .cp-main, html.cw.look2 #cpMain, html.cw.look2 .ht-main{ container
      and the side column and gaps grow with it. --cw-out is set again wherever its parts change, because a custom
      property is worked out where it is written. */
   html.cw.look2 :is(.cp-wrap, main.col:has(> .lesson)){
-    --rd-body:clamp(18.5px, .5cqw + 11px, 23px); --rd-h1:calc(var(--rd-body) * 2.9); --rd-h2:calc(var(--rd-body) * 1.72); --rd-h3:calc(var(--rd-body) * 1.25); --rd-h4:var(--rd-body);
-    --cw-text:calc(var(--rd-body) * 38); --cw-side:clamp(280px, 19cqw, 460px); --cw-gap:clamp(40px, 3cqw, 80px); --cw-pad:clamp(40px, 2.6cqw, 72px);
+    --rd-body:clamp(19.5px, .52cqw + 11.8px, 24px); --rd-h1:calc(var(--rd-body) * 2.9); --rd-h2:calc(var(--rd-body) * 1.72); --rd-h3:calc(var(--rd-body) * 1.25); --rd-h4:var(--rd-body);
+    --cw-text:calc(var(--rd-body) * 36); --cw-side:clamp(280px, 19cqw, 460px); --cw-gap:clamp(40px, 3cqw, 80px); --cw-pad:clamp(40px, 2.6cqw, 72px);
     --cw-out:calc(var(--cw-side) + var(--cw-gap)); }
   html.cw.look2 .cp-wrap{ display:block; max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2 + 2px); }
   html.cw.look2 .cp-wrap > * + *{ margin-top:22px; }
@@ -277,7 +289,7 @@ html.cw.rd79 .card-body > h2{ font-family:var(--cw-display); font-weight:600; fo
 html.cw.rd79 .card-body > h3{ font-family:var(--cw-display); font-weight:600; font-size:24px; letter-spacing:-.012em; }
 html.cw.rd79 .card-body p.cw-drop{ line-height:1.66; }
 html.cw.rd79 .card-body p.cw-drop::first-letter{ float:left; font-family:var(--cw-display); font-weight:700; font-variation-settings:"opsz" 144; font-variant-caps:normal; text-transform:none; letter-spacing:0;
-  font-size:3.22em; line-height:1; margin:.048em .08em -.03em -.03em; padding:0; color:var(--rd-acc); }
+  font-size:3.35em; line-height:1; margin:-.102em .08em 0 -.03em; padding:0; color:var(--rd-acc); }
 html.cw.rd79 .card-body p.cw-drop::first-line{ font-variant-caps:all-small-caps; letter-spacing:.045em; font-weight:600; }
 html.cw.rd79{ container:cwhts / inline-size; }
 @container cwhts (min-width:1180px){
