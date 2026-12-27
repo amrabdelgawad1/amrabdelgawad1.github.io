@@ -71,11 +71,9 @@ html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-line{ font-variant-caps:
 }
 /* a quiet fleuron between sections, like a chapter break */
 html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec{ border-top:0; position:relative; }
-html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ content:"❦"; position:absolute; top:calc(var(--rd-gap) * -.5); inset-inline-start:0; width:calc(100% - var(--cw-sec-out, 0px));
-  display:flex; align-items:center; gap:18px; color:var(--rd-acc); font:400 18px/1 var(--cw-display); opacity:.75;
-  background:linear-gradient(var(--rd-line), var(--rd-line)) no-repeat center / 100% 1px; justify-content:center; }
-html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ text-shadow:0 0 0 var(--rd-card); }
-html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ -webkit-text-stroke:8px transparent; paint-order:stroke; }
+html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ content:"❦"; position:absolute; top:calc(var(--rd-gap) * -.5 - 10px); inset-inline:0; height:20px;
+  display:flex; align-items:center; justify-content:center; color:var(--rd-acc); font:400 19px/20px var(--cw-display); opacity:.8;
+  background:linear-gradient(to right, var(--rd-line) 0 calc(50% - 24px), transparent calc(50% - 24px) calc(50% + 24px), var(--rd-line) calc(50% + 24px)) no-repeat center / 100% 1px; }
 
 /* callouts: a softer card with the serif inside */
 html.cw.look2 :is(.cp-page .ds-box, .cp-page .cp-box, .lesson .prose .box:not(.sum), .cp-lesson .content .box){ border-radius:16px; padding:20px 22px; line-height:1.62;
@@ -90,19 +88,25 @@ html.cw.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose) bloc
 html.cw.look2 .cp-main, html.cw.look2 #cpMain, html.cw.look2 .ht-main{ container:cwmain / inline-size; }
 
 @container cwmain (min-width:1060px){
-  /* player courses: a wider page, the part's cover beside its title */
-  html.cw.look2 .cp-wrap{ --cw-side:clamp(270px, 20cqw, 400px); --cw-gap:clamp(40px, 3.4cqw, 76px); --cw-text:clamp(40rem, 30cqw, 46rem);
-    display:block; max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2 + 2px); }
+  /* The spread grows with the screen: the text gets larger on a big screen (so a line stays about 75 letters long),
+     and the side column and gaps grow with it. --cw-out is set again wherever its parts change, because a custom
+     property is worked out where it is written. */
+  html.cw.look2 :is(.cp-wrap, main.col:has(> .lesson)){
+    --rd-body:clamp(18.5px, .5cqw + 11px, 23px); --rd-h1:calc(var(--rd-body) * 2.9); --rd-h2:calc(var(--rd-body) * 1.72); --rd-h3:calc(var(--rd-body) * 1.25); --rd-h4:var(--rd-body);
+    --cw-text:calc(var(--rd-body) * 38); --cw-side:clamp(280px, 19cqw, 460px); --cw-gap:clamp(40px, 3cqw, 80px); --cw-pad:clamp(40px, 2.6cqw, 72px);
+    --cw-out:calc(var(--cw-side) + var(--cw-gap)); }
+  html.cw.look2 .cp-wrap{ display:block; max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2 + 2px); }
   html.cw.look2 .cp-wrap > * + *{ margin-top:22px; }
-  html.cw.look2 .cp-wrap > .cp-thumb{ float:inline-end; width:min(42%, 520px); margin:0 0 18px 40px; aspect-ratio:16/9; }
+  html.cw.look2 .cp-wrap > .cp-thumb{ float:inline-end; width:min(42%, 560px); margin:0 0 18px 40px; aspect-ratio:16/9; }
   html.cw.look2[dir="rtl"] .cp-wrap > .cp-thumb{ margin:0 40px 18px 0; }
   html.cw.look2 .cp-wrap > .cp-thumb + *{ margin-top:clamp(20px, 3cqw, 70px); }
   html.cw.look2 .cp-wrap > :is(.cp-card, .cp-lesson, .cp-qs, .cp-foot, section, nav.cp-foot){ clear:both; }
   html.cw.look2 .cp-wrap > .cp-tools{ clear:none; }
-  html.cw.look2 .cp-wrap .cp-lesson{ padding:clamp(28px, 3cqw, 56px) var(--cw-pad); }
+  html.cw.look2 .cp-wrap .cp-lesson{ padding:clamp(28px, 3cqw, 64px) var(--cw-pad); }
+  html.cw.look2 .cp-page .cp-sec > p:first-of-type{ margin-top:0; }
 
   /* the spread: text column + side column; each block keeps the text width unless it is wide or a side note */
-  html.cw.look2 .cp-lesson .cp-page > *{ padding-inline-end:var(--cw-out); --cw-sec-out:var(--cw-out); display:flow-root; }
+  html.cw.look2 .cp-lesson .cp-page > *{ padding-inline-end:var(--cw-out); display:flow-root; }
   html.cw.look2 .cp-lesson .cp-page > .cp-box{ margin-inline-end:var(--cw-out); padding-inline-end:22px; }
   html.cw.look2 :is(.cp-lesson .content, .lesson .prose){ padding-inline-end:var(--cw-out); display:flow-root; }
 
@@ -113,21 +117,21 @@ html.cw.look2 .cp-main, html.cw.look2 #cpMain, html.cw.look2 .ht-main{ container
   html.cw.look2 :is(.cp-lesson, .lesson) .cw-side > :is(ul, ol) > li{ padding-inline-start:22px; }
 
   /* wide pieces run across both columns */
-  html.cw.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > :is(.ix:not(.ix-call), .dw, .ds-table, .table-wrap, figure, .md-fig, .dg, .ds-fig, .vwrap, .lt-wrap, video, .cp-terms, .l7f, .cw-wide){
+  html.cw.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > :is(.ix, .dw, .ds-table, .table-wrap, figure, .md-fig, .dg, .ds-fig, .vwrap, .lt-wrap, video, .cp-terms, .l7f, .cw-wide){
     margin-inline-end:calc(-1 * var(--cw-out)); max-width:none; width:auto; clear:inline-end; }
-  html.cw.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > table{ width:calc(100% + var(--cw-out)); clear:inline-end; }
-  html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ width:calc(100% + var(--cw-out)); }
+  html.cw.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > table{ width:calc(100% + var(--cw-out)); max-width:none; clear:inline-end; }
   html.cw.look2 .lesson .prose > h2{ margin-inline-end:calc(-1 * var(--cw-out)); padding-inline-end:var(--cw-out); clear:both; }
   html.cw.look2 .lesson .prose > h2::after{ content:none; }
 
+  /* a call script reads like a chat: the caller on one side, the other person on the other */
+  html.cw.look2 .ix-call .ix-talk{ display:flex; flex-direction:column; gap:10px; }
+  html.cw.look2 .ix-call .ix-line{ max-width:68%; box-sizing:border-box; }
+  html.cw.look2 .ix-call .ix-line:not(.ix-rep){ align-self:flex-end; }
+  html.cw.look2 .ix-call .ix-say{ font-family:var(--cw-serif); font-size:calc(var(--rd-body) * .9); line-height:1.55; }
+
   /* Acquisitions: the reading column widens to the same spread */
   html.cw.look2 main.col:has(> .lesson){ max-width:calc(var(--cw-text) + var(--cw-out) + var(--cw-pad) * 2); }
-  html.cw.look2 main.col > .lesson{ --cw-side:clamp(270px, 20cqw, 400px); --cw-gap:clamp(40px, 3.4cqw, 76px); --cw-text:clamp(40rem, 30cqw, 46rem); }
-  html.cw.look2 .cl-dots{ max-width:calc(var(--cw-text, 42rem) + 470px); }
-  html.cw.look2 .cl-pn{ max-width:calc(var(--cw-text, 42rem) + 470px); }
-
-  /* Psychology */
-  html.cw.look2 .cp-lesson .content{ --cw-side:clamp(270px, 20cqw, 400px); --cw-gap:clamp(40px, 3.4cqw, 76px); }
+  html.cw.look2 .cl-dots, html.cw.look2 .cl-pn{ max-width:calc(var(--cw-text, 42rem) + 470px); }
 }
 
 /* very wide screens: a reading companion on the far side (built by course-wide.js) */

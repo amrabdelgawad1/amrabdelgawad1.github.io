@@ -58,7 +58,7 @@
     var p = r.matches('.cp-page') ? r.querySelector(':scope > .cp-sec:first-child > p, :scope > .cp-sec:first-child > .ds-words + p') : r.querySelector(':scope > p');
     if (!p) return;
     var s = text(p);
-    if (s.length < 60 || !/^[A-Za-z]/.test(s) || p.closest('[lang="ar"], [dir="rtl"]') || getComputedStyle(p).direction === 'rtl') return;
+    if (s.length < 180 || !/^[A-Za-z]/.test(s) || p.closest('[lang="ar"], [dir="rtl"]') || getComputedStyle(p).direction === 'rtl') return;
     p.classList.add('cw-drop');
   }
 
@@ -188,7 +188,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=1'], ['/course-wide.css?v=1']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=1'], ['/course-wide.css?v=2']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },
@@ -197,7 +197,7 @@
       [].forEach.call(doc.querySelectorAll('.card-body'), function (b) {
         var p = b.querySelector(':scope > p'); if (!p) return;
         var s = text(p);
-        if (s.length >= 60 && /^[A-Za-z]/.test(s) && !p.closest('[lang="ar"], [dir="rtl"]')) p.classList.add('cw-drop');
+        if (s.length >= 180 && /^[A-Za-z]/.test(s) && !p.closest('[lang="ar"], [dir="rtl"]')) p.classList.add('cw-drop');
       });
     }
   };
