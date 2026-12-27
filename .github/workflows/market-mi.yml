@@ -1,0 +1,32 @@
+# Monthly Michigan market note (Dec 27 2026): refreshes market/michigan/data.json from free FRED data and commits it.
+name: Michigan market note
+on:
+  schedule:
+    - cron: '40 9 8 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: market-mi
+  cancel-in-progress: false
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/scripts/market-mi.mjs
+      - run: |
+          git config user.name "market-note"
+          git config user.email "actions@users.noreply.github.com"
+          git add market/michigan/data.json
+          git diff --cached --quiet && { echo "No change"; exit 0; }
+          git commit -m "Michigan market note: monthly data"
+          git push
+          # a push made with this job's token starts no other job, so start the site deploy by hand
+          gh workflow run static.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
