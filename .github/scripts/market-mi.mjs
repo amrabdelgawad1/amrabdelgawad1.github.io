@@ -1,6 +1,6 @@
 // Monthly Michigan market note (Dec 27 2026). Reads free monthly Realtor.com housing inventory series from FRED (no key,
 // fredgraph.csv) for Michigan and ten counties, and writes market/michigan/data.json for /market/michigan/.
-// Run by .github/workflows/market-mi.yml on the 8th of each month (the data comes out early in the month).
+// Run on every site deploy (static.yml); market-mi.yml starts a deploy on the 8th of each month, when the new month is out.
 import { writeFileSync } from 'node:fs';
 const AREAS = [['MI', 'Michigan'], ['26163', 'Wayne County'], ['26125', 'Oakland County'], ['26099', 'Macomb County'], ['26081', 'Kent County'],
   ['26049', 'Genesee County'], ['26161', 'Washtenaw County'], ['26065', 'Ingham County'], ['26077', 'Kalamazoo County'], ['26145', 'Saginaw County'], ['26139', 'Ottawa County']];
@@ -29,4 +29,4 @@ for (const [code, name] of AREAS) {
   console.log(name, a.dom ? a.dom.month + ' dom ' + a.dom.value : 'no dom', a.price ? 'price ' + a.price.value : 'no price');
 }
 if (!out.areas.length) { console.error('No data came back'); process.exit(1); }
-writeFileSync('market/michigan/data.json', JSON.stringify(out, null, 1) + '\n');
+writeFileSync(process.argv[2] || 'market/michigan/data.json', JSON.stringify(out, null, 1) + '\n');
