@@ -63,12 +63,12 @@ html.cw.look2[lang="ar"] :is(.cp-page > .cp-sec > :is(h3, h4), .lesson .prose > 
 /* the lead paragraph and the drop cap (course-wide.js marks the paragraph: it must start with a letter, in a left-to-right text) */
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop{ font-size:calc(var(--rd-body) * 1.1); line-height:1.66; color:var(--rd-ink); }
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-letter{
-  float:left; font-family:var(--cw-display); font-weight:700; font-style:normal; font-variation-settings:"opsz" 144;
-  font-size:4.15em; line-height:.8; margin:.07em .09em -.04em -.02em; padding:0; color:var(--rd-acc); text-transform:uppercase; }
+  /* A floated capital three lines tall: its cap height runs from the top of the first line's capitals to the third line's
+     baseline. The numbers come from Fraunces' and Literata's own measurements at this paragraph's 1.66 line height.
+     It is set back to normal capitals because the first line below is in small capitals. */
+  float:left; font-family:var(--cw-display); font-weight:700; font-style:normal; font-variation-settings:"opsz" 144; font-variant-caps:normal; text-transform:none; letter-spacing:0;
+  font-size:5.47em; line-height:1; margin:-.018em .07em -.12em -.03em; padding:0; color:var(--rd-acc); }
 html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-line{ font-variant-caps:all-small-caps; letter-spacing:.045em; font-weight:600; color:var(--rd-ink); }
-@supports (initial-letter:3) or (-webkit-initial-letter:3){
-  html.cw.look2 :is(.cp-lesson, .lesson) p.cw-drop::first-letter{ float:none; -webkit-initial-letter:3; initial-letter:3; font-size:1em; line-height:1; margin:0 .1em 0 0; }
-}
 /* a quiet fleuron between sections, like a chapter break */
 html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec{ border-top:0; position:relative; }
 html.cw.look2 .cp-lesson .cp-page > .cp-sec + .cp-sec::before{ content:"❦"; position:absolute; top:calc(var(--rd-gap) * -.5 - 10px); inset-inline:0; height:20px;
@@ -183,33 +183,43 @@ html.cw.look2 :is(.ix-card, .dw-card) > :is(.ix-f, .ix-b, .dw-f, .dw-b),
 html.cw.look2 :is(.ix-card, .dw-card).flipped > :is(.ix-f, .ix-b, .dw-f, .dw-b){
   grid-area:1 / 1; display:flex; flex-direction:column; min-width:0; border-radius:18px; padding:20px 20px 18px; box-sizing:border-box;
   backface-visibility:hidden; -webkit-backface-visibility:hidden; }
-/* front: a coloured card with its number, the word and a turn hint */
-html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f){ justify-content:center; gap:10px; text-align:center;
-  --cw-c:var(--ix-acc, var(--accent, #C2410C));
-  background:
-    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--cw-c) 22%, transparent) 0 60px, transparent 61px),
-    radial-gradient(circle at 0 100%, color-mix(in srgb, var(--cw-c) 10%, transparent) 0 90px, transparent 91px),
-    linear-gradient(160deg, color-mix(in srgb, var(--cw-c) 13%, var(--ix-card, var(--card, #fff))), var(--ix-card, var(--card, #fff)) 85%);
-  border:1px solid color-mix(in srgb, var(--cw-c) 28%, var(--ix-line, var(--line, #E4E1D9)));
-  box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 2px 3px rgba(20,18,12,.05), 0 18px 34px -22px color-mix(in srgb, var(--cw-c) 70%, rgba(20,18,12,.5)); }
-html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f)::before{ content:counter(cwcard, decimal-leading-zero); position:absolute; top:14px; inset-inline-start:16px;
-  font:700 11.5px/1 var(--cw-sans); letter-spacing:.12em; color:var(--cw-c); opacity:.85; }
-html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .dw-card > .dw-f{ font-family:var(--cw-display); font-weight:600; font-size:21px; line-height:1.2; letter-spacing:-.01em;
-  color:var(--ix-ink, var(--ink, #16140F)); font-variation-settings:"opsz" 48; overflow-wrap:anywhere; }
-html.cw.look2 .ix-card > .ix-f small{ display:inline-flex; align-items:center; justify-content:center; gap:6px; font:600 12px/1 var(--cw-sans); color:var(--cw-c); letter-spacing:.04em; }
-html.cw.look2 .ix-card > .ix-f small::before{ content:"↻"; font-size:14px; }
-html.cw.look2 .dw-card > .dw-f::after{ content:"↻"; display:block; margin-top:10px; font:600 14px/1 var(--cw-sans); color:var(--cw-c); }
-/* back: a clean white card, the word as a small label and the meaning in the reading serif */
-html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b){ transform:rotateY(180deg); justify-content:flex-start; gap:8px;
-  background:var(--ix-card, var(--card, #fff)); border:1px solid var(--ix-line, var(--line, #E4E1D9)); border-top:4px solid var(--ix-acc, var(--accent, #C2410C));
-  box-shadow:0 2px 3px rgba(20,18,12,.05), 0 18px 34px -24px rgba(20,18,12,.45);
-  font:400 15.5px/1.55 var(--cw-serif); color:var(--ix-ink, var(--ink, #16140F)); overflow-wrap:break-word; }
-html.cw.look2 .ix-card > .ix-b .ix-bt{ margin:0 0 2px; font:700 11.5px/1.3 var(--cw-sans); letter-spacing:.12em; text-transform:uppercase; color:var(--ix-acc, var(--accent)); }
+/* front: an index card in the style of the call script boxes: white, an accent strip down its edge, a numbered tab,
+   the word in the heading face and a turn hint at the foot */
+html.cw.look2 :is(.ix-card, .dw-card){ --cw-c:var(--ix-acc, var(--accent, #C2410C)); --cw-cd:var(--ix-card, var(--card, #fff)); --cw-ln:var(--ix-line, var(--line, #E4E1D9)); }
+html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f){ position:relative; justify-content:center; align-items:center; gap:0; text-align:center; padding:46px 22px 48px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--cw-c) 6%, var(--cw-cd)) 0, var(--cw-cd) 55%);
+  border:1px solid color-mix(in srgb, var(--cw-c) 18%, var(--cw-ln));
+  box-shadow:inset 4px 0 0 var(--cw-c), 0 1px 2px rgba(20,18,12,.06), 0 12px 26px -16px rgba(20,18,12,.32);
+  transition:box-shadow .2s ease, border-color .2s ease; }
+html.cw.look2[dir="rtl"] :is(.ix-card > .ix-f, .dw-card > .dw-f){ box-shadow:inset -4px 0 0 var(--cw-c), 0 1px 2px rgba(20,18,12,.06), 0 12px 26px -16px rgba(20,18,12,.32); }
+html.cw.look2 :is(.ix-card, .dw-card):hover > :is(.ix-f, .dw-f){ border-color:color-mix(in srgb, var(--cw-c) 45%, var(--cw-ln));
+  box-shadow:inset 4px 0 0 var(--cw-c), 0 2px 4px rgba(20,18,12,.07), 0 20px 34px -18px rgba(20,18,12,.4); }
+/* the numbered tab, top left */
+html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f)::before{ content:counter(cwcard, decimal-leading-zero); position:absolute; top:14px; inset-inline-start:18px;
+  min-width:30px; height:22px; padding:0 7px; box-sizing:border-box; border-radius:7px; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--cw-c) 12%, var(--cw-cd)); color:var(--cw-c); font:800 11px/22px var(--cw-sans); letter-spacing:.08em; }
+/* the turn mark, top right; it becomes a green tick once the card has been turned */
+html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f)::after{ content:"↻"; position:absolute; top:12px; inset-inline-end:14px; width:26px; height:26px; border-radius:50%;
+  display:grid; place-items:center; border:1px solid color-mix(in srgb, var(--cw-c) 30%, var(--cw-ln)); color:var(--cw-c); background:var(--cw-cd); font:700 14px/1 var(--cw-sans); }
+html.cw.look2 :is(.ix-card, .dw-card).seen > :is(.ix-f, .dw-f)::after{ content:"✓"; border-color:var(--ix-ok, #157347); background:var(--ix-ok, #157347); color:#fff; font-size:12px; }
+html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .dw-card > .dw-f{ font-family:var(--cw-display); font-weight:650; font-size:22px; line-height:1.18; letter-spacing:-.012em;
+  color:var(--ix-ink, var(--ink, #16140F)); font-variation-settings:"opsz" 48; overflow-wrap:anywhere; text-wrap:balance; }
+/* the hint at the foot, under a short accent rule */
+html.cw.look2 .ix-card > .ix-f small{ position:absolute; bottom:16px; inset-inline:0; display:flex; flex-direction:column; align-items:center; gap:8px;
+  font:700 10.5px/1 var(--cw-sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ix-muted, var(--muted, #625D53)); }
+html.cw.look2 .ix-card > .ix-f small::before{ content:""; width:26px; height:2px; border-radius:2px; background:var(--cw-c); }
+html.cw.look2 .ix[lang="ar"] .ix-card > .ix-f small, html.cw.look2[lang="ar"] .ix-card > .ix-f small{ letter-spacing:0; text-transform:none; font-size:12px; }
+/* back: the tinted panel of the call script boxes, the word as a label and the meaning in the reading serif */
+html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b){ position:relative; transform:rotateY(180deg); justify-content:flex-start; gap:10px; padding:20px 22px 40px;
+  background:color-mix(in srgb, var(--cw-c) 7%, var(--cw-cd)); border:1px solid color-mix(in srgb, var(--cw-c) 30%, var(--cw-ln));
+  box-shadow:inset 4px 0 0 var(--cw-c), 0 1px 2px rgba(20,18,12,.06), 0 12px 26px -16px rgba(20,18,12,.32);
+  font:400 16px/1.55 var(--cw-serif); color:var(--ix-ink, var(--ink, #16140F)); overflow-wrap:break-word; text-align:start; }
+html.cw.look2[dir="rtl"] :is(.ix-card > .ix-b, .dw-card > .dw-b){ box-shadow:inset -4px 0 0 var(--cw-c), 0 1px 2px rgba(20,18,12,.06), 0 12px 26px -16px rgba(20,18,12,.32); }
+html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b)::after{ content:"↺"; position:absolute; bottom:12px; inset-inline-end:16px; font:700 14px/1 var(--cw-sans); color:var(--cw-c); opacity:.8; }
+html.cw.look2 .ix-card > .ix-b .ix-bt{ margin:0; padding-bottom:8px; border-bottom:1px solid color-mix(in srgb, var(--cw-c) 22%, transparent);
+  font:800 11px/1.3 var(--cw-sans); letter-spacing:.14em; text-transform:uppercase; color:var(--cw-c); }
 html.cw.look2[lang="ar"] .ix-card > .ix-b .ix-bt, html.cw.look2 .ix[lang="ar"] .ix-card > .ix-b .ix-bt{ letter-spacing:0; text-transform:none; font-size:13px; }
-/* a turned card gets a small tick on its front */
-html.cw.look2 :is(.ix-card, .dw-card).seen::after{ content:"✓"; position:absolute; top:10px; inset-inline-end:12px; width:22px; height:22px; border-radius:50%;
-  display:grid; place-items:center; background:var(--ix-ok, #157347); color:#fff; font:800 12px/22px var(--cw-sans); transform:translateZ(1px); backface-visibility:hidden; }
-html.cw.look2 :is(.ix-card, .dw-card).seen.flipped::after{ display:none; }
+html.cw.look2 :is(.ix-card, .dw-card).seen::after{ content:none; }
 html.cw.look2 :is(.ix-card, .dw-card):focus-visible{ outline:none; }
 html.cw.look2 :is(.ix-card, .dw-card):focus-visible > :is(.ix-f, .dw-f, .ix-b, .dw-b){ outline:3px solid var(--ix-acc, var(--accent)); outline-offset:3px; }
 /* the counter and Turn all, added by course-wide.js */
@@ -265,11 +275,10 @@ html.cw.rd79 body{ font-optical-sizing:auto; }
 html.cw.rd79 .card-body > :is(p, ul:not([class]), ol:not([class])){ font-family:var(--cw-serif); font-size:var(--rd-body); line-height:var(--rd-lh); text-wrap:pretty; }
 html.cw.rd79 .card-body > h2{ font-family:var(--cw-display); font-weight:600; font-size:34px; letter-spacing:-.02em; font-variation-settings:"opsz" 96; }
 html.cw.rd79 .card-body > h3{ font-family:var(--cw-display); font-weight:600; font-size:24px; letter-spacing:-.012em; }
-html.cw.rd79 .card-body p.cw-drop::first-letter{ float:left; font-family:var(--cw-display); font-weight:700; font-size:4.15em; line-height:.8; margin:.07em .09em -.04em -.02em; color:var(--rd-acc); }
+html.cw.rd79 .card-body p.cw-drop{ line-height:1.66; }
+html.cw.rd79 .card-body p.cw-drop::first-letter{ float:left; font-family:var(--cw-display); font-weight:700; font-variation-settings:"opsz" 144; font-variant-caps:normal; text-transform:none; letter-spacing:0;
+  font-size:5.47em; line-height:1; margin:-.018em .07em -.12em -.03em; padding:0; color:var(--rd-acc); }
 html.cw.rd79 .card-body p.cw-drop::first-line{ font-variant-caps:all-small-caps; letter-spacing:.045em; font-weight:600; }
-@supports (initial-letter:3) or (-webkit-initial-letter:3){
-  html.cw.rd79 .card-body p.cw-drop::first-letter{ float:none; -webkit-initial-letter:3; initial-letter:3; font-size:1em; line-height:1; margin:0 .1em 0 0; }
-}
 html.cw.rd79{ container:cwhts / inline-size; }
 @container cwhts (min-width:1180px){
   html.cw.rd79 .layout{ max-width:min(1960px, 96cqw) !important; grid-template-columns:280px minmax(0, 1fr) !important; }
