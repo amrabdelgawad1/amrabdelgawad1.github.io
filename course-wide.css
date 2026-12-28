@@ -389,21 +389,21 @@ html.cw.rd79 .flips .face.back{ background:var(--surface, #fff); border:1px soli
 
 /* Painted background behind lesson pages (Dec 28 2026, Kyle's pick): an ink-wash scene with a moon and a cherry branch.
    course-wide.js recolours its red to the course colour and puts it in --cw-scene; the plain red file is the fallback.
-   ?scene=0 turns it off on a device (html.cw-noscene). Only lesson pages get it, not course home pages. */
-html.cw.look2:not(.cw-noscene) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson){
+   ?scene=0 turns it off on a device (html.cw-noscene). Dark mode keeps its plain dark page, so light text stays readable. Only lesson pages get it, not course home pages. */
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson){
   background:#FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed; }
-html.cw.look2:not(.cw-noscene) .cp-main .cp-card.cp-lesson,
-html.cw.look2:not(.cw-noscene) .cp-main main.col > .lesson,
-html.cw.look2:not(.cw-noscene) .cp-main .cw-rail-in{
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main .cp-card.cp-lesson,
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main main.col > .lesson,
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main .cw-rail-in{
   background:rgba(255,255,255,.74); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
   box-shadow:0 1px 2px rgba(0,0,0,.05), 0 12px 34px rgba(0,0,0,.07); }
-html.cw.look2:not(.cw-noscene) .cp-main main.col > .lesson{ border-radius:18px; }
-html.cw.look2:not(.cw-noscene) .cp-main:has(.cp-lesson) .cl-dots{ background:transparent; }
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main main.col > .lesson{ border-radius:18px; }
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main:has(.cp-lesson) .cl-dots{ background:transparent; }
 /* High-Ticket Sales: the module page sits in a frame, so the frame's own page carries the painting */
-html.cw.rd79:not(.cw-noscene) body{ background:#FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed; }
-html.cw.rd79:not(.cw-noscene) .card{ background:rgba(255,255,255,.74); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ background:#FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed; }
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) .card{ background:rgba(255,255,255,.74); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
 /* Phones and tablets: a fixed background is not supported well there, so the painting sits at the top of the page */
 @media (max-width:640px), (hover:none){
-  html.cw.look2:not(.cw-noscene) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson),
-  html.cw.rd79:not(.cw-noscene) body{ background-size:100% auto; background-position:center top; background-attachment:scroll; }
+  html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson),
+  html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ background-size:100% auto; background-position:center top; background-attachment:scroll; }
 }
