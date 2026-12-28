@@ -398,6 +398,10 @@ html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main .cw-rail-in{
   background:rgba(255,255,255,.74); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
   box-shadow:0 1px 2px rgba(0,0,0,.05), 0 12px 34px rgba(0,0,0,.07); }
 html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main main.col > .lesson{ border-radius:18px; }
+/* courses whose lesson text has no card of its own (Psychology and others): a soft paper panel behind the text column,
+   drawn with a box-shadow so the layout does not move */
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main .cp-lesson > .content{
+  background:rgba(255,255,255,.8); box-shadow:0 0 0 clamp(18px,1.6cqw,40px) rgba(255,255,255,.8); border-radius:2px; }
 html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main:has(.cp-lesson) .cl-dots{ background:transparent; }
 /* High-Ticket Sales: the module page sits in a frame, so the frame's own page carries the painting */
 html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ background:#FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed; }
