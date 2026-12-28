@@ -336,7 +336,7 @@ html.cw.rd79 .flips .face.back{ background:var(--surface, #fff); border:1px soli
  html.cw.look2.look2 :is(.cp-lesson, .lesson) .cw-side{ width:min(var(--cw-side), calc(var(--rd-body) * 24)) !important; font-size:calc(var(--rd-body) * .78) !important; }
  html.cw.look2.look2 :is(.cp-lesson, .lesson) .cw-side :is(p, li){ font-size:inherit !important; }
  html.cw.look2.look2 .cp-wrap > .cp-thumb{ width:min(38%, calc(var(--rd-body) * 30)) !important; }
- html.cw.look2.look2 :is(.cl-dots, .cl-pn){ --cw-edge:clamp(16px, 1.4cqw, 56px); max-width:none !important; margin-inline:var(--cw-edge) !important; box-sizing:border-box; }
+ html.cw.look2.look2 :is(.cl-dots, .cl-pn){ --cw-edge:clamp(16px, 1.4cqw, 56px); max-width:none !important; margin-inline:var(--cw-edge) !important; box-sizing:border-box; width:auto !important; }
  html.cw.look2.look2 :is(.cp-lesson .cp-page > *, .cp-lesson .content, .lesson .prose) > table{ display:table !important; width:calc(100% + var(--cw-out)) !important; font-size:calc(var(--rd-body) * .66) !important; }
  html.cw.look2.look2 .cp-page .ds-table table{ font-size:calc(var(--rd-body) * .66) !important; }
  html.cw.look2.look2 :is(.cp-lesson .cp-page, .cp-lesson .content, .lesson .prose) :is(th, td){ padding:.7em 1em !important; }
