@@ -167,7 +167,38 @@
     parent.insertBefore(c, ref);
   }
 
+  // Painted background behind lessons (Dec 28 2026, Kyle's pick): /assets/lesson-scene.svg, an ink-wash scene with a moon
+  // and a cherry branch. Its red is swapped for the course's own colour (--rd-acc) here, so each course gets its own.
+  // ?scene=0 turns the painting off on this device, ?scene=1 turns it back on (localStorage "cw-scene").
+  var SKEY = 'cw-scene', SCENE = '/assets/lesson-scene.svg?v=1', sceneSvg = null, sceneHex = '', sceneBusy = false;
+  var sq = /[?&]scene=([01])\b/.exec(location.search);
+  if (sq) set(SKEY, sq[1] === '1' ? 'on' : 'off');
+  root.classList.toggle('cw-noscene', get(SKEY) === 'off');
+  function hexOf(c) {
+    try { var x = document.createElement('canvas').getContext('2d'); x.fillStyle = '#000'; x.fillStyle = c; return /^#[0-9a-f]{6}$/i.test(x.fillStyle) ? x.fillStyle : ''; } catch (e) { return ''; }
+  }
+  function darker(h, k) {
+    return '#' + [1, 3, 5].map(function (i) { var v = Math.round(parseInt(h.substr(i, 2), 16) * k); return ('0' + v.toString(16)).slice(-2); }).join('');
+  }
+  function paint(doc, hex) {
+    var svg = sceneSvg.replace(/#C8251D/gi, hex).replace(/#5a0f0b/gi, darker(hex, .42));
+    doc.documentElement.style.setProperty('--cw-scene', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+  }
+  function scene(doc) {
+    doc = doc || document;
+    if (!on || root.classList.contains('cw-noscene') || !window.fetch) return;
+    var host = doc.querySelector('.cp-lesson, .lesson, .card-body') || doc.body; if (!host) return;
+    var hex = hexOf(getComputedStyle(host).getPropertyValue('--rd-acc').trim());
+    if (!hex || (doc === document && hex === sceneHex)) return;
+    if (sceneSvg) { if (doc === document) sceneHex = hex; paint(doc, hex); return; }
+    if (sceneBusy) return; sceneBusy = true;
+    fetch(SCENE).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      sceneBusy = false; if (!t) return; sceneSvg = t; scene(doc);
+    }).catch(function () { sceneBusy = false; });
+  }
+
   function enhance() {
+    if (on) scene();
     lessonRoots().forEach(function (r) {
       chip(r);
       if (!on) return;
@@ -196,12 +227,13 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=15']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=16']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },
     frameLoaded: function (doc) {
       if (!on || !doc) return;
+      scene(doc);
       [].forEach.call(doc.querySelectorAll('.card-body'), function (b) {
         var p = b.querySelector(':scope > p'); if (!p) return;
         var s = text(p);
