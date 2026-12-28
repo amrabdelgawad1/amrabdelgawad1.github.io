@@ -402,7 +402,7 @@ html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main main.col > .les
    drawn with a box-shadow so the layout does not move */
 html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main .cp-lesson > .content{
   background:rgba(255,255,255,.8); box-shadow:0 0 0 clamp(18px,1.6cqw,40px) rgba(255,255,255,.8); border-radius:2px; }
-html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main:has(.cp-lesson) .cl-dots{ background:transparent; }
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main:has(.cp-lesson) .cl-dots{ background:rgba(250,248,243,.9); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); border-radius:0 0 12px 12px; } /* sticky step bar: see-through but solid enough that lesson text never shows under it */
 /* High-Ticket Sales: the module page sits in a frame, so the frame's own page carries the painting */
 html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ background:#FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed; }
 html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) .card{ background:rgba(255,255,255,.74); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
