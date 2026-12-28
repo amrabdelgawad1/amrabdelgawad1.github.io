@@ -411,3 +411,22 @@ html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) .card{ background:rgba(25
   html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson),
   html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ background-size:100% auto; background-position:center top; background-attachment:scroll; }
 }
+
+/* See-through paper page over the painting (Dec 28 2026, Kyle's pick of 3 options). On wide screens the whole lesson
+   sits on a lightly see-through page with a thin paper edge and a soft shadow; the painting shows faintly through it
+   and fully around it. The page is drawn with a background plus a same-colour box-shadow spread, so nothing inside
+   moves; only the side margin grows to make room. Phones and narrow windows keep the look without the page. */
+@container cwmain (min-width:1060px){
+ html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main:has(.cp-lesson) .cp-wrap,
+ html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main main.col:has(> .lesson){
+  --cw-edge:clamp(70px, 6cqw, 200px) !important;
+  background:rgba(255,253,248,.84) !important; border-radius:2px;
+  box-shadow:0 0 0 30px rgba(255,253,248,.84), 0 0 0 31px rgba(120,95,60,.14), 0 26px 50px 6px rgba(30,25,15,.18) !important;
+  margin-block:52px 64px !important; }
+ html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main .cp-wrap .cp-card.cp-lesson,
+ html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main main.col > .lesson{
+  background:rgba(255,255,255,.5) !important; -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:0 0 0 1px rgba(120,95,60,.1) !important; }
+ /* the page already lifts the text off the painting, so the separate soft panel behind lesson text goes */
+ html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main .cp-lesson > .content{ background:none; box-shadow:none; }
+}
