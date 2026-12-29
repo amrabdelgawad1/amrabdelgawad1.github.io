@@ -105,6 +105,8 @@
   V.courserefer = { title:'Refer a friend to a course', sec:'hub', async open(el, ok){
     const b = PX.page(el, 'Learning', 'Refer a friend', 'Share your link. When someone buys a course through it, it counts as your referral.');
     const r = await safe(db().rpc('course_ref_mine')); if (!ok()) return;
+    // Dec 29 2026: the owner account isn't a learner, so the database refuses it; say so instead of "Couldn't load this"
+    if (r.error && /Sign in first/.test(r.error.message || '')) { b.innerHTML = '<p class="p-hint">This page is for learners: each learner gets their own referral link here. Your owner account has none.</p>'; return; }
     if (r.error) { b.innerHTML = failed(r.error); return; }
     const d = r.data || {}, link = SITE + '/courses/?ref=' + encodeURIComponent(d.code || '');
     const cr = d.credits || [], ST = { pending:['Not paid yet', 'warn'], paid:['Paid', 'ok'], void:['Not counted', 'plain'] };
