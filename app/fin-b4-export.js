@@ -28,6 +28,21 @@
     return new Blob(parts.concat(dir, [new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(size), ...u32(off), ...u16(0)])]), { type:'application/zip' });
   }
 
+  // Dec 29 2026: a night can be a folder of parts (nightly/YYYY-MM-DD/, b.parts = its files). Reads them all and joins
+  // each table's rows, so the result has the same shape as a single-file backup: { made, tables }.
+  async function openBackup(b){
+    const files = b && b.parts ? b.parts : [b && b.name || b];
+    if (!files.length || (b && b.parts && b.complete === false)) throw new Error('That night’s backup is not complete.');
+    const out = { made:null, tables:{} };
+    for (const f of files) {
+      const g = await db().storage.from('backups').download(f);
+      if (g.error || !g.data) throw new Error('Couldn’t download it.');
+      const d = JSON.parse(await new Response(g.data.stream().pipeThrough(new DecompressionStream('gzip'))).text());
+      out.made = out.made || d.made;
+      Object.keys(d.tables || {}).forEach(t => { out.tables[t] = (out.tables[t] || []).concat(d.tables[t] || []); });
+    }
+    return out;
+  }
   V.warehouse = { title:'Spreadsheet export', sec:'owner', async open(el, ok){
     const body = PX.page(el, 'Site', 'Spreadsheet export', 'Pick a night. You get a zip with one spreadsheet file (CSV) for each table in that backup. It is made on this device and holds private data, so keep it safe.');
     const s = await safe(db().rpc('portal_status'));
@@ -40,9 +55,7 @@
       const b = ev.currentTarget, file = body.querySelector('#fbNight').value, say = t => { body.querySelector('#fbGetMsg').textContent = t; };
       b.disabled = true; say('Opening the backup…');
       try {
-        const g = await db().storage.from('backups').download(file);
-        if (g.error || !g.data) throw new Error();
-        const tables = JSON.parse(await new Response(g.data.stream().pipeThrough(new DecompressionStream('gzip'))).text()).tables || {};
+        const tables = (await openBackup(files.find(x => x.name === file) || file)).tables || {};
         const enc = new TextEncoder();
         const out = Object.keys(tables).sort().filter(t => Array.isArray(tables[t]) && tables[t].length).map(t => ({ name:t.replace(/[^\w.\-]+/g, '_') + '.csv', data:enc.encode(csv(tables[t])) }));
         if (!out.length) { say('That backup has no rows.'); b.disabled = false; return; }

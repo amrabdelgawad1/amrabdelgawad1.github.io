@@ -42,6 +42,21 @@
     return ['Monthly restore test', o.ok && days < 35 ? 'ok' : o.ok ? 'warn' : 'bad',
       'Last one ' + ago(o.at) + '<br><small>' + esc(o.db || '') + ' · ' + esc(o.storage || '') + '.' + runLink(o) + '</small>'];
   }
+  // Dec 29 2026: a night can be a folder of parts (nightly/YYYY-MM-DD/, b.parts = its files). Reads them all and joins
+  // each table's rows, so the result has the same shape as a single-file backup: { made, tables }.
+  async function openBackup(b){
+    const files = b && b.parts ? b.parts : [b && b.name || b];
+    if (!files.length || (b && b.parts && b.complete === false)) throw new Error('That night’s backup is not complete.');
+    const out = { made:null, tables:{} };
+    for (const f of files) {
+      const g = await db().storage.from('backups').download(f);
+      if (g.error || !g.data) throw new Error('Couldn’t download it.');
+      const d = JSON.parse(await new Response(g.data.stream().pipeThrough(new DecompressionStream('gzip'))).text());
+      out.made = out.made || d.made;
+      Object.keys(d.tables || {}).forEach(t => { out.tables[t] = (out.tables[t] || []).concat(d.tables[t] || []); });
+    }
+    return out;
+  }
   V.status = { title:'Status', sec:'owner', async open(el, ok){
     const body = PX.page(el, 'Site', 'Status', 'Is everything working? Green is fine, amber needs a look, red needs fixing.');
     const t0 = performance.now();
@@ -102,9 +117,7 @@
       const b = e.target.closest('[data-bk]');
       if (b) { b.disabled = true; const box = $('r6Bk'); box.innerHTML = PX.loading;
         try {
-          const g = await db().storage.from('backups').download(b.dataset.bk); if (g.error || !g.data) throw new Error('Couldn’t download it.');
-          const text = await new Response(g.data.stream().pipeThrough(new DecompressionStream('gzip'))).text();
-          const data = JSON.parse(text); window.__r6bk = data;
+          const data = await openBackup((d.backups || []).find(x => x.name === b.dataset.bk) || b.dataset.bk); window.__r6bk = data;
           const names = Object.keys(data.tables || {}).sort();
           box.innerHTML = '<h3 class="r5-h3">Inside ' + esc(b.dataset.bk.slice(8, 18)) + ' · made ' + esc(at(data.made)) + '</h3><input type="search" id="r6Find" placeholder="Find a table" aria-label="Find a table" class="wk-find">' +
             '<div id="r6Tables">' + names.map(n => '<div class="p-row" data-tn="' + esc(n) + '"><span><b>' + esc(n) + '</b><br><small>' + plural((data.tables[n] || []).length, 'row') + '</small></span>' + ((data.tables[n] || []).length ? '<button type="button" class="p-btn is-ghost" data-csv="' + esc(n) + '">Save as CSV</button>' : '') + '</div>').join('') + '</div>';
