@@ -203,7 +203,22 @@
           '<p class="p-hint">' + (em.error || !em.data ? 'Automatic system emails are not counted, and Resend also allows only 100 emails a day. GitHub and Cloudflare request counts are not available here.' : 'Emails are counted from when this count started. Resend allows 100 a day and 3,000 a month. GitHub and Cloudflare request counts are not available here.') + ' <a href="#sizegrowth">Size and growth</a></p>') +
         card('Secrets in the database', plural((s.data || []).length, 'secret'), (s.data || []).map(x => '<div class="p-row"><span style="min-width:0;overflow-wrap:anywhere"><b translate="no">' + esc(x.name) + '</b><br><small>' + esc(day(x.updated_at)) + '</small></span>' + (x.is_set ? pill('Set', 'ok') : pill('Empty', 'bad')) + '</div>').join('') +
           '<p class="p-hint">Names only; values are never sent to the browser. Secrets kept inside Cloudflare or GitHub are not listed here.</p>') +
-        card('Workers', '', WORKERS.map(([n], i) => '<div class="p-row"><span>' + esc(n) + '</span><span data-w="' + i + '">Checking…</span></div>').join('') + '<p class="p-hint"><a href="#status">Scheduled jobs are on Status</a></p>');
+        card('Workers', '', WORKERS.map(([n], i) => '<div class="p-row"><span>' + esc(n) + '</span><span data-w="' + i + '">Checking…</span></div>').join('') + '<p class="p-hint"><a href="#status">Scheduled jobs are on Status</a></p>') +
+        card('GitHub minutes', 'this month', '<div data-gh><p class="p-hint">Checking…</p></div>');
+      // GitHub Actions minutes (Dec 29 2026): Edge Function usage-monitor, with the read-only GITHUB_BILLING_TOKEN
+      (async () => {
+        const box = body.querySelector('[data-gh]'); if (!box) return;
+        let j = null; try { const r = await db().functions.invoke('usage-monitor', { method:'GET' }); j = r.error ? null : r.data; } catch (_) { j = null; }
+        if (!ok()) return;
+        if (!j) { box.innerHTML = '<p class="p-hint">Couldn’t read GitHub just now.</p>'; return; }
+        if (!j.ready) { box.innerHTML = '<p class="p-hint">' + esc(j.note || 'Not set up yet.') + '</p>'; return; }
+        const resets = new Date(j.resets + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric' });
+        box.innerHTML = lim('Actions minutes used', j.used, j.free, '') +
+          (j.repos || []).map(x => '<div class="p-row"><span style="min-width:0;overflow-wrap:anywhere" translate="no">' + esc(x.name) + '</span><span>' + Number(x.minutes).toLocaleString('en-US') + ' min</span></div>').join('') +
+          '<div class="p-row"><span>Free minutes start again</span><span>' + esc(resets) + '</span></div>' +
+          (j.paid > 0 ? '<div class="p-row"><span>Billed so far</span><span>$' + esc(j.paid.toFixed(2)) + '</span></div>' : '') +
+          '<p class="p-hint">Public repositories don’t use these minutes.</p>';
+      })();
       WORKERS.forEach(async ([, url], i) => {
         const t0 = performance.now(); let up = true;
         try { await fetch(url, { mode:'no-cors', cache:'no-store', signal:AbortSignal.timeout(8000) }); } catch(e) { up = false; }
