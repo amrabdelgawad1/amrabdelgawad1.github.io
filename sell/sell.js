@@ -21,7 +21,8 @@
     if (db) { const r = await db.rpc('seller_page_info'); if (!r.error && r.data) info = r.data; }
     if (!info.open) { $('sClosed').hidden = false; return; }
     $('sBrand').textContent = info.brand;
-    document.title = tr('Sell your property for cash · ', 'Venda su propiedad al contado · ') + info.brand;
+    const city = document.body.dataset.city;
+    document.title = (city ? 'Sell your ' + city + ' house for cash · ' : tr('Sell your property for cash · ', 'Venda su propiedad al contado · ')) + info.brand;
     document.querySelectorAll('.sB').forEach(e => { e.textContent = info.brand; });
     if (info.phone) { const a = document.createElement('a'); a.href = 'tel:+1' + info.phone; a.textContent = prettyPhone(info.phone); $('sFoot').append(tr(' Rather talk now? Call ', ' ¿Prefiere hablar ahora? Llame al '), a, '.'); }
     $('sOpen').hidden = false;
