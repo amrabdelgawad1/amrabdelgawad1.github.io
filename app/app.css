@@ -771,6 +771,10 @@ html body #pLogs{ min-height:calc(100vh - var(--p-top)); }
 #pLogs .tf-backups li:last-child{ border-bottom:0; }
 #pLogs .tf-backups small{ color:var(--p-muted); }
 #pLogs .lg-bar .p-mode{ flex-wrap:wrap; max-width:100%; }
+/* Dec 29 2026: Tool files was 23px wider than a 375px phone (the file picker set the grid column's width) */
+#pLogs #lgBody{ grid-template-columns:minmax(0, 1fr); }
+#pLogs .tf-tool, #pLogs .tf-tool > *{ min-width:0; }
+#pLogs .tf-pick input{ width:100%; }
 
 /* Username-or-email sign-in (Nov 2026) */
 .label-row{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
