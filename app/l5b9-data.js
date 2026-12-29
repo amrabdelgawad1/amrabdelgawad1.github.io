@@ -44,6 +44,21 @@
     await load();
   }};
 
+  // Dec 29 2026: a night can be a folder of parts (nightly/YYYY-MM-DD/, b.parts = its files). Reads them all and joins
+  // each table's rows, so the result has the same shape as a single-file backup: { made, tables }.
+  async function openBackup(b){
+    const files = b && b.parts ? b.parts : [b && b.name || b];
+    if (!files.length || (b && b.parts && b.complete === false)) throw new Error('That night’s backup is not complete.');
+    const out = { made:null, tables:{} };
+    for (const f of files) {
+      const g = await db().storage.from('backups').download(f);
+      if (g.error || !g.data) throw new Error('Couldn’t download it.');
+      const d = JSON.parse(await new Response(g.data.stream().pipeThrough(new DecompressionStream('gzip'))).text());
+      out.made = out.made || d.made;
+      Object.keys(d.tables || {}).forEach(t => { out.tables[t] = (out.tables[t] || []).concat(d.tables[t] || []); });
+    }
+    return out;
+  }
   V.restorerow = { title:'Restore one row', sec:'owner', async open(el, ok){
     const body = PX.page(el, 'Site', 'Restore one row', 'Pick a night and a table to see rows that are in that backup but no longer in the portal. Check one, then put it back.');
     const s = await safe(db().rpc('portal_status'));
@@ -60,10 +75,7 @@
       box().innerHTML = PX.loading;
       try {
         if (!data || data.file !== file) {
-          const g = await db().storage.from('backups').download(file);
-          if (g.error || !g.data) throw new Error();
-          const stream = g.data.stream().pipeThrough(new DecompressionStream('gzip'));
-          data = { file, tables:JSON.parse(await new Response(stream).text()).tables || {} };
+          data = { file, tables:(await openBackup(files.find(x => x.name === file) || file)).tables || {} };
         }
       } catch(e) { if (n === run && ok()) box().innerHTML = card('Rows', '', empty('Couldn’t open that backup.')); return; }
       const saved = data.tables[t] || data.tables['public.' + t] || [];

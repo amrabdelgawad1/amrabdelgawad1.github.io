@@ -169,10 +169,14 @@
     body.addEventListener('click', async e => {
       const b = e.target.closest('[data-dl]'); if (!b) return;
       b.disabled = true;
-      const r = await safe(db().storage.from('backups').download(b.dataset.dl));
+      // Dec 29 2026: a night made in parts (nightly/YYYY-MM-DD/) downloads as one file per part
+      const entry = list.find(x => x.name === b.dataset.dl), files = entry && entry.parts ? entry.parts : [b.dataset.dl];
+      for (const f of files) {
+        const r = await safe(db().storage.from('backups').download(f));
+        if (r.error || !r.data) { b.disabled = false; return toast('Couldn’t download it.'); }
+        save(f.split('/').slice(-2).join('_').replace(/^nightly_/, ''), r.data);
+      }
       b.disabled = false;
-      if (r.error || !r.data) return toast('Couldn’t download it.');
-      save(b.dataset.dl.split('/').pop(), r.data);
     });
   }};
 
