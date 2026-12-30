@@ -7,7 +7,7 @@
   const en = v => v && typeof v === 'object' ? (v.en || Object.values(v)[0] || '') : (v || '');
   const BASE = {
     acq:{ title:'Real Estate Acquisitions', short:'Acquisitions', path:'/course/', bg:'#13211A', accent:'#F2733A', text:'#F3F5F1' },
-    mkt:{ title:'Marketing', short:'Marketing', path:'/app/course/', bg:'#FFD400', accent:'#B0005F', text:'#111111', js:'/app/course/marketing/course.js?v=20', glob:'COURSE', pid:'mkt2' },
+    mkt:{ title:'Marketing', short:'Marketing', path:'/app/course/', bg:'#1F1C10', accent:'#FFD400', text:'#FBF7E8', js:'/app/course/marketing/course.js?v=20', glob:'COURSE', pid:'mkt2' },
     psy:{ title:'Psychology and Therapy', short:'Psychology', path:'/app/psychology/', bg:'#0F1A2B', accent:'#F4A340', text:'#F2F4F7' },
     dsp:{ title:'Real Estate Dispositions', short:'Dispositions', path:'/app/dispo/', bg:'#0B2A24', accent:'#3FD3B2', text:'#F2F7F5', js:'/app/dispo/course.js?v=3', glob:'DSP_COURSE' },
     hts:{ title:'High-Ticket Sales', short:'High-Ticket Sales', path:'/app/hts/', bg:'#1F1B45', accent:'#8C84D8', text:'#F4F3FF', js:'/app/hts/course.js?v=2', glob:'HTS_COURSE' },
