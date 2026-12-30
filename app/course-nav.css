@@ -71,3 +71,8 @@ html body #pView .lh-cv .lh-cv-tag :is(b, i){ font-family:'JetBrains Mono', ui-m
 #pView .cn-page .cn-pathwrap .cn-h{ margin:0 0 8px; }
 .cn-thumb{ width:168px; }
 @media (max-width:700px){ .cn-thumb{ width:96px; } #pView .cn-page{ padding-inline:14px; } }
+/* Midnight and the wide-screen sidebar rules are more specific than the ones above, so these say it louder */
+html body.cn-course #vApp{ background:var(--cn-bg) !important; }
+html body.cn-course #pView, html body.cn-course #pView.p-page{ background:transparent !important; }
+html.look2 body.cn-course:has(#vApp):has(#drawer):has(#burger) #vApp > .app-bar button#burger.burger:not([hidden]){ display:inline-grid !important; }
+html body.cn-course header.app-bar :is(.p-mode, .p-admin-tag, .p-apps-wrap, .p-bell-wrap), html body.cn-course .p-crumbs{ display:none !important; }
