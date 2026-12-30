@@ -90,7 +90,7 @@
       if (box.querySelector('.cw-flipbar')) return;
       var cards = grid.querySelectorAll('.ix-card, .dw-card'), n = cards.length;
       if (!n) return;
-      markNames(grid);
+      markNames(grid); inkRows(grid);
       var bar = document.createElement('div'); bar.className = 'cw-flipbar'; bar.setAttribute('aria-live', 'polite');
       var dots = document.createElement('span'); dots.className = 'cw-dots'; dots.setAttribute('aria-hidden', 'true');
       for (var i = 0; i < n; i++) dots.appendChild(document.createElement('i'));
@@ -127,12 +127,18 @@
     search: '<path d="M62 18a32 32 0 1 0 .1 0M85 74l34 34M94 68l34 34M48 52V40l14-10 14 10v12zM58 52V44h9v8M8 112c30-4 60 1 80-1M108 24l8-9M116 40l12-3"/>',
     other: '<path d="M16 76c22-44 52-46 56-22s-30 34-24 8 40-42 62-26 6 44 24 34M24 100c36-8 76-6 108-10M46 110c24-4 46-4 66-6M120 22l6-12M132 34l11-6"/>'
   };
+  INK.megaphone = '<path d="M24 54h22l52-26v72L46 74H24zM46 54v20M34 74l8 30h14l-7-30M110 46c10 8 10 28 0 36M122 36c18 14 18 42 0 56M8 112c40-5 90 3 134-2"/>';
+  INK.key = '<path d="M46 40a24 24 0 1 0 .1 0M44 58a6 6 0 1 0 .1 0M70 64h66v18h-14v-10h-12v14h-14V72H68M8 108c40-5 90 3 134-2M100 34l8-9M110 46l12-3"/>';
+  INK.tools = '<path d="M30 30l22-10 20 20-12 12-8-8-12 6zM62 46l54 54c6 8-4 18-12 12L50 58M118 24c-16-4-28 10-22 24L44 98c-6 8 4 18 12 12l52-52c16 6 30-8 24-22l-12 12-14-4-2-14z"/>';
   // the first match wins: the word is read first, then its meaning
   var TOPICS = [
-    ['phone', /\b(call|calls|calling|dial|dialer|phone|text|sms|voicemail)\b|مكالم|اتصال|هاتف/i],
-    ['paper', /\b(contract|agreement|assignment|offer|title|escrow|deed|clause|closing|signature|lien)\b|عقد|عرض/i],
+    ['megaphone', /\b(marketing|ads?|campaigns?|mailers?|advertis\w*)\b|تسويق|إعلان/i],
+    ['tools', /\b(fix|flip|rehab|repairs?|wholetail|renovat\w*)\b|ترميم|إصلاح/i],
+    ['key', /\b(close|closes|closing|hold|keys?|rental)\b|إغلاق|مفتاح/i],
+    ['phone', /\b(call|calls|caller|callers|calling|dial|dialer|phone|text|texter|texting|sms|voicemail)\b|مكالم|اتصال|هاتف/i],
+    ['paper', /\b(contract|agreement|assignment|offer|title|escrow|deed|clause|signature|lien)\b|عقد|عرض/i],
     ['money', /\b(fee|money|cash|price|cost|profit|pay|paid|loan|mortgage|budget|equity|commission|rent|mao)\b|سعر|مال|رسوم|عمولة|ربح/i],
-    ['house', /\b(house|home|property|repair|rehab|arv|roof|land|lot|parcel)\b|بيت|منزل|عقار/i],
+    ['house', /\b(house|home|property|arv|roof|land|lot|parcel|acquisitions?)\b|بيت|منزل|عقار/i],
     ['search', /\b(search|research|find|lead|leads|list|comps?|market|data)\b|بحث|قائمة/i],
     ['person', /\b(seller|buyer|agent|owner|client|customer|person|people|investor|tenant|team|landlord)\b|بائع|مشتر|عميل|شخص|مالك/i]
   ];
@@ -158,6 +164,43 @@
       var m = /^(\s*)([^:.!?]{3,48}):\s+(\S[\s\S]*)$/.exec(n.nodeValue); if (!m) return;
       var name = document.createElement('span'); name.className = 'cw-full'; name.textContent = m[2];
       n.nodeValue = m[3].charAt(0).toUpperCase() + m[3].slice(1); n.parentNode.insertBefore(name, n);
+    });
+  }
+
+  // small drawings on the lesson rows and on each point of a "Tap to explore" route
+  function inkRows(grid) {
+    [].forEach.call(grid.querySelectorAll('.ix-card, .dw-card'), function (c) {
+      var front = c.querySelector('.ix-f b') || c.querySelector('.dw-f'), back = c.querySelector('.ix-b, .dw-b');
+      if (!front || c.querySelector(':scope > .ink')) return;
+      c.classList.add('cw-inked'); c.insertBefore(ink(topic(text(front), back ? text(back).replace(text(front), '') : '')), c.firstChild);
+    });
+  }
+  function inkRoutes(r) {
+    [].forEach.call(r.querySelectorAll('.ix-route'), function (route) {
+      var box = route.closest('.ix'); if (!box || box.classList.contains('cw-inked')) return;
+      box.classList.add('cw-inked');
+      var drawn = {};
+      [].forEach.call(route.querySelectorAll('.ix-spot'), function (b) {
+        var lab = b.querySelector('.ix-lab'), src = box.querySelector('.ix-tipsrc[data-i="' + b.dataset.i + '"]');
+        drawn[b.dataset.i] = topic(lab ? text(lab) : '', src ? text(src) : '');
+        b.insertBefore(ink(drawn[b.dataset.i]), b.firstChild);
+      });
+      // the panel is filled by course-ix.js; the same drawing goes on top of it
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.ix-spot'); if (!b) return;
+        setTimeout(function () { var p = box.querySelector('.ix-panel .ix-say1'); if (p && !p.querySelector('.ink') && drawn[b.dataset.i]) p.insertBefore(ink(drawn[b.dataset.i]), p.firstChild); }, 0);
+      });
+    });
+  }
+
+  // the left lists: a drawing for the module you are in, and one on each module in the full outline
+  function inkSides() {
+    var head = document.querySelector('.cl-rail .cl-head');
+    if (head && !head.querySelector('.ink')) head.insertBefore(ink(topic(text(head.querySelector('.cl-title') || head), '')), head.firstChild);
+    [].forEach.call(document.querySelectorAll('.cp-side .cp-mod > button'), function (b) {
+      var n = b.querySelector('.n'), title = b.querySelector('b');
+      if (!n || !title || b.querySelector(':scope > .ink')) return;
+      b.classList.add('cw-inked'); b.insertBefore(ink(topic(text(title), '')), n);
     });
   }
 
@@ -306,11 +349,11 @@
   }
 
   function enhance() {
-    if (on) scene();
+    if (on) { scene(); inkSides(); }
     lessonRoots().forEach(function (r) {
       chip(r);
       if (!on) return;
-      dropCap(r); sideNotes(r); flipBars(r);
+      dropCap(r); sideNotes(r); flipBars(r); inkRoutes(r);
       var main = r.closest('.cp-main') || r.closest('#cpMain') || r.closest('main');
       if (main && main.getBoundingClientRect().width >= 1640) rail(r);
     });
@@ -335,7 +378,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=24']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=26']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },
