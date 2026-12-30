@@ -1,0 +1,73 @@
+/* Course navigation shared by the Learning Hub and the course pages (course-nav.js). */
+.cn-h{ font-size:16px; margin:0 0 8px; }
+.cn-path{ display:flex; gap:10px; list-style:none; margin:0; padding:12px; border-radius:14px; background:color-mix(in srgb, currentColor 6%, transparent); overflow-x:auto; }
+.cn-path li{ flex:1 1 0; min-width:128px; max-width:180px; }
+.cn-path a{ display:grid; gap:7px; color:inherit; text-decoration:none; font-size:12.5px; font-weight:600; }
+.cn-path .lh-art{ border-radius:9px; }
+.cn-path li.is-here .lh-art{ outline:2px solid currentColor; outline-offset:2px; }
+.cn-path a:hover span{ text-decoration:underline; }
+.cn-lessons{ display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.cn-lessons a{ display:flex; gap:10px; padding:10px 12px; border-radius:9px; background:color-mix(in srgb, currentColor 7%, transparent); color:inherit; text-decoration:none; font-size:14px; line-height:1.35; }
+.cn-lessons a:hover{ background:color-mix(in srgb, currentColor 14%, transparent); }
+.cn-lessons a.cn-all{ font-weight:700; }
+/* path covers are small: the title scales with them and the tag steps aside */
+.cn-path .lh-cv-tag, .cn-path .lh-cv-stat, .cn-path .lh-cv-ar{ display:none; }
+.cn-path .lh-cv .lh-cv-title{ font-size:10cqw !important; line-height:1 !important; top:18% !important; max-width:64% !important; }
+.cn-mood{ display:inline-grid; place-items:center; width:38px; height:38px; flex:none; padding:0; border:0; border-radius:10px; background:color-mix(in srgb, currentColor 8%, transparent); color:inherit; cursor:pointer; }
+.cn-mood svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ---------- the course page (/app/#coursehome/<key>): the course's own colors, menu closed ---------- */
+body.cn-course #vApp{ background:var(--cn-bg); min-height:100vh; }
+body.cn-course #pView .cn-page{ color:var(--cn-text); }
+#pView .cn-page .px-body{ display:grid; grid-template-columns:minmax(0, 1fr); gap:18px; }
+#pView .cn-page .cn-h{ margin:6px 0 -6px; color:inherit; }
+.cn-switch{ position:relative; justify-self:start; }
+.cn-switch summary{ list-style:none; cursor:pointer; padding:9px 14px; border-radius:99px; border:1px solid color-mix(in srgb, currentColor 28%, transparent); font-weight:600; font-size:13.5px; }
+.cn-switch summary::after{ content:' ▾'; }
+.cn-switch > div{ position:absolute; z-index:25; top:calc(100% + 6px); inset-inline-start:0; width:min(300px, 80vw); max-height:60vh; overflow-y:auto; padding:8px; border-radius:14px; background:var(--cn-bg); border:1px solid color-mix(in srgb, currentColor 25%, transparent); box-shadow:0 12px 30px rgba(0,0,0,.35); }
+.cn-switch > div p{ margin:8px 8px 4px; font-size:12px; opacity:.65; }
+.cn-switch > div a{ display:block; padding:8px; border-radius:8px; color:inherit; text-decoration:none; font-size:14px; }
+.cn-switch > div a:hover, .cn-switch > div a[aria-current]{ background:color-mix(in srgb, currentColor 12%, transparent); }
+.cn-hero{ display:grid; grid-template-columns:minmax(0, 380px) minmax(0, 1fr); gap:22px; align-items:center; }
+.cn-hero .lh-art{ border-radius:16px; }
+#pView .cn-hero h1{ margin:0 0 6px; color:inherit; font:400 clamp(24px, 3.4vw, 36px)/1.05 Anton, Impact, sans-serif; text-transform:uppercase; }
+.cn-hero p{ margin:0 0 12px; opacity:.82; }
+.cn-prog{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; font-size:13px; }
+.cn-prog span{ flex:1; min-width:140px; max-width:320px; height:8px; border-radius:99px; background:color-mix(in srgb, currentColor 16%, transparent); overflow:hidden; }
+.cn-prog i{ display:block; height:100%; background:var(--cn-accent); }
+#pView .cn-go{ display:inline-block; max-width:100%; padding:12px 20px; border-radius:99px; background:var(--cn-accent); color:var(--cn-bg); font-weight:700; text-decoration:none; }
+.cn-mods{ display:grid; gap:10px; }
+.cn-mod{ border-radius:14px; background:color-mix(in srgb, currentColor 6%, transparent); }
+.cn-mod summary, div.cn-mod{ display:flex; gap:14px; align-items:center; padding:10px; list-style:none; cursor:pointer; }
+div.cn-mod{ cursor:default; opacity:.55; }
+.cn-mod summary::-webkit-details-marker{ display:none; }
+.cn-thumb{ flex:none; width:128px; border-radius:8px; overflow:hidden; }
+.cn-thumb svg{ display:block; width:100%; height:auto; }
+.cn-mt{ flex:1; min-width:0; display:grid; gap:3px; }
+.cn-mt small{ opacity:.7; }
+.cn-next{ font-style:normal; font-size:12px; font-weight:700; padding:3px 9px; border-radius:99px; background:var(--cn-accent); color:var(--cn-bg); }
+.cn-chev{ flex:none; width:9px; height:9px; margin-inline-end:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+details.cn-mod[open] .cn-chev{ transform:rotate(225deg); }
+.cn-inner{ padding:0 10px 12px; }
+.cn-note{ margin:0; font-size:13.5px; opacity:.75; }
+.cn-note a{ color:inherit; }
+@media (max-width:700px){ .cn-hero{ grid-template-columns:minmax(0, 1fr); } .cn-thumb{ width:88px; } }
+.cn-crumb{ color:inherit; text-decoration:underline; text-underline-offset:3px; }
+
+/* portal chrome on the course page: menu closed until asked for, and a slim top bar */
+@media (min-width:1100px){
+  html.look2 body.cn-course:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp, html[dir="rtl"].look2 body.cn-course:has(#vApp:not([hidden])):has(#drawer:not([hidden])) #vApp{ padding-inline:0; }
+  html.look2 body.cn-course:not(.menu-open):has(#vApp:not([hidden])):has(#drawer:not([hidden])) .drawer{ transform:translateX(-102%); visibility:hidden; }
+  html[dir="rtl"].look2 body.cn-course:not(.menu-open):has(#drawer:not([hidden])) .drawer{ transform:translateX(102%); }
+  html.look2 body.cn-course #burger:not([hidden]){ display:inline-grid !important; }
+}
+body.cn-course header.app-bar :is(.p-back, .p-apps-btn, .p-qadd, .p-help, .p-bell, .cp-findbtn){ display:none !important; }
+body:not(.cn-course) header.app-bar .cn-mood{ display:none; }
+/* the portal forces its body font on everything; covers and thumbnails keep their own */
+html body #pView .lh-cv .lh-cv-title, html body #pView .lh-cv .lh-cv-stat b, html body #pView .cn-thumb svg :is(g, text), html body #pView .cn-hero h1{ font-family:Anton, Impact, sans-serif !important; }
+html body #pView .lh-cv-acq .lh-cv-title, html body #pView .lh-cv-acq .lh-cv-stat b{ font-family:'Big Shoulders Display', Impact, sans-serif !important; }
+html body #pView .lh-cv-psy .lh-cv-title, html body #pView .lh-cv-psy .lh-cv-stat b{ font-family:'Newsreader', Georgia, serif !important; }
+html body #pView .lh-cv .lh-cv-tag :is(b, i){ font-family:'JetBrains Mono', ui-monospace, monospace !important; }
+#pView .cn-page .cn-pathwrap .cn-h{ margin:0 0 8px; }
+.cn-thumb{ width:168px; }
+@media (max-width:700px){ .cn-thumb{ width:96px; } #pView .cn-page{ padding-inline:14px; } }

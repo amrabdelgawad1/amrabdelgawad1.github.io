@@ -109,37 +109,9 @@
   const arrowIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const canOpen = c => open[c.id] && !(owner && asLearner);
 
-  // Course covers (Nov 2026): each course has its own look and emblem instead of a letter.
-  // Acquisitions = a house on its lot, Psychology = a therapist and client in session, Marketing = a megaphone.
-  // Only the title and module count come from the course; nothing here changes course content.
-  const EMBLEM = {
-    acq:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M6 142H196" stroke="#5E7A6B" stroke-width="2" stroke-dasharray="6 5"/><polygon points="46,72 100,26 154,72" fill="rgba(226,96,42,.18)" stroke="#E2602A" stroke-width="3" stroke-linejoin="round"/><rect x="60" y="72" width="80" height="70" fill="rgba(226,96,42,.10)" stroke="#E2602A" stroke-width="3"/><rect x="91" y="104" width="18" height="38" fill="#E2602A"/><rect x="68" y="84" width="16" height="14" fill="none" stroke="#E2602A" stroke-width="2.5"/><rect x="116" y="84" width="16" height="14" fill="none" stroke="#E2602A" stroke-width="2.5"/><path d="M174 142V96" stroke="#F3F5F1" stroke-width="3"/><rect x="158" y="80" width="36" height="20" rx="2" fill="#E2602A"/></svg>',
-    psy:'<svg class="lh-cv-em" viewBox="0 0 240 160" aria-hidden="true" fill="none" stroke="#F4A340" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 146H230" stroke="#2A3D5C"/><path d="M38 68V146M38 112H80M78 112V146"/><circle cx="58" cy="56" r="11"/><path d="M56 68L60 108H88L90 146M58 80L76 92"/><rect x="72" y="86" width="14" height="10" fill="#F4A340"/><path d="M204 70V146M160 114H204M162 114V146"/><circle cx="182" cy="58" r="11"/><path d="M184 70L180 110H154L152 146M182 84L166 98"/><path d="M106 22h40a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-22l-8 8v-8h-10a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8z" fill="#0F1A2B"/></svg>',
-    mkt:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><rect x="36" y="62" width="22" height="38" fill="#111"/><polygon points="58,62 138,28 138,134 58,100" fill="#E4007C" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M78 104L86 134H100L94 108" fill="#FFD400" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M154 60Q168 81 154 102M168 46Q190 81 168 116" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/></svg>',
-    dsp:'<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#7FBFAE" stroke-width="2" stroke-dasharray="6 5"/><polygon points="40,80 100,30 160,80" fill="rgba(15,138,114,.25)" stroke="#3FD3B2" stroke-width="3" stroke-linejoin="round"/><rect x="54" y="80" width="92" height="66" fill="rgba(15,138,114,.12)" stroke="#3FD3B2" stroke-width="3"/><rect x="88" y="104" width="24" height="42" fill="none" stroke="#3FD3B2" stroke-width="3"/><g transform="rotate(-12 150 66)"><rect x="118" y="52" width="64" height="28" rx="4" fill="#FFD400"/><text x="150" y="72" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="18" fill="#0B2A24">SOLD</text></g></svg>'
-  };
-  EMBLEM.hts = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 146H192" stroke="#8C84D8" stroke-width="2" stroke-dasharray="6 5"/><path d="M40 132V96M70 132V78M100 132V58M130 132V40" stroke="#8B7DFF" stroke-width="14"/><path d="M34 84L72 60L100 70L150 30" stroke="#2DD4BF" stroke-width="4"/><path d="M136 28H152V44" stroke="#2DD4BF" stroke-width="4"/><g transform="rotate(-14 160 100)"><path d="M136 86H178L188 100L178 114H136Z" fill="#F59E0B" stroke="#1C1640" stroke-width="3"/><circle cx="146" cy="100" r="4" fill="#1C1640"/><text x="166" y="106" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="16" fill="#1C1640" stroke="none">$$$</text></g></svg>';
-  EMBLEM.own = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#E8B86A" stroke-width="2" stroke-dasharray="6 5"/><rect x="52" y="86" width="96" height="56" rx="4" fill="#B8701A" stroke="#111" stroke-width="4"/><polygon points="44,88 100,40 156,88" fill="#FFF7E8" stroke="#111" stroke-width="4" stroke-linejoin="round"/><rect x="88" y="106" width="24" height="36" fill="#111"/><circle cx="156" cy="34" r="14" fill="#FFD400" stroke="#111" stroke-width="4"/></svg>';
-  EMBLEM.cold = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#5B9BE0" stroke-width="2" stroke-dasharray="6 5"/><path d="M58 52c8-8 18-6 22 2l8 16c3 6 1 12-4 15l-7 5c6 13 16 23 29 29l5-7c3-5 9-7 15-4l16 8c8 4 10 14 2 22l-8 8c-8 8-30 4-55-21S42 68 50 60z" fill="#5B9BE0" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cx="156" cy="34" r="14" fill="#2BB673" stroke="#111" stroke-width="4"/><path d="M128 20a32 32 0 0 1 14-4M170 48a32 32 0 0 1 4 14" stroke="#F2F7FD" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
-  EMBLEM.lead = '<svg class="lh-cv-em" viewBox="0 0 200 160" aria-hidden="true"><path d="M8 146H192" stroke="#FF8A3D" stroke-width="2" stroke-dasharray="6 5"/><path d="M36 30h112l-40 46v40l-32 16V76z" fill="#FF8A3D" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cx="66" cy="46" r="7" fill="#FDF1EA" stroke="#111" stroke-width="3"/><circle cx="92" cy="46" r="7" fill="#FDF1EA" stroke="#111" stroke-width="3"/><circle cx="118" cy="46" r="7" fill="#FDF1EA" stroke="#111" stroke-width="3"/><circle cx="154" cy="112" r="20" fill="#2BB673" stroke="#111" stroke-width="4"/><path d="M144 112l7 7 13-14" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const CODE = { acq:'ACQ', psy:'PSY · EN / ع', mkt:'MKT', dsp:'DSP', hts:'HTS', own:'OWN', cold:'CALL', lead:'LEAD' };
-  EXTRA.forEach(x => { EMBLEM[x.key] = x.emblem; CODE[x.key] = x.code; });
-  // One cover style per Dec 2026 course, in the same layout as Lead Management, from the colors in course-list.js
-  if (EXTRA.length) { const st = document.createElement('style'); st.textContent = EXTRA.map(x => { const k = '.lh-cv-' + x.key, L = x.look;
-    return k + '{background:' + L.bg + '}' + k + ' .lh-cv-bar{background:' + L.accent + '}' + k + ' .lh-cv-disc{right:-8%;top:50%;width:52%;aspect-ratio:1;transform:translateY(-50%);background:' + L.disc + '}' +
-      k + ' .lh-cv-em{right:2%;bottom:5%;width:54%;height:80%}' + k + ' .lh-cv-tag b{background:' + L.accent + ';color:' + L.bg + '}' + k + ' .lh-cv-tag i{color:' + L.soft + '}' +
-      k + " .lh-cv-title{max-width:46%;font:400 clamp(20px, 7.6cqw, 30px)/.95 'Anton', Impact, sans-serif;color:" + L.soft + ';text-transform:uppercase}' + k + ' .lh-cv-stat{left:7%;bottom:8%}' +
-      k + " .lh-cv-stat b{font:400 clamp(24px, 9cqw, 34px)/.9 'Anton', Impact, sans-serif;color:" + L.accent + '}' + k + ' .lh-cv-stat i{color:' + L.soft + '}' + '.lh-res-' + x.key + '{background:' + L.accent + ';color:' + L.bg + '}'; }).join('');
-    document.head.appendChild(st); }
-  function art(c, locked, mods){
-    return `<span class="lh-art lh-cv lh-cv-${c.id}${locked ? ' is-locked' : ''}" aria-hidden="true">
-      <span class="lh-cv-bar"></span>${c.id === 'mkt' ? '<span class="lh-cv-dots"></span>' : '<span class="lh-cv-disc"></span>'}${EMBLEM[c.id] || ''}
-      <span class="lh-cv-tag"><b>Course</b><i>${CODE[c.id] || ''}</i></span>
-      <span class="lh-cv-title">${esc(c.title)}</span>
-      ${c.id === 'psy' ? '<span class="lh-cv-ar" dir="rtl" lang="ar">علم النفس</span>' : ''}
-      ${mods ? `<span class="lh-cv-stat"><b>${mods}</b><i>Modules</i></span>` : ''}
-      ${locked ? `<span class="lh-art-lock">${lockIc}</span>` : ''}</span>`;
-  }
+  // Course covers live in /app/course-art.js so the course pages can show the same ones
+  const art = (c, locked, mods) => window.CourseArt.art(c, locked, mods);
+  const lockIcon = window.CourseArt.lockIc;
   // When a price is added later, this is where the price and a Buy button go
   // Round 29 (E2): "Request access" sends Amr the same bell alert as before (request_course_access, once a day per course;
   // it also shows on his command center under Waiting for you). The card then shows when this person last asked
@@ -152,7 +124,7 @@
     try { return new Date(at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true }); } catch (e) { return ''; } };
   function lockedFoot(c){
     const at = c && asked[labelOf(c.key)], recent = at && Date.now() - new Date(at).getTime() < 864e5;
-    return `<p class="lh-lockmsg">${lockIc}<span>Locked.</span>${c && c.key && !owner
+    return `<p class="lh-lockmsg">${lockIcon}<span>Locked.</span>${c && c.key && !owner
       ? `<button type="button" class="btn lh-ask" data-ask="${esc(c.key)}"${recent ? ' disabled' : ''}>${recent ? 'Requested' : at ? 'Ask again' : 'Request access'}</button>`
       : '<span>Ask Amr to open this course for you.</span>'}</p>${at ? `<span class="lh-asked">You asked Amr on ${esc(fmtWhen(at))}. He opens courses in Invite and access.</span>` : ''}`;
   }
@@ -186,24 +158,112 @@
         <span class="lh-res-t"><small>${esc(c.title)}${r.sub ? ' · ' + esc(r.sub) : ''}${r.at ? ' · ' + esc(fmtWhen(r.at)) : ''}</small><b>${esc(r.title || 'Your last lesson')}</b></span>
         ${r.pos ? `<span class="lh-res-v">Video at ${clock(r.pos)}</span>` : ''}${arrowIc}</a>`).join('')}</div></section>`;
   }
+  const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const N = window.CourseNav;
   function card(c){
     const ok = canOpen(c), p = prog[c.id], mods = (p && p.total) || c.modules;
     const pct = p && p.total ? Math.round(p.done / p.total * 100) : 0;
-    const meta = [mods ? `<span><b>${mods}</b> modules</span>` : '', ok && p ? `<span><b>${p.done}</b> passed</span>` : ''].join('');
-    const inner = `${art(c, !ok, mods)}
-      <span class="lh-body">
-        <span class="cp-kick">${ok ? (p && p.done ? 'In progress' : 'Ready to start') : 'Locked'}</span>
-        <h2>${esc(c.title)}</h2>
-        <span class="lh-sub">${esc(c.sub)}</span>
-        <span class="lh-tags">${c.tags.map(t => `<span>${esc(t)}</span>`).join('')}</span>
-        ${meta ? `<span class="lh-meta">${meta}</span>` : ''}
-        ${hook('cardExtra', c, ok, p)}
-        ${ok && p ? `<span class="lh-prog" role="progressbar" aria-label="${esc(c.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="cp-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b></span>` : ''}
-        ${ok ? `<span class="btn lh-go">${p && p.done ? 'Continue' : 'Open course'} ${arrowIc}</span>` : lockedFoot(c)}
-        ${owner && !asLearner ? `<span class="lh-own">${people[c.id] ? `<b>${people[c.id]}</b> ${people[c.id] === 1 ? 'person has' : 'people have'} access` : 'No one else has access yet'}</span>` : ''}
-      </span>`;
-    return ok ? `<a class="lh-course" href="/app/#coursehome/${c.id}">${inner}</a>` : `<div class="lh-course is-locked" aria-disabled="true">${inner}</div>`;
+    const extra = hook('cardExtra', c, ok, p);
+    const inner = `${art(c, !ok, mods)}<span class="hb-name">${esc(c.title)}</span><span class="hb-meta">${mods ? mods + ' modules' : ''}${ok && p && p.done ? ' · ' + p.done + ' passed' : ''}</span>`;
+    return `<article class="lh-course hb-card${ok ? '' : ' is-locked'}" data-course="${c.id}">
+      ${ok ? `<a class="hb-link" href="/app/#coursehome/${c.id}" title="${esc(c.sub)}">${inner}</a>` : `<div class="hb-link">${inner}</div>`}
+      ${ok && p && p.done ? `<span class="lh-prog" role="progressbar" aria-label="${esc(c.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="cp-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b></span>` : ''}
+      ${ok ? `<button type="button" class="hb-open" data-open="${c.id}" aria-expanded="false" aria-label="Show the modules in ${esc(c.title)}">${chev}<span>Modules</span></button>` : lockedFoot(c)}
+      ${extra ? `<div class="hb-extra">${extra}</div>` : ''}
+      ${owner && !asLearner ? `<span class="lh-own">${people[c.id] ? `<b>${people[c.id]}</b> with access` : 'Only you'}</span>` : ''}
+    </article>`;
   }
+
+  // ---------- search and topic filter (they hide cards, so typing never redraws the page) ----------
+  let query = '', topic = 'all', openId = '', openMod = 0, deep = false;
+  const titles = {};   // course id -> modules with lessons, once loaded
+  const groups = () => {
+    const used = new Set(), out = N.TOPICS.map(t => ({ ...t, list:t.keys.map(k => COURSES.find(c => c.id === k)).filter(Boolean) }));
+    out.forEach(g => g.list.forEach(c => used.add(c.id)));
+    const rest = COURSES.filter(c => !used.has(c.id));
+    if (rest.length) out[out.length - 1].list.push(...rest);
+    return out.filter(g => g.list.length);
+  };
+  const BIG = ['mkt', 'psy', 'dsp'];   // large course files: searched only when asked
+  async function loadTitles(all){
+    const list = COURSES.filter(c => canOpen(c) && !titles[c.id] && (all || !BIG.includes(c.id)));
+    for (let i = 0; i < list.length; i += 5) {
+      await Promise.all(list.slice(i, i + 5).map(c => N.modules(db, c.id).then(m => { titles[c.id] = m; }, () => {})));
+      results();
+    }
+  }
+  function results(){
+    const box = $('hbHits'); if (!box) return;
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    const hits = [];
+    COURSES.filter(canOpen).forEach(c => (titles[c.id] || []).forEach(m => {
+      if (String(m.title).toLowerCase().includes(q)) hits.push({ href:m.href, t:m.title, w:c.title + ' · module ' + m.n });
+      m.lessons.forEach(l => { if (String(l.t).toLowerCase().includes(q)) hits.push({ href:l.href, t:l.t, w:c.title + ' · ' + m.title }); });
+    }));
+    const waiting = COURSES.some(c => canOpen(c) && !titles[c.id] && !BIG.includes(c.id));
+    const big = !deep && COURSES.some(c => canOpen(c) && BIG.includes(c.id) && !titles[c.id]);
+    box.innerHTML = `<h2 class="cn-h">Modules and lessons</h2>` +
+      (hits.length ? `<ul>${hits.slice(0, 40).map(h => `<li><a href="${esc(h.href)}"><b>${esc(h.t)}</b><small>${esc(h.w)}</small></a></li>`).join('')}</ul>${hits.length > 40 ? `<p class="hb-note">${hits.length - 40} more. Type a longer word to narrow it.</p>` : ''}`
+        : `<p class="hb-note">${waiting ? 'Looking inside the lessons…' : 'No module or lesson title matches.'}</p>`) +
+      (big ? '<button type="button" class="btn hb-deep">Also search Marketing, Psychology and Dispositions (a bigger download the first time)</button>' : '');
+  }
+  function filter(){
+    const q = query.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('.hb-group').forEach(g => {
+      let n = 0;
+      g.querySelectorAll('.hb-card').forEach(el => {
+        const c = COURSES.find(x => x.id === el.dataset.course);
+        const match = !q || (c.title + ' ' + c.sub + ' ' + (c.tags || []).join(' ')).toLowerCase().includes(q);
+        el.hidden = !match; if (match) n++;
+      });
+      g.hidden = !n || (topic !== 'all' && g.dataset.topic !== topic);
+      if (!g.hidden) shown += n;
+    });
+    const none = $('hbNone'); if (none) none.hidden = !!shown;
+    document.querySelectorAll('.hb-extraBlocks').forEach(x => x.hidden = !!q);
+    document.querySelectorAll('[data-topic-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.topicBtn === topic)));
+    results();
+  }
+
+  // ---------- a card's modules and lessons, opened under its row ----------
+  async function panel(){
+    document.querySelectorAll('.hb-panel').forEach(x => x.remove());
+    document.querySelectorAll('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === openId)));
+    const c = COURSES.find(x => x.id === openId);
+    const el = c && document.querySelector('.hb-card[data-course="' + openId + '"]');
+    if (!el || el.hidden) return;
+    const row = [...el.parentNode.children].filter(x => x.classList.contains('hb-card') && !x.hidden && x.offsetTop === el.offsetTop);
+    const box = document.createElement('div'); box.className = 'hb-panel'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', c.title + ' modules');
+    box.innerHTML = '<p class="hb-note">Loading the modules…</p>';
+    row[row.length - 1].after(box);
+    const paint = list => {
+      openMod = Math.min(openMod, list.length - 1);
+      const m = list[openMod];
+      box.innerHTML = m ? `<ol class="hb-mods">${list.map((x, i) => `<li><button type="button" data-mod="${i}" aria-pressed="${i === openMod}"><b>${x.n}</b><span>${esc(x.title)}</span></button></li>`).join('')}</ol>
+        <div class="hb-less"><h3>${esc(m.title)}</h3><div class="cn-lessons">${N.lessonsHtml(m)}</div></div>` : '<p class="hb-note">No modules yet.</p>';
+    };
+    try {
+      const list = titles[c.id] || (titles[c.id] = await N.modules(db, c.id));
+      if (box.isConnected) paint(list);
+      box.addEventListener('click', e => { const b = e.target.closest('[data-mod]'); if (!b) return; openMod = +b.dataset.mod; paint(list); box.querySelector('[data-mod="' + openMod + '"]').focus(); });
+    } catch(e) {
+      if (box.isConnected) box.innerHTML = `<p class="hb-note">Couldn’t load the modules. <a href="/app/#coursehome/${c.id}">Open the course page</a></p>`;
+    }
+  }
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-open]');
+    if (o) { openId = openId === o.dataset.open ? '' : o.dataset.open; openMod = 0; panel(); return; }
+    const t = e.target.closest('[data-topic-btn]');
+    if (t) { topic = t.dataset.topicBtn; openId = ''; filter(); panel(); return; }
+    if (e.target.closest('.hb-deep')) { deep = true; e.target.closest('.hb-deep').textContent = 'Searching…'; loadTitles(true).then(results); }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'hbQ') return;
+    query = e.target.value; openId = ''; filter(); panel();
+    if (query.trim().length >= 2 && db) loadTitles(deep);
+  });
 
   let review = null;
   function loadReview(){
@@ -219,43 +279,22 @@
       review = (a.data.cards || []).length + Math.min(20, (b && !b.error && b.count) || 0); draw();
     });
   }
-  // Round 53 (E4): learning paths, the order to take the courses in. A step with no course yet says Material coming.
-  // Round LT1 (32): career paths now point at the Cold Calling and Lead Management courses and end at closing (High-Ticket Sales).
-  const PATHS = [{ name:'Caller to closer', blurb:'Start on the phone, run the lead list, take deals to contract, then close big decisions.',
-    steps:[{ name:'Cold caller', course:'cold', blurb:'Calls, scripts and objections' }, { name:'Lead manager', course:'lead', blurb:'Running the lead list and follow-ups' }, { name:'Acquisitions', course:'acq', blurb:'From first call to signed contract' }, { name:'Closer', course:'hts', blurb:'Closing high-ticket sales calls' }] },
-    { name:'Run your own deals', blurb:'Buy right, sell to cash buyers, then run the whole company and its marketing.',
-    steps:[{ name:'Acquisitions', course:'acq', blurb:'Finding and contracting deals' }, { name:'Dispositions', course:'dsp', blurb:'Selling deals to buyers' }, { name:'Your own company', course:'own', blurb:'Wholesaling your own deals' }, { name:'Marketing', course:'mkt', blurb:'Getting leads to come to you' }] }];
-  function pathHtml(){
-    return PATHS.map(p => {
-      let next = true;
-      const steps = p.steps.map((s, i) => {
-        const c = s.course ? COURSES.find(x => x.id === s.course) : null, ok = c && canOpen(c), pr = c && prog[c.id];
-        const total = pr && pr.total || (c && c.modules) || 0, done = pr ? pr.done : 0;
-        const fin = !!c && ok && total > 0 && done >= total;
-        const state = !c ? 'Material coming' : !ok ? 'Locked' : fin ? 'Done' : done ? 'In progress' : 'Not started';
-        const cur = !fin && next; if (!fin) next = false;
-        const pct = total ? Math.round(done / total * 100) : 0;
-        return `<li class="lh-step${fin ? ' is-done' : ''}${cur ? ' is-next' : ''}"><span class="lh-step-n">${i + 1}</span>
-          <span class="lh-step-body"><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small>${ok && total ? `<span class="cp-bar"><i style="width:${pct}%"></i></span>` : ''}</span>
-          <span class="lh-step-state">${ok && c ? `<a href="/app/#coursehome/${c.id}">${state}</a>` : state}</span></li>`;
-      }).join('');
-      return `<section class="lh-path" aria-label="${esc(p.name)}"><span class="cp-kick">Learning path</span><h2 class="lh-h2">${esc(p.name)}</h2><p class="lh-sub">${esc(p.blurb)}</p><ol class="lh-steps">${steps}</ol></section>`;
-    }).join('');
-  }
-
   function draw(){
     const mine = COURSES.filter(canOpen).length;
+    const cover = k => { const c = COURSES.find(x => x.id === k); return c ? art(c, !canOpen(c), 0) : ''; };
+    const focus = document.activeElement && document.activeElement.id === 'hbQ';
     $('lhMain').innerHTML = `<div class="lh-wrap">
-      <section class="lh-hero">
-        <span class="lh-hero-bar"></span><span class="lh-hero-kick">Learning Hub</span>
-        <h1>Your courses</h1>
-        <p>${COURSES.length} courses · ${owner && !asLearner ? 'you can open all of them' : mine ? (mine === COURSES.length ? 'all open for you' : mine + ' open for you') : 'none open for you yet'}</p>
-      </section>
-      ${resumeHtml()}
-      ${hook('topHtml')}
-      <section class="lh-grid" aria-label="Courses">${COURSES.map(card).join('')}</section>
-      ${hook('afterGridHtml')}
-      ${pathHtml()}
+      <h1 class="sr">Your courses</h1>
+      <div class="hb-bar">
+        <label class="hb-q"><span class="sr">Search</span><input id="hbQ" type="search" autocomplete="off" placeholder="Search a course, module or lesson" value="${esc(query)}"></label>
+        <div class="hb-chips" role="group" aria-label="Topic">${[{ id:'all', name:'All' }, ...N.TOPICS].map(t => `<button type="button" data-topic-btn="${t.id}" aria-pressed="false">${esc(t.name)}</button>`).join('')}</div>
+      </div>
+      <div class="hb-extraBlocks">${resumeHtml()}${N.pathHtml(N.PATHS[0], '', cover)}${N.pathHtml(N.PATHS[1], '', cover)}</div>
+      ${groups().map(g => `<section class="hb-group" data-topic="${g.id}" aria-label="${esc(g.name)}"><h2 class="cn-h">${esc(g.name)}</h2><div class="hb-grid">${g.list.map(card).join('')}</div></section>`).join('')}
+      <p class="hb-note" id="hbNone" hidden>No course matches that search.</p>
+      <section id="hbHits" class="hb-hits" aria-live="polite"></section>
+      <div class="hb-extraBlocks">${hook('topHtml')}
+      ${hook('afterGridHtml')}</div>
       ${mine ? `<section aria-label="Daily review"><div class="lh-tools">
           <a class="lh-tool" href="/app/#daily"><span class="lh-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg></span>
             <span><b>Daily review</b><small>${review == null ? 'Questions you missed come back until they stick' : review ? review + ' card' + (review === 1 ? '' : 's') + ' today · about ' + Math.max(1, Math.round(review / 2)) + ' min' : 'Nothing due today'}</small></span>${review ? `<span class="lh-count">${review} today</span>` : ''}</a>
@@ -273,6 +312,8 @@
             <span><b>Invite and access</b><small>Choose who opens which course</small></span></a>
         </div></section>` : ''}
     </div>`;
+    filter(); panel();
+    if (focus) { const q = $('hbQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
   }
 
   function msg(text, link){
@@ -305,6 +346,7 @@
     if (window.PortalShell) window.PortalShell.start({ db, header:document.querySelector('.cp-top'), page:'learn', brand:document.querySelector('.cp-brand'),
       hide:[document.querySelector('.lh-back')],
       test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : [], open.own ? ['learn', 'own'] : [], open.cold ? ['learn', 'cold'] : [], open.lead ? ['learn', 'lead'] : [], open.hts ? ['learn', 'hts'] : []).concat(...EXTRA.map(x => open[x.key] ? ['learn', x.key] : [])) } : null });
+    N.placeMood(document.querySelector('.cp-top'));
     draw();                                         // show the cards at once, then fill in progress
     loadReview();
     await Promise.all([loadProgress(), owner ? loadOwner() : null, loadResume(), loadAsked(), typeof HUB.load === 'function' ? Promise.resolve(HUB.load()).catch(e => console.warn('hub load', e)) : null]).catch(() => {});

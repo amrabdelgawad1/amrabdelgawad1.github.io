@@ -21,6 +21,7 @@
     dsp:{ name:'Dispositions Playbook', sub:'From the signed contract to a funded closing.', href:'/app/dispo/', key:'dsp' },
     own:{ name:'Wholesaling Your Own Deals', sub:'Run your own wholesaling company from Egypt, from setup to a funded closing.', href:'/app/own/', key:'own' },
     cold:{ name:'The Cold Calling Playbook', sub:'Call motivated sellers the right way, from the opener to a clean handoff.', href:'/app/cold/', key:'cold' },
+    hts:{ name:'High-Ticket Sales', tab:'High-Ticket', sub:'Close big purchases honestly, from the first question to a clear decision.', href:'/app/hts/', key:'hts' },
     lead:{ name:'The Lead Management Playbook', sub:'Work every lead from the first call to a booked offer and a clean pipeline.', href:'/app/lead/', key:'lead' }
   };
   const EXTRA = {}; (window.EXTRA_COURSES || []).forEach(c => { EXTRA[c.key] = c; COURSES[c.key] = { name:c.title, tab:c.short, sub:c.sub, href:c.path, key:c.key }; });   // Dec 2026 team courses (course-list.js)
@@ -81,8 +82,9 @@
   // ======================================================================
   V.coursehome = { title:'Course home', sec:'hub', async open(el, ok){
     const id = location.hash.split('/')[1] || 'acq', c = COURSES[id] || COURSES.acq;
-    el.innerHTML = '<div class="p-wrap px"><nav class="lp-crumb" aria-label="Breadcrumb"><a href="/app/learn/">Learning Hub</a><span>/</span><span>' + esc(c.name) + '</span></nav>' +
-      '<div class="lp-tabs">' + Object.entries(COURSES).map(([k, v]) => '<a href="#coursehome/' + k + '" class="wk-seg' + (k === id ? ' on' : '') + '">' + esc(v.tab || v.name.split(' ')[0]) + '</a>').join('') + '</div><div class="px-body">' + PX.loading + '</div></div>';
+    const N = window.CourseNav, key = COURSES[id] ? id : 'acq', nm = N.meta(key);
+    frame(key);
+    el.innerHTML = '<div class="p-wrap px cn-page"><div class="px-body">' + PX.loading + '</div></div>';
     const body = el.querySelector('.px-body');
     if (!await canOpen(id)) { if (ok()) body.innerHTML = card(c.name, '', empty('This course isn’t open for you yet. Ask Amr to switch it on.')); return; }
     let mods = [], groups = null;
@@ -97,43 +99,12 @@
           const total = +counts[m.id] || 0, passed = Object.keys(quiz).filter(k => k.startsWith(m.id + '/') && quiz[k].passed).length;
           const done = lessons ? (total ? Math.min(lessons, total) + ' of ' + total + ' lessons' : plural(lessons, 'lesson')) + (passed ? ' · ' + passed + ' quiz' + (passed > 1 ? 'zes' : '') + ' passed' : '') : passed ? passed + ' quiz' + (passed > 1 ? 'zes' : '') + ' passed' : '';
           return { id:m.id, n:m.number, title:m.title, desc:m.description, locked:!m.open, done, complete:!!total && lessons >= total, href:'/course/#/m/' + m.id }; });
-      } else if (id === 'mkt') {
-        await loadScript('/app/course/marketing/course.js?v=20');
-        const C = window.COURSE || {}, p = (await progress('mkt')).m || {};
+      } else if (id !== 'psy') {
+        const C = await N.config(id), p = (await progress(id)).m || {};
+        const pass = C.pass || (id === 'mkt' ? 80 : 85), passed = id === 'mkt' ? 'Quiz passed · ' : 'Checkpoint passed · ';
         groups = C.stages || null;
         mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
-          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:m.ready === false, complete:best >= (C.pass || 80), done:best >= (C.pass || 80) ? 'Quiz passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/course/#/' + m.id }; });
-      } else if (id === 'dsp') {
-        await loadScript('/app/dispo/course.js?v=2');
-        const C = window.DSP_COURSE || {}, p = (await progress('dsp')).m || {};
-        groups = C.stages || null;
-        mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
-          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/dispo/#/' + m.id }; });
-      } else if (id === 'own') {
-        await loadScript('/app/own/course.js?v=1');
-        const C = window.OWN_COURSE || {}, p = (await progress('own')).m || {};
-        groups = C.stages || null;
-        mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
-          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/own/#/' + m.id }; });
-      } else if (id === 'cold') {
-        await loadScript('/app/cold/course.js?v=2');
-        const C = window.COLD_COURSE || {}, p = (await progress('cold')).m || {};
-        groups = C.stages || null;
-        mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
-          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/cold/#/' + m.id }; });
-      } else if (id === 'lead') {
-        await loadScript('/app/lead/course.js?v=2');
-        const C = window.LEAD_COURSE || {}, p = (await progress('lead')).m || {};
-        groups = C.stages || null;
-        mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
-          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:'/app/lead/#/' + m.id }; });
-      } else if (EXTRA[id]) {
-        const X = EXTRA[id];
-        await loadScript(X.path + 'course.js?v=' + (X.v || 1));
-        const C = (window.EXTRA_COURSE_CFG || {})[id] || {}, p = (await progress(id)).m || {};
-        groups = C.stages || null;
-        mods = (C.plan || []).map((m, i) => { const s = p[m.id] || {}, best = (s.quiz || {}).best || 0;
-          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:!m.ready, complete:best >= (C.pass || 85), done:best >= (C.pass || 85) ? 'Checkpoint passed · ' + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:X.path + '#/' + m.id }; });
+          return { id:m.id, n:i + 1, group:m.stage, title:m.t, locked:id === 'mkt' ? m.ready === false : !m.ready, complete:best >= pass, done:best >= pass ? passed + best + '%' : s.seen ? 'Started' + (best ? ' · best ' + best + '%' : '') : '', href:COURSES[id].href + '#/' + m.id }; });
       } else {
         const [k, pr] = await Promise.all([content('psy'), progress('psy')]);
         const kv = pr.kv || {};
@@ -142,18 +113,68 @@
       }
     } catch(e) { if (ok()) body.innerHTML = failed(e); return; }
     if (!ok()) return;
+    await render(body, key, c, mods, groups);
+  }};
+
+  // ---------- the course page: its own colors, the cover, the path, and modules that open to their lessons ----------
+  // While it is open the portal menu stays closed (the button at the top opens it).
+  function frame(key){
+    const root = document.body, m = window.CourseNav.meta(key);
+    root.classList.add('cn-course');
+    root.style.setProperty('--cn-bg', m.bg); root.style.setProperty('--cn-accent', m.accent); root.style.setProperty('--cn-text', m.text);
+    const top = document.querySelector('header.app-bar');
+    window.CourseNav.placeMood(top);
+    const title = $('title');
+    if (title) setTimeout(() => { if (location.hash.startsWith('#coursehome/')) title.innerHTML = '<a href="/app/learn/" class="cn-crumb">Learning Hub</a> / ' + esc(m.short); }, 0);
+  }
+  window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#coursehome/')) document.body.classList.remove('cn-course'); });
+
+  async function render(body, id, c, mods, groups){
+    const N = window.CourseNav, A = window.CourseArt, nm = N.meta(id);
+    const open = {};
+    const path = N.PATHS.find(p => p.keys.includes(id));
+    const keys = [...new Set([id].concat(path ? path.keys : []))];
+    await Promise.all(keys.map(async k => { open[k] = k === id || await canOpen(k).catch(() => false); }));
+    const cover = (k, n) => N.meta(k) ? A.art({ id:k, title:N.meta(k).title }, !open[k], n || 0) : '';
+    await (document.fonts ? document.fonts.load('400 92px Anton').catch(() => {}) : null);
+    const look = await N.lookOf(id, A.emblem(id));
+    if (!location.hash.startsWith('#coursehome/')) return;
     const total = mods.length, complete = mods.filter(m => m.complete).length, next = mods.find(m => !m.complete && !m.locked) || mods[0];
     const pct = total ? Math.round(complete / total * 100) : 0;
-    const row = m => '<a class="lp-mod' + (m.complete ? ' is-done' : '') + (m.locked ? ' is-locked' : '') + '" href="' + esc(m.locked ? '#coursehome/' + id : m.href) + '"' + (m.locked ? ' aria-disabled="true"' : '') + '>' +
-      '<span class="lp-num">' + (m.complete ? '✓' : esc(m.n != null ? m.n : '')) + '</span><span class="tp-row-t"><b>' + esc(m.title) + '</b><small>' + esc(m.locked ? 'Locked' : (m.done || 'Not started')) + '</small></span>' +
-      (m === next ? pill('Next', '') : '') + '</a>';
-    body.innerHTML = '<section class="p-hero lp-hero"><div><span class="p-hero-bar"></span><span class="p-hero-kick">Course</span><h1>' + esc(c.name) + '</h1><p>' + esc(c.sub) + '</p>' +
-      '<div class="lp-prog"><span class="lp-bar"><i style="width:' + pct + '%"></i></span><b>' + complete + ' of ' + total + ' modules · ' + pct + '%</b></div>' +
-      (next ? '<a class="p-btn lp-go" href="' + esc(next.href) + '">' + (complete || next.done ? 'Continue: ' : 'Start: ') + esc(next.title) + '</a>' : '') + '</div></section>' +
-      (groups ? groups.map((g, gi) => { const list = mods.filter(m => m.group === gi); return list.length ? card(g, plural(list.length, 'module'), '<div class="lp-list">' + list.map(row).join('') + '</div>') : ''; }).join('')
-        : card('Outline', plural(total, 'module'), '<div class="lp-list">' + mods.map(row).join('') + '</div>')) +
-      '<p class="tp-note">Lessons open in the course’s own reader. The portal menu stays, so you can always come back here.</p>';
-  }};
+    const switcher = '<details class="cn-switch"><summary>Switch course</summary><div>' + N.TOPICS.map(t => { const list = t.keys.filter(k => COURSES[k] && N.meta(k));
+      return list.length ? '<p>' + esc(t.name) + '</p>' + list.map(k => '<a href="#coursehome/' + k + '"' + (k === id ? ' aria-current="page"' : '') + '>' + esc(N.meta(k).title) + '</a>').join('') : ''; }).join('') + '</div></details>';
+    const row = m => {
+      const thumb = '<span class="cn-thumb">' + N.thumb(look, m.n, m.title) + '</span>';
+      const text = '<span class="cn-mt"><b>' + esc(m.n + '. ' + m.title) + '</b><small>' + (m.complete ? '✓ ' : '') + esc(m.locked ? 'Locked' : (m.done || 'Not started')) + '</small></span>' + (m === next ? '<em class="cn-next">Next</em>' : '');
+      return m.locked ? '<div class="cn-mod is-locked">' + thumb + text + '</div>'
+        : '<details class="cn-mod" data-mod="' + esc(m.id) + '"><summary>' + thumb + text + '<i class="cn-chev" aria-hidden="true"></i></summary><div class="cn-inner"></div></details>';
+    };
+    const list = arr => '<div class="cn-mods">' + arr.map(row).join('') + '</div>';
+    body.innerHTML = switcher +
+      '<section class="cn-hero">' + cover(id, total) + '<div><h1>' + esc(c.name) + '</h1><p>' + esc(c.sub) + '</p>' +
+        '<div class="cn-prog"><span><i style="width:' + pct + '%"></i></span><b>' + complete + ' of ' + total + ' modules · ' + pct + '%</b></div>' +
+        (next ? '<a class="cn-go" href="' + esc(next.href) + '">' + (complete || next.done ? 'Continue: ' : 'Start: ') + esc(next.title) + '</a>' : '') + '</div></section>' +
+      (path ? N.pathHtml(path, id, k => cover(k)) : '') +
+      (groups ? groups.map((g, gi) => { const l = mods.filter(m => m.group === gi); return l.length ? '<h2 class="cn-h">' + esc(g) + '</h2>' + list(l) : ''; }).join('')
+        : '<h2 class="cn-h">Modules</h2>' + list(mods));
+    // lessons load when a module is first opened
+    body.querySelectorAll('details.cn-mod').forEach(d => d.addEventListener('toggle', async () => {
+      const box = d.querySelector('.cn-inner');
+      if (!d.open || box.dataset.done) return;
+      box.innerHTML = '<p class="cn-note">Loading the lessons…</p>';
+      const m = mods.find(x => String(x.id) === d.dataset.mod);
+      try {
+        const md = (await N.modules(db(), id)).find(x => String(x.id) === d.dataset.mod);
+        box.innerHTML = '<div class="cn-lessons">' + N.lessonsHtml(md || { lessons:[], href:m.href }) +
+          (md && md.lessons.length && !['acq', 'psy', 'hts'].includes(id) ? '<a href="' + esc(m.href) + '/qa"><span>Questions and answers</span></a>' : '') + '</div>';
+        box.dataset.done = '1';
+      } catch(e) {
+        box.innerHTML = '<p class="cn-note">Couldn’t load the lessons. <a href="' + esc(m.href) + '">Open the module</a></p>';
+      }
+    }));
+    const first = next && body.querySelector('details.cn-mod[data-mod="' + next.id + '"]');
+    if (first) first.open = true;
+  }
   function loadScript(src){ return new Promise((res, rej) => { if (document.querySelector('script[data-src="' + src + '"]')) return res(); const s = document.createElement('script'); s.src = src; s.dataset.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 
   // ======================================================================
