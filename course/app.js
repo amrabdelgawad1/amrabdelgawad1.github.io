@@ -153,7 +153,7 @@
     S.modules.forEach(m => {
       m.open = !!m.openForLearners;
       const es = entries(m);
-      m.checkpointOpen = m.open && es.every(e => e.it.type === 'lesson' ? !e.it.quiz || quizPassed(m, e.it) : e.it.type === 'assignment' ? ['submitted', 'approved'].includes((sub(m, e.it) || {}).status) : true);
+      m.checkpointOpen = m.open && es.every(e => e.it.type === 'lesson' ? !e.it.quiz || quizPassed(m, e.it) : e.it.type === 'assignment' ? !!(sub(m, e.it) || {}).submittedAt : true);
     });
   }
   let XA;
