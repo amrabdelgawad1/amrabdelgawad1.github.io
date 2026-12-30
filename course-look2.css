@@ -214,3 +214,6 @@ html.look2 .cp-top .cl-topbtn:hover{ background:var(--cl-hover); }
 @media (min-width:1025px){ html.look2 .cl-rail .cl-allrail{ display:none; } }
 @media (min-width:861px) and (max-width:1024px){ html.look2.cl-acq .cl-rail .cl-allrail{ display:none; } }
 html.look2 .cp-top .cl-sidebtn[hidden]{ display:none; }
+/* with the outline hidden, the floating tools move to the page edge too */
+@media (min-width:1025px){ html.look2.cl-noside, html.look2.cl-noside .cp-body{ --side:0px; } }
+@media (min-width:861px) and (max-width:1024px){ html.look2.cl-acq.cl-noside, html.look2.cl-acq.cl-noside .cp-body{ --side:0px; } }

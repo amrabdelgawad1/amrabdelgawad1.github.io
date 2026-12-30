@@ -394,7 +394,7 @@
     searchSetup();
     if (S.isOwner) {
       const lab = document.createElement('label'); lab.className = 'cp-view ap-view';
-      lab.innerHTML = '<input type="checkbox" id="cpAsLearner"' + (asLearner ? ' checked' : '') + '> <span>View as learner</span>';
+      lab.innerHTML = '<input type="checkbox" id="cpAsLearner" aria-label="View as learner" title="View as learner"' + (asLearner ? ' checked' : '') + '> <span>View as learner</span>';
       appEl.querySelector('.cp-top').insertBefore(lab, $('cpProg'));
       $('cpAsLearner').addEventListener('change', async e => {
         asLearner = e.target.checked;
