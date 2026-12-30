@@ -14,8 +14,22 @@
 .l7f-hint{ grid-column:1 / -1; margin:0; opacity:.75; }
 .l7f button{ min-height:120px; padding:12px; font:inherit; font-weight:700; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:12px; cursor:pointer; overflow-wrap:anywhere; }
 .l7f button[aria-pressed="true"]{ font-weight:400; border-style:dashed; }
-/* under the video: a slim row, not a separate card */
+/* under the video: one small button; saved notes read like a short list of time marks */
 .l7n{ margin:8px 0 18px; padding:0; border:0; }
-.l7n h3{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-.l7n .l7n-none{ display:none; }
+.l7n h3, .l7n .l7n-none{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.l7n form{ justify-content:flex-end; align-items:center; }
+.l7n input{ display:none; border:0; border-bottom:2px solid var(--rd-acc, currentColor); border-radius:0; padding:6px 2px; }
+.l7n.open input{ display:block; }
+.l7n form button{ min-height:36px; padding:4px 12px; border-color:transparent; font-size:13.5px; font-weight:600; color:var(--rd-acc, inherit); }
+.l7n form button:hover{ background:rgba(127,127,127,.1); }
+.l7n.open form button{ border-color:var(--rd-acc, rgba(127,127,127,.55)); }
+.l7n ul{ margin:4px 0 0; }
+.l7n li{ flex-wrap:nowrap; align-items:baseline; gap:12px; padding:2px 0; border:0; font-size:14.5px; }
+.l7n li button{ border:0; min-height:36px; padding:2px 4px; }
+.l7n li button:first-child{ font-weight:700; font-variant-numeric:tabular-nums; color:var(--rd-acc, inherit); }
+.l7n li button:last-child{ font-size:12.5px; opacity:.6; }
+.l7n li button:last-child:hover{ opacity:1; }
 @media print{ .l7n, .l7f, .l7f-go{ display:none !important; } .cp-terms[hidden]{ display:grid !important; } }
+.l7n input:focus, .l7n input:focus-visible{ outline:none; border-bottom-width:3px; box-shadow:none; }
+.l7n.icon:not(.open) form{ display:none; }
+.vb.l7n-vb svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }

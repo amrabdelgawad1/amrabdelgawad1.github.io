@@ -253,3 +253,7 @@ html.look2 .cp-top .cl-sidebtn{ width:40px; min-width:40px; padding:0; height:36
 html.look2 .cp-top .cl-sidebtn svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; vertical-align:middle; }
 html.look2 .cp-top .cl-sidebtn[aria-expanded="false"] svg{ opacity:.55; }
 @media (min-width:1025px){ html.look2 .cl-pmenu{ display:none !important; } }
+/* midnight takes the course's own colour, the same one the painting behind the lesson uses (deep teal on a teal course) */
+html.look2[data-mood="midnight"]{ --cl-paper:color-mix(in srgb, var(--cl-acc) 13%, #0B1012); --cl-soft:color-mix(in srgb, var(--cl-acc) 16%, #0D1214);
+  --cl-card:color-mix(in srgb, var(--cl-acc) 21%, #12171A); --cl-line:color-mix(in srgb, var(--cl-acc) 30%, #1D2427); --cl-line2:color-mix(in srgb, var(--cl-acc) 38%, #2B3336); }
+html.look2.look2[data-mood="midnight"].clp-on .clp-side{ background:color-mix(in srgb, var(--cl-acc) 9%, #090D0F); }

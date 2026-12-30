@@ -45,12 +45,13 @@
     let mine;
     try { mine = (await read())[key] || []; } catch (e) { return; }
     if (!box.isConnected || document.querySelector('.l7n')) return;
+    document.querySelectorAll('.l7n-vb').forEach(x => x.remove());
     const el = make('nav', null, 'l7n'); el.setAttribute('aria-label', w('notes')); if (o.lang === 'ar') el.dir = 'rtl';
     const form = make('form'), input = make('input'), send = make('button'), list = make('ul'), msg = make('p');
     input.maxLength = 500; input.placeholder = w('ph'); input.setAttribute('aria-label', w('ph')); input.dir = 'auto'; msg.setAttribute('role', 'status');
     send.type = 'submit';
     let at = 0;
-    const label = () => { send.textContent = w('add') + ' ' + clock(at); };
+    const label = () => { send.textContent = (el.classList.contains('open') ? w('save') + ' · ' : '+ ' + w('add') + ' ') + clock(at); };
     const mark = () => { if (!input.value) { at = Math.floor(v.currentTime || 0); label(); } };
     // the notes sit right under the video; the video element can be redrawn, so listen on its box
     const home = document.getElementById('videoBox') || v.parentNode;
@@ -78,12 +79,32 @@
       e.preventDefault();
       const text = input.value.trim(); if (!text) return;
       send.disabled = true;
-      if (await change(a => a.concat({ id:Date.now().toString(36), t:at, text }).sort((p, q) => p.t - q.t))) { input.value = ''; mark(); }
+      if (await change(a => a.concat({ id:Date.now().toString(36), t:at, text }).sort((p, q) => p.t - q.t))) shut();
       send.disabled = false;
     };
+    // closed, it is one small button; the writing box opens only when asked for
+    const shut = () => { el.classList.remove('open'); input.value = ''; mark(); };
+    send.addEventListener('click', e => { if (el.classList.contains('open')) return; e.preventDefault(); el.classList.add('open'); mark(); input.focus(); });
+    input.addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); send.focus(); } });
+    input.addEventListener('blur', () => setTimeout(() => { if (!input.value.trim() && !form.contains(document.activeElement)) shut(); }, 150));
     form.append(input, send);
     el.append(make('h3', w('notes')), form, list, msg);
     home.after(el);
+    // a comment button in the video's own controls, next to the volume
+    const vol = home.querySelector('#vvol');
+    if (vol) {
+      const b = make('button'); b.type = 'button'; b.className = 'vb l7n-vb'; b.title = w('add'); b.setAttribute('aria-label', w('add'));
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M9.5 12h7M13 8.5v7"/></svg>';
+      b.addEventListener('click', () => {
+        const vid = document.getElementById('lv') || v; vid.pause();
+        const wrap = home.querySelector('#vwrap'), fs = home.querySelector('#vfs');
+        if (wrap && fs && wrap.classList.contains('isfs')) fs.click();   // the writing box is under the video, so leave full screen
+        at = Math.floor(vid.currentTime || 0); el.classList.add('open'); label();
+        setTimeout(() => { input.focus(); el.scrollIntoView({ block:'nearest', behavior:'smooth' }); }, 60);
+      });
+      vol.after(b); el.classList.add('icon');
+    }
+    draw();   // show the notes already saved for this video
   }
 
   const orig = QA.mount;
@@ -97,5 +118,5 @@
     }
     return r;
   };
-  if (!document.querySelector('link[href^="/app/l7b11-lesson.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/app/l7b11-lesson.css?v=2'; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="/app/l7b11-lesson.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/app/l7b11-lesson.css?v=4'; document.head.appendChild(l); }
 })();

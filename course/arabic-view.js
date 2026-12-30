@@ -51,7 +51,7 @@
     const r = route(), text = document.getElementById('lessonText');
     if (!r || !text || busy) return;
     const btn = ensureButton(text);
-    if (!on()) { btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'اقرأ بالعربية'; return; }
+    if (!on()) { btn.setAttribute('aria-pressed', 'false'); words(btn, 'ع', 'اقرأ بالعربية'); return; }
     if (text.dataset.ar === r.mod + '/' + r.item) return;
     busy = true; btn.setAttribute('aria-busy', 'true');
     try {
@@ -70,9 +70,11 @@
       if (!note) { note = document.createElement('p'); note.id = 'arNote'; note.className = 'note'; note.setAttribute('dir', 'rtl'); text.before(note); }
       note.textContent = res.used >= res.total ? 'هذا الدرس مترجم بالكامل.' :
         'تمت ترجمة ' + res.used + ' من ' + res.total + ' فقرة حتى الآن، والباقي يظهر بالإنجليزية حتى تجهز ترجمته.';
-      btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Read in English';
+      btn.setAttribute('aria-pressed', 'true'); words(btn, 'EN', 'Read in English');
     } finally { busy = false; btn.removeAttribute('aria-busy'); }
   }
+  // one short mark on the button; the full words are its tooltip and what a screen reader says
+  function words(b, mark, full){ if (b.textContent !== mark) b.textContent = mark; b.title = full; b.setAttribute('aria-label', full); }
   function ensureButton(text){
     let b = document.getElementById('arViewBtn');
     if (b) return b;
@@ -80,7 +82,8 @@
     b.id = 'arViewBtn'; b.type = 'button'; b.className = 'link-btn ar-view-btn';
     b.onclick = () => { const now = !on(); setOn(now); if (now) apply(); else location.reload(); };
     const art = text.closest('article'), print = art && art.querySelector('.print-btn');
-    if (print) print.before(b); else text.before(b);
+    const row = document.querySelector('.l7-tools');
+    if (row) row.prepend(b); else if (print) print.before(b); else text.before(b);
     return b;
   }
   // The lesson page is redrawn on every route change; watch for a fresh lesson text and act on it.
