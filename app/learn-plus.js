@@ -128,6 +128,8 @@
     if (title) setTimeout(() => { if (location.hash.startsWith('#coursehome/')) title.innerHTML = '<a href="/app/learn/" class="cn-crumb">Learning Hub</a> / ' + esc(m.short); }, 0);
   }
   window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#coursehome/')) document.body.classList.remove('cn-course'); });
+  // a click beside the opened menu closes it again
+  document.addEventListener('click', e => { const b = document.body; if (b.classList.contains('cn-course') && b.classList.contains('menu-open') && !e.target.closest('#drawer, #burger')) b.classList.remove('menu-open'); });
 
   async function render(body, id, c, mods, groups){
     const N = window.CourseNav, A = window.CourseArt, nm = N.meta(id);
