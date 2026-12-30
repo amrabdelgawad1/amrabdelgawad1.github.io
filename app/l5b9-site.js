@@ -204,12 +204,19 @@
         card('Secrets in the database', plural((s.data || []).length, 'secret'), (s.data || []).map(x => '<div class="p-row"><span style="min-width:0;overflow-wrap:anywhere"><b translate="no">' + esc(x.name) + '</b><br><small>' + esc(day(x.updated_at)) + '</small></span>' + (x.is_set ? pill('Set', 'ok') : pill('Empty', 'bad')) + '</div>').join('') +
           '<p class="p-hint">Names only; values are never sent to the browser. Secrets kept inside Cloudflare or GitHub are not listed here.</p>') +
         card('Workers', '', WORKERS.map(([n], i) => '<div class="p-row"><span>' + esc(n) + '</span><span data-w="' + i + '">Checking…</span></div>').join('') + '<p class="p-hint"><a href="#status">Scheduled jobs are on Status</a></p>') +
-        card('GitHub minutes', 'this month', '<div data-gh><p class="p-hint">Checking…</p></div>');
+        card('GitHub minutes', 'this month', '<div data-gh><p class="p-hint">Checking…</p></div>') +
+        card('Cloudflare Workers', 'today', '<div data-cf><p class="p-hint">Checking…</p></div>');
       // GitHub Actions minutes (Dec 29 2026): Edge Function usage-monitor, with the read-only GITHUB_BILLING_TOKEN
       (async () => {
         const box = body.querySelector('[data-gh]'); if (!box) return;
         let j = null; try { const r = await db().functions.invoke('usage-monitor', { method:'GET' }); j = r.error ? null : r.data; } catch (_) { j = null; }
         if (!ok()) return;
+        // Cloudflare Workers requests today (Dec 30 2026): same function, read-only CLOUDFLARE_ANALYTICS_TOKEN
+        const cbox = body.querySelector('[data-cf]'), cf = j && j.cf;
+        if (cbox) cbox.innerHTML = !cf ? '<p class="p-hint">Couldn’t read Cloudflare just now.</p>' : !cf.ready ? '<p class="p-hint">' + esc(cf.note || 'Not set up yet.') + '</p>' :
+          lim('Requests today', cf.requests, cf.free, '') +
+          (cf.workers || []).map(x => '<div class="p-row"><span style="min-width:0;overflow-wrap:anywhere" translate="no">' + esc(x.name) + '</span><span>' + Number(x.requests).toLocaleString('en-US') + '</span></div>').join('') +
+          '<p class="p-hint">The free plan allows 100,000 requests a day. The count starts again at midnight UTC.</p>';
         if (!j) { box.innerHTML = '<p class="p-hint">Couldn’t read GitHub just now.</p>'; return; }
         if (!j.ready) { box.innerHTML = '<p class="p-hint">' + esc(j.note || 'Not set up yet.') + '</p>'; return; }
         const resets = new Date(j.resets + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric' });
