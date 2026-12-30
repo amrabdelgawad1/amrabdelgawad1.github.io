@@ -108,6 +108,8 @@
     return [d.innerHTML, q];
   }
   const lessonOnly = h => splitQuiz(h)[0];
+  // a section that held only the quiz moves to the questions page with it, heading and all
+  const quizOnly = h => { const [rest, q] = splitQuiz(h); return !!q && !rest.replace(/<(?!img|video|iframe|svg|div class="dw)[^>]*>|&nbsp;|\s/g, ''); };
   const partQuiz = p => p.s.map(x => x.b).concat(p.ex, p.b2b).map(h => splitQuiz(h)[1]).join('');
   const hasQa = m => m.parts.some(p => p.q.length || partQuiz(p));
   const items = m => { const L = loc(m); return [{ k:'overview', t:t('overviewItem') }].concat(L.parts.map((p, i) => ({ k:String(i + 1), t:p.t, n:m.n + '.' + (i + 1) })), hasQa(m) ? [{ k:'qa', t:qaT() }] : [], m.recap ? [{ k:'recap', t:t('recapItem') }] : [], [{ k:'assignment', t:t('asgItem') }, { k:'quiz', t:t('quizItem') }]); };
@@ -365,7 +367,7 @@
       <div class="cp-tools"><span class="cp-meta">${s.got ? '<span class="chip b">' + t('gotIt') + '</span>' : ''}</span></div>
       ${!ar && xp.ar ? `<details class="cp-box" dir="rtl" lang="ar" data-a="xar"><summary>ملخص الدرس بالعربية</summary><p>${esc(xp.ar)}</p></details>` : ''}
       <article class="cp-card cp-lesson"><div class="cp-page">
-        ${p.s.map((x, j) => `<section class="cp-sec" data-a="s${j}"><h3>${esc(x.h)} ${srcChips(x.src)}</h3>${IXE(lessonOnly(x.b))}</section>`).join('')}
+        ${p.s.map((x, j) => quizOnly(x.b) ? '' : `<section class="cp-sec" data-a="s${j}"><h3>${esc(x.h)} ${srcChips(x.src)}</h3>${IXE(lessonOnly(x.b))}</section>`).join('')}
         ${p.ex ? `<section class="cp-box case" data-a="ex"><span class="cp-kick">${t('caseBox')}</span>${IXE(lessonOnly(p.ex))}</section>` : ''}
         ${p.b2b ? `<section class="cp-box" data-a="b2b"><span class="cp-kick">${t('b2bBox')}</span>${IXE(lessonOnly(p.b2b))}</section>` : ''}
         ${xSteps ? `<section class="cp-sec" data-a="xsteps">${IXE(xSteps)}</section>` : ''}
