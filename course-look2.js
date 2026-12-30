@@ -23,7 +23,8 @@
     'Parts in this module':'أجزاء هذه الوحدة', 'Previous':'السابق', 'Next':'التالي', 'Up next':'التالي', 'Done':'مكتمل', 'Locked':'مقفل',
     'Tip: the arrow keys move between parts.':'نصيحة: مفاتيح الأسهم تنقلك بين الأجزاء.', 'Menu':'القائمة', 'Close menu':'إغلاق القائمة',
     'Portal menu':'قائمة البوابة', 'Home':'الرئيسية', 'Learning Hub':'مركز التعلم', 'Module {}':'الوحدة {}',
-    'On this page':'في هذه الصفحة'
+    'On this page':'في هذه الصفحة',
+    'All courses':'كل الدورات', 'Hide outline':'إخفاء المخطط', 'Show outline':'إظهار المخطط', 'Hide menu':'إخفاء القائمة'
   };
   function ar(){ return root.lang === 'ar'; }
   function t(s, n){ var o = ar() && AR[s] || s; return n == null ? o : o.replace('{}', n); }
@@ -65,6 +66,7 @@
     var box = el('div', 'cl-rail'); box.id = 'clRail';
     var brand = document.querySelector('.cp-top .cp-brand'), home = safeHref(brand && brand.getAttribute('href')) || '#/';
     var back = el('a', 'cl-back'); back.href = home; back.appendChild(svg(BACK)); back.appendChild(document.createTextNode(t('Course home')));
+    var all = el('a', 'cl-back cl-allrail', t('All courses')); all.href = '/app/learn/'; box.appendChild(all);
     var row = el('div', 'cl-backrow'); row.appendChild(back);
     var pm = el('button', 'cl-pmenu', t('Portal menu')); pm.type = 'button'; pm.setAttribute('aria-controls', 'clpSide');
     pm.addEventListener('click', function(){ document.body.classList.remove('side-open'); var sd = document.getElementById('cpSide'); if (sd) sd.classList.remove('open'); toggle(true); });
@@ -194,7 +196,7 @@
     footer(side, main, o);
   }
   var queued = false;
-  function soon(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; try { draw(); portal(); secs(); foot(); leads(); } catch (e) {} }); }
+  function soon(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; try { draw(); portal(); tools(); secs(); foot(); leads(); } catch (e) {} }); }
 
   // ---------- Round 80: "Short lead: the explanation" list items get a bold lead, as in the Psychology course ----------
   // Only when at least half the items in a list follow that pattern (or are already bold), so a list never looks half done.
@@ -338,7 +340,8 @@
       var side = el('nav', 'clp-side'); side.id = 'clpSide'; side.setAttribute('aria-label', t('Portal menu'));
       var head = el('div', 'clp-head'), logo = el('a', 'clp-logo'); logo.href = '/app/#home';
       logo.appendChild(document.createTextNode('AMR')); logo.appendChild(el('em', '', '.')); logo.appendChild(document.createTextNode('PORTAL'));
-      var x = el('button', 'clp-x', '×'); x.type = 'button'; x.setAttribute('aria-label', t('Close menu')); x.addEventListener('click', function(){ toggle(false); });
+      var x = el('button', 'clp-x', '×'); x.type = 'button'; x.setAttribute('aria-label', t('Hide menu')); x.title = t('Hide menu');
+      x.addEventListener('click', function(){ if (window.matchMedia('(min-width:1280px)').matches && !root.classList.contains('cl-nomenu')) hideMenu(true); else toggle(false); });
       head.appendChild(logo); head.appendChild(x); side.appendChild(head);
       var path = location.pathname.replace(/index\.html$/, '');
       menuFor(uid()).forEach(function(it){
@@ -356,9 +359,38 @@
     var b = top.querySelector('.clp-menu');
     if (!b) {
       b = el('button', 'clp-menu', t('Menu')); b.type = 'button'; b.setAttribute('aria-controls', 'clpSide'); b.setAttribute('aria-expanded', 'false');
-      b.addEventListener('click', function(){ toggle(!root.classList.contains('clp-open')); });
+      b.addEventListener('click', function(){
+        // on a wide screen Menu brings a hidden menu back to stay
+        if (window.matchMedia('(min-width:1280px)').matches && root.classList.contains('cl-nomenu')) { hideMenu(false); return; }
+        toggle(!root.classList.contains('clp-open'));
+      });
       top.insertBefore(b, top.firstChild);
     } else if (b.textContent !== t('Menu')) b.textContent = t('Menu');
+  }
+  // ---------- the two left lists can be hidden (remembered on this device; course pages only) ----------
+  var SIDE_KEY = 'clSideOff', MENU_KEY = 'clMenuOff';
+  function saved(k){ try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+  function keep(k, on){ try { if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} }
+  if (saved(SIDE_KEY)) root.classList.add('cl-noside');
+  if (saved(MENU_KEY)) root.classList.add('cl-nomenu');
+  function hideMenu(off){ root.classList.toggle('cl-nomenu', off); keep(MENU_KEY, off); toggle(false); }
+  function tools(){
+    if (!root.classList.contains('look2')) return;
+    var top = document.querySelector('.cp-top'); if (!top) return;
+    var brand = top.querySelector('.cp-brand'); if (!brand) return;
+    var sb = top.querySelector('.cl-sidebtn'), off = root.classList.contains('cl-noside');
+    if (!sb) {
+      sb = el('button', 'cl-topbtn cl-sidebtn'); sb.type = 'button'; sb.setAttribute('aria-controls', 'cpSide');
+      sb.addEventListener('click', function(){ var now = !root.classList.contains('cl-noside'); root.classList.toggle('cl-noside', now); keep(SIDE_KEY, now); soon(); });
+      brand.parentNode.insertBefore(sb, brand.nextSibling);
+    }
+    var words = off ? t('Show outline') : t('Hide outline');
+    if (sb.textContent !== words) sb.textContent = words;
+    sb.hidden = !document.getElementById('cpSide');   // High-Ticket Sales has no outline column
+    sb.setAttribute('aria-expanded', off ? 'false' : 'true');
+    var all = top.querySelector('.cl-all');
+    if (!all) { all = el('a', 'cl-topbtn cl-all'); all.href = '/app/learn/'; sb.parentNode.insertBefore(all, sb.nextSibling); }
+    if (all.textContent !== t('All courses')) all.textContent = t('All courses');
   }
   function toggle(on){
     root.classList.toggle('clp-open', on);

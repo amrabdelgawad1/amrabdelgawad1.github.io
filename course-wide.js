@@ -157,11 +157,18 @@
   // ---------- the preview note above the lesson ----------
   function chip(r) {
     var host = r.closest('.cp-lesson, .lesson'); if (!host) return;
+    var closer = function (c) {
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'ghost cw-chip-x'; x.textContent = '×';
+      x.setAttribute('aria-label', AR() ? 'إغلاق' : 'Close this note'); x.addEventListener('click', function () { set('cw-chip', 'x'); [].forEach.call(document.querySelectorAll('.cw-chip'), function (n) { n.remove(); }); });
+      c.appendChild(x);
+    };
     var parent = host.parentNode; if (!parent || parent.querySelector(':scope > .cw-chip') || host.querySelector(':scope > .cw-chip')) return;
     if (!on && !root.classList.contains('cw-offer')) return;
+    if (get('cw-chip') === 'x') return;
     var c = document.createElement('div'); c.className = 'cw-chip';
     c.innerHTML = '<span>' + (on ? t('chipOn') : t('chipOff')) + '</span><button type="button"' + (on ? ' class="ghost"' : '') + '>' + (on ? t('back') : t('tryIt')) + '</button>';
     c.querySelector('button').addEventListener('click', function () { on = !on; set(KEY, on ? 'on' : 'off'); set(SEEN, '1'); location.reload(); });
+    closer(c);
     if (!parent.matches('.cp-wrap, main.col')) { host.insertBefore(c, host.firstChild); return; }
     var ref = host.matches('.lesson') ? host : (parent.querySelector(':scope > .cp-thumb') || host);
     parent.insertBefore(c, ref);

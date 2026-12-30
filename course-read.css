@@ -240,3 +240,5 @@ html.look2 .lesson .prose .dg-col li{ border-top-color:var(--rd-line); }
 html.look2 .lesson .prose .dg-time li::before{ background:var(--rd-card); }
 html.look2 .lesson .prose .dg-time li.hi::before{ background:var(--acq-orange); }
 html.look2[lang="ar"] .lesson .prose .dg figcaption{ letter-spacing:0; text-transform:none; font-size:14px; }
+/* the pen buttons stack above Aa on wide screens */
+@media (min-width:1280px){ html.look2.cl-foot:has(.rc-btn) .fabs{ bottom:calc(var(--cl-foot-h, 88px) + 74px) !important; } }
