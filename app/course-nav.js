@@ -98,7 +98,7 @@
       }
       const C = await config(key), plan = C.plan || [];
       let body = {};
-      if (key !== 'hts') { try { body = (await file(db, key === 'mkt' ? 'marketing' : key, 'content.json')).modules || {}; } catch(e){} }
+      if (key !== 'hts') { try { body = (await file(db, key, 'content.json')).modules || {}; } catch(e){} }
       return plan.map((p, i) => {
         const b = body[p.id], href = m.path + '#/' + p.id;
         return { id:p.id, n:i + 1, title:p.t, group:(C.stages || [])[p.stage], href,
