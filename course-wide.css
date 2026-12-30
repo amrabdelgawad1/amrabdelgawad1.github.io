@@ -452,3 +452,80 @@ html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .ix-card.flipped > .ix-f b, html
 html.cw.look2 .ix-card.flipped > .ix-b, html.cw.look2 .dw-card > .dw-b, html.cw.look2 .dw-card.flipped > .dw-b{ font:500 16.5px/1.55 var(--cw-ui); }
 html.cw.look2 .cw-full{ display:block; width:fit-content; margin-bottom:2px; font:400 23px/1.2 var(--cw-word); background:linear-gradient(transparent 60%, #FFD48A 60% 92%, transparent 92%); }
 html[data-theme="dark"].cw.look2 .cw-full{ background:linear-gradient(transparent 60%, rgba(242,117,61,.42) 60% 92%, transparent 92%); }
+
+/* ---------- the same drawings and faces on the lesson blocks (Dec 30 2026) ---------- */
+html.cw.look2 .ink{ position:relative; display:block; color:var(--ix-ink, var(--ink, #16140F)); --cw-wash:#F6C9A8; }
+html[data-theme="dark"].cw.look2 .ink{ --cw-wash:#3A4A3F; }
+html.cw.look2 .ink::before{ content:""; position:absolute; inset:4% 9% 11% 5%; background:var(--cw-wash); border-radius:58% 42% 55% 45% / 52% 60% 40% 48%; transform:rotate(-7deg); }
+html.cw.look2 .ink svg{ position:relative; display:block; width:100%; height:100%; }
+/* rows: the drawing takes the number's place, a tick lands on it once opened */
+html.cw.look2 :is(.ix-card, .dw-card).cw-inked{ grid-template-columns:70px minmax(120px, 230px) minmax(0, 1fr) 20px; min-height:78px; padding-block:11px; }
+html.cw.look2 :is(.ix-card, .dw-card).cw-inked::before{ content:""; display:none; }
+html.cw.look2 :is(.ix-card, .dw-card).cw-inked.seen::before{ content:"✓"; display:grid; position:absolute; inset-inline-start:66px; top:9px; width:20px; height:20px; font-size:11px; z-index:2; }
+html.cw.look2 .cw-inked > .ink{ grid-column:1; grid-row:1; width:70px; height:56px; }
+html.cw.look2 .ix-card.cw-inked > .ix-f b, html.cw.look2 .ix-card.cw-inked.flipped > .ix-f b, html.cw.look2 .dw-card.cw-inked > .dw-f, html.cw.look2 .dw-card.cw-inked.flipped > .dw-f{ font:800 19px/1.3 var(--cw-term); }
+/* "Tap to explore": a drawing at each point, the number as a tag on it, and a bigger answer underneath */
+html.cw.look2 .ix.cw-inked .ix-route > div::before{ top:38px; border-top:3px dotted var(--ix-line, #E4E1D9); }
+html.cw.look2 .ix.cw-inked .ix-route .ix-spot{ position:relative; gap:8px; }
+html.cw.look2 .ix-route .ix-spot > .ink{ width:96px; height:77px; background:var(--ix-card, #fff); border-radius:18px; transition:translate .15s ease; }
+html.cw.look2 .ix-route .ix-spot:hover > .ink{ translate:0 -3px; }
+html.cw.look2 .ix-route .ix-spot.on > .ink{ --cw-wash:#FFD48A; }
+html[data-theme="dark"].cw.look2 .ix-route .ix-spot.on > .ink{ --cw-wash:#8A4A26; }
+html.cw.look2 .ix.cw-inked .ix-route .ix-pin{ width:28px; height:28px; font:800 12px/1 var(--cw-term); margin-top:-18px; position:relative; z-index:2; }
+html.cw.look2 .ix.cw-inked .ix-route .ix-lab{ font:800 14.5px/1.3 var(--cw-term); }
+html.cw.look2 .ix.cw-inked .ix-panel{ text-align:center; padding:22px 20px; border:1px solid var(--ix-line, #E4E1D9); border-radius:18px; background:var(--ix-card, #fff); }
+html.cw.look2 .ix.cw-inked .ix-panel .ix-say1{ font:500 19px/1.55 var(--cw-ui); max-width:34em; margin-inline:auto; }
+html.cw.look2 .ix.cw-inked .ix-panel .ink{ width:120px; height:96px; margin:0 auto 6px; }
+html.cw.look2 .ix.cw-inked .ix-panel .ix-say1 > b{ display:block; width:fit-content; margin:0 auto 8px; font:400 36px/1.15 var(--cw-word); background:linear-gradient(transparent 60%, #FFD48A 60% 92%, transparent 92%); }
+html[data-theme="dark"].cw.look2 .ix.cw-inked .ix-panel .ix-say1 > b{ background:linear-gradient(transparent 60%, rgba(242,117,61,.42) 60% 92%, transparent 92%); }
+/* steps, compare, think first, scenario, call, numbers: the same faces */
+html.cw.look2 .ix-h b{ font:800 20px/1.3 var(--cw-term); }
+html.cw.look2 .ix :is(.ix-step, .ix-tabp) h4{ font:400 30px/1.15 var(--cw-word); }
+html.cw.look2 .ix .ix-ask{ font:400 28px/1.25 var(--cw-word); }
+html.cw.look2 .ix :is(.ix-step, .ix-tabp, .ix-ans, .ix-node, .ix-say, .ix-out, .ix-opt, .ix-alt, .ix-coach, .ix-panel){ font-family:var(--cw-ui); }
+html.cw.look2 .ix :is(.ix-step, .ix-tabp, .ix-ans, .ix-node) p, html.cw.look2 .ix :is(.ix-opt, .ix-say){ font-family:var(--cw-ui); font-weight:500; }
+html.cw.look2 .ix :is(.ix-btn, .ix-dot, [role="tab"], .ix-who){ font-family:var(--cw-term); }
+html.cw.look2 .ix :is(.ix-kb, .ix-v){ font-family:var(--cw-term); }
+@media (max-width:560px){
+  html.cw.look2 :is(.ix-card, .dw-card).cw-inked{ grid-template-columns:54px minmax(0, 1fr) 18px; }
+  html.cw.look2 .cw-inked > .ink{ width:54px; height:44px; }
+  html.cw.look2 :is(.ix-card, .dw-card).cw-inked.seen::before{ inset-inline-start:52px; }
+  html.cw.look2 .ix.cw-inked .ix-route > div::before{ top:0; border-top:0; inset-inline-start:34px; }
+  html.cw.look2 .ix.cw-inked .ix-route > div:first-child::before{ top:30px; inset-inline-start:34px; }
+  html.cw.look2 .ix.cw-inked .ix-route .ix-spot{ grid-template-columns:70px 28px minmax(0, 1fr); grid-auto-flow:column; }
+  html.cw.look2 .ix-route .ix-spot > .ink{ width:70px; height:56px; }
+  html.cw.look2 .ix.cw-inked .ix-route .ix-pin{ margin-top:0; }
+}
+@media print{ html.cw.look2 .ix-route .ink, html.cw.look2 .cw-inked > .ink, html.cw.look2 .ix-panel .ink{ display:none; } }
+
+/* ---------- the left lists in the same faces (Dec 30 2026) ---------- */
+html.cw.look2 .cp-side .ink{ --cw-wash:#F6C9A8; }
+html[data-theme="dark"].cw.look2 .cp-side .ink, html.cw[data-mood="midnight"].look2 .cp-side .ink{ --cw-wash:#3A4A3F; --ix-ink:var(--cl-ink); color:var(--cl-ink); }
+html.cw.look2 .cl-rail .cl-head > .ink{ grid-column:1 / -1; grid-row:auto; width:132px; height:106px; margin:0 0 8px; }
+html.cw.look2 .cl-rail .cl-num{ grid-row:span 2; }
+html.cw.look2 .cp-side .cl-title{ font:800 19px/1.25 var(--cw-term); }
+html.cw.look2 .cl-part{ font:500 14.5px/1.35 var(--cw-ui); min-height:48px; }
+html.cw.look2 .cl-part.cur{ font-weight:700; box-shadow:inset 4px 0 0 var(--cl-acc); }
+html.cw.look2[dir="rtl"] .cl-part.cur{ box-shadow:inset -4px 0 0 var(--cl-acc); }
+html.cw.look2 .cl-dot{ font-family:var(--cw-term); border-radius:52% 48% 55% 45% / 48% 55% 45% 52%; border-width:2px; }
+html.cw.look2 :is(.cl-jm, .cl-back){ font-family:var(--cw-term); }
+html.cw.look2 :is(.cl-tool, .cl-tip){ font-family:var(--cw-ui); }
+html.cw.look2 .cp-side .cp-mod > button.cw-inked{ grid-template-columns:52px 24px minmax(0, 1fr) 18px; gap:8px; padding:11px 12px; }
+html.cw.look2 .cp-side .cp-mod > button > .ink{ width:52px; height:42px; }
+html.cw.look2 .cp-side .cp-mod > button.cw-inked .n{ width:24px; height:24px; border-radius:50%; font:800 11px var(--cw-term); }
+html.cw.look2 .cp-side .cp-mod > button b{ font:800 14px/1.3 var(--cw-term); }
+html.cw.look2 .cp-side :is(.cp-mod > button small, .cp-item){ font-family:var(--cw-ui); font-weight:500; }
+html.cw.look2 .cp-side .cp-item[aria-current="page"]{ font-weight:700; }
+html.cw.look2 .clp-side :is(.clp-mi, .clp-sec){ font-family:var(--cw-ui); }
+html.cw.rd79 .layout > :first-child :is(a, button, h2, h3){ font-family:var(--cw-ui); }
+/* small drawings need a heavier line */
+html.cw.look2 .cp-side .cp-mod .ink svg{ stroke-width:5.5; }
+html.cw.look2 .cw-inked > .ink svg{ stroke-width:4.2; }
+html.cw.look2 .ix-route .ink svg{ stroke-width:3.4; }
+/* seven points must fit on one row */
+html.cw.look2 .ix.cw-inked .ix-route > div{ min-width:0; padding-inline:2px; }
+html.cw.look2 .ix-route .ix-spot > .ink{ width:96px; max-width:100%; height:auto; aspect-ratio:5 / 4; }
+html.cw.look2 .ix.cw-inked .ix-route .ix-spot{ width:100%; min-width:0; }
+html.cw.look2 .ix.cw-inked .ix-route .ix-pin{ margin-top:-6px; }
+html.cw.look2 .ix.cw-inked .ix-route .ix-lab{ font-size:13.5px; overflow-wrap:anywhere; }
+html.cw.look2 :is(.ix-card, .dw-card).cw-inked.seen::before{ inset-inline-start:8px; top:6px; }

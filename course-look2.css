@@ -218,3 +218,8 @@ html.look2 .cp-top .cl-sidebtn[hidden]{ display:none; }
 /* with the outline hidden, the floating tools move to the page edge too */
 @media (min-width:1025px){ html.look2.cl-noside, html.look2.cl-noside .cp-body{ --side:0px; } }
 @media (min-width:861px) and (max-width:1024px){ html.look2.cl-acq.cl-noside, html.look2.cl-acq.cl-noside .cp-body{ --side:0px; } }
+/* the course name keeps its room: the new buttons no longer sit on top of it (Dec 30 2026) */
+@media (min-width:1025px){ html.look2 .cp-top .cp-brand{ flex:none; white-space:nowrap; } }
+html.look2 .cp-top .cp-find{ min-width:0; }
+html.look2 .cp-top .cp-view{ white-space:nowrap; }
+@media (max-width:1500px){ html.look2 .cp-top .cp-prog > :not(b){ display:none; } html.look2 .cp-top{ gap:10px; } html.look2 .cp-top .cp-find input{ width:100%; min-width:0; } html.look2 .cp-top .cp-find{ flex:1 1 60px; } }
