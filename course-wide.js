@@ -40,8 +40,10 @@
     chipOn: ['<b>New reading look</b>: wider page, side notes, new fonts and flip cards.', '<b>شكل القراءة الجديد</b>: صفحة أعرض وملاحظات جانبية وخطوط وبطاقات جديدة.'],
     chipOff: ['Try the <b>new reading look</b>: it uses the whole screen.', 'جرّب <b>شكل القراءة الجديد</b>: يستخدم الشاشة كلها.'],
     back: ['Switch back', 'ارجع للشكل الحالي'], tryIt: ['Turn it on', 'شغّله'],
-    turned: function (a, n) { return AR() ? 'قلبت ' + a + ' من ' + n : a + ' of ' + n + ' turned'; },
-    all: ['Turn all', 'اقلب الكل'], none: ['Turn back', 'أرجعها'], allDone: ['All turned', 'قلبتها كلها'],
+    turned: function (a, n) { return AR() ? 'فتحت ' + a + ' من ' + n : a + ' of ' + n + ' opened'; },
+    all: ['Open all', 'افتح الكل'], none: ['Close all', 'أغلق الكل'], allDone: ['All opened', 'فتحتها كلها'],
+    review: ['Review one by one', 'راجعها واحدة واحدة'], turn: ['Tap to turn', 'اضغط للقلب'], knew: ['I knew it', 'كنت أعرفها'], again: ['Show me again', 'اعرضها مرة أخرى'], close: ['Close', 'إغلاق'],
+    knownOf: function (a, n) { return AR() ? 'عرفت ' + a + ' من ' + n : a + ' of ' + n + ' known'; }, finished: ['You know all of them.', 'أصبحت تعرفها كلها.'], restart: ['Start again', 'ابدأ من جديد'],
     reading: ['Your reading', 'قراءتك'], left: function (m) { return AR() ? (m <= 1 ? 'أقل من دقيقة متبقية' : 'حوالي ' + m + ' دقائق متبقية') : (m <= 1 ? 'Under a minute left' : 'About ' + m + ' min left'); },
     inLesson: ['In this lesson', 'في هذا الدرس'], terms: ['Key terms', 'المصطلحات'], top: ['Back to top', 'إلى الأعلى'], done: ['Finished', 'انتهيت']
   };
@@ -93,7 +95,9 @@
       for (var i = 0; i < n; i++) dots.appendChild(document.createElement('i'));
       var label = document.createElement('span');
       var btn = document.createElement('button'); btn.type = 'button';
-      bar.appendChild(dots); bar.appendChild(label); bar.appendChild(btn);
+      var review = document.createElement('button'); review.type = 'button'; review.className = 'cw-review'; review.textContent = t('review');
+      review.addEventListener('click', function () { drill(cards); setTimeout(update, 30); });
+      bar.appendChild(dots); bar.appendChild(label); bar.appendChild(review); bar.appendChild(btn);
       grid.parentNode.insertBefore(bar, grid);
       var update = function () {
         var seen = 0, flipped = 0;
@@ -110,6 +114,50 @@
       grid.addEventListener('click', function () { setTimeout(update, 30); });
       update();
     });
+  }
+
+  // ---------- review drill: one big card at a time; "Show me again" sends a card to the back of the pile ----------
+  function pairs(cards) {
+    return [].map.call(cards, function (c) {
+      var front = c.querySelector('.ix-f b') || c.querySelector('.dw-f'), back = c.querySelector('.ix-b, .dw-b');
+      if (!front || !back) return null;
+      var b = back.cloneNode(true); [].forEach.call(b.querySelectorAll('.ix-bt'), function (x) { x.remove(); });
+      return { term: text(front), mean: text(b), card: c };
+    }).filter(Boolean);
+  }
+  function drill(cards) {
+    var list = pairs(cards); if (!list.length) return;
+    var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (tag === 'button') e.type = 'button'; return e; };
+    var d = el('dialog', 'cw-drill'); if (AR()) d.dir = 'rtl'; d.setAttribute('aria-label', t('review'));
+    var top = el('div', 'top'), count = el('span'), x = el('button', 'x', '×'); x.setAttribute('aria-label', t('close')); count.setAttribute('aria-live', 'polite');
+    top.appendChild(count); top.appendChild(x);
+    var bar = el('div', 'bar'), card = el('button', 'card'), btns = el('div', 'btns'), again = el('button', '', t('again')), yes = el('button', 'yes', t('knew'));
+    btns.appendChild(again); btns.appendChild(yes);
+    d.appendChild(top); d.appendChild(bar); d.appendChild(card); d.appendChild(btns);
+    var queue, known, turned;
+    function reset() { queue = list.slice(); known = 0; show(); }
+    function show() {
+      turned = false; btns.hidden = true; card.className = 'card'; card.textContent = '';
+      count.textContent = t('knownOf')(known, list.length);
+      bar.textContent = ''; list.forEach(function (_, i) { bar.appendChild(el('i', i < known ? 'd' : i === known && queue.length ? 'n' : '')); });
+      if (!queue.length) { card.appendChild(el('b', '', t('finished'))); card.appendChild(el('small', '', t('restart'))); return; }
+      card.appendChild(el('b', '', queue[0].term)); card.appendChild(el('small', '', t('turn')));
+    }
+    card.addEventListener('click', function () {
+      if (!queue.length) { reset(); return; }
+      if (turned) { show(); return; }
+      turned = true; card.className = 'card turned'; card.textContent = '';
+      card.appendChild(el('b', '', queue[0].term)); card.appendChild(el('span', '', queue[0].mean));
+      btns.hidden = false; queue[0].card.classList.add('seen'); yes.focus();
+    });
+    again.addEventListener('click', function () { queue.push(queue.shift()); show(); card.focus(); });
+    yes.addEventListener('click', function () { queue.shift(); known++; show(); card.focus(); });
+    x.addEventListener('click', function () { d.close(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    // the page's own arrow-key and click handlers stay out of the drill
+    d.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.appendChild(d); reset(); d.showModal(); card.focus();
   }
 
   // ---------- reading companion (very wide screens) ----------
@@ -234,7 +282,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=21']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=23']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },

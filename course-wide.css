@@ -188,55 +188,34 @@ html.cw .cw-chip, html.cw-offer .cw-chip{ display:flex; align-items:center; gap:
 .cw-chip button.ghost{ background:transparent; color:var(--rd-acc, #B0005F); }
 main.col > .cw-chip{ margin:0 auto 16px; max-width:100%; box-sizing:border-box; }
 
-/* ---------- flip cards: real two-sided cards ---------- */
-html.cw.look2 :is(.ix-cards, .dw-cards){ grid-template-columns:repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap:16px; perspective:1400px; counter-reset:cwcard; }
-html.cw.look2 :is(.ix-card, .dw-card){ counter-increment:cwcard; position:relative; display:grid; min-height:176px; padding:0; border:0; border-radius:18px; background:none; box-shadow:none;
-  place-items:stretch; align-items:stretch; justify-items:stretch; transform-style:preserve-3d; transition:transform .62s cubic-bezier(.2,.75,.25,1), translate .2s ease; animation:none; text-align:start; color:var(--ix-ink, var(--ink)); }
-html.cw.look2 :is(.ix-card, .dw-card):hover{ translate:0 -3px; border:0; }
-html.cw.look2 :is(.ix-card, .dw-card).flipped{ transform:rotateY(180deg); background:none; border:0; grid-column:auto; }
-html.cw.look2 :is(.ix-card, .dw-card) > :is(.ix-f, .ix-b, .dw-f, .dw-b),
-html.cw.look2 :is(.ix-card, .dw-card).flipped > :is(.ix-f, .ix-b, .dw-f, .dw-b){
-  grid-area:1 / 1; display:flex; flex-direction:column; min-width:0; border-radius:18px; padding:20px 20px 18px; box-sizing:border-box;
-  backface-visibility:hidden; -webkit-backface-visibility:hidden; }
-/* front: an index card in the style of the call script boxes: white, an accent strip down its edge, a numbered tab,
-   the word in the heading face and a turn hint at the foot */
-html.cw.look2 :is(.ix-card, .dw-card){ --cw-c:var(--ix-acc, var(--accent, #C2410C)); --cw-cd:var(--ix-card, var(--card, #fff)); --cw-ln:var(--ix-line, var(--line, #E4E1D9)); }
-html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f){ position:relative; justify-content:center; align-items:center; gap:0; text-align:center; padding:46px 22px 48px;
-  background:linear-gradient(180deg, color-mix(in srgb, var(--cw-c) 6%, var(--cw-cd)) 0, var(--cw-cd) 55%);
-  border:1px solid color-mix(in srgb, var(--cw-c) 18%, var(--cw-ln));
-  box-shadow:inset 4px 0 0 var(--cw-c), 0 1px 2px rgba(20,18,12,.06), 0 12px 26px -16px rgba(20,18,12,.32);
-  transition:box-shadow .2s ease, border-color .2s ease; }
-html.cw.look2[dir="rtl"] :is(.ix-card > .ix-f, .dw-card > .dw-f){ box-shadow:inset -4px 0 0 var(--cw-c), 0 1px 2px rgba(20,18,12,.06), 0 12px 26px -16px rgba(20,18,12,.32); }
-html.cw.look2 :is(.ix-card, .dw-card):hover > :is(.ix-f, .dw-f){ border-color:color-mix(in srgb, var(--cw-c) 45%, var(--cw-ln));
-  box-shadow:inset 4px 0 0 var(--cw-c), 0 2px 4px rgba(20,18,12,.07), 0 20px 34px -18px rgba(20,18,12,.4); }
-/* the numbered tab, top left */
-html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f)::before{ content:counter(cwcard, decimal-leading-zero); position:absolute; top:14px; inset-inline-start:18px;
-  min-width:30px; height:22px; padding:0 7px; box-sizing:border-box; border-radius:7px; display:grid; place-items:center;
-  background:color-mix(in srgb, var(--cw-c) 12%, var(--cw-cd)); color:var(--cw-c); font:800 11px/22px var(--cw-sans); letter-spacing:.08em; }
-/* the turn mark, top right; it becomes a green tick once the card has been turned */
-html.cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f)::after{ content:"↻"; position:absolute; top:12px; inset-inline-end:14px; width:26px; height:26px; border-radius:50%;
-  display:grid; place-items:center; border:1px solid color-mix(in srgb, var(--cw-c) 30%, var(--cw-ln)); color:var(--cw-c); background:var(--cw-cd); font:700 14px/1 var(--cw-sans); }
-html.cw.look2 :is(.ix-card, .dw-card).seen > :is(.ix-f, .dw-f)::after{ content:"✓"; border-color:var(--ix-ok, #157347); background:var(--ix-ok, #157347); color:#fff; font-size:12px; }
-html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .dw-card > .dw-f{ font-family:var(--cw-display); font-weight:650; font-size:22px; line-height:1.18; letter-spacing:-.012em;
-  color:var(--ix-ink, var(--ink, #16140F)); font-variation-settings:"opsz" 48; overflow-wrap:anywhere; text-wrap:balance; }
-/* the hint at the foot, under a short accent rule */
-html.cw.look2 .ix-card > .ix-f small{ position:absolute; bottom:16px; inset-inline:0; display:flex; flex-direction:column; align-items:center; gap:8px;
-  font:700 10.5px/1 var(--cw-sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ix-muted, var(--muted, #625D53)); }
-html.cw.look2 .ix-card > .ix-f small::before{ content:""; width:26px; height:2px; border-radius:2px; background:var(--cw-c); }
-html.cw.look2 .ix[lang="ar"] .ix-card > .ix-f small, html.cw.look2[lang="ar"] .ix-card > .ix-f small{ letter-spacing:0; text-transform:none; font-size:12px; }
-/* back: the tinted panel of the call script boxes, the word as a label and the meaning in the reading serif */
-html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b){ position:relative; transform:rotateY(180deg); justify-content:flex-start; gap:10px; padding:20px 22px 40px;
-  background:color-mix(in srgb, var(--cw-c) 7%, var(--cw-cd)); border:1px solid color-mix(in srgb, var(--cw-c) 30%, var(--cw-ln));
-  box-shadow:inset 4px 0 0 var(--cw-c), 0 1px 2px rgba(20,18,12,.06), 0 12px 26px -16px rgba(20,18,12,.32);
-  font:400 16px/1.55 var(--cw-serif); color:var(--ix-ink, var(--ink, #16140F)); overflow-wrap:break-word; text-align:start; }
-html.cw.look2[dir="rtl"] :is(.ix-card > .ix-b, .dw-card > .dw-b){ box-shadow:inset -4px 0 0 var(--cw-c), 0 1px 2px rgba(20,18,12,.06), 0 12px 26px -16px rgba(20,18,12,.32); }
-html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b)::after{ content:"↺"; position:absolute; bottom:12px; inset-inline-end:16px; font:700 14px/1 var(--cw-sans); color:var(--cw-c); opacity:.8; }
-html.cw.look2 .ix-card > .ix-b .ix-bt{ margin:0; padding-bottom:8px; border-bottom:1px solid color-mix(in srgb, var(--cw-c) 22%, transparent);
-  font:800 11px/1.3 var(--cw-sans); letter-spacing:.14em; text-transform:uppercase; color:var(--cw-c); }
-html.cw.look2[lang="ar"] .ix-card > .ix-b .ix-bt, html.cw.look2 .ix[lang="ar"] .ix-card > .ix-b .ix-bt{ letter-spacing:0; text-transform:none; font-size:13px; }
-html.cw.look2 :is(.ix-card, .dw-card).seen::after{ content:none; }
-html.cw.look2 :is(.ix-card, .dw-card):focus-visible{ outline:none; }
-html.cw.look2 :is(.ix-card, .dw-card):focus-visible > :is(.ix-f, .dw-f, .ix-b, .dw-b){ outline:3px solid var(--ix-acc, var(--accent)); outline-offset:3px; }
+/* ---------- flip cards: open in place (Dec 30 2026): one row per word, the meaning opens beside it ---------- */
+html.cw.look2 :is(.ix-cards, .dw-cards){ display:flex; flex-direction:column; gap:10px; counter-reset:cwcard; --cw-x:0; }
+html.cw.look2 :is(.ix-card, .dw-card){ --cw-c:var(--ix-acc, var(--accent, #C2410C)); --cw-cd:var(--ix-card, var(--card, #fff)); --cw-ln:var(--ix-line, var(--line, #E4E1D9));
+  counter-increment:cwcard; position:relative; display:grid; grid-template-columns:34px minmax(110px, 210px) minmax(0, 1fr) 20px; align-items:center; justify-items:start; place-items:center start; column-gap:16px; row-gap:6px;
+  width:100%; min-height:62px; height:auto; box-sizing:border-box; padding:13px 18px; border:1px solid var(--cw-ln); border-radius:14px; background:var(--cw-cd); box-shadow:none;
+  color:var(--ix-ink, var(--ink, #16140F)); text-align:start; transform:none; animation:none; transition:border-color .2s ease, box-shadow .2s ease; cursor:pointer; }
+html.cw.look2 :is(.ix-card, .dw-card):hover{ border-color:color-mix(in srgb, var(--cw-c) 55%, var(--cw-ln)); translate:none; }
+html.cw.look2 :is(.ix-card, .dw-card).flipped{ transform:none; animation:none; background:var(--cw-cd); border-color:var(--cw-c); box-shadow:inset 4px 0 0 var(--cw-c); }
+html.cw.look2[dir="rtl"] :is(.ix-card, .dw-card).flipped{ box-shadow:inset -4px 0 0 var(--cw-c); }
+/* the number, a tick once opened */
+html.cw.look2 :is(.ix-card, .dw-card)::before{ content:counter(cwcard); grid-column:1; grid-row:1; width:34px; height:34px; box-sizing:border-box; border-radius:50%; display:grid; place-items:center; border:2px solid var(--cw-ln); font:800 13px/1 var(--cw-sans); }
+html.cw.look2 :is(.ix-card, .dw-card).seen::before{ content:"✓"; border-color:var(--cw-c); background:var(--cw-c); color:#fff; }
+html.cw.look2 :is(.ix-card, .dw-card)::after, html.cw.look2 :is(.ix-card, .dw-card).seen::after, html.cw.look2 .ix-card.seen:not(.flipped)::after{ content:"+"; position:static; grid-column:4; grid-row:1; justify-self:end; color:var(--cw-c); font:600 22px/1 var(--cw-sans); }
+html.cw.look2 :is(.ix-card, .dw-card).flipped::after{ content:"−"; }
+html.cw.look2 .ix-card > .ix-f, html.cw.look2 .ix-card.flipped > .ix-f{ display:contents; }
+html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .ix-card.flipped > .ix-f b, html.cw.look2 .dw-card > .dw-f, html.cw.look2 .dw-card.flipped > .dw-f{ display:block; grid-column:2; grid-row:1; position:static; transform:none; padding:0; margin:0; border:0; background:none; box-shadow:none;
+  font:700 18px/1.3 var(--cw-sans); color:var(--ix-ink, var(--ink, #16140F)); text-align:start; overflow-wrap:anywhere; backface-visibility:visible; }
+html.cw.look2 .ix-card > .ix-f small{ grid-column:3; grid-row:1; position:static; display:block; font:500 13px/1.3 var(--cw-sans); letter-spacing:0; text-transform:none; color:var(--ix-muted, var(--muted, #625D53)); }
+html.cw.look2 .ix-card > .ix-f small::before{ content:none; }
+html.cw.look2 .ix-card.flipped > .ix-f small{ display:none; }
+html.cw.look2 .ix-card > .ix-b{ display:none; }
+html.cw.look2 .ix-card.flipped > .ix-b, html.cw.look2 .dw-card > .dw-b, html.cw.look2 .dw-card.flipped > .dw-b{ display:block; grid-column:3; grid-row:1; position:static; transform:none; padding:0; margin:0; border:0; background:none; box-shadow:none;
+  font:400 16px/1.55 var(--cw-serif); text-align:start; overflow-wrap:break-word; backface-visibility:visible; animation:cw-open .25s ease; }
+html.cw.look2 .dw-card:not(.flipped) > .dw-b{ visibility:hidden; position:absolute; }
+html.cw.look2 .ix-card > .ix-b::after, html.cw.look2 .dw-card > .dw-b::after{ content:none; }
+html.cw.look2 .ix-card > .ix-b .ix-bt{ display:none; }
+html.cw.look2 :is(.ix-card, .dw-card):focus-visible{ outline:3px solid var(--ix-acc, var(--accent)); outline-offset:3px; }
+@keyframes cw-open{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
 /* the counter and Turn all, added by course-wide.js */
 html.cw.look2 .cw-flipbar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:2px 0 14px; font:500 13.5px/1.3 var(--cw-sans); color:var(--ix-muted, var(--muted)); }
 html.cw.look2 .cw-flipbar .cw-dots{ display:flex; gap:4px; flex-wrap:wrap; }
@@ -250,8 +229,8 @@ html.cw.look2 .ix-flip > .ix-meta{ display:none; }
 html.cw.look2 .ix.ix-flip, html.cw.look2 .dw:has(.dw-cards){ padding:20px 22px 22px; border-radius:20px; }
 html[data-theme="dark"].cw.look2 :is(.ix-card > .ix-f, .dw-card > .dw-f){ box-shadow:0 18px 34px -24px rgba(0,0,0,.8); }
 /* the key-term cards (lesson-rate.js) get the same card look, turning by swapping their text */
-html.cw.look2 .l7f{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap:16px; }
-html.cw.look2 .l7f button{ min-height:150px; padding:20px; border-radius:18px; text-align:center; font:600 20px/1.25 var(--cw-display); font-variation-settings:"opsz" 48;
+html.cw.look2 .l7f{ grid-template-columns:minmax(0, 1fr); gap:10px; }
+html.cw.look2 .l7f button{ min-height:62px; padding:14px 18px; border-radius:14px; text-align:start; font:600 20px/1.25 var(--cw-display); font-variation-settings:"opsz" 48;
   border:1px solid color-mix(in srgb, var(--rd-acc) 28%, var(--rd-line)); color:var(--rd-ink);
   background:radial-gradient(circle at 100% 0, color-mix(in srgb, var(--rd-acc) 20%, transparent) 0 56px, transparent 57px), linear-gradient(160deg, color-mix(in srgb, var(--rd-acc) 12%, var(--rd-card)), var(--rd-card) 85%);
   box-shadow:0 18px 34px -24px color-mix(in srgb, var(--rd-acc) 60%, rgba(20,18,12,.5)); transition:translate .2s ease; }
@@ -260,14 +239,15 @@ html.cw.look2 .l7f button[aria-pressed="true"]{ border-style:solid; border-top:4
 @keyframes cw-turn{ from{ transform:perspective(900px) rotateY(-90deg); } to{ transform:none; } }
 @media (prefers-reduced-motion:reduce){
   html.cw.look2 :is(.ix-card, .dw-card){ transition:none; }
+  html.cw.look2 :is(.ix-card, .dw-card) > :is(.ix-b, .dw-b){ animation:none !important; }
   html.cw.look2 .l7f button[aria-pressed="true"]{ animation:none; }
 }
 @media (max-width:560px){
-  html.cw.look2 :is(.ix-cards, .dw-cards){ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
-  html.cw.look2 :is(.ix-card, .dw-card){ min-height:150px; }
-  html.cw.look2 :is(.ix-card, .dw-card) > :is(.ix-f, .ix-b, .dw-f, .dw-b){ padding:16px 12px 12px; }
-  html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .dw-card > .dw-f{ font-size:17px; }
-  html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b){ font-size:14px; }
+  html.cw.look2 :is(.ix-card, .dw-card){ grid-template-columns:30px minmax(0, 1fr) 18px; column-gap:12px; padding:12px 14px; }
+  html.cw.look2 :is(.ix-card, .dw-card)::before{ width:30px; height:30px; }
+  html.cw.look2 :is(.ix-card, .dw-card)::after, html.cw.look2 :is(.ix-card, .dw-card).seen::after, html.cw.look2 .ix-card.seen:not(.flipped)::after{ grid-column:3; }
+  html.cw.look2 .ix-card > .ix-f small{ display:none; }
+  html.cw.look2 .ix-card.flipped > .ix-b, html.cw.look2 .dw-card.flipped > .dw-b{ grid-column:2 / -1; grid-row:2; font-size:15px; }
 }
 
 /* wide interactive pieces use the extra width: steppers and tabs get room, scenarios put choices side by side */
@@ -430,3 +410,27 @@ html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) .card{ background:rgba(25
  /* the page already lifts the text off the painting, so the separate soft panel behind lesson text goes */
  html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-main .cp-lesson > .content{ background:none; box-shadow:none; }
 }
+
+/* ---------- review drill: one big card at a time (course-wide.js) ---------- */
+html.cw.look2 .cw-flipbar .cw-review{ margin-inline-start:auto; background:var(--ix-acc, var(--accent, #C2410C)); border-color:transparent; color:#fff; }
+html.cw.look2 .cw-flipbar .cw-review ~ button{ margin-inline-start:0; }
+.cw-drill{ width:min(640px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); box-sizing:border-box; padding:20px; border:0; border-radius:24px; background:#F4F1EA; color:#16140F; font-family:var(--cw-sans, system-ui, sans-serif); }
+.cw-drill::backdrop{ background:rgba(12,10,8,.6); }
+.cw-drill .top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; font-size:13.5px; font-weight:700; }
+.cw-drill .x{ width:40px; height:40px; border:1px solid #CFC9BA; border-radius:50%; background:#fff; font-size:22px; line-height:1; cursor:pointer; color:#16140F; }
+.cw-drill .bar{ display:flex; gap:5px; margin-bottom:16px; }
+.cw-drill .bar i{ flex:1; height:8px; border-radius:9px; background:#DDD8CC; }
+.cw-drill .bar i.d{ background:#2F7A4F; } .cw-drill .bar i.n{ background:#C24E1C; }
+.cw-drill .card{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:100%; min-height:250px; box-sizing:border-box; padding:28px 22px; border:0; border-radius:22px; background:#14211A; color:#F4F1EA; text-align:center; cursor:pointer; }
+.cw-drill .card b{ font:800 34px/1.15 var(--cw-display, Georgia, serif); overflow-wrap:anywhere; }
+.cw-drill .card small{ color:#F2753D; font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase; }
+.cw-drill[dir="rtl"] .card small{ letter-spacing:0; }
+.cw-drill .card span{ font:400 19px/1.55 var(--cw-serif, Georgia, serif); }
+.cw-drill .card.turned{ background:#fff; color:#16140F; border:1px solid #E4E1D9; }
+.cw-drill .card.turned b{ font-size:22px; color:#C24E1C; }
+.cw-drill .btns{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.cw-drill .btns button{ padding:14px; border-radius:12px; border:1px solid #CFC9BA; background:#fff; color:#16140F; font:700 15px var(--cw-sans, system-ui, sans-serif); cursor:pointer; }
+.cw-drill .btns button.yes{ background:#C24E1C; border-color:#C24E1C; color:#fff; }
+.cw-drill .btns[hidden]{ display:none; }
+.cw-drill button:focus-visible{ outline:3px solid #F2733A; outline-offset:2px; }
+@media print{ .cw-drill{ display:none !important; } }
