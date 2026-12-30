@@ -376,8 +376,10 @@
     sb.hidden = !document.getElementById('cpSide');   // High-Ticket Sales has no outline column
     sb.setAttribute('aria-expanded', off ? 'false' : 'true');
     var all = top.querySelector('.cl-all');
-    if (!all) { all = el('a', 'cl-topbtn cl-all'); all.href = '/app/learn/'; sb.parentNode.insertBefore(all, sb.nextSibling); }
-    if (all.textContent !== t('All courses')) all.textContent = t('All courses');
+    if (!all) { all = el('a', 'cl-topbtn cl-all'); all.href = '/app/learn/'; brand.parentNode.insertBefore(all, brand); }
+    if (!all.firstChild) all.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h4v-5h4v5h4V9.5"/></svg>';
+    if (all.title !== t('Learning Hub')) { all.title = t('Learning Hub'); all.setAttribute('aria-label', t('Learning Hub')); }
+    var brandAt = top.querySelector('.cp-brand'); if (all.nextSibling !== brandAt) brandAt.parentNode.insertBefore(all, brandAt);
     all.hidden = root.classList.contains('cl-hts');   // High-Ticket Sales keeps its own "All courses" link
     more();
   }

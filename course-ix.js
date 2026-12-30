@@ -35,7 +35,7 @@
       split:'Drawn to scale', clock:'Routine clock', kpi:'Numbers', call:'The call',
       tapFlip:'Tap to open', tapCards:'Tap each word to see what it means.', back:'Back', next:'Next', done:'Done', stepOf:(i, n) => 'Step ' + i + ' of ' + n,
       show:'Show the answer', hide:'Hide the answer', again:'Try a different choice', pick:'What would you do?',
-      good:'Strong choice.', ok:'It works, with a cost.', bad:'Not this one.',
+      practice:'Practice · Respond', say:'What do you say back?', respond:w => 'Answer the ' + w.toLowerCase(), good:'Strong choice.', ok:'It works, with a cost.', bad:'Not this one.',
       tapDots:'Tap each dotted point to see what it means.', opened:(a, n) => a + ' of ' + n + ' opened',
       total:'Total', rest:'Not shown', alts:n => 'Possible replies (' + n + ')', ifSay:'If they say', youSay:'You say', coach:'Coach note',
       more:'What this means', target:'Target', toScale:'Each part is drawn to scale.' },
@@ -43,7 +43,7 @@
       split:'مرسوم بالنسبة', clock:'ساعة اليوم', kpi:'الأرقام', call:'المكالمة',
       tapFlip:'اضغط لفتحها', tapCards:'اضغط على كل بطاقة لترى الوجه الآخر.', back:'السابق', next:'التالي', done:'تم', stepOf:(i, n) => 'الخطوة ' + i + ' من ' + n,
       show:'اعرض الإجابة', hide:'أخفِ الإجابة', again:'جرّب اختيارًا آخر', pick:'ماذا تفعل؟',
-      good:'اختيار قوي.', ok:'ينجح، لكن بثمن.', bad:'ليس هذا الاختيار.',
+      practice:'تدرّب على الرد', say:'ماذا تقول له؟', respond:w => 'رُدّ على ' + w, good:'اختيار قوي.', ok:'ينجح، لكن بثمن.', bad:'ليس هذا الاختيار.',
       tapDots:'اضغط على كل نقطة منقّطة لترى معناها.', opened:(a, n) => 'فتحت ' + a + ' من ' + n,
       total:'الإجمالي', rest:'غير مرسوم', alts:n => 'ردود محتملة (' + n + ')', ifSay:'إذا قال', youSay:'تقول', coach:'ملاحظة المدرب',
       more:'ماذا يعني هذا', target:'الهدف', toScale:'كل جزء مرسوم بنسبته الحقيقية.' }
@@ -127,6 +127,8 @@
         '<div class="ix-ans" id="' + id + '" hidden>' + paras(lines) + '</div>');
     },
     scenario(title, lines, L){
+      const said = String(title).match(/^(.*?)\s+(?:says|asks|tells you)\s*[,:]?\s*[“"](.+?)[”"]\s*$/);
+      const who = said ? said[1].replace(/^(an?|the)\s+/i, '') : '';
       const nodes = []; let cur = null, last = null;
       lines.forEach(l => {
         const t = l.trim(), at = t.match(/^@(\w[\w-]*)$/);
@@ -142,7 +144,8 @@
         '<p class="ix-meta">' + esc(L.pick) + '</p><div class="ix-opts">' + n.ch.map((c, k) =>
           '<button type="button" class="ix-opt" data-k="' + k + '"' + (c.to ? ' data-to="' + esc(c.to) + '"' : ' data-end="' + (c.end || 'ok') + '"') + '>' + lab(c.t) + '</button>').join('') + '</div>' +
         n.ch.map((c, k) => c.to ? '' : '<div class="ix-out ' + (c.end || 'ok') + '" data-k="' + k + '" hidden><b>' + esc(L[c.end || 'ok']) + '</b> ' + inl(c.why) + '</div>').join('') + '</section>').join('');
-      return shell('scenario', title, L, '<div class="ix-path">' + body + '</div><div class="ix-row" hidden><button type="button" class="ix-btn ghost ix-again">' + esc(L.again) + '</button></div>');
+      const line = said ? '<div class="ix-said"><b>' + inl(who) + '</b><span>“' + inl(said[2]) + '”</span></div>' : '';
+      return shell('scenario', said ? L.respond(who) : title, said ? Object.assign({}, L, { scenario:L.practice }) : L, line + '<div class="ix-path">' + (said ? body.replace('>' + esc(L.pick) + '<', '>' + esc(L.say) + '<') : body) + '</div><div class="ix-row" hidden><button type="button" class="ix-btn ghost ix-again">' + esc(L.again) + '</button></div>');
     },
     hotspots(title, lines, L){
       const pts = lines.map(cells).filter(c => c.length > 1 && c[0]);
@@ -164,13 +167,15 @@
       });
       const sum = seg.reduce((a, s) => a + Math.max(0, s.v), 0);
       if (!isFinite(total) || total < sum) total = sum;
-      const W = 1000; let x = 0;
-      const rects = seg.map((s, i) => { const w = Math.max(0, s.v) / total * W, r = '<rect class="ix-seg ix-r-' + s.role + '" data-i="' + i + '" x="' + x.toFixed(1) + '" y="0" width="' + w.toFixed(1) + '" height="40"/>'; x += w; return r; }).join('') +
-        (x < W - .5 ? '<rect class="ix-seg ix-r-rest" x="' + x.toFixed(1) + '" y="0" width="' + (W - x).toFixed(1) + '" height="40"/>' : '') +
-        marks.filter(m => isFinite(m.v)).map(m => '<line class="ix-mark" x1="' + (m.v / total * W).toFixed(1) + '" x2="' + (m.v / total * W).toFixed(1) + '" y1="-6" y2="46"/>').join('');
+      let x = 0; const p = v => (v / total * 100).toFixed(2) + '%';
+      const short = v => Math.abs(v) >= 1000 ? (unit || '') + (Math.round(v / 100) / 10).toLocaleString('en-US') + 'k' : fmt(v, unit);
+      const rects = seg.map((s, i) => { const w = Math.max(0, s.v), share = w / total, r = '<rect class="ix-seg ix-r-' + s.role + '" data-i="' + i + '" x="' + p(x) + '" y="6" width="' + p(w) + '" height="40"/>' +
+        (share >= .11 ? '<text class="ix-segv" x="' + p(x + w / 2) + '" y="31">' + esc(short(s.v)) + '</text>' : ''); x += w; return r; }).join('') +
+        (x < total ? '<rect class="ix-seg ix-r-rest" x="' + p(x) + '" y="6" width="' + p(total - x) + '" height="40"/>' : '') +
+        marks.filter(m => isFinite(m.v)).map(m => '<line class="ix-mark" x1="' + p(m.v) + '" x2="' + p(m.v) + '" y1="0" y2="52"/>').join('');
       const items = seg.map((s, i) => ({ html:'<span class="ix-sw ix-r-' + s.role + '"></span><span class="ix-lab">' + lab(s.t) + '</span><b class="ix-v">' + esc(fmt(s.v, unit)) + '</b>', tip:'<b>' + inl(s.t) + ', ' + esc(fmt(s.v, unit)) + '.</b> ' + inl(s.why) }))
         .concat(marks.map(m => ({ html:'<span class="ix-sw ix-mk"></span><span class="ix-lab">' + lab(m.t) + '</span><b class="ix-v">' + esc(fmt(m.v, unit)) + '</b>', tip:'<b>' + inl(m.t) + ', ' + esc(fmt(m.v, unit)) + '.</b> ' + inl(m.why) })));
-      return shell('split', title, L, '<div class="ix-barwrap"><svg class="ix-bar" viewBox="0 -8 1000 56" preserveAspectRatio="none" role="img" aria-label="' + esc(seg.map(s => s.t + ' ' + fmt(s.v, unit)).join(', ')) + '">' + rects + '</svg>' +
+      return shell('split', title, L, '<div class="ix-barwrap"><svg class="ix-bar" width="100%" height="52" role="img" aria-label="' + esc(seg.map(s => s.t + ' ' + fmt(s.v, unit)).join(', ')) + '">' + rects + '</svg>' +
         '<div class="ix-total"><span>0</span><span>' + inl(totalLab) + ' ' + esc(fmt(total, unit)) + '</span></div></div>' +
         '<div class="ix-legend" role="list">' + items.map((it, i) => '<div role="listitem"><button type="button" class="ix-spot" data-i="' + i + '" aria-expanded="false">' + it.html + '</button></div>').join('') + '</div>' +
         panel(L, items.length) + items.map((it, i) => tipSrc(i, it.tip)).join(''));
