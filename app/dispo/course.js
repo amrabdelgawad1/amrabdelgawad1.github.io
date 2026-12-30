@@ -35,7 +35,7 @@ window.DSP_COURSE = {
     caseKick:"The deals you’ll work on", b2bCase:"Second case:", caseBox:"Worked examples", b2bBox:"Case B",
     rebuilt:"Coming soon", rebuiltNote:"This module is being written.",
     pbH:"Lesson quiz", pbBlurb:n => n + " questions on this lesson. Type the letter (A, B, C or D) or the answer in your own words, then check it.",
-    gl2:() => "A lesson quiz, practice drills and interactive pieces in every part",
+    gl2:() => "Examples and practice in every part; the questions on their own page",
     partLine:m => "· " + m + " min", checked:() => "Interactive lesson",
     wrongWhy:"Not this one. Look back at the lesson it comes from and think about why; you can retake the quiz.", gl3:"<b>1</b> written skill drill with what a good answer includes",
     asgItem:"Written skill drill", asgCrumb:"Skill drill", asgKick:n => "Module " + n + " · Written skill drill", asgTitleKick:n => "Module " + n + " written skill drill",
