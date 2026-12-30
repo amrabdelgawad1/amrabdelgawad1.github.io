@@ -391,6 +391,7 @@
     var all = top.querySelector('.cl-all');
     if (!all) { all = el('a', 'cl-topbtn cl-all'); all.href = '/app/learn/'; sb.parentNode.insertBefore(all, sb.nextSibling); }
     if (all.textContent !== t('All courses')) all.textContent = t('All courses');
+    all.hidden = root.classList.contains('cl-hts');   // High-Ticket Sales keeps its own "All courses" link
   }
   function toggle(on){
     root.classList.toggle('clp-open', on);
