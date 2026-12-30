@@ -529,3 +529,26 @@ html.cw.look2 .ix.cw-inked .ix-route .ix-spot{ width:100%; min-width:0; }
 html.cw.look2 .ix.cw-inked .ix-route .ix-pin{ margin-top:-6px; }
 html.cw.look2 .ix.cw-inked .ix-route .ix-lab{ font-size:13.5px; overflow-wrap:anywhere; }
 html.cw.look2 :is(.ix-card, .dw-card).cw-inked.seen::before{ inset-inline-start:8px; top:6px; }
+
+/* ---------- one type system for every course (Dec 30 2026, Kyle's pick): Source Serif 4 to read and for titles, Libre Franklin for meanings, lists and buttons ---------- */
+@font-face{ font-family:'Cw Serif'; src:url(/assets/fonts/source-serif-4-latin-opsz-normal.woff2) format('woff2'); font-weight:200 900; font-style:normal; font-display:swap; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face{ font-family:'Cw Serif'; src:url(/assets/fonts/source-serif-4-latin-opsz-italic.woff2) format('woff2'); font-weight:200 900; font-style:italic; font-display:swap; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face{ font-family:'Cw Sans'; src:url(/assets/fonts/libre-franklin-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-style:normal; font-display:swap; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face{ font-family:'Cw Serif'; src:url(/assets/fonts/source-serif-4-latin-ext-opsz-normal.woff2) format('woff2'); font-weight:200 900; font-style:normal; font-display:swap; unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face{ font-family:'Cw Serif'; src:url(/assets/fonts/source-serif-4-latin-ext-opsz-italic.woff2) format('woff2'); font-weight:200 900; font-style:italic; font-display:swap; unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face{ font-family:'Cw Sans'; src:url(/assets/fonts/libre-franklin-latin-ext-wght-normal.woff2) format('woff2'); font-weight:100 900; font-style:normal; font-display:swap; unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+html.cw{ --cw-serif:'Cw Serif', Georgia, 'Noto Naskh Arabic', serif; --cw-display:'Cw Serif', Georgia, 'Noto Naskh Arabic', serif; --cw-sans:'Cw Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --cw-word:var(--cw-serif); --cw-term:var(--cw-serif); --cw-ui:var(--cw-sans); }
+html.cw.look2:not(.rc-f):not([lang="ar"]) body{ --display:var(--cw-serif); --body:var(--cw-sans); --sans:var(--cw-sans); font-family:var(--cw-sans); font-optical-sizing:auto; }
+/* titles: the display cut of the serif, set tight and evenly broken */
+html.cw.look2:not(.rc-f) :is(.cp-lesson, .lesson, .card-body) :is(h1, h2, h3), html.cw.look2:not(.rc-f) .cp-h1{ font-family:var(--cw-display); font-weight:700; letter-spacing:-.015em; line-height:1.15; text-wrap:balance; font-optical-sizing:auto; }
+/* reading text: open lines, no lonely last words, numbers that sit with the letters */
+html.cw.look2:not(.rc-f) :is(.cp-lesson, .lesson, .card-body) :is(p, li){ text-wrap:pretty; font-optical-sizing:auto; hanging-punctuation:first last; }
+html.cw.look2 :is(.ix-kb, .ix-v, table){ font-variant-numeric:lining-nums tabular-nums; }
+/* words on the rows and cards in the serif, meanings in the sans */
+html.cw.look2 :is(.ix-card, .dw-card) :is(.ix-f b, .dw-f), html.cw.look2 .ix-card.flipped .ix-f b, html.cw.look2 .dw-card.flipped > .dw-f{ font-family:var(--cw-term) !important; font-weight:650 !important; font-size:20px !important; letter-spacing:-.005em; }
+html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b){ font-family:var(--cw-ui) !important; font-size:16.5px; line-height:1.55; }
+.cw-drill .card b{ font-weight:700; letter-spacing:-.015em; }
+.cw-drill .card.turned b{ font-weight:600; }
+html.cw.look2 .cp-side .cl-title, html.cw.look2 .cp-side .cp-mod > button b, html.cw.look2 .ix.cw-inked .ix-route .ix-lab{ font-weight:650; }
+html.cw.look2 .ix.cw-inked .ix-panel .ix-say1 > b, html.cw.look2 .cw-full{ font-weight:600; }

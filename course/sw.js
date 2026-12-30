@@ -2,7 +2,7 @@
 // Pages and files always come fresh from the network when there is one; the copy here is only for offline.
 // Course content, progress and images come from Supabase and are never stored here.
 // Change VERSION on every release.
-const VERSION = 'course-v112';
+const VERSION = 'course-v113';
 const SHELL = ['./', '/course-fonts.js?v=1', 'index.html', 'course.css?v=14', 'hub.css?v=13', '/app/course/ink.css?v=4', 'read.css?v=3', 'theme.css?v=3', '/portal.css?v=17', '/portal-shell.js?v=23', 'md.js?v=7', '/app/course/ink.js?v=3', '/media.js?v=6', '/course-ix.js?v=4', '/course-ix.css?v=3', '/reading-comfort.js?v=4', '/app/look2.js?v=2', '/course-look2.css?v=6', '/course-read.css?v=4', '/course-look2.js?v=8', '/reading-comfort.css?v=3', 'narrate.js?v=6', 'app.js?v=53', 'arabic-view.js?v=2', '/course-find.js?v=2', '/lesson-qa.js?v=8', '/lesson-qa.css?v=3', '/lesson-rate.js?v=5', '/lesson-rate.css?v=1', '/lesson-fold.js?v=1', '/lesson-fold.css?v=1', 'practice.js?v=3', 'admin.js?v=11', 'extras.js?v=1', '/course-listen.js?v=1', '/course-listen.css?v=1', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', '/guard.js?v=2', '/tracker/config.js?v=4'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
