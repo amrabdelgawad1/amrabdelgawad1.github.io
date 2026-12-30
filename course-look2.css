@@ -240,3 +240,16 @@ html.look2 :is(.cp-side, .clp-side){ scrollbar-width:thin; scrollbar-color:var(-
 html.look2[data-mood="midnight"] :is(.cp-side, .clp-side, .cp-top){ color-scheme:dark; }
 html.look2[data-mood="midnight"] .cp-top :is(.p-back, .p-apps-btn){ background:var(--cl-card); color:var(--cl-ink); border-color:var(--cl-line2); }
 html.look2[data-mood="midnight"] .cp-top button[class^="p-"]:not(.p-me){ background:var(--cl-card); color:var(--cl-ink); border-color:var(--cl-line2); }
+
+/* simpler module list (Dec 30 2026) */
+html.look2 .cl-head{ grid-template-columns:minmax(0, 1fr); gap:3px; }
+html.look2 .cl-num{ display:none; }
+html.look2 .cl-kick{ letter-spacing:0; text-transform:none; font-size:12.5px; font-weight:600; }
+html.look2 .cp-side .cl-title{ font-size:19px; }
+html.look2 .cl-prog > span{ height:3px; }
+html.look2 .cl-part.cur{ box-shadow:none; }
+html.look2 .cl-swap{ border-color:transparent; padding-inline:0; margin-top:6px; }
+html.look2 .cp-top .cl-sidebtn{ width:40px; min-width:40px; padding:0; height:36px; line-height:0; }
+html.look2 .cp-top .cl-sidebtn svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; vertical-align:middle; }
+html.look2 .cp-top .cl-sidebtn[aria-expanded="false"] svg{ opacity:.55; }
+@media (min-width:1025px){ html.look2 .cl-pmenu{ display:none !important; } }

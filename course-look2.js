@@ -18,7 +18,7 @@
   if (/^\/app\/hts\//.test(location.pathname)) root.classList.add('cl-hts');
 
   var AR = {
-    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
+    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'All modules':'كل الوحدات', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
     'Full course outline':'مخطط الدورة كاملًا', 'Back to this module':'العودة إلى هذه الوحدة', 'Step':'الخطوة', 'of':'من',
     'Parts in this module':'أجزاء هذه الوحدة', 'Previous':'السابق', 'Next':'التالي', 'Up next':'التالي', 'Done':'مكتمل', 'Locked':'مقفل',
     'Tip: the arrow keys move between parts.':'نصيحة: مفاتيح الأسهم تنقلك بين الأجزاء.', 'Menu':'القائمة', 'Close menu':'إغلاق القائمة',
@@ -92,33 +92,19 @@
       r.appendChild(dot); r.appendChild(tx); li.appendChild(r); ol.appendChild(li);
     });
     box.appendChild(ol);
-    if (o.mods.length > 1) {
-      box.appendChild(el('p', 'cl-sec', t('Jump to module')));
-      var grid = el('div', 'cl-jump');
-      o.mods.forEach(function(x){
-        var h = x.href; if (!h) return;
-        var full = x.items.length && x.done === x.items.length, isOn = x.el === m.el;
-        var a = el('a', 'cl-jm' + (isOn ? ' on' : '') + (x.locked ? ' lock' : full ? ' done' : ''), String(x.n).trim()); a.href = h;
-        a.title = x.title.trim(); a.setAttribute('aria-label', t('Module {}', String(x.n).trim()) + ': ' + x.title.trim() + (x.locked ? ' (' + t('Locked') + ')' : full ? ' (' + t('Done') + ')' : ''));
-        if (isOn) a.setAttribute('aria-current', 'true');
-        grid.appendChild(a);
-      });
-      box.appendChild(grid);
-    }
     if (o.tools.length) {
       box.appendChild(el('p', 'cl-sec', t('More in this course')));
       var tl = el('div', 'cl-tools');
       o.tools.forEach(function(a){ var h = safeHref(a.getAttribute('href')); if (!h) return; var x = el('a', 'cl-tool', label(a).t); x.href = h; tl.appendChild(x); });
       box.appendChild(tl);
     }
-    var sw = el('button', 'cl-swap', t('Full course outline')); sw.type = 'button';
+    var sw = el('button', 'cl-swap', t('All modules')); sw.type = 'button';
     sw.addEventListener('click', function(){
       var full = !side.classList.contains('cl-full'); side.classList.toggle('cl-full', full);
-      sw.textContent = full ? t('Back to this module') : t('Full course outline');
+      sw.textContent = full ? t('Back to this module') : t('All modules');
       try { sessionStorage.setItem('clOutline', full ? 'full' : 'module'); } catch (e) {}
     });
     box.appendChild(sw);
-    var tip = el('p', 'cl-tip'); tip.textContent = t('Tip: the arrow keys move between parts.'); box.appendChild(tip);
     return box;
   }
 
@@ -368,13 +354,12 @@
     } else if (b.textContent !== t('Menu')) b.textContent = t('Menu');
   }
   // ---------- the two left lists can be hidden (remembered on this device; course pages only) ----------
-  var SIDE_KEY = 'clSideOff', MENU_KEY = 'clMenuOff';
+  var SIDE_KEY = 'clSideOff';
   function saved(k){ try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
   function keep(k, on){ try { if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} }
   if (saved(SIDE_KEY)) root.classList.add('cl-noside');
-  var menuOpen = false; try { menuOpen = localStorage.getItem(MENU_KEY) === '0'; } catch (e) {}
-  if (!menuOpen) root.classList.add('cl-nomenu');
-  function hideMenu(off){ root.classList.toggle('cl-nomenu', off); try { localStorage.setItem(MENU_KEY, off ? '1' : '0'); } catch (e) {} toggle(false); }
+  root.classList.add('cl-nomenu');
+  function hideMenu(off){ root.classList.toggle('cl-nomenu', off); toggle(false); }
   function tools(){
     if (!root.classList.contains('look2')) return;
     var top = document.querySelector('.cp-top'); if (!top) return;
@@ -386,7 +371,8 @@
       brand.parentNode.insertBefore(sb, brand.nextSibling);
     }
     var words = off ? t('Show outline') : t('Hide outline');
-    if (sb.textContent !== words) sb.textContent = words;
+    if (!sb.firstChild) sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>';
+    if (sb.title !== words) { sb.title = words; sb.setAttribute('aria-label', words); }
     sb.hidden = !document.getElementById('cpSide');   // High-Ticket Sales has no outline column
     sb.setAttribute('aria-expanded', off ? 'false' : 'true');
     var all = top.querySelector('.cl-all');

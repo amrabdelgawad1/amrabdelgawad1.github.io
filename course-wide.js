@@ -296,7 +296,7 @@
       c.appendChild(x);
     };
     var parent = host.parentNode; if (!parent || parent.querySelector(':scope > .cw-chip') || host.querySelector(':scope > .cw-chip')) return;
-    if (!on && !root.classList.contains('cw-offer')) return;
+    if (on || !root.classList.contains('cw-offer')) return;   // no note above the lesson for people already on this look
     if (get('cw-chip') === 'x') return;
     var c = document.createElement('div'); c.className = 'cw-chip';
     c.innerHTML = '<span>' + (on ? t('chipOn') : t('chipOff')) + '</span><button type="button"' + (on ? ' class="ghost"' : '') + '>' + (on ? t('back') : t('tryIt')) + '</button>';
