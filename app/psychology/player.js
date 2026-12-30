@@ -323,7 +323,7 @@ function renderItem(m, it) {
   var href = function (x) { return x ? '#/' + x[0].id + (x[1] ? '/' + x[1].id : '') : '#/'; };
   var nextLocked = next && next[0] !== m && !isOpen(next[0]);
   var nextLabel = !next || nextLocked ? t('backToModule') : next[0] !== m ? t('nextModule') : next[1] && next[1].part !== it.part ? fmt(t('nextPart'), { p: partName(findPart(m, next[1].part)) }) : t('next');
-  var body = isQ ? examHTML(m, it) : (window.CourseIX ? window.CourseIX.expand(L(it.html) + moreBlocks(m, it)) : L(it.html));   // interactive blocks (/course-ix.js)
+  var body = isQ ? examHTML(m, it) + (it.selfcheck ? L(it.selfcheck) : '') : (window.CourseIX ? window.CourseIX.expand(L(it.html) + moreBlocks(m, it)) : L(it.html));   // interactive blocks (/course-ix.js)
   var h = '<div class="cp-wrap cp-lesson">' + crumbs([[fmt(t('moduleN'), { n: m.num }), '#/' + m.id], [partName(p)]]) +
     (isFirst ? '<span class="cp-thumb">' + partThumb(m, p) + '</span>' : '') +
     '<span class="cp-kick">' + esc(itemLabel(m, it)) + '</span><h1 class="cp-h1">' + esc(L(it.title)) + '</h1>' +
