@@ -223,3 +223,20 @@ html.look2 .cp-top .cl-sidebtn[hidden]{ display:none; }
 html.look2 .cp-top .cp-find{ min-width:0; }
 html.look2 .cp-top .cp-view{ white-space:nowrap; }
 @media (max-width:1500px){ html.look2 .cp-top .cp-prog > :not(b){ display:none; } html.look2 .cp-top{ gap:10px; } html.look2 .cp-top .cp-find input{ width:100%; min-width:0; } html.look2 .cp-top .cp-find{ flex:1 1 60px; } }
+
+/* ---------- a quieter left list (Dec 30 2026) ---------- */
+html.look2 .cl-parts{ gap:0; }
+html.look2 .cl-part{ grid-template-columns:18px minmax(0, 1fr); min-height:42px; font-weight:500; }
+html.look2 .cl-part .cl-dot{ width:12px; height:12px; border-width:1.5px; }
+html.look2 .cl-part.done .cl-dot{ width:16px; height:16px; }
+html.look2 .cl-part.cur{ box-shadow:none; background:var(--cl-card); font-weight:650; }
+/* a quiz belongs to the lesson above it */
+html.look2 .cl-part.sub{ min-height:30px; padding-block:3px; font-size:13px; color:var(--cl-muted); }
+html.look2 .cl-part.sub .cl-dot{ visibility:hidden; }
+html.look2 .cl-part.sub.done .cl-dot{ visibility:visible; }
+html.look2 .cl-part.sub.cur{ color:var(--cl-ink); }
+/* slim scrollbars in the mood's colours, never a white bar on a dark page */
+html.look2 :is(.cp-side, .clp-side){ scrollbar-width:thin; scrollbar-color:var(--cl-line2) transparent; }
+html.look2[data-mood="midnight"] :is(.cp-side, .clp-side, .cp-top){ color-scheme:dark; }
+html.look2[data-mood="midnight"] .cp-top :is(.p-back, .p-apps-btn){ background:var(--cl-card); color:var(--cl-ink); border-color:var(--cl-line2); }
+html.look2[data-mood="midnight"] .cp-top button[class^="p-"]:not(.p-me){ background:var(--cl-card); color:var(--cl-ink); border-color:var(--cl-line2); }

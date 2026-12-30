@@ -83,9 +83,9 @@
       var h = safeHref(a.getAttribute('href')); if (!h) return;
       var st = a.querySelector('.st'), done = st && st.classList.contains('done'), lock = a.classList.contains('locked') || (st && st.classList.contains('lock'));
       var isCur = a === o.cur, L = label(a);
-      var li = el('li'), r = el('a', 'cl-part' + (done ? ' done' : '') + (isCur ? ' cur' : '') + (lock ? ' lock' : '')); r.href = h;
+      var li = el('li'), r = el('a', 'cl-part' + (/^\s*(Quiz\b|Checkpoint quiz|اختبار)/i.test(L.t) ? ' sub' : '') + (done ? ' done' : '') + (isCur ? ' cur' : '') + (lock ? ' lock' : '')); r.href = h;
       if (isCur) r.setAttribute('aria-current', 'page');
-      var dot = el('span', 'cl-dot'); if (done && !isCur) dot.appendChild(svg(CHECK)); else dot.textContent = String(i + 1);
+      var dot = el('span', 'cl-dot'); if (done && !isCur) dot.appendChild(svg(CHECK));
       var tx = el('span', 'cl-pt'); if (L.n) tx.appendChild(el('em', '', L.n)); tx.appendChild(document.createTextNode(L.t));
       if (done) tx.appendChild(el('span', 'cl-vh', ' (' + t('Done') + ')'));
       if (lock) tx.appendChild(el('span', 'cl-vh', ' (' + t('Locked') + ')'));
@@ -372,8 +372,9 @@
   function saved(k){ try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
   function keep(k, on){ try { if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} }
   if (saved(SIDE_KEY)) root.classList.add('cl-noside');
-  if (saved(MENU_KEY)) root.classList.add('cl-nomenu');
-  function hideMenu(off){ root.classList.toggle('cl-nomenu', off); keep(MENU_KEY, off); toggle(false); }
+  var menuOpen = false; try { menuOpen = localStorage.getItem(MENU_KEY) === '0'; } catch (e) {}
+  if (!menuOpen) root.classList.add('cl-nomenu');
+  function hideMenu(off){ root.classList.toggle('cl-nomenu', off); try { localStorage.setItem(MENU_KEY, off ? '1' : '0'); } catch (e) {} toggle(false); }
   function tools(){
     if (!root.classList.contains('look2')) return;
     var top = document.querySelector('.cp-top'); if (!top) return;
