@@ -227,3 +227,13 @@ html[data-theme="dark"] .ix-tip{ background:#F2F4F7; color:#16140F; }
 .ix-auto > summary::before{ content:"▸"; }
 .ix-auto[open] > summary::before{ content:"▾"; }
 @media print{ .ix-auto{ display:none; } }
+
+/* Same look in every course: the reply practice and the to-scale money bar (as liked in Dispositions) */
+.ix{ --ix-seller:#3566D6; --ix-fee:#D9741C; --ix-cost:#D63F44; --ix-buyer:#268A5A; }
+html[data-theme="dark"] .ix{ --ix-seller:#4F7FE8; --ix-fee:#C96F1F; --ix-cost:#D25055; --ix-buyer:#2F9465; }
+.ix-bar{ height:52px; border-radius:0; }
+.ix-segv{ fill:#fff; stroke:none; font-size:14px; font-weight:700; text-anchor:middle; pointer-events:none; font-variant-numeric:tabular-nums; }
+.ix-said{ display:flex; gap:12px; align-items:baseline; padding:12px 14px; border:1px solid var(--ix-line); border-radius:10px; background:var(--ix-soft); font-size:17px; }
+.ix-said b{ flex:none; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ix-muted); }
+.ix-scenario .ix-opt{ font-size:16px; }
+@media (max-width:520px){ .ix-said{ flex-direction:column; gap:4px; } }
