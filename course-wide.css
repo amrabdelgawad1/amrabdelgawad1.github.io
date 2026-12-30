@@ -556,3 +556,14 @@ html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{
   background:linear-gradient(rgba(250,248,243,.82), rgba(250,248,243,.82)), #FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed !important; }
 /* the lesson starts with its title, not with a cover that repeats it */
 html.cw.look2 .cp-wrap:has(> .cp-lesson) > .cp-thumb{ display:none !important; }
+/* Smooth scrolling: a fixed background and blurred panels are repainted on every scroll step. The painting now sits on its
+   own fixed layer (painted once, then only moved over by the page), and the panels are see-through without blur. */
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson),
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ background:transparent !important; }
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]):has(.cp-main :is(.cp-lesson, main.col > .lesson)) body,
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ isolation:isolate; }
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]):has(.cp-main :is(.cp-lesson, main.col > .lesson)) body::before,
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; will-change:transform;
+  background:linear-gradient(rgba(250,248,243,.82), rgba(250,248,243,.82)), #FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat; }
+html.cw.look2:not(.cw-noscene) *, html.cw.rd79:not(.cw-noscene) .card{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
