@@ -90,6 +90,7 @@
       if (box.querySelector('.cw-flipbar')) return;
       var cards = grid.querySelectorAll('.ix-card, .dw-card'), n = cards.length;
       if (!n) return;
+      markNames(grid);
       var bar = document.createElement('div'); bar.className = 'cw-flipbar'; bar.setAttribute('aria-live', 'polite');
       var dots = document.createElement('span'); dots.className = 'cw-dots'; dots.setAttribute('aria-hidden', 'true');
       for (var i = 0; i < n; i++) dots.appendChild(document.createElement('i'));
@@ -116,13 +117,61 @@
     });
   }
 
+  // ---------- ink drawings for the review card: matched to the word by topic, an ink flourish when none fits ----------
+  var INK = {
+    house: '<path d="M14 62 62 24l48 38M26 55v49h72V55M52 104V78h20v26M34 68h13v12H34zM78 68h13v12H78zM88 43V28h9v22M6 105c34-4 84 3 138-2M122 92V66l10-8M118 46h28v12h-28zM122 30l2-9M134 34l7-6M112 34l-5-7"/>',
+    money: '<path d="M22 46h82v48H22zM34 46V34h82v48h-12M63 57c-9 0-9 9 0 12s9 13 0 13M63 52v35M32 56h8M86 84h8M8 106c40-5 90 3 134-2M128 30l8-9M134 46l11-3"/>',
+    phone: '<path d="M38 22c-10 4-16 12-13 25 8 30 30 52 60 60 13 3 21-3 25-13l-22-14-13 11c-13-6-24-17-30-30l11-13zM86 24c18 3 31 16 34 34M88 40c9 2 16 9 18 18M10 112c40-5 90 3 132-2"/>',
+    paper: '<path d="M36 12h54l22 22v74H36zM90 12v22h22M50 50h46M50 64h46M50 78h26M58 98c6-12 10 8 16-2s8 6 20-3M118 88l18-30 8 5-18 30-10 8zM8 114c40-5 90 3 134-2"/>',
+    person: '<path d="M58 22a19 19 0 1 0 .1 0M24 106c2-28 15-42 34-42s32 14 34 42M96 20h44v30h-22l-11 11 1-11H96zM108 31h20M108 40h13M8 108c40-5 90 3 134-2"/>',
+    search: '<path d="M62 18a32 32 0 1 0 .1 0M85 74l34 34M94 68l34 34M48 52V40l14-10 14 10v12zM58 52V44h9v8M8 112c30-4 60 1 80-1M108 24l8-9M116 40l12-3"/>',
+    other: '<path d="M16 76c22-44 52-46 56-22s-30 34-24 8 40-42 62-26 6 44 24 34M24 100c36-8 76-6 108-10M46 110c24-4 46-4 66-6M120 22l6-12M132 34l11-6"/>'
+  };
+  // the first match wins: the word is read first, then its meaning
+  var TOPICS = [
+    ['phone', /\b(call|calls|calling|dial|dialer|phone|text|sms|voicemail)\b|مكالم|اتصال|هاتف/i],
+    ['paper', /\b(contract|agreement|assignment|offer|title|escrow|deed|clause|closing|signature|lien)\b|عقد|عرض/i],
+    ['money', /\b(fee|money|cash|price|cost|profit|pay|paid|loan|mortgage|budget|equity|commission|rent|mao)\b|سعر|مال|رسوم|عمولة|ربح/i],
+    ['house', /\b(house|home|property|repair|rehab|arv|roof|land|lot|parcel)\b|بيت|منزل|عقار/i],
+    ['search', /\b(search|research|find|lead|leads|list|comps?|market|data)\b|بحث|قائمة/i],
+    ['person', /\b(seller|buyer|agent|owner|client|customer|person|people|investor|tenant|team|landlord)\b|بائع|مشتر|عميل|شخص|مالك/i]
+  ];
+  function topic(term, mean) {
+    var texts = [term, mean];
+    for (var j = 0; j < texts.length; j++) for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(texts[j])) return TOPICS[i][0];
+    return 'other';
+  }
+  function ink(name) {
+    var s = document.createElement('span'); s.className = 'ink ink-' + name; s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 150 120" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + INK[name] + '</svg>';
+    return s;
+  }
+  // "After repair value: what the house should sell for" reads as a name and an explanation
+  function split(mean) {
+    var m = /^([^:.!?]{3,48}):\s+(\S[\s\S]*)$/.exec(mean);
+    return m ? [m[1], m[2].charAt(0).toUpperCase() + m[2].slice(1)] : ['', mean];
+  }
+  // the same split inside the lesson rows, so the full name gets the highlighter there too
+  function markNames(grid) {
+    [].forEach.call(grid.querySelectorAll('.ix-b > .ix-bt'), function (bt) {
+      var n = bt.nextSibling; if (!n || n.nodeType !== 3) return;
+      var m = /^(\s*)([^:.!?]{3,48}):\s+(\S[\s\S]*)$/.exec(n.nodeValue); if (!m) return;
+      var name = document.createElement('span'); name.className = 'cw-full'; name.textContent = m[2];
+      n.nodeValue = m[3].charAt(0).toUpperCase() + m[3].slice(1); n.parentNode.insertBefore(name, n);
+    });
+  }
+
   // ---------- review drill: one big card at a time; "Show me again" sends a card to the back of the pile ----------
   function pairs(cards) {
     return [].map.call(cards, function (c) {
       var front = c.querySelector('.ix-f b') || c.querySelector('.dw-f'), back = c.querySelector('.ix-b, .dw-b');
       if (!front || !back) return null;
       var b = back.cloneNode(true); [].forEach.call(b.querySelectorAll('.ix-bt'), function (x) { x.remove(); });
-      return { term: text(front), mean: text(b), card: c };
+      var name = b.querySelector('.cw-full'), full = '';
+      if (name) { full = text(name); name.remove(); }
+      var mean = text(b);
+      if (!full) { var parts = split(mean); full = parts[0]; mean = parts[1]; }
+      return { term: text(front), full: full, mean: mean, card: c };
     }).filter(Boolean);
   }
   function drill(cards) {
@@ -141,13 +190,17 @@
       count.textContent = t('knownOf')(known, list.length);
       bar.textContent = ''; list.forEach(function (_, i) { bar.appendChild(el('i', i < known ? 'd' : i === known && queue.length ? 'n' : '')); });
       if (!queue.length) { card.appendChild(el('b', '', t('finished'))); card.appendChild(el('small', '', t('restart'))); return; }
+      card.appendChild(ink(topic(queue[0].term, queue[0].full + ' ' + queue[0].mean)));
       card.appendChild(el('b', '', queue[0].term)); card.appendChild(el('small', '', t('turn')));
     }
     card.addEventListener('click', function () {
       if (!queue.length) { reset(); return; }
       if (turned) { show(); return; }
       turned = true; card.className = 'card turned'; card.textContent = '';
-      card.appendChild(el('b', '', queue[0].term)); card.appendChild(el('span', '', queue[0].mean));
+      var q = queue[0], name = el('b'); name.appendChild(el('mark', '', q.full || q.term));
+      card.appendChild(ink(topic(q.term, q.full + ' ' + q.mean)));
+      if (q.full) card.appendChild(el('small', '', q.term));
+      card.appendChild(name); card.appendChild(el('span', 'mean', q.mean));
       btns.hidden = false; queue[0].card.classList.add('seen'); yes.focus();
     });
     again.addEventListener('click', function () { queue.push(queue.shift()); show(); card.focus(); });
@@ -282,7 +335,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=23']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=24']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },
