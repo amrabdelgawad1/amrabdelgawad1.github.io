@@ -290,3 +290,8 @@ html.look2 .cp-top .cl-moodbtn{ flex:none; width:40px; height:40px; padding:0; l
 html.look2 .cp-top .cl-moodbtn:hover{ background:var(--cl-hover); }
 html.look2 .cp-top .cl-moodbtn svg{ width:20px; height:20px; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 @media (min-width:1025px){ html.look2 .cp-top .cl-morepanel .p-qadd{ display:none !important; } }   /* Quick add is for portal items, not studying */
+/* one small house icon before the course name: always to the Learning Hub, not just "the page before" */
+html.look2 .cp-top .cl-all{ display:inline-grid !important; place-items:center; flex:none; width:40px; height:40px; padding:0; border:0; border-radius:50%; }
+html.look2 .cp-top .cl-all[hidden]{ display:none !important; }
+html.look2 .cp-top .cl-all svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+html.look2:not(.cl-hts) .cp-top .p-back{ display:none !important; }
