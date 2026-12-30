@@ -18,7 +18,7 @@
   if (/^\/app\/hts\//.test(location.pathname)) root.classList.add('cl-hts');
 
   var AR = {
-    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'All modules':'كل الوحدات', 'More':'المزيد', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
+    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'All modules':'كل الوحدات', 'More':'المزيد', 'Light':'فاتح', 'Midnight':'ليلي', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
     'Full course outline':'مخطط الدورة كاملًا', 'Back to this module':'العودة إلى هذه الوحدة', 'Step':'الخطوة', 'of':'من',
     'Parts in this module':'أجزاء هذه الوحدة', 'Previous':'السابق', 'Next':'التالي', 'Up next':'التالي', 'Done':'مكتمل', 'Locked':'مقفل',
     'Tip: the arrow keys move between parts.':'نصيحة: مفاتيح الأسهم تنقلك بين الأجزاء.', 'Menu':'القائمة', 'Close menu':'إغلاق القائمة',
@@ -387,6 +387,7 @@
     var top = document.querySelector('.cp-top'); if (!top || !root.classList.contains('look2')) return;
     var box = top.querySelector('.cl-more');
     if (!wide.matches) {   // phones and tablets keep their own header: put everything back
+      var mb = top.querySelector('.cl-moodbtn'); if (mb) mb.remove();
       if (box) { marks.forEach(function(mark, n){ if (mark.parentNode) mark.parentNode.replaceChild(n, mark); }); marks.clear(); box.remove(); }
       return;
     }
@@ -401,11 +402,37 @@
       box.appendChild(b); box.appendChild(panel);
       top.insertBefore(box, top.querySelector('.p-me-wrap'));
     }
+    mood(top, box);
     var panel = box.querySelector('.cl-morepanel');
     [].forEach.call(top.querySelectorAll(EXTRA), function(n){
       if (panel.contains(n)) return;
       var mark = document.createComment('cl'); n.parentNode.insertBefore(mark, n); marks.set(n, mark); panel.appendChild(n);
     });
+  }
+  // Light / Midnight, one small icon next to "⋯". It uses the same saved choice as Display in the portal menu.
+  var MOODICON = { sun:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', moon:'M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z' };
+  function mood(top, before){
+    var b = top.querySelector('.cl-moodbtn'), dark = root.getAttribute('data-mood') === 'midnight';
+    if (!b) {
+      b = el('button', 'cl-moodbtn'); b.type = 'button';
+      b.addEventListener('click', function(){
+        var now = root.getAttribute('data-mood') || 'paper', next = 'midnight';
+        try {
+          if (now === 'midnight') next = localStorage.getItem('l5.lightmood') || 'paper'; else localStorage.setItem('l5.lightmood', now);
+          localStorage.setItem('portalMood', next);
+        } catch (e) { if (now === 'midnight') next = 'paper'; }
+        if (next === 'paper') root.removeAttribute('data-mood'); else root.setAttribute('data-mood', next);
+        mood(top, before);
+      });
+      top.insertBefore(b, before);
+    }
+    var name = dark ? 'sun' : 'moon', words = dark ? t('Light') : t('Midnight');
+    if (b.getAttribute('data-i') !== name) {
+      var ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+      g.setAttribute('viewBox', '0 0 24 24'); g.setAttribute('aria-hidden', 'true'); p.setAttribute('d', MOODICON[name]); g.appendChild(p);
+      b.textContent = ''; b.appendChild(g); b.setAttribute('data-i', name);
+    }
+    if (b.title !== words) { b.title = words; b.setAttribute('aria-label', words); }
   }
   function toggle(on){
     root.classList.toggle('clp-open', on);

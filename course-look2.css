@@ -286,3 +286,7 @@ html.look2[lang="ar"] .cp-top .cl-morepanel .p-bell::after{ content:"الإشع�
 html.look2 .cp-top .cl-morepanel .cp-view{ align-items:center; gap:10px; min-height:40px; padding:0 10px; font-size:13.5px; font-weight:600; }
 .cl-morepanel :is(.p-apps, .p-notes){ position:fixed !important; top:64px !important; inset-inline-end:16px !important; inset-inline-start:auto !important; }
 @media (min-width:1025px){ html.look2 .cp-top .p-me-wrap{ margin-inline-start:0; } html.look2 .cp-top .cp-find{ margin-inline-start:auto !important; } }
+html.look2 .cp-top .cl-moodbtn{ flex:none; width:40px; height:40px; padding:0; line-height:0; border:0; border-radius:50%; background:transparent; color:var(--cl-ink); cursor:pointer; }
+html.look2 .cp-top .cl-moodbtn:hover{ background:var(--cl-hover); }
+html.look2 .cp-top .cl-moodbtn svg{ width:20px; height:20px; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+@media (min-width:1025px){ html.look2 .cp-top .cl-morepanel .p-qadd{ display:none !important; } }   /* Quick add is for portal items, not studying */
