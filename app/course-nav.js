@@ -151,5 +151,13 @@
     paint(); return b;
   }
 
-  window.CourseNav = { moodButton, meta, TOPICS, PATHS, pathHtml, modules, config, thumb, lookOf, lessonsHtml };
+  // put the icon in the top bar, just before the account (which may sit inside a wrapper)
+  function placeMood(top){
+    if (!top || top.querySelector('.cn-mood')) return;
+    let n = top.querySelector('.p-me');
+    while (n && n.parentNode !== top) n = n.parentNode;
+    if (n) n.before(moodButton()); else top.append(moodButton());
+  }
+
+  window.CourseNav = { placeMood, meta, TOPICS, PATHS, pathHtml, modules, config, thumb, lookOf, lessonsHtml };
 })();

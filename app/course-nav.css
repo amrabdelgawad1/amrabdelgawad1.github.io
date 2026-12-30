@@ -63,3 +63,11 @@ details.cn-mod[open] .cn-chev{ transform:rotate(225deg); }
 }
 body.cn-course header.app-bar :is(.p-back, .p-apps-btn, .p-qadd, .p-help, .p-bell, .cp-findbtn){ display:none !important; }
 body:not(.cn-course) header.app-bar .cn-mood{ display:none; }
+/* the portal forces its body font on everything; covers and thumbnails keep their own */
+html body #pView .lh-cv .lh-cv-title, html body #pView .lh-cv .lh-cv-stat b, html body #pView .cn-thumb svg :is(g, text), html body #pView .cn-hero h1{ font-family:Anton, Impact, sans-serif !important; }
+html body #pView .lh-cv-acq .lh-cv-title, html body #pView .lh-cv-acq .lh-cv-stat b{ font-family:'Big Shoulders Display', Impact, sans-serif !important; }
+html body #pView .lh-cv-psy .lh-cv-title, html body #pView .lh-cv-psy .lh-cv-stat b{ font-family:'Newsreader', Georgia, serif !important; }
+html body #pView .lh-cv .lh-cv-tag :is(b, i){ font-family:'JetBrains Mono', ui-monospace, monospace !important; }
+#pView .cn-page .cn-pathwrap .cn-h{ margin:0 0 8px; }
+.cn-thumb{ width:168px; }
+@media (max-width:700px){ .cn-thumb{ width:96px; } #pView .cn-page{ padding-inline:14px; } }

@@ -123,7 +123,7 @@
     root.classList.add('cn-course');
     root.style.setProperty('--cn-bg', m.bg); root.style.setProperty('--cn-accent', m.accent); root.style.setProperty('--cn-text', m.text);
     const top = document.querySelector('header.app-bar');
-    if (top && !top.querySelector('.cn-mood')) top.insertBefore(window.CourseNav.moodButton(), top.querySelector('.p-me'));
+    window.CourseNav.placeMood(top);
     const title = $('title');
     if (title) setTimeout(() => { if (location.hash.startsWith('#coursehome/')) title.innerHTML = '<a href="/app/learn/" class="cn-crumb">Learning Hub</a> / ' + esc(m.short); }, 0);
   }

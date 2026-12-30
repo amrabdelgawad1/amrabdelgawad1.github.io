@@ -346,8 +346,7 @@
     if (window.PortalShell) window.PortalShell.start({ db, header:document.querySelector('.cp-top'), page:'learn', brand:document.querySelector('.cp-brand'),
       hide:[document.querySelector('.lh-back')],
       test:window.HUB_TEST ? { role:owner ? 'owner' : 'agent', keys:[].concat(open.acq ? ['course'] : [], open.mkt ? ['learn', 'mkt'] : [], open.psy ? ['learn', 'psy'] : [], open.dsp ? ['learn', 'dsp'] : [], open.own ? ['learn', 'own'] : [], open.cold ? ['learn', 'cold'] : [], open.lead ? ['learn', 'lead'] : [], open.hts ? ['learn', 'hts'] : []).concat(...EXTRA.map(x => open[x.key] ? ['learn', x.key] : [])) } : null });
-    const bar = document.querySelector('.cp-top');
-    if (bar) bar.insertBefore(N.moodButton(), bar.querySelector('.p-me'));
+    N.placeMood(document.querySelector('.cp-top'));
     draw();                                         // show the cards at once, then fill in progress
     loadReview();
     await Promise.all([loadProgress(), owner ? loadOwner() : null, loadResume(), loadAsked(), typeof HUB.load === 'function' ? Promise.resolve(HUB.load()).catch(e => console.warn('hub load', e)) : null]).catch(() => {});
