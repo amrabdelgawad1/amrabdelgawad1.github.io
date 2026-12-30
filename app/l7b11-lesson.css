@@ -14,4 +14,8 @@
 .l7f-hint{ grid-column:1 / -1; margin:0; opacity:.75; }
 .l7f button{ min-height:120px; padding:12px; font:inherit; font-weight:700; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:12px; cursor:pointer; overflow-wrap:anywhere; }
 .l7f button[aria-pressed="true"]{ font-weight:400; border-style:dashed; }
+/* under the video: a slim row, not a separate card */
+.l7n{ margin:8px 0 18px; padding:0; border:0; }
+.l7n h3{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.l7n .l7n-none{ display:none; }
 @media print{ .l7n, .l7f, .l7f-go{ display:none !important; } .cp-terms[hidden]{ display:grid !important; } }

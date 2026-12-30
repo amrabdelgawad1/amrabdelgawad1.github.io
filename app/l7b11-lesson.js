@@ -44,7 +44,7 @@
     };
     let mine;
     try { mine = (await read())[key] || []; } catch (e) { return; }
-    if (!box.isConnected || box.parentNode.querySelector(':scope > .l7n')) return;
+    if (!box.isConnected || document.querySelector('.l7n')) return;
     const el = make('nav', null, 'l7n'); el.setAttribute('aria-label', w('notes')); if (o.lang === 'ar') el.dir = 'rtl';
     const form = make('form'), input = make('input'), send = make('button'), list = make('ul'), msg = make('p');
     input.maxLength = 500; input.placeholder = w('ph'); input.setAttribute('aria-label', w('ph')); input.dir = 'auto'; msg.setAttribute('role', 'status');
@@ -52,7 +52,10 @@
     let at = 0;
     const label = () => { send.textContent = w('add') + ' ' + clock(at); };
     const mark = () => { if (!input.value) { at = Math.floor(v.currentTime || 0); label(); } };
-    v.addEventListener('timeupdate', mark); input.addEventListener('focus', mark); mark(); label();
+    // the notes sit right under the video; the video element can be redrawn, so listen on its box
+    const home = document.getElementById('videoBox') || v.parentNode;
+    home.addEventListener('timeupdate', () => { v = document.getElementById('lv') || v; mark(); }, true);
+    input.addEventListener('focus', mark); mark(); label();
     // read again before writing, so notes made on another lesson or device are kept
     async function change(fn){
       try {
@@ -80,7 +83,7 @@
     };
     form.append(input, send);
     el.append(make('h3', w('notes')), form, list, msg);
-    box.parentNode.insertBefore(el, box);
+    home.after(el);
   }
 
   const orig = QA.mount;
@@ -88,11 +91,11 @@
     const r = orig.apply(this, arguments);
     const opts = o || {}, ar = opts.lang === 'ar' ? 1 : 0, w = k => W[k][ar];
     if (box && box.parentNode) {
-      box.parentNode.querySelectorAll(':scope > .l7n').forEach(x => x.remove());
+      document.querySelectorAll('.l7n').forEach(x => x.remove());
       try { cards(opts, w); } catch (e) { console.warn('flip cards', e); }
       notes(box, opts, w).catch(e => console.warn('video notes', e));
     }
     return r;
   };
-  if (!document.querySelector('link[href^="/app/l7b11-lesson.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/app/l7b11-lesson.css?v=1'; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="/app/l7b11-lesson.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/app/l7b11-lesson.css?v=2'; document.head.appendChild(l); }
 })();
