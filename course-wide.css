@@ -191,7 +191,9 @@ main.col > .cw-chip{ margin:0 auto 16px; max-width:100%; box-sizing:border-box; 
 @font-face{ font-family:'Cw Word'; src:url(/assets/fonts/instrument-serif-400.woff2) format('woff2'); font-weight:400; font-display:swap; }
 @font-face{ font-family:'Cw Text'; src:url(/assets/fonts/figtree-latin-400-normal.woff2) format('woff2'); font-weight:400; font-display:swap; }
 @font-face{ font-family:'Cw Text'; src:url(/assets/fonts/figtree-latin-700-normal.woff2) format('woff2'); font-weight:700; font-display:swap; }
-html{ --cw-word:'Cw Word', 'Newsreader', Georgia, 'Noto Naskh Arabic', serif; --cw-ui:'Cw Text', 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+@font-face{ font-family:'Cw Text'; src:url(/assets/fonts/figtree-latin-500-normal.woff2) format('woff2'); font-weight:500; font-display:swap; }
+@font-face{ font-family:'Cw Term'; src:url(/assets/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2'); font-weight:800; font-display:swap; }
+html{ --cw-term:'Cw Term', 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif; --cw-word:'Cw Word', 'Newsreader', Georgia, 'Noto Naskh Arabic', serif; --cw-ui:'Cw Text', 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
 /* ---------- flip cards: open in place (Dec 30 2026): one row per word, the meaning opens beside it ---------- */
 html.cw.look2 :is(.ix-cards, .dw-cards){ display:flex; flex-direction:column; gap:10px; counter-reset:cwcard; --cw-x:0; }
 html.cw.look2 :is(.ix-card, .dw-card){ --cw-c:var(--ix-acc, var(--accent, #C2410C)); --cw-cd:var(--ix-card, var(--card, #fff)); --cw-ln:var(--ix-line, var(--line, #E4E1D9));
@@ -433,11 +435,12 @@ html[data-mood="midnight"] .cw-drill, html[data-theme="dark"] .cw-drill{ --d-bg:
 .cw-drill .ink::before{ content:""; position:absolute; inset:4px 14px 18px 8px; background:var(--d-wash); border-radius:58% 42% 55% 45% / 52% 60% 40% 48%; transform:rotate(-7deg); }
 .cw-drill .ink svg{ position:relative; width:100%; height:100%; }
 .cw-drill .card.turned .ink{ width:120px; height:96px; }
-.cw-drill .card b{ font:400 clamp(40px, 9vw, 72px)/1.05 var(--cw-word); overflow-wrap:anywhere; text-wrap:balance; }
-.cw-drill .card.turned b{ font-size:clamp(32px, 7vw, 46px); }
+.cw-drill .card b{ font:800 clamp(36px, 8vw, 60px)/1.1 var(--cw-term); overflow-wrap:anywhere; text-wrap:balance; }
+.cw-drill .card.turned b{ font:400 clamp(32px, 7vw, 46px)/1.05 var(--cw-word); }
 .cw-drill .card mark{ color:inherit; background:linear-gradient(transparent 60%, var(--d-mark) 60% 92%, transparent 92%); -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .cw-drill .card small{ color:var(--d-hot); font-weight:700; font-size:14px; }
-.cw-drill .card .mean{ max-width:30em; font:400 21px/1.55 var(--cw-ui); color:var(--d-soft); }
+.cw-drill .card.turned small{ font:800 17px var(--cw-term); }
+.cw-drill .card .mean{ max-width:30em; font:500 21px/1.55 var(--cw-ui); color:var(--d-soft); }
 .cw-drill .btns{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
 .cw-drill .btns button{ padding:14px; border-radius:12px; border:1px solid var(--d-bline); background:var(--d-btn); color:var(--d-ink); font:700 15px var(--cw-ui); cursor:pointer; }
 .cw-drill .btns button.yes{ background:#C24E1C; border-color:#C24E1C; color:#fff; }
@@ -445,7 +448,7 @@ html[data-mood="midnight"] .cw-drill, html[data-theme="dark"] .cw-drill{ --d-bg:
 .cw-drill button:focus-visible{ outline:3px solid #F2733A; outline-offset:2px; }
 @media print{ .cw-drill{ display:none !important; } }
 /* the words and their meanings in the lesson rows use the review card's two faces */
-html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .ix-card.flipped > .ix-f b, html.cw.look2 .dw-card > .dw-f, html.cw.look2 .dw-card.flipped > .dw-f{ font:400 25px/1.15 var(--cw-word); }
-html.cw.look2 .ix-card.flipped > .ix-b, html.cw.look2 .dw-card > .dw-b, html.cw.look2 .dw-card.flipped > .dw-b{ font:400 16.5px/1.55 var(--cw-ui); }
+html.cw.look2 .ix-card > .ix-f b, html.cw.look2 .ix-card.flipped > .ix-f b, html.cw.look2 .dw-card > .dw-f, html.cw.look2 .dw-card.flipped > .dw-f{ font:800 19px/1.3 var(--cw-term); }
+html.cw.look2 .ix-card.flipped > .ix-b, html.cw.look2 .dw-card > .dw-b, html.cw.look2 .dw-card.flipped > .dw-b{ font:500 16.5px/1.55 var(--cw-ui); }
 html.cw.look2 .cw-full{ display:block; width:fit-content; margin-bottom:2px; font:400 23px/1.2 var(--cw-word); background:linear-gradient(transparent 60%, #FFD48A 60% 92%, transparent 92%); }
 html[data-theme="dark"].cw.look2 .cw-full{ background:linear-gradient(transparent 60%, rgba(242,117,61,.42) 60% 92%, transparent 92%); }
