@@ -232,3 +232,7 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus{ outline:none; }
 /* Round 71: exam time limit */
 .crumb .aside.low{ color:var(--err-line); }
 .ex-set select{ font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line, #ddd); background:transparent; max-width:260px; }
+
+/* "View as learner" for the owner (Dec 30 2026) */
+.ap-view{ flex:none; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--muted); white-space:nowrap; cursor:pointer; }
+@media (max-width:640px){ .ap-view span{ display:none; } }

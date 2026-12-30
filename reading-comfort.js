@@ -9,7 +9,7 @@
   const root = document.documentElement;
   const ar = () => root.lang === 'ar' || root.dir === 'rtl' || (function(){ try { return localStorage.getItem('appLang') === 'ar' || localStorage.getItem('lang') === 'ar'; } catch(e) { return false; } })();
   const T = {
-    'Reading comfort':'راحة القراءة', 'Text size':'حجم النص', 'Line spacing':'تباعد الأسطر', 'Easy-read font':'خط سهل القراءة', 'High contrast':'تباين عالٍ', 'Reset':'إعادة الضبط', 'Close':'إغلاق',
+    'Reading comfort':'راحة القراءة', 'New reading look':'شكل القراءة الجديد', 'Text size':'حجم النص', 'Line spacing':'تباعد الأسطر', 'Easy-read font':'خط سهل القراءة', 'High contrast':'تباين عالٍ', 'Reset':'إعادة الضبط', 'Close':'إغلاق',
     'Smaller':'أصغر', 'Bigger':'أكبر', 'Normal':'عادي', 'Roomy':'واسع', 'Extra roomy':'واسع جداً', 'Saved on this device and your account.':'محفوظ على هذا الجهاز وفي حسابك.',
     'Saved on this device.':'محفوظ على هذا الجهاز.', 'Arabic text keeps its own font.':'النص العربي يحتفظ بخطه.',
     'Calm motion':'حركة هادئة', 'No sliding, flipping or fading.':'بدون انزلاق أو قلب أو تلاشٍ.', 'Show everything at once':'اعرض كل شيء مرة واحدة', 'Steps, tabs and flip cards open fully, easier with a screen reader.':'تُفتح الخطوات والتبويبات والبطاقات بالكامل، وهذا أسهل مع قارئ الشاشة.'
@@ -68,6 +68,7 @@
       '<label class="rc-row rc-chk"><span>' + t('High contrast') + '</span><input type="checkbox" data-rc="contrast"' + (S.contrast ? ' checked' : '') + '></label>' +
       '<label class="rc-row rc-chk"><span>' + t('Calm motion') + '<small>' + t('No sliding, flipping or fading.') + '</small></span><input type="checkbox" data-rc="calm"' + (S.calm ? ' checked' : '') + '></label>' +
       '<label class="rc-row rc-chk"><span>' + t('Show everything at once') + '<small>' + t('Steps, tabs and flip cards open fully, easier with a screen reader.') + '</small></span><input type="checkbox" data-rc="all"' + (S.all ? ' checked' : '') + '></label>' +
+      (window.CourseWide ? '<label class="rc-row rc-chk"><span>' + t('New reading look') + '</span><input type="checkbox" data-rc="wide"' + (window.CourseWide.on() ? ' checked' : '') + '></label>' : '') +
       '<div class="rc-foot"><button type="button" data-rc="reset">' + t('Reset') + '</button><small>' + t(uid ? 'Saved on this device and your account.' : 'Saved on this device.') + '</small></div>';
   }
   function mount(){
@@ -81,7 +82,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { toggle(false); b.focus(); } });
     document.addEventListener('click', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) toggle(false); });
     p.addEventListener('click', e => {
-      const x = e.target.closest('[data-rc]'); if (!x || ['font', 'contrast', 'calm', 'all'].includes(x.dataset.rc)) return;
+      const x = e.target.closest('[data-rc]'); if (!x || ['font', 'contrast', 'calm', 'all', 'wide'].includes(x.dataset.rc)) return;
       const [k, v] = x.dataset.rc.split(':');
       if (k === 'close') { toggle(false); b.focus(); return; }
       if (k === 'reset') S = { size:1, line:0, font:false, contrast:false, calm:false, all:false };
@@ -89,7 +90,7 @@
       if (k === 'Line spacing') S.line = +v;
       apply(); save();
     });
-    p.addEventListener('change', e => { const k = e.target.dataset.rc; if (['font', 'contrast', 'calm', 'all'].includes(k)) { S[k] = e.target.checked; apply(); save(); } });
+    p.addEventListener('change', e => { const k = e.target.dataset.rc; if (k === 'wide') { try { localStorage.setItem('cw-look', e.target.checked ? 'on' : 'off'); localStorage.setItem('cw-seen', '1'); } catch(x){} location.reload(); return; } if (['font', 'contrast', 'calm', 'all'].includes(k)) { S[k] = e.target.checked; apply(); save(); } });
   }
   apply();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { mount(); pull(); }); else { mount(); pull(); }

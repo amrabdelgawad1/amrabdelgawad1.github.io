@@ -142,10 +142,24 @@
       if (m.drip) { m.open = false; m.checkpointOpen = false; }
     });
   }
+  // "View as learner" (owner only, this tab): modules and checkpoints lock the way they would for a student,
+  // and the admin boxes are hidden. It only changes what is shown; answers you give are still saved to your account.
+  let asLearner = false;
+  try { asLearner = sessionStorage.getItem('ap-as-learner') === '1'; } catch(e){}
+  function learnerView(){
+    S.isOwner = !!S.isAdmin;
+    if (!S.isOwner || !asLearner) return;
+    S.isAdmin = false;
+    S.modules.forEach(m => {
+      m.open = !!m.openForLearners;
+      const es = entries(m);
+      m.checkpointOpen = m.open && es.every(e => e.it.type === 'lesson' ? !e.it.quiz || quizPassed(m, e.it) : e.it.type === 'assignment' ? ['submitted', 'approved'].includes((sub(m, e.it) || {}).status) : true);
+    });
+  }
   let XA;
   async function loadState(){
     if (DRIP === undefined) DRIP = await rpc('l7_my_drip', { p_course:'course' }).catch(() => null);
-    S = await rpc('course_state', { p_content:true }); drip();
+    S = await rpc('course_state', { p_content:true }); learnerView(); drip();
     if (XA === undefined && window.CourseIX && CourseIX.extras) XA = await CourseIX.extras(db, 'acq');   // end-of-module scenarios
   }
   // A lesson's flip cards, and the module's closing scenario under its last lesson
@@ -159,11 +173,12 @@
   // After an action: progress only, and the full content again if a module just opened
   async function refresh(){
     const fresh = await rpc('course_state', { p_content:false });
+    if (asLearner && S.isOwner) { fresh.modules.forEach(m => m.open = !!m.openForLearners); }
     const reopen = fresh.modules.some(m => { const old = S.modules.find(x => x.id === m.id); return !old || (!old.drip && old.open !== m.open); });
     if (reopen) { await loadState(); return; }
     fresh.modules.forEach(m => { const old = S.modules.find(x => x.id === m.id); Object.assign(old, { open:m.open, openForLearners:m.openForLearners, checkpointOpen:m.checkpointOpen }); });
     ['done', 'quizzes', 'submissions', 'isAdmin'].forEach(k => S[k] = fresh[k]);
-    drip();
+    learnerView(); drip();
   }
 
   // While the course is on screen, look for progress made on another device every 20 seconds. Only the course home,
@@ -377,6 +392,18 @@
     });
     $('cpFindBtn').addEventListener('click', () => { const open = !document.body.classList.contains('find-open'); setFind(open); if (open) $('cpQ').focus(); });
     searchSetup();
+    if (S.isOwner) {
+      const lab = document.createElement('label'); lab.className = 'cp-view ap-view';
+      lab.innerHTML = '<input type="checkbox" id="cpAsLearner"' + (asLearner ? ' checked' : '') + '> <span>View as learner</span>';
+      appEl.querySelector('.cp-top').insertBefore(lab, $('cpProg'));
+      $('cpAsLearner').addEventListener('change', async e => {
+        asLearner = e.target.checked;
+        try { if (asLearner) sessionStorage.setItem('ap-as-learner', '1'); else sessionStorage.removeItem('ap-as-learner'); } catch(err){}
+        Q = null;
+        try { await loadState(); } catch(err) { toast(errText(err)); return; }
+        route();
+      });
+    }
   }
   // The phone drawer: off screen and out of the Tab order when closed (inert); the page behind is inert while it's open
   const narrow = () => window.matchMedia('(max-width:860px)').matches;
