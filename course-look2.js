@@ -18,7 +18,7 @@
   if (/^\/app\/hts\//.test(location.pathname)) root.classList.add('cl-hts');
 
   var AR = {
-    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'All modules':'كل الوحدات', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
+    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'All modules':'كل الوحدات', 'More':'المزيد', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
     'Full course outline':'مخطط الدورة كاملًا', 'Back to this module':'العودة إلى هذه الوحدة', 'Step':'الخطوة', 'of':'من',
     'Parts in this module':'أجزاء هذه الوحدة', 'Previous':'السابق', 'Next':'التالي', 'Up next':'التالي', 'Done':'مكتمل', 'Locked':'مقفل',
     'Tip: the arrow keys move between parts.':'نصيحة: مفاتيح الأسهم تنقلك بين الأجزاء.', 'Menu':'القائمة', 'Close menu':'إغلاق القائمة',
@@ -379,6 +379,33 @@
     if (!all) { all = el('a', 'cl-topbtn cl-all'); all.href = '/app/learn/'; sb.parentNode.insertBefore(all, sb.nextSibling); }
     if (all.textContent !== t('All courses')) all.textContent = t('All courses');
     all.hidden = root.classList.contains('cl-hts');   // High-Ticket Sales keeps its own "All courses" link
+    more();
+  }
+  // a calmer top bar on wide screens: the less used buttons live under one "⋯" button
+  var wide = window.matchMedia('(min-width:1025px)'), EXTRA = '.p-apps-wrap, .cp-langs, .cp-view, .p-qadd, button.p-help:not(.p-qadd), .p-bell-wrap', marks = new Map();
+  function more(){
+    var top = document.querySelector('.cp-top'); if (!top || !root.classList.contains('look2')) return;
+    var box = top.querySelector('.cl-more');
+    if (!wide.matches) {   // phones and tablets keep their own header: put everything back
+      if (box) { marks.forEach(function(mark, n){ if (mark.parentNode) mark.parentNode.replaceChild(n, mark); }); marks.clear(); box.remove(); }
+      return;
+    }
+    if (!box) {
+      box = el('div', 'cl-more');
+      var b = el('button', 'cl-morebtn', '⋯'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', t('More')); b.title = t('More');
+      var panel = el('div', 'cl-morepanel'); panel.hidden = true;
+      b.addEventListener('click', function(){ panel.hidden = !panel.hidden; b.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true'); });
+      var shut = function(){ panel.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+      document.addEventListener('click', function(e){ if (!box.contains(e.target)) shut(); });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !panel.hidden) { shut(); b.focus(); } });
+      box.appendChild(b); box.appendChild(panel);
+      top.insertBefore(box, top.querySelector('.p-me-wrap'));
+    }
+    var panel = box.querySelector('.cl-morepanel');
+    [].forEach.call(top.querySelectorAll(EXTRA), function(n){
+      if (panel.contains(n)) return;
+      var mark = document.createComment('cl'); n.parentNode.insertBefore(mark, n); marks.set(n, mark); panel.appendChild(n);
+    });
   }
   function toggle(on){
     root.classList.toggle('clp-open', on);
