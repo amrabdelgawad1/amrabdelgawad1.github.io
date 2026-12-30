@@ -33,7 +33,7 @@
   const S = {
     en:{ flip:'Flip cards', steps:'Step by step', tabs:'Compare', reveal:'Think first', scenario:'Scenario', hotspots:'Tap to explore',
       split:'Drawn to scale', clock:'Routine clock', kpi:'Numbers', call:'The call',
-      tapFlip:'Tap to flip', tapCards:'Tap each card to see the other side.', back:'Back', next:'Next', done:'Done', stepOf:(i, n) => 'Step ' + i + ' of ' + n,
+      tapFlip:'Tap to open', tapCards:'Tap each word to see what it means.', back:'Back', next:'Next', done:'Done', stepOf:(i, n) => 'Step ' + i + ' of ' + n,
       show:'Show the answer', hide:'Hide the answer', again:'Try a different choice', pick:'What would you do?',
       good:'Strong choice.', ok:'It works, with a cost.', bad:'Not this one.',
       tapDots:'Tap each dotted point to see what it means.', opened:(a, n) => a + ' of ' + n + ' opened',
@@ -41,7 +41,7 @@
       more:'What this means', target:'Target', toScale:'Each part is drawn to scale.' },
     ar:{ flip:'بطاقات تقلب', steps:'خطوة بخطوة', tabs:'قارن', reveal:'فكّر أولًا', scenario:'موقف', hotspots:'اضغط واستكشف',
       split:'مرسوم بالنسبة', clock:'ساعة اليوم', kpi:'الأرقام', call:'المكالمة',
-      tapFlip:'اضغط لقلب البطاقة', tapCards:'اضغط على كل بطاقة لترى الوجه الآخر.', back:'السابق', next:'التالي', done:'تم', stepOf:(i, n) => 'الخطوة ' + i + ' من ' + n,
+      tapFlip:'اضغط لفتحها', tapCards:'اضغط على كل بطاقة لترى الوجه الآخر.', back:'السابق', next:'التالي', done:'تم', stepOf:(i, n) => 'الخطوة ' + i + ' من ' + n,
       show:'اعرض الإجابة', hide:'أخفِ الإجابة', again:'جرّب اختيارًا آخر', pick:'ماذا تفعل؟',
       good:'اختيار قوي.', ok:'ينجح، لكن بثمن.', bad:'ليس هذا الاختيار.',
       tapDots:'اضغط على كل نقطة منقّطة لترى معناها.', opened:(a, n) => 'فتحت ' + a + ' من ' + n,
