@@ -18,7 +18,7 @@
   if (/^\/app\/hts\//.test(location.pathname)) root.classList.add('cl-hts');
 
   var AR = {
-    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
+    'Course home':'صفحة الدورة', 'Module':'الوحدة', 'All modules':'كل الوحدات', 'More':'المزيد', 'Light':'فاتح', 'Midnight':'ليلي', 'Jump to module':'انتقل إلى وحدة', 'More in this course':'المزيد في هذه الدورة',
     'Full course outline':'مخطط الدورة كاملًا', 'Back to this module':'العودة إلى هذه الوحدة', 'Step':'الخطوة', 'of':'من',
     'Parts in this module':'أجزاء هذه الوحدة', 'Previous':'السابق', 'Next':'التالي', 'Up next':'التالي', 'Done':'مكتمل', 'Locked':'مقفل',
     'Tip: the arrow keys move between parts.':'نصيحة: مفاتيح الأسهم تنقلك بين الأجزاء.', 'Menu':'القائمة', 'Close menu':'إغلاق القائمة',
@@ -83,42 +83,28 @@
       var h = safeHref(a.getAttribute('href')); if (!h) return;
       var st = a.querySelector('.st'), done = st && st.classList.contains('done'), lock = a.classList.contains('locked') || (st && st.classList.contains('lock'));
       var isCur = a === o.cur, L = label(a);
-      var li = el('li'), r = el('a', 'cl-part' + (done ? ' done' : '') + (isCur ? ' cur' : '') + (lock ? ' lock' : '')); r.href = h;
+      var li = el('li'), r = el('a', 'cl-part' + (/^\s*(Quiz\b|Checkpoint quiz|اختبار)/i.test(L.t) ? ' sub' : '') + (done ? ' done' : '') + (isCur ? ' cur' : '') + (lock ? ' lock' : '')); r.href = h;
       if (isCur) r.setAttribute('aria-current', 'page');
-      var dot = el('span', 'cl-dot'); if (done && !isCur) dot.appendChild(svg(CHECK)); else dot.textContent = String(i + 1);
+      var dot = el('span', 'cl-dot'); if (done && !isCur) dot.appendChild(svg(CHECK));
       var tx = el('span', 'cl-pt'); if (L.n) tx.appendChild(el('em', '', L.n)); tx.appendChild(document.createTextNode(L.t));
       if (done) tx.appendChild(el('span', 'cl-vh', ' (' + t('Done') + ')'));
       if (lock) tx.appendChild(el('span', 'cl-vh', ' (' + t('Locked') + ')'));
       r.appendChild(dot); r.appendChild(tx); li.appendChild(r); ol.appendChild(li);
     });
     box.appendChild(ol);
-    if (o.mods.length > 1) {
-      box.appendChild(el('p', 'cl-sec', t('Jump to module')));
-      var grid = el('div', 'cl-jump');
-      o.mods.forEach(function(x){
-        var h = x.href; if (!h) return;
-        var full = x.items.length && x.done === x.items.length, isOn = x.el === m.el;
-        var a = el('a', 'cl-jm' + (isOn ? ' on' : '') + (x.locked ? ' lock' : full ? ' done' : ''), String(x.n).trim()); a.href = h;
-        a.title = x.title.trim(); a.setAttribute('aria-label', t('Module {}', String(x.n).trim()) + ': ' + x.title.trim() + (x.locked ? ' (' + t('Locked') + ')' : full ? ' (' + t('Done') + ')' : ''));
-        if (isOn) a.setAttribute('aria-current', 'true');
-        grid.appendChild(a);
-      });
-      box.appendChild(grid);
-    }
     if (o.tools.length) {
       box.appendChild(el('p', 'cl-sec', t('More in this course')));
       var tl = el('div', 'cl-tools');
       o.tools.forEach(function(a){ var h = safeHref(a.getAttribute('href')); if (!h) return; var x = el('a', 'cl-tool', label(a).t); x.href = h; tl.appendChild(x); });
       box.appendChild(tl);
     }
-    var sw = el('button', 'cl-swap', t('Full course outline')); sw.type = 'button';
+    var sw = el('button', 'cl-swap', t('All modules')); sw.type = 'button';
     sw.addEventListener('click', function(){
       var full = !side.classList.contains('cl-full'); side.classList.toggle('cl-full', full);
-      sw.textContent = full ? t('Back to this module') : t('Full course outline');
+      sw.textContent = full ? t('Back to this module') : t('All modules');
       try { sessionStorage.setItem('clOutline', full ? 'full' : 'module'); } catch (e) {}
     });
     box.appendChild(sw);
-    var tip = el('p', 'cl-tip'); tip.textContent = t('Tip: the arrow keys move between parts.'); box.appendChild(tip);
     return box;
   }
 
@@ -368,12 +354,12 @@
     } else if (b.textContent !== t('Menu')) b.textContent = t('Menu');
   }
   // ---------- the two left lists can be hidden (remembered on this device; course pages only) ----------
-  var SIDE_KEY = 'clSideOff', MENU_KEY = 'clMenuOff';
+  var SIDE_KEY = 'clSideOff';
   function saved(k){ try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
   function keep(k, on){ try { if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} }
   if (saved(SIDE_KEY)) root.classList.add('cl-noside');
-  if (saved(MENU_KEY)) root.classList.add('cl-nomenu');
-  function hideMenu(off){ root.classList.toggle('cl-nomenu', off); keep(MENU_KEY, off); toggle(false); }
+  root.classList.add('cl-nomenu');
+  function hideMenu(off){ root.classList.toggle('cl-nomenu', off); toggle(false); }
   function tools(){
     if (!root.classList.contains('look2')) return;
     var top = document.querySelector('.cp-top'); if (!top) return;
@@ -385,13 +371,68 @@
       brand.parentNode.insertBefore(sb, brand.nextSibling);
     }
     var words = off ? t('Show outline') : t('Hide outline');
-    if (sb.textContent !== words) sb.textContent = words;
+    if (!sb.firstChild) sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>';
+    if (sb.title !== words) { sb.title = words; sb.setAttribute('aria-label', words); }
     sb.hidden = !document.getElementById('cpSide');   // High-Ticket Sales has no outline column
     sb.setAttribute('aria-expanded', off ? 'false' : 'true');
     var all = top.querySelector('.cl-all');
     if (!all) { all = el('a', 'cl-topbtn cl-all'); all.href = '/app/learn/'; sb.parentNode.insertBefore(all, sb.nextSibling); }
     if (all.textContent !== t('All courses')) all.textContent = t('All courses');
     all.hidden = root.classList.contains('cl-hts');   // High-Ticket Sales keeps its own "All courses" link
+    more();
+  }
+  // a calmer top bar on wide screens: the less used buttons live under one "⋯" button
+  var wide = window.matchMedia('(min-width:1025px)'), EXTRA = '.p-apps-wrap, .cp-langs, .cp-view, .p-qadd, button.p-help:not(.p-qadd), .p-bell-wrap', marks = new Map();
+  function more(){
+    var top = document.querySelector('.cp-top'); if (!top || !root.classList.contains('look2')) return;
+    var box = top.querySelector('.cl-more');
+    if (!wide.matches) {   // phones and tablets keep their own header: put everything back
+      var mb = top.querySelector('.cl-moodbtn'); if (mb) mb.remove();
+      if (box) { marks.forEach(function(mark, n){ if (mark.parentNode) mark.parentNode.replaceChild(n, mark); }); marks.clear(); box.remove(); }
+      return;
+    }
+    if (!box) {
+      box = el('div', 'cl-more');
+      var b = el('button', 'cl-morebtn', '⋯'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', t('More')); b.title = t('More');
+      var panel = el('div', 'cl-morepanel'); panel.hidden = true;
+      b.addEventListener('click', function(){ panel.hidden = !panel.hidden; b.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true'); });
+      var shut = function(){ panel.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+      document.addEventListener('click', function(e){ if (!box.contains(e.target)) shut(); });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !panel.hidden) { shut(); b.focus(); } });
+      box.appendChild(b); box.appendChild(panel);
+      top.insertBefore(box, top.querySelector('.p-me-wrap'));
+    }
+    mood(top, box);
+    var panel = box.querySelector('.cl-morepanel');
+    [].forEach.call(top.querySelectorAll(EXTRA), function(n){
+      if (panel.contains(n)) return;
+      var mark = document.createComment('cl'); n.parentNode.insertBefore(mark, n); marks.set(n, mark); panel.appendChild(n);
+    });
+  }
+  // Light / Midnight, one small icon next to "⋯". It uses the same saved choice as Display in the portal menu.
+  var MOODICON = { sun:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', moon:'M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z' };
+  function mood(top, before){
+    var b = top.querySelector('.cl-moodbtn'), dark = root.getAttribute('data-mood') === 'midnight';
+    if (!b) {
+      b = el('button', 'cl-moodbtn'); b.type = 'button';
+      b.addEventListener('click', function(){
+        var now = root.getAttribute('data-mood') || 'paper', next = 'midnight';
+        try {
+          if (now === 'midnight') next = localStorage.getItem('l5.lightmood') || 'paper'; else localStorage.setItem('l5.lightmood', now);
+          localStorage.setItem('portalMood', next);
+        } catch (e) { if (now === 'midnight') next = 'paper'; }
+        if (next === 'paper') root.removeAttribute('data-mood'); else root.setAttribute('data-mood', next);
+        mood(top, before);
+      });
+      top.insertBefore(b, before);
+    }
+    var name = dark ? 'sun' : 'moon', words = dark ? t('Light') : t('Midnight');
+    if (b.getAttribute('data-i') !== name) {
+      var ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+      g.setAttribute('viewBox', '0 0 24 24'); g.setAttribute('aria-hidden', 'true'); p.setAttribute('d', MOODICON[name]); g.appendChild(p);
+      b.textContent = ''; b.appendChild(g); b.setAttribute('data-i', name);
+    }
+    if (b.title !== words) { b.title = words; b.setAttribute('aria-label', words); }
   }
   function toggle(on){
     root.classList.toggle('clp-open', on);

@@ -56,12 +56,12 @@
 // Lane 7: difficulty rating and "I’m stuck" ride on the same hook; loaded from here so every course player gets them.
 (function(){ const s = document.createElement('script'); s.src = '/app/l7b2-lesson.js?v=1'; document.head.appendChild(s); })();
 // Lane 7: Listen, Print lesson and video speed on every lesson.
-(function(){ const s = document.createElement('script'); s.src = '/app/l7b3-lesson.js?v=2'; document.head.appendChild(s); })();
+(function(){ const s = document.createElement('script'); s.src = '/app/l7b3-lesson.js?v=3'; document.head.appendChild(s); })();
 // Lane 7: floating mini player for lesson videos.
 (function(){ const s = document.createElement('script'); s.src = '/app/l7b6-player.js?v=1'; document.head.appendChild(s); })();
 // Lane 7: transcript download under lesson videos.
 (function(){ const s = document.createElement('script'); s.src = '/app/l7b9-transcript.js?v=1'; document.head.appendChild(s); })();
 // Lane 7: video notes and key term flip cards on lessons.
-(function(){ const s = document.createElement('script'); s.src = '/app/l7b11-lesson.js?v=1'; document.head.appendChild(s); })();
+(function(){ const s = document.createElement('script'); s.src = '/app/l7b11-lesson.js?v=4'; document.head.appendChild(s); })();
 // Lane 7: "This lesson was updated" notes.
 (function(){ const s = document.createElement('script'); s.src = '/app/l7b18-lesson.js?v=1'; document.head.appendChild(s); })();

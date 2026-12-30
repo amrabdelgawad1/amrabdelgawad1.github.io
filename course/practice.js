@@ -102,7 +102,9 @@
     const { db, user, mod, it } = o;
     const $ = id => root.querySelector('#' + id);
     const drills = drillsOf(it.practice);
-    root.innerHTML = html(o.title, it.practice && txt(it.practice.prompt), drills);
+    // optional, so it starts folded to one line; a learner opens it when they want to record
+    root.innerHTML = '<details class="pr-fold"><summary><b>Practice out loud</b> <span>Optional. Record yourself and send it to Amr.</span></summary>' +
+      html(o.title, it.practice && txt(it.practice.prompt), drills) + '</details>';
     let cur = 0; // the drill on screen
     const titleFor = () => {
       const d = drills[cur];
@@ -253,6 +255,7 @@
       const urls = {}; ((sg && sg.data) || []).forEach(s => urls[s.path] = s.signedUrl);
       const cs = {}; ((cm && cm.data) || []).forEach(c => (cs[c.upload_id] = cs[c.upload_id] || []).push(c));
       const esc = CourseMarkdown.esc;
+      const hint = root.querySelector('.pr-fold > summary span'); if (hint) hint.textContent = data.length === 1 ? 'Optional. You have 1 recording here.' : 'Optional. You have ' + data.length + ' recordings here.';
       box.innerHTML = '<h3 class="sub">Your recordings</h3><ul class="pr-list">' + data.map(d => {
         const tot = d.score && d.score.total;
         const st = d.status === 'approved' ? '<span class="chip ok">Approved</span>' : d.status === 'redo' ? '<span class="chip warm">Redo it</span>' : '<span class="chip">Waiting for Amr</span>';

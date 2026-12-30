@@ -193,17 +193,6 @@
     });
   }
 
-  // the left lists: a drawing for the module you are in, and one on each module in the full outline
-  function inkSides() {
-    var head = document.querySelector('.cl-rail .cl-head');
-    if (head && !head.querySelector('.ink')) head.insertBefore(ink(topic(text(head.querySelector('.cl-title') || head), '')), head.firstChild);
-    [].forEach.call(document.querySelectorAll('.cp-side .cp-mod > button'), function (b) {
-      var n = b.querySelector('.n'), title = b.querySelector('b');
-      if (!n || !title || b.querySelector(':scope > .ink')) return;
-      b.classList.add('cw-inked'); b.insertBefore(ink(topic(text(title), '')), n);
-    });
-  }
-
   // ---------- review drill: one big card at a time; "Show me again" sends a card to the back of the pile ----------
   function pairs(cards) {
     return [].map.call(cards, function (c) {
@@ -307,7 +296,7 @@
       c.appendChild(x);
     };
     var parent = host.parentNode; if (!parent || parent.querySelector(':scope > .cw-chip') || host.querySelector(':scope > .cw-chip')) return;
-    if (!on && !root.classList.contains('cw-offer')) return;
+    if (on || !root.classList.contains('cw-offer')) return;   // no note above the lesson for people already on this look
     if (get('cw-chip') === 'x') return;
     var c = document.createElement('div'); c.className = 'cw-chip';
     c.innerHTML = '<span>' + (on ? t('chipOn') : t('chipOff')) + '</span><button type="button"' + (on ? ' class="ghost"' : '') + '>' + (on ? t('back') : t('tryIt')) + '</button>';
@@ -349,7 +338,7 @@
   }
 
   function enhance() {
-    if (on) { scene(); inkSides(); }
+    if (on) scene();
     lessonRoots().forEach(function (r) {
       chip(r);
       if (!on) return;
@@ -378,7 +367,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=26']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=28']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },

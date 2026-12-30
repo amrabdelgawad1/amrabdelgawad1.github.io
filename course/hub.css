@@ -236,3 +236,10 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus{ outline:none; }
 /* "View as learner" for the owner (Dec 30 2026) */
 .ap-view{ flex:none; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--muted); white-space:nowrap; cursor:pointer; }
 @media (max-width:640px){ .ap-view span{ display:none; } }
+
+/* practice is optional: one line until opened */
+.pr-fold{ border:1px solid var(--line); border-radius:12px; background:var(--card); }
+.pr-fold > summary{ cursor:pointer; padding:14px 16px; min-height:44px; }
+.pr-fold > summary span{ color:var(--muted); font-size:14px; margin-inline-start:8px; }
+.pr-fold > .practice{ border:0; margin:0; }
+.pr-fold > .practice > .pr-top > .label, .pr-fold > .practice > .pr-top > h2{ display:none; }

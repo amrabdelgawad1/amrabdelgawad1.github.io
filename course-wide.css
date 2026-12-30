@@ -501,7 +501,6 @@ html.cw.look2 .ix :is(.ix-kb, .ix-v){ font-family:var(--cw-term); }
 /* ---------- the left lists in the same faces (Dec 30 2026) ---------- */
 html.cw.look2 .cp-side .ink{ --cw-wash:#F6C9A8; }
 html[data-theme="dark"].cw.look2 .cp-side .ink, html.cw[data-mood="midnight"].look2 .cp-side .ink{ --cw-wash:#3A4A3F; --ix-ink:var(--cl-ink); color:var(--cl-ink); }
-html.cw.look2 .cl-rail .cl-head > .ink{ grid-column:1 / -1; grid-row:auto; width:132px; height:106px; margin:0 0 8px; }
 html.cw.look2 .cl-rail .cl-num{ grid-row:span 2; }
 html.cw.look2 .cp-side .cl-title{ font:800 19px/1.25 var(--cw-term); }
 html.cw.look2 .cl-part{ font:500 14.5px/1.35 var(--cw-ui); min-height:48px; }
@@ -510,9 +509,6 @@ html.cw.look2[dir="rtl"] .cl-part.cur{ box-shadow:inset -4px 0 0 var(--cl-acc); 
 html.cw.look2 .cl-dot{ font-family:var(--cw-term); border-radius:52% 48% 55% 45% / 48% 55% 45% 52%; border-width:2px; }
 html.cw.look2 :is(.cl-jm, .cl-back){ font-family:var(--cw-term); }
 html.cw.look2 :is(.cl-tool, .cl-tip){ font-family:var(--cw-ui); }
-html.cw.look2 .cp-side .cp-mod > button.cw-inked{ grid-template-columns:52px 24px minmax(0, 1fr) 18px; gap:8px; padding:11px 12px; }
-html.cw.look2 .cp-side .cp-mod > button > .ink{ width:52px; height:42px; }
-html.cw.look2 .cp-side .cp-mod > button.cw-inked .n{ width:24px; height:24px; border-radius:50%; font:800 11px var(--cw-term); }
 html.cw.look2 .cp-side .cp-mod > button b{ font:800 14px/1.3 var(--cw-term); }
 html.cw.look2 .cp-side :is(.cp-mod > button small, .cp-item){ font-family:var(--cw-ui); font-weight:500; }
 html.cw.look2 .cp-side .cp-item[aria-current="page"]{ font-weight:700; }
@@ -552,3 +548,22 @@ html.cw.look2 :is(.ix-card > .ix-b, .dw-card > .dw-b){ font-family:var(--cw-ui) 
 .cw-drill .card.turned b{ font-weight:600; }
 html.cw.look2 .cp-side .cl-title, html.cw.look2 .cp-side .cp-mod > button b, html.cw.look2 .ix.cw-inked .ix-route .ix-lab{ font-weight:650; }
 html.cw.look2 .ix.cw-inked .ix-panel .ix-say1 > b, html.cw.look2 .cw-full{ font-weight:600; }
+/* lighter pages (Dec 30 2026): the painting stays, well back, so the words are what you see */
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) body, html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{
+  background:linear-gradient(rgba(250,248,243,.78), rgba(250,248,243,.78)) fixed, #FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed; }
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson),
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{
+  background:linear-gradient(rgba(250,248,243,.82), rgba(250,248,243,.82)), #FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed !important; }
+/* the lesson starts with its title, not with a cover that repeats it */
+html.cw.look2 .cp-wrap:has(> .cp-lesson) > .cp-thumb{ display:none !important; }
+/* Smooth scrolling: a fixed background and blurred panels are repainted on every scroll step. The painting now sits on its
+   own fixed layer (painted once, then only moved over by the page), and the panels are see-through without blur. */
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson),
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ background:transparent !important; }
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]):has(.cp-main :is(.cp-lesson, main.col > .lesson)) body,
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{ isolation:isolate; }
+html.cw.look2:not(.cw-noscene):not([data-theme="dark"]):has(.cp-main :is(.cp-lesson, main.col > .lesson)) body::before,
+html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; will-change:transform;
+  background:linear-gradient(rgba(250,248,243,.82), rgba(250,248,243,.82)), #FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat; }
+html.cw.look2:not(.cw-noscene) *, html.cw.rd79:not(.cw-noscene) .card{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }

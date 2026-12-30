@@ -24,8 +24,18 @@
     }
     return copy;
   }
+  // small icon buttons; the words stay as the tooltip and for screen readers
+  const ICONS = { listen:'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
+    print:'M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z',
+    link:'M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1.2-1.2' };
+  function label(b, words){ b.title = words; b.setAttribute('aria-label', words); }
+  function icon(b, name, words){
+    const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICONS[name]); s.appendChild(p);
+    b.appendChild(s); label(b, words);
+  }
   let speaking = null;
-  function stop(){ if (!speaking) return; const b = speaking; speaking = null; window.speechSynthesis.cancel(); b.textContent = b.dataset.listen; b.setAttribute('aria-pressed', 'false'); }
+  function stop(){ if (!speaking) return; const b = speaking; speaking = null; window.speechSynthesis.cancel(); label(b, b.dataset.listen); b.setAttribute('aria-pressed', 'false'); }
   addEventListener('hashchange', stop); addEventListener('pagehide', stop);
   function say(box, button){
     const copy = lessonCopy(box); if (!copy) return;
@@ -38,7 +48,7 @@
       if (t) (t.match(/[^.!?؟]{1,220}(?:[.!?؟]+|\s|$)/g) || [t]).forEach(s => parts.push(s.trim()));
     });
     if (!parts.length) return;
-    speaking = button; button.textContent = button.dataset.stop; button.setAttribute('aria-pressed', 'true');
+    speaking = button; label(button, button.dataset.stop); button.setAttribute('aria-pressed', 'true');
     let rate = 1; try { rate = +localStorage.getItem('lessonSpeed') || 1; } catch (e) {}
     const next = i => {
       if (speaking !== button) return;
@@ -87,23 +97,27 @@
     if (!box || !box.parentNode || o.item == null) return;
     const ar = o.lang === 'ar' ? 1 : 0, w = k => W[k][ar];
     stop();
-    box.parentNode.querySelectorAll(':scope > .l7-tools').forEach(x => x.remove());
+    const arb = document.getElementById('arViewBtn');
+    document.querySelectorAll('.l7-tools').forEach(x => x.remove());
     const el = document.createElement('div'); el.className = 'l7-tools'; if (ar) el.dir = 'rtl';
-    const button = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = () => fn(b); el.appendChild(b); return b; };
-    const listen = button(w('listen'), b => {
+    const button = (name, fn) => { const b = document.createElement('button'); b.type = 'button'; icon(b, name, w(name)); b.onclick = () => fn(b); el.appendChild(b); return b; };
+    const listen = button('listen', b => {
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { note.textContent = w('none'); return; }
       if (speaking === b) return stop();
       stop(); note.textContent = w('hint'); say(box, b);
     });
     listen.dataset.listen = w('listen'); listen.dataset.stop = w('stop'); listen.setAttribute('aria-pressed', 'false');
-    button(w('print'), () => printLesson(box));
-    button(w('link'), () => {
+    button('print', () => printLesson(box));
+    button('link', () => {
       const url = o.link ? new URL(o.link, location.origin).href : location.href;
       const show = () => { note.textContent = url; };
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { note.textContent = w('copied'); }, show); else show();
     });
     const note = document.createElement('p'); note.setAttribute('role', 'status'); el.appendChild(note);
-    box.parentNode.insertBefore(el, box);
+    if (arb) el.prepend(arb);
+    // at the top of the lesson, above its title
+    const host = box.closest('article, .cp-lesson, .lesson') || box.parentElement, h = host.querySelector('h1');
+    if (h) h.before(el); else host.prepend(el);
   }
-  if (!document.querySelector('link[href^="/app/l7b3-lesson.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/app/l7b3-lesson.css?v=1'; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="/app/l7b3-lesson.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/app/l7b3-lesson.css?v=2'; document.head.appendChild(l); }
 })();
