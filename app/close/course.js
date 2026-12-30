@@ -6,7 +6,7 @@ window.EXTRA_COURSE_CFG = window.EXTRA_COURSE_CFG || {};
 window.EXTRA_COURSE_CFG.close = {
   id:"close1", title:"The Phone Closer Playbook", pass:85,
   team:true, access:"close", path:"/app/close/",
-  noAr:true,      // English only for now
+  noAr:false,     // English and Arabic (Arabic lessons live in content.json "ar")
   hideRight:true, // checkpoint: show right or wrong and why, never the right option
   sub:"Take a booked seller appointment to a signed contract by phone: the call plan, discovery, the offer, objections and the signature.",
   stages:["The seat and the plan", "The offer", "Objections and the signature"],
@@ -34,6 +34,20 @@ window.EXTRA_COURSE_CFG.close = {
     markSelfP:"Give each task up to 5 points against what a good answer includes. Your manager reviews it too.",
     findHint:"Type a word or term, like “net sheet” or “inspection period”.",
     kinds:{ term:"Glossary", sec:"Lesson", part:"Part", case:"Call example", b2b:"Case B", q:"Question", mod:"Module", asg:"Skill drill", home:"Case file", recap:"Recap" }
+  }, ar:{
+    brand:"الإغلاق على الهاتف", docTitle:"دليل المغلِق على الهاتف", modKick:n => "الإغلاق على الهاتف · الوحدة " + n,
+    homeFoot:n => n + " وحدات · من التسليم إلى اتفاقية موقعة تصمد",
+    caseKick:"البائعون الذين ستُغلق معهم", b2bCase:"الحالة الثانية:", caseBox:"أمثلة مكالمات", b2bBox:"الحالة B",
+    rebuilt:"قريبًا", rebuiltNote:"هذه الوحدة قيد الكتابة.",
+    pbH:"اختبار الدرس", pbBlurb:n => n + " أسئلة على هذا الدرس. اكتب الحرف (A أو B أو C أو D) أو الإجابة بكلماتك، ثم تحقق منها.",
+    gl2:() => "أمثلة وتدريب في كل جزء، والأسئلة في صفحة مستقلة",
+    partLine:m => "· " + m + " دقيقة", checked:() => "درس تفاعلي",
+    wrongWhy:"ليست هذه. ارجع إلى الدرس الذي جاء منه السؤال وفكّر في السبب؛ يمكنك إعادة الاختبار.", gl3:"<b>1</b> تدريب مهارة مكتوب مع ما تتضمنه الإجابة الجيدة",
+    asgItem:"تدريب مهارة مكتوب", asgCrumb:"تدريب المهارة", asgKick:n => "الوحدة " + n + " · تدريب مهارة مكتوب", asgTitleKick:n => "تدريب المهارة المكتوب للوحدة " + n,
+    asgFoot:n => n + " مهام · ما تتضمنه الإجابة الجيدة يظهر بعد التسليم", key:"ما تتضمنه الإجابة الجيدة",
+    markSelfP:"أعطِ كل مهمة حتى 5 نقاط وفق ما تتضمنه الإجابة الجيدة. ومديرك يراجعها أيضًا.",
+    findHint:"اكتب كلمة أو مصطلحًا، مثل «ورقة الصافي» أو «فترة المعاينة».",
+    kinds:{ term:"مصطلح", sec:"درس", part:"جزء", case:"مثال مكالمة", b2b:"الحالة B", q:"سؤال", mod:"وحدة", asg:"تدريب مهارة", home:"ملف الحالة", recap:"ملخّص" }
   } }
 };
 if (location.pathname.indexOf("/app/close/") === 0) window.COURSE = window.EXTRA_COURSE_CFG.close;
