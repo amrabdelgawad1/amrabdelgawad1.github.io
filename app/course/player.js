@@ -97,8 +97,20 @@
   const built = () => C.plan.filter(p => C.modules[p.id]).map(p => C.modules[p.id]);
   if (window.LH_STUDY) LH_STUDY.terms(C.access || 'mkt', () => built().flatMap(m => loc(m).parts.flatMap(p => (p.terms || []).map(([a, b]) => ({ term: a, def: b, where: loc(m).t })))));
   const qCount = m => m.parts.reduce((a, p) => a + p.q.length, 0) + m.quiz.length;
-  const keys = m => ['overview'].concat(m.parts.map((p, i) => String(i + 1)), m.recap ? ['recap'] : [], ['assignment', 'quiz']);
-  const items = m => { const L = loc(m); return [{ k:'overview', t:t('overviewItem') }].concat(L.parts.map((p, i) => ({ k:String(i + 1), t:p.t, n:m.n + '.' + (i + 1) })), m.recap ? [{ k:'recap', t:t('recapItem') }] : [], [{ k:'assignment', t:t('asgItem') }, { k:'quiz', t:t('quizItem') }]); };
+  const keys = m => ['overview'].concat(m.parts.map((p, i) => String(i + 1)), hasQa(m) ? ['qa'] : [], m.recap ? ['recap'] : [], ['assignment', 'quiz']);
+  // Lessons hold the teaching and the examples; every question and quiz of a module sits on one page of its own, #/m01/qa.
+  const qaT = () => PL === 'ar' ? 'أسئلة وأجوبة' : 'Questions and answers';
+  const QUIZ = '.dw[data-w="quiz"]';
+  function splitQuiz(html){   // [the lesson text without its quiz pieces, the quiz pieces]
+    html = String(html || ''); if (html.indexOf('data-w="quiz"') < 0) return [html, ''];
+    const d = document.createElement('template'); d.innerHTML = html; let q = '';
+    d.content.querySelectorAll(QUIZ).forEach(x => { q += x.outerHTML; x.remove(); });
+    return [d.innerHTML, q];
+  }
+  const lessonOnly = h => splitQuiz(h)[0];
+  const partQuiz = p => p.s.map(x => x.b).concat(p.ex, p.b2b).map(h => splitQuiz(h)[1]).join('');
+  const hasQa = m => m.parts.some(p => p.q.length || partQuiz(p));
+  const items = m => { const L = loc(m); return [{ k:'overview', t:t('overviewItem') }].concat(L.parts.map((p, i) => ({ k:String(i + 1), t:p.t, n:m.n + '.' + (i + 1) })), hasQa(m) ? [{ k:'qa', t:qaT() }] : [], m.recap ? [{ k:'recap', t:t('recapItem') }] : [], [{ k:'assignment', t:t('asgItem') }, { k:'quiz', t:t('quizItem') }]); };
   const passed = m => (M(m.id).quiz.best || 0) >= C.pass;
   // ---------- Round AU8 (Dec 15 2026): weak-spot drill and recap questions, inside the course only ----------
   // D.miss = { m01:{ 3:2 } } counts how often each checkpoint question was missed (right answers count it down).
@@ -198,6 +210,7 @@
     if (k === 'overview') return !!s.seen;
     if (k === 'recap') return !!s.recap;
     if (k === 'assignment') return !!s.asg.done;
+    if (k === 'qa') return m.parts.every((p, i) => p.q.every((q, j) => (((s.parts[i] || {})[PL === 'ar' ? 'qaAr' : 'qa'] || {})[j] || {}).checked));
     if (k === 'quiz' || k === 'results') return passed(m);
     return !!(s.parts[+k - 1] && s.parts[+k - 1].got);
   }
@@ -343,34 +356,55 @@
   }
 
   function part(m, i){
-    const L = loc(m), p = L.parts[i], s = P(m.id, i), qa = QA(m.id, i), done = Object.values(qa).filter(x => x.checked).length;
+    const L = loc(m), p = L.parts[i], s = P(m.id, i);
     const ar = pageLang(m) === 'ar', xm = EX[m.id] || {}, xp = (xm.parts || {})[i] || {};
     const xSteps = ar ? xp.steps_ar : xp.steps, xScen = i === L.parts.length - 1 ? (ar ? xm.scenario_ar : xm.scenario) : '';
-    const on = q => q.on === 'ex' ? t('caseBox') : (p.s[q.on] || {}).h || '';
-    const cnt = l => p.q.filter(q => q.l === l).length, doneL = l => p.q.filter((q, j) => q.l === l && (qa[j] || {}).checked).length;
-    const qs = p.q.map((q, j) => {
-      const a = qa[j] || {};
-      return `<div class="cp-q${a.checked ? ' done' : ''}" data-q="${j}" data-l="${q.l}" data-a="q${j}"><div class="row"><span class="chip ${q.l}">${t('lv')[q.l]}</span><span class="cp-meta">${t('qOf', j + 1, p.q.length)}${on(q) ? ' · ' + t('on') + esc(on(q)) : ''}</span></div>
-        <p>${esc(q.q)}</p><textarea data-ans="${j}" placeholder="${esc(t('typeAns'))}" aria-label="${esc(t('yourAns'))}"></textarea>
-        <div class="row"><button class="btn" type="button" data-check="${j}">${a.checked ? t('checkAgain') : t('check')}</button></div>
-        <div class="cp-fb" data-fb="${j}"${a.checked ? '' : ' hidden'}>${a.checked ? feedback(q, a.text || '', a.self) : ''}</div></div>`;
-    }).join('');
     return `<div class="cp-wrap">${crumb([[t('module', m.n), '#/' + m.id], [t('partCrumb', m.n + '.' + (i + 1))]])}
       <span class="cp-thumb">${partThumb(m, i)}</span>
       <div data-a="top"><span class="cp-kick">${t('partKick', m.n + '.' + (i + 1), m.n + '.' + m.parts.length, p.mins)}</span><h1 class="cp-h1">${esc(p.t)}</h1></div>
-      <div class="cp-tools"><span class="cp-meta"><span>${t('checked', done, p.q.length)}</span>${s.got ? '<span class="chip b">' + t('gotIt') + '</span>' : ''}</span></div>
+      <div class="cp-tools"><span class="cp-meta">${s.got ? '<span class="chip b">' + t('gotIt') + '</span>' : ''}</span></div>
       ${!ar && xp.ar ? `<details class="cp-box" dir="rtl" lang="ar" data-a="xar"><summary>ملخص الدرس بالعربية</summary><p>${esc(xp.ar)}</p></details>` : ''}
       <article class="cp-card cp-lesson"><div class="cp-page">
-        ${p.s.map((x, j) => `<section class="cp-sec" data-a="s${j}"><h3>${esc(x.h)} ${srcChips(x.src)}</h3>${IXE(x.b)}</section>`).join('')}
-        ${p.ex ? `<section class="cp-box case" data-a="ex"><span class="cp-kick">${t('caseBox')}</span>${IXE(p.ex)}</section>` : ''}
-        ${p.b2b ? `<section class="cp-box" data-a="b2b"><span class="cp-kick">${t('b2bBox')}</span>${IXE(p.b2b)}</section>` : ''}
+        ${p.s.map((x, j) => `<section class="cp-sec" data-a="s${j}"><h3>${esc(x.h)} ${srcChips(x.src)}</h3>${IXE(lessonOnly(x.b))}</section>`).join('')}
+        ${p.ex ? `<section class="cp-box case" data-a="ex"><span class="cp-kick">${t('caseBox')}</span>${IXE(lessonOnly(p.ex))}</section>` : ''}
+        ${p.b2b ? `<section class="cp-box" data-a="b2b"><span class="cp-kick">${t('b2bBox')}</span>${IXE(lessonOnly(p.b2b))}</section>` : ''}
         ${xSteps ? `<section class="cp-sec" data-a="xsteps">${IXE(xSteps)}</section>` : ''}
         <section class="cp-sec" data-a="terms"><h3>${t('terms')}</h3><dl class="cp-terms">${p.terms.map(([a, b], j) => `<dt data-a="t${j}">${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></section>
         ${xScen ? `<section class="cp-sec" data-a="xscen">${IXE(xScen)}</section>` : ''}
       </div></article>
-      ${p.q.length ? '' : '<!--'}<section class="cp-qs"><div class="cp-qhead" data-a="qs"><h2>${t('pbH')}</h2><span class="cp-meta">${t('pbBlurb', p.q.length)}</span></div>
-        <div class="cp-filter" role="group" aria-label="${esc(t('showQs'))}">${[['all', t('all'), p.q.length, done], ['b', t('lv').b, cnt('b'), doneL('b')], ['a', t('lv').a, cnt('a'), doneL('a')], ['t', t('lv').t, cnt('t'), doneL('t')]].map(([k, l, n, d]) => `<button type="button" data-lv="${k}" aria-pressed="${k === 'all'}">${l} <small>${d}/${n}</small></button>`).join('')}</div>${qs}</section>${p.q.length ? '' : '-->'}
       ${foot(m, String(i + 1))}</div>`;
+  }
+
+  // ---------- questions and answers: everything the module asks, grouped by part ----------
+  function qaPage(m){
+    const L = loc(m);
+    const groups = L.parts.map((p, i) => {
+      const quiz = partQuiz(p); if (!p.q.length && !quiz) return '';
+      const qa = QA(m.id, i), on = q => q.on === 'ex' ? t('caseBox') : (p.s[q.on] || {}).h || '';
+      return `<section class="cp-qs" data-a="p${i}"><div class="cp-qhead"><h2>${m.n}.${i + 1} ${esc(p.t)}</h2><a class="cp-rlink" href="#/${m.id}/${i + 1}">${esc(t('partCrumb', m.n + '.' + (i + 1)))}</a></div>` +
+        p.q.map((q, j) => {
+          const a = qa[j] || {};
+          return `<div class="cp-q${a.checked ? ' done' : ''}" data-p="${i}" data-q="${j}" data-l="${q.l}" data-a="p${i}q${j}"><div class="row"><span class="chip ${q.l}">${t('lv')[q.l]}</span><span class="cp-meta">${t('qOf', j + 1, p.q.length)}${on(q) ? ' · ' + t('on') + esc(on(q)) : ''}</span></div>
+            <p>${esc(q.q)}</p><textarea placeholder="${esc(t('typeAns'))}" aria-label="${esc(t('yourAns'))}"></textarea>
+            <div class="row"><button class="btn" type="button">${a.checked ? t('checkAgain') : t('check')}</button></div>
+            <div class="cp-fb" data-fb="${j}"${a.checked ? '' : ' hidden'}>${a.checked ? feedback(q, a.text || '', a.self) : ''}</div></div>`;
+        }).join('') + (quiz ? `<div class="cp-page">${IXE(quiz)}</div>` : '') + '</section>';
+    }).join('');
+    return `<div class="cp-wrap">${crumb([[t('module', m.n), '#/' + m.id], [qaT()]])}
+      <div data-a="top"><span class="cp-kick">${t('module', m.n)}</span><h1 class="cp-h1">${qaT()}</h1></div>${groups}${foot(m, 'qa')}</div>`;
+  }
+  function wireQa(m){
+    $('cpMain').querySelectorAll('.cp-q[data-p]').forEach(card => {
+      const i = +card.dataset.p, j = card.dataset.q, qa = QA(m.id, i), q = loc(m).parts[i].q[j], box = card.querySelector('textarea'), b = card.querySelector('.row .btn'), fb = card.querySelector('[data-fb]');
+      box.value = (qa[j] || {}).text || '';
+      box.addEventListener('input', () => { (qa[j] = qa[j] || {}).text = box.value; save(); });
+      b.addEventListener('click', () => {
+        const a = qa[j] = qa[j] || {};
+        if (!(a.text || '').trim()) { box.focus(); box.placeholder = t('typeFirst'); return; }
+        a.checked = true; save(); fb.hidden = false; fb.innerHTML = feedback(q, a.text, a.self); card.classList.add('done'); b.textContent = t('checkAgain'); side([m.id, 'qa']);
+      });
+      fb.addEventListener('click', e => { const x = e.target.closest('[data-self]'); if (!x) return; const a = qa[j] = qa[j] || {}; a.self = x.dataset.self; save(); fb.innerHTML = feedback(q, a.text || '', a.self); });
+    });
   }
 
   // The part as one piece of HTML for narration: title, sections, the case box, the B2B box and the key terms (no questions).
@@ -580,6 +614,7 @@
     else if (!isOpen(m)) html = locked(m);
     else if (!k) html = overview(m);
     else if (k === 'assignment') html = assignment(m);
+    else if (k === 'qa' && hasQa(m)) html = qaPage(m);
     else if (k === 'recap' && m.recap) html = recap(m);
     else if (k === 'quiz') html = Q && Q.m === m ? quizQ() : quizStart(m);
     else if (k === 'results') html = results(m);
@@ -640,6 +675,7 @@
     const box = $('cpMain');
     if (window.AmrMediaFill && db) window.AmrMediaFill(db, box);   // pictures added in the course builder (R2)
     CUR = m && /^\d+$/.test(k || '') ? { m, i:+k - 1 } : null;
+    if (m && k === 'qa' && isOpen(m)) wireQa(m);
     if (m && /^\d+$/.test(k || '') && m.parts[+k - 1]) {
       const i = +k - 1, s = P(m.id, i), qa = QA(m.id, i), p = loc(m).parts[i];
       box.querySelectorAll('[data-ans]').forEach(x => { const j = x.dataset.ans; x.value = (qa[j] || {}).text || ''; x.addEventListener('input', () => { (qa[j] = qa[j] || {}).text = x.value; save(); }); });
