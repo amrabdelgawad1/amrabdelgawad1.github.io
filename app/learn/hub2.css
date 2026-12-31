@@ -53,3 +53,6 @@ a.hb-link:hover .hb-name{ text-decoration:underline; }
 .cp-top.p-shelled .p-back, .cp-top.p-shelled .p-apps-btn, .cp-top.p-shelled .cp-findbtn, .cp-top.p-shelled .p-qadd, .cp-top.p-shelled .p-help{ display:none !important; }
 .hb-card .lh-own{ border:0; padding:0; margin:0; font-size:12.5px; opacity:.7; }
 .cp-top.p-shelled .p-bell{ display:none !important; }
+
+/* phones: the path strips swipe inside their own row instead of widening the page */
+.hb-extraBlocks{ grid-template-columns:minmax(0,1fr); }

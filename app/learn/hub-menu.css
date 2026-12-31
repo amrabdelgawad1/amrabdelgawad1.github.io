@@ -1,0 +1,25 @@
+/* The menus at the top of the Learning Hub (hub-menu.js) */
+.cp-top.has-hm .cp-brand{ margin-inline-end:0; }
+.cp-top .hm{ display:flex; gap:24px; align-items:center; margin-inline:20px auto; min-width:0; }
+.hm .hm-t{ all:unset; cursor:pointer; white-space:nowrap; font:600 15px Inter,sans-serif; color:var(--p-ink2,#5d564b); padding:9px 0 7px; border-bottom:3px solid transparent; }
+.hm .hm-t[hidden]{ display:none; }
+.hm button.hm-t::after{ content:""; display:inline-block; width:6px; height:6px; margin-inline-start:7px; border:solid currentColor; border-width:0 1.8px 1.8px 0; transform:translateY(-3px) rotate(45deg); opacity:.65; }
+.hm .hm-home, .hm .hm-t:hover, .hm .hm-t[aria-expanded="true"]{ color:var(--p-ink,#1f1b16); }
+.hm .hm-home, .hm .hm-t[aria-expanded="true"]{ border-bottom-color:var(--p-accent,#c4552b); }
+.hm .hm-t:focus-visible{ outline:2px solid var(--p-accent,#c2410c); outline-offset:3px; }
+.hm-p{ position:fixed; z-index:80; display:grid; grid-template-columns:1fr; gap:2px 18px; width:280px; max-width:calc(100vw - 24px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; padding:12px 14px;
+  background:var(--p-card,#fffdf8); border:1px solid var(--p-line,#ddd5c6); border-radius:14px; box-shadow:0 18px 44px rgba(31,27,22,.18); }
+.hm-p[hidden]{ display:none; }
+.hm-p.hm-2{ grid-template-columns:1fr 1fr; width:540px; }
+.hm-p.hm-3{ grid-template-columns:repeat(3,1fr); width:780px; }
+.hm-p a{ display:flex; gap:10px; align-items:center; padding:9px 8px; border-radius:8px; font:500 14.5px Inter,sans-serif; color:var(--p-ink,#1f1b16); text-decoration:none; }
+.hm-p a:hover, .hm-p a:focus-visible{ background:var(--p-soft,#f0ebe0); outline:none; }
+.hm-p svg{ width:17px; height:17px; flex:none; opacity:.6; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.hm-p b{ font-size:12px; border-radius:9px; padding:1px 7px; background:var(--p-ink,#1f1b16); color:var(--p-paper,#fff); }
+/* narrower screens: the names get their own row and swipe sideways */
+@media (max-width:1240px){
+  .cp-top.has-hm{ flex-wrap:wrap; height:auto; min-height:60px; padding-block-start:max(8px, env(safe-area-inset-top, 0px)); row-gap:2px; }
+  .cp-top.has-hm .cp-brand{ margin-inline-end:auto; min-height:40px; }
+  .cp-top .hm{ order:10; flex:0 0 100%; margin:0; overflow-x:auto; scrollbar-width:none; gap:20px; }
+}
+@media (max-width:600px){ .hm-p, .hm-p.hm-2, .hm-p.hm-3{ grid-template-columns:1fr; width:calc(100vw - 24px); } }
