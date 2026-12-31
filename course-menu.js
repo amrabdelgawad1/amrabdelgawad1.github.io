@@ -4,8 +4,8 @@
   'use strict';
   if (document.getElementById('lhMain')) return;
   const uid = () => { try { return JSON.parse(localStorage.getItem('sb-vepqjjophogryvbkfgcu-auth-token') || 'null').user.id; } catch (e) { return null; } };
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/app/learn/hub-menu.css?v=2'; document.head.appendChild(css);
-  const js = document.createElement('script'); js.src = '/app/learn/hub-menu.js?v=2';
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/app/learn/hub-menu.css?v=3'; document.head.appendChild(css);
+  const js = document.createElement('script'); js.src = '/app/learn/hub-menu.js?v=3';
   js.onload = () => {
     let menu = null, t = 0;
     function place(){
