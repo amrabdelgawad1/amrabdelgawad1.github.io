@@ -1,0 +1,32 @@
+/* Pages moved into the Learning Hub take the hub's layout: its top bar, no sidebar, a centred column and plain headings */
+@media (min-width:1100px){
+  html.look2.lt-page:not(.lt-side) body #drawer{ display:none !important; }
+  html.look2.lt-page:not(.lt-side) body #vApp{ padding-left:0 !important; padding-right:0 !important; }
+}
+html.look2.lt-page #vApp > .app-bar > :is(#title, .p-back, .p-brand, .burger, .p-admin-tag, .p-mode, .p-apps-wrap, .p-qadd){ display:none !important; }
+html.look2.lt-page #vApp > .app-bar > .lt-bar{ display:flex; align-items:center; gap:14px; margin-inline-end:auto; min-width:0; }
+.lt-bar .hm{ display:flex; gap:24px; align-items:center; margin-inline-start:14px; min-width:0; }
+.lt-menu{ all:unset; cursor:pointer; width:36px; height:36px; border-radius:9px; display:none; place-items:center; flex:none; border:1px solid var(--p-line); box-sizing:border-box; color:var(--p-ink); }
+.lt-menu svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
+.lt-menu:focus-visible{ outline:2px solid var(--p-accent); outline-offset:2px; }
+@media (min-width:1100px){ .lt-menu{ display:grid; } }
+.lt-brand{ display:flex; gap:10px; align-items:center; color:var(--p-ink); text-decoration:none; font:400 20px/1 var(--p-display); white-space:nowrap; }
+.lt-brand i{ font-style:normal; width:32px; height:32px; border-radius:8px; display:grid; place-items:center; background:var(--p-dark2); color:var(--p-accent); }
+.lt-back{ white-space:nowrap; margin-inline-start:6px; padding:7px 13px; border-radius:999px; border:1px solid var(--p-line); font:600 13.5px var(--p-body); color:var(--p-ink); text-decoration:none; }
+.lt-back:hover{ border-color:var(--p-accent); }
+html.look2.lt-page #vApp :is(.p-crumbs, .l2-bar){ display:none !important; }
+html.look2.lt-page #pView .p-wrap{ max-width:1180px !important; margin-inline:auto; }
+html.look2.lt-page #pView .p-wrap > .p-hero{ background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0; padding:22px 0 0; min-height:0; color:var(--p-ink); }
+html.look2.lt-page #pView .p-wrap > .p-hero :is(.p-hero-bar, .p-hero-kick){ display:none; }
+html.look2.lt-page #pView .p-wrap > .p-hero h1{ color:var(--p-ink) !important; font:400 30px/1.15 var(--p-display) !important; }
+html.look2.lt-page #pView .p-wrap > .p-hero p{ color:var(--p-muted) !important; }
+html.look2.lt-page #pView .p-wrap > .p-hero .p-stat{ background:var(--p-card); color:var(--p-muted); }
+html.look2.lt-page #pView .p-wrap > .p-hero .p-stat b{ color:var(--p-accent); }
+/* narrower screens: the names get their own row and swipe sideways */
+@media (max-width:1300px){
+  html.look2.lt-page #vApp > .app-bar{ flex-wrap:wrap; height:auto; min-height:60px; padding-block-start:max(8px, env(safe-area-inset-top, 0px)); row-gap:2px; }
+  html.look2.lt-page #vApp > .app-bar > .lt-bar{ display:contents; }
+  .lt-bar .lt-brand{ margin-inline-end:auto; min-height:40px; }
+  .lt-bar .hm{ order:10; flex:0 0 100%; margin:0; overflow-x:auto; scrollbar-width:none; gap:20px; }
+  .lt-bar .lt-back{ order:11; margin:4px 0 8px; }
+}
