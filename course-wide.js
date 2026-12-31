@@ -35,6 +35,17 @@
   }
   apply();
 
+  // Each course wears its own two card colours inside (Dec 30 2026): the dark one for the frame and the page around the
+  // lesson, the stripe one for highlights. Same pairs as the course covers (app/course-art.css, app/course-list.js).
+  var PAL = {'acq':'#13211A #E2602A','mkt':'#1F1C10 #FFD400','psy':'#0F1A2B #F4A340','dsp':'#0B2A24 #FFD400','hts':'#1C1640 #2DD4BF','own':'#2A1B08 #FFD400','cold':'#0E2440 #2BB673','lead':'#3B0F1E #FF8A3D','close':'#14213D #FCA311','objx':'#2B1B3D #E8505B','cfin':'#0B3B2E #F2C14E','land':'#3A2A12 #8BC34A','comps':'#102A43 #4FD1C5','skip':'#1F1F1F #00C2A8','tc':'#22313F #F39C12','rent':'#2D1E2F #F7B32B','tcpa':'#1C2541 #5BC0BE','b2b':'#0D1B2A #E0A458','reva':'#263238 #FF7043','pm':'#1B3A4B #9BC53D','crm':'#111827 #3B82F6','upwork':'#0F2E1D #6FDA44','spsy':'#3B1F2B #F4A261'};
+  (function () {
+    var m = /^\/app\/([a-z0-9]+)\//.exec(location.pathname);
+    var k = /^\/course\//.test(location.pathname) ? 'acq' : m ? ({ course:'mkt', psychology:'psy', dispo:'dsp' }[m[1]] || m[1]) : '';
+    var c = PAL[k]; if (!c) return;
+    c = c.split(' ');
+    root.style.setProperty('--cc-bg', c[0]); root.style.setProperty('--cc-st', c[1]); root.classList.add('cc');
+  })();
+
   var AR = function () { return root.lang === 'ar' || root.dir === 'rtl'; };
   var T = {
     chipOn: ['<b>New reading look</b>: wider page, side notes, new fonts and flip cards.', '<b>شكل القراءة الجديد</b>: صفحة أعرض وملاحظات جانبية وخطوط وبطاقات جديدة.'],
@@ -367,7 +378,7 @@
     frame: function (doc) {
       if (!on || !doc) return;
       doc.documentElement.classList.add('cw');
-      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=28']].forEach(function (h) {
+      [['/assets/fonts/cw-read.css?v=2'], ['/course-wide.css?v=29']].forEach(function (h) {
         var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = h[0]; doc.head.appendChild(l);
       });
     },
