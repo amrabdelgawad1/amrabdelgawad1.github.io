@@ -11338,5 +11338,5 @@
 
 // Learning Hub top menus
 (function(){ const L = window.AppLang; if (!L || !L.AR) return;
-  const P = {"Courses":"الكورسات","Study":"المذاكرة","My learning":"تعلّمي","Learners":"المتعلمين","Course tools":"أدوات الكورسات","Learning pages":"صفحات التعلّم"};
+  const P = {"Courses":"الكورسات","Study":"المذاكرة","My learning":"تعلّمي","Learners":"المتعلمين","Course tools":"أدوات الكورسات","Learning pages":"صفحات التعلّم","Back to your lesson":"ارجع للدرس بتاعك","Show the portal menu":"اعرض قائمة البوابة","Portal menu":"قائمة البوابة"};
   for (const k in P) if (!L.AR[k]) L.AR[k] = P[k]; })();
