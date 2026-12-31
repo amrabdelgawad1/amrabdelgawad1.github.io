@@ -91,7 +91,7 @@
         var list = n.matches('a.mi') ? [n] : Array.prototype.slice.call(n.querySelectorAll('a.mi'));
         for (var j = 0; j < list.length; j++) {
           var a = list[j], h = a.getAttribute('href') || '';
-          if (a.closest('[hidden]') || !/^(#|\/(?![\/\\]))/.test(h)) continue;
+          if (a.closest('[hidden], .lt-in') || !/^(#|\/(?![\/\\]))/.test(h)) continue;
           var c = a.cloneNode(true), sv = c.querySelector('svg.i'), x = c.querySelectorAll('svg,.cnt,.nav-star');
           for (var m = 0; m < x.length; m++) x[m].remove();
           if (c.textContent.trim()) out.push({ n: c.textContent.trim(), h: h, i: sv ? sv.outerHTML : '' });
