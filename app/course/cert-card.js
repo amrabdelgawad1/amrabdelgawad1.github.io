@@ -6,9 +6,9 @@
 (function(){
   'use strict';
   const X = (window.EXTRA_COURSES || []).find(x => location.pathname.indexOf(x.path) === 0);   // Dec 2026 team courses (course-list.js)
-  const COURSE = X ? X.key : /\/app\/lead\//.test(location.pathname) ? 'lead' : /\/app\/cold\//.test(location.pathname) ? 'cold' : /\/app\/own\//.test(location.pathname) ? 'own' : null;
+  const COURSE = X ? X.key : /\/app\/lead\//.test(location.pathname) ? 'lead' : /\/app\/cold\//.test(location.pathname) ? 'cold' : /\/app\/own\//.test(location.pathname) ? 'own' : /\/app\/dispo\//.test(location.pathname) ? 'dsp' : null;
   if (!COURSE) return;
-  const CFG = X ? { prog:X.id, mods:X.modules, title:X.title } : { cold:{ prog:'cold1', mods:8, title:'The Cold Calling Playbook' }, lead:{ prog:'lead1', mods:6, title:'The Lead Management Playbook' }, own:{ prog:'own1', mods:15, title:'Wholesaling Your Own Deals' } }[COURSE];
+  const CFG = X ? { prog:X.id, mods:X.modules, title:X.title } : { cold:{ prog:'cold1', mods:8, title:'The Cold Calling Playbook' }, lead:{ prog:'lead1', mods:6, title:'The Lead Management Playbook' }, own:{ prog:'own1', mods:15, title:'Wholesaling Your Own Deals' }, dsp:{ prog:'dsp1', mods:10, title:'The Dispositions Playbook' } }[COURSE];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
   const fmt = s => { if (!s) return ''; try { return new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString(document.documentElement.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { month:'long', day:'numeric', year:'numeric', timeZone:'UTC' }); } catch(e) { return s; } };
   const isAr = () => document.documentElement.lang === 'ar';
