@@ -134,6 +134,17 @@
     return nav;
   }
 
+  // Acquisitions drew its back arrow and title in a second bar under the step strip, saying the same thing twice:
+  // the arrow moves into the strip and that bar is hidden. A bar with something on its right (a quiz clock) stays.
+  function backIntoStrip(main){
+    if (!root.classList.contains('cl-acq')) return;
+    var crumb = main.querySelector('.crumb'), back = crumb && crumb.querySelector('.crumb-back'), strip = main.querySelector('.cl-dots');
+    if (!back || !strip || crumb.querySelector('.aside')) return;
+    var h = safeHref(back.getAttribute('href')); if (!h) return;
+    var a = el('a', 'cl-back', '\u2039'); a.href = h; a.setAttribute('aria-label', back.getAttribute('aria-label') || 'Back'); a.title = a.getAttribute('aria-label');
+    strip.insertBefore(a, strip.firstChild); crumb.classList.add('cl-moved');
+  }
+
   // Previous / Next: name where they lead (courses with a bottom bar), or add two cards (Acquisitions)
   function footer(side, main, o){
     var foot = main.querySelector('.cp-foot');
@@ -179,6 +190,7 @@
     side.insertBefore(rail, side.firstChild); side.classList.add('cl-has-rail');
     if (!full) side.scrollTop = 0;
     main.insertBefore(dotsFor(o), main.firstChild);
+    backIntoStrip(main);
     footer(side, main, o);
   }
   var queued = false;
