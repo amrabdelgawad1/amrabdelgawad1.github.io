@@ -16,7 +16,8 @@
   const COURSES = {
     cold:{ title:'The Cold Calling Playbook', short:'Cold Calling', mods:8 },
     lead:{ title:'The Lead Management Playbook', short:'Lead Management', mods:6 },
-    own:{ title:'Wholesaling Your Own Deals', short:'Own Deals', mods:15 }
+    own:{ title:'Wholesaling Your Own Deals', short:'Own Deals', mods:15 },
+    dsp:{ title:'The Dispositions Playbook', short:'Dispositions', mods:10 }
   };
   (window.EXTRA_COURSES || []).forEach(x => COURSES[x.key] = { title:x.title, short:x.short, mods:x.modules });   // Dec 2026 team courses (course-list.js)
   const cairoToday = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); } catch(e) { return new Date().toISOString().slice(0, 10); } };
