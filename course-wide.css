@@ -550,7 +550,7 @@ html.cw.look2 .cp-side .cl-title, html.cw.look2 .cp-side .cp-mod > button b, htm
 html.cw.look2 .ix.cw-inked .ix-panel .ix-say1 > b, html.cw.look2 .cw-full{ font-weight:600; }
 /* lighter pages (Dec 30 2026): the painting stays, well back, so the words are what you see */
 html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) body, html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{
-  background:linear-gradient(rgba(250,248,243,.78), rgba(250,248,243,.78)) fixed, #FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed; }
+  background:#FAF8F3; }
 html.cw.look2:not(.cw-noscene):not([data-theme="dark"]) .cp-body > .cp-main:has(.cp-lesson, main.col > .lesson),
 html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body{
   background:linear-gradient(rgba(250,248,243,.82), rgba(250,248,243,.82)), #FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat fixed !important; }
@@ -567,3 +567,39 @@ html.cw.rd79:not(.cw-noscene):not([data-theme="dark"]) body::before{
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; will-change:transform;
   background:linear-gradient(rgba(250,248,243,.82), rgba(250,248,243,.82)), #FAF8F3 var(--cw-scene, url(/assets/lesson-scene.svg?v=1)) center / cover no-repeat; }
 html.cw.look2:not(.cw-noscene) *, html.cw.rd79:not(.cw-noscene) .card{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+
+/* ---------- each course inside wears its card colours (Dec 30 2026) ----------
+   The reading page stays the same calm light paper in every course. The colour sits in the header and step strip (--cc-bg),
+   the dots (--cc-st), and the small headings and main button (--cc-tx is the bright shade darkened so it reads on paper). */
+html.cw.cc.look2.look2 :is(.cp-top, .cp-side, .clp-side, .cp-main .cl-dots){
+  --cl-paper:var(--cc-bg); --cl-soft:color-mix(in srgb, var(--cc-bg) 93%, #fff); --cl-card:color-mix(in srgb, var(--cc-bg) 87%, #fff);
+  --cl-line:color-mix(in srgb, var(--cc-bg) 80%, #fff); --cl-line2:color-mix(in srgb, var(--cc-bg) 68%, #fff); --cl-hover:rgba(255,255,255,.08);
+  --cl-ink:#F6F4EF; --cl-ink2:#D9D6CD; --cl-muted:#B5B1A6; --cl-ok:#5BD08A; --cl-acc:var(--cc-st); --cl-acc-hi:var(--cc-st);
+  --ink:var(--cl-ink); --ink2:var(--cl-ink2); --ink-2:var(--cl-ink2); --muted:var(--cl-muted); --faint:var(--cl-muted); --body:var(--cl-ink2);
+  --line:var(--cl-line); --line2:var(--cl-line2); --card:var(--cl-card); --soft:var(--cl-soft); --track:var(--cl-hover); --chip:var(--cl-soft); --chip-text:var(--cl-ink2);
+  --accent:var(--cc-st); --accent-hi:var(--cc-st); --orange:var(--cc-st); color:var(--cl-ink); }
+html.cw.cc.look2.look2 .cp-top{ background:var(--cc-bg); color-scheme:dark; }
+html.cw.cc.look2.look2 .cp-side{ background:var(--cl-soft); }
+html.cw.cc.look2.look2 .clp-side{ background:color-mix(in srgb, var(--cc-bg) 80%, #000); }
+html.cw.cc.look2 .cp-side .cl-part.cur .cl-dot{ background:var(--cc-st); border-color:var(--cc-st); }
+html.cw.cc.look2.look2 .cp-main .cl-dots{ background:var(--cc-bg) !important; -webkit-backdrop-filter:none; backdrop-filter:none; border-color:var(--cl-line); padding-inline:16px; border-radius:0 0 12px 12px; }
+html.cw.cc.look2.look2 .cp-main .cl-dots :is(b, span, small, a, button){ color:#F6F4EF; }
+html.cw.cc.look2.look2 .cp-main .cl-dots .cl-seg{ background:rgba(255,255,255,.25); }
+html.cw.cc.look2.look2 .cp-main .cl-dots .cl-seg.done{ background:var(--cl-ok); }
+html.cw.cc.look2.look2 .cp-main .cl-dots .cl-seg.cur{ background:var(--cc-st); }
+html.cw.cc.look2.look2:not([data-theme="dark"]) .cp-main :is(.cp-lesson, main.col > .lesson){
+  --accent:var(--cc-tx); --accent-hi:var(--cc-tx); --rd-acc:var(--cc-tx); --orange:var(--cc-tx); }
+
+/* smaller lesson title, same face (Dec 30 2026) */
+html.cw.look2.look2{ --rd-h1:clamp(28px, 1vw + 18px, 40px); }
+@container cwmain (min-width:1060px){ html.cw.look2.look2 :is(.cp-wrap, main.col:has(> .lesson)){ --rd-h1:calc(var(--rd-body) * 1.9); } }
+/* smaller floating buttons and bottom bar (Dec 30 2026) */
+html.cw.look2 :is(.cp-fab, .fab, .rc-btn){ width:40px; height:40px; box-shadow:0 4px 12px rgba(20,18,12,.22); }
+html.cw.look2 :is(.cp-fab, .fab) svg{ width:18px; height:18px; }
+html.cw.look2 .rc-btn{ font-size:13px; }
+html.cw.look2 .bar-foot{ padding-top:7px; padding-bottom:calc(8px + var(--safe-b, 0px)); }
+html.cw.look2 .bar-foot .btn, html.cw.look2 .cp-foot .btn{ min-height:36px; padding-block:6px; font-size:13.5px; }
+html.cw.look2 .bar-foot .col{ max-width:460px; margin-inline:auto; }
+html.cw.cc.look2.look2:not([data-theme="dark"]) .bar-foot{ background:#FAF8F3; border-top:1px solid #E4E0D6; }
+html.cw.cc.look2.look2:not([data-theme="dark"]) .bar-foot .btn{ background:#FAF8F3; border-color:color-mix(in srgb, var(--cc-bg) 35%, #fff); color:#1C1B19; }
+html.cw.cc.look2.look2:not([data-theme="dark"]) .bar-foot .btn:is(.dark, .orange){ background:var(--cc-bg); border-color:var(--cc-bg); color:#fff; }

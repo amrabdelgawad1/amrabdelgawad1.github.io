@@ -897,7 +897,7 @@
       const er = tools.querySelector('[data-mode="erase"]'), sc = tools.querySelector('[data-mode="scroll"]'); if (er) { er.setAttribute('aria-pressed', mode === 'erase'); sc.setAttribute('aria-pressed', mode === 'scroll'); }
       PL = keep;
       if (!cv) return; const live = on && mode !== 'scroll';
-      cv.style.pointerEvents = live ? 'auto' : 'none'; cv.style.touchAction = live ? 'none' : 'auto'; main.classList.toggle('cp-drawing', on);
+      cv.hidden = !on && !strokes.length; cv.style.pointerEvents = live ? 'auto' : 'none'; cv.style.touchAction = live ? 'none' : 'auto'; main.classList.toggle('cp-drawing', on);
     }
     tools.addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return;
       if (x.dataset.ink) { ink = +x.dataset.ink; mode = 'draw'; }
