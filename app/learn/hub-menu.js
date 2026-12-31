@@ -84,7 +84,7 @@
     if (o.single) {
       // one small icon that opens everything, for course headers
       const btn = el('button', 'hm-ico'); btn.setAttribute('aria-label', 'Learning pages'); btn.title = 'Learning pages';
-      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c1.4 1.6 3.3 2.4 5.5 2.4s4.1-.8 5.5-2.4V11"/><path d="M21.5 9v5"/></svg>';
       const panel = el('div', 'hm-p hm-all');
       const home = el('a', '', 'Courses'); home.href = '/app/learn/'; panel.appendChild(home);
       NAMES.forEach(([id, label]) => { const list = items(menu, id); if (!list.length) return; panel.appendChild(el('h3', '', label)); list.forEach(x => panel.appendChild(link(x))); });
