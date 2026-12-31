@@ -29,7 +29,7 @@
     if (!a) return null;
     const href = a.getAttribute('href');
     const side = document.querySelector('#cpSide a[href="' + CSS.escape(href) + '"]');
-    const named = a.querySelector('b') || [...a.querySelectorAll('span')].pop() || side;
+    const named = a.querySelector('b') || a.querySelector('small') || side;
     const title = ((named || a).textContent || '').replace(/\s+/g, ' ').trim();
     return { href, title };
   }
