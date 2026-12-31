@@ -5,6 +5,8 @@
 // Amr reads them in the portal under Content checks (#contentqa), lowest rated first.
 (function(){
   'use strict';
+  // Dec 30 2026: the star rating is hidden to keep the end of a lesson clear (lesson-end.js). Remove this return to show it again.
+  return;
   const QA = window.LessonQA; if (!QA || QA.__rate) return;
   QA.__rate = true;
   const W = {
@@ -53,8 +55,9 @@
   // the box's look lives in /lesson-rate.css (a file, so pages without inline styles in their CSP still get it)
   if (!document.querySelector('link[href^="/lesson-rate.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/lesson-rate.css?v=1'; document.head.appendChild(l); }
 })();
-// Lane 7: difficulty rating and "I’m stuck" ride on the same hook; loaded from here so every course player gets them.
-(function(){ const s = document.createElement('script'); s.src = '/app/l7b2-lesson.js?v=1'; document.head.appendChild(s); })();
+// The end of a lesson: Up next card, Ask panel, "Was it clear?" (lesson-end.js). It replaces the difficulty and "I’m stuck"
+// box (/app/l7b2-lesson.js, kept in the repo but no longer loaded).
+(function(){ const s = document.createElement('script'); s.src = '/lesson-end.js?v=1'; document.head.appendChild(s); })();
 // Lane 7: Listen, Print lesson and video speed on every lesson.
 (function(){ const s = document.createElement('script'); s.src = '/app/l7b3-lesson.js?v=3'; document.head.appendChild(s); })();
 // Lane 7: floating mini player for lesson videos.

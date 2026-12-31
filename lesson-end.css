@@ -1,0 +1,24 @@
+/* lesson-end.js: the Up next card, the Ask panel and the "Was it clear?" line. Course colours come from course-wide.js. */
+.le-next{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:28px 0 18px; padding:20px 22px; border-radius:16px; background:var(--cc-bg, #13211A); color:#fff; text-decoration:none; clear:both; }
+html .le-next, html .le-next:hover, html .le-next:visited{ color:#fff; text-decoration:none; }
+.le-next .le-t{ display:grid; gap:3px; min-width:0; }
+.le-next small{ font-size:13px; opacity:.78; }
+.le-next b{ font-size:19px; line-height:1.35; overflow-wrap:anywhere; }
+.le-next .le-go{ flex:none; padding:10px 20px; border-radius:999px; font-weight:700; font-size:14px; background:var(--cc-st, #F2733A); color:#14140F; }
+.le-next:focus-visible{ outline:3px solid var(--cc-st, #F2733A); outline-offset:3px; }
+html[data-theme="dark"] .le-next{ border:1px solid rgba(255,255,255,.18); }
+/* the card says what comes next, so the small "Up next" link under it would say it twice */
+html:has(.le-next) .cl-pn a.nx{ display:none; }
+html:has(.le-next) #cpMain .cp-foot > a.cl-fb:last-child small{ display:none; }
+
+.le-askbtn .le-n{ display:inline-block; min-width:18px; margin-inline-start:4px; padding:0 5px; border-radius:999px; font-size:11.5px; background:var(--cc-bg, #13211A); color:#fff; }
+.bar-foot.lesson-foot .col, #cpMain .cp-foot{ flex-wrap:wrap; }
+.le-clear{ order:-1; flex:1 0 100%; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; font-size:14px; }
+.le-clear button{ min-height:32px; padding:4px 14px; font:inherit; font-weight:600; color:inherit; background:transparent; border:1px solid rgba(127,127,127,.55); border-radius:999px; cursor:pointer; }
+
+.le-sheet[popover]{ position:fixed; inset:auto 12px 76px auto; margin:0; width:min(440px, calc(100vw - 24px)); max-height:min(70vh, 620px); overflow:auto; box-sizing:border-box; padding:0; border:1px solid var(--line, #DCE2DD); border-radius:16px; background:var(--card, #fff); color:var(--ink, #1b1f24); box-shadow:0 18px 50px rgba(0,0,0,.28); }
+.le-sheet[popover][dir="rtl"]{ inset:auto auto 76px 12px; text-align:right; }
+.le-sheet .le-x{ position:sticky; top:8px; float:inline-end; margin:8px 10px 0 0; z-index:2; font:inherit; font-size:13px; font-weight:600; padding:4px 12px; border-radius:999px; border:1px solid var(--line, #C9D1CB); background:var(--card, #fff); color:inherit; cursor:pointer; }
+.le-sheet .lqa{ margin:0; border:0; background:transparent; }
+.le-sheet .lqa-drill{ display:none; }
+@media print{ .le-next, .le-clear, .le-askbtn, .le-sheet{ display:none !important; } }
