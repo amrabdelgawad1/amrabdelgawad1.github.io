@@ -819,3 +819,9 @@ body.has-ptabs .p-viewmain > .p-main > .p-wrap:first-child, body.has-ptabs main.
 /* round 11: the team's menu is one flat list */
 html body #drawer.is-flat .sec{ display:none !important; }
 html body #drawer.is-flat .mi{ margin-top:0; }
+
+/* Back to top (app.js): centred at the bottom, clear of the corner buttons */
+.to-top{ position:fixed; z-index:40; left:calc(50% - 22px); bottom:calc(16px + env(safe-area-inset-bottom, 0px)); width:44px; height:44px; padding:0; display:grid; place-items:center; border-radius:50%; cursor:pointer; color:var(--text, #1c1a17); background:var(--panel, #fff); border:1px solid var(--border, #ddd6c8); box-shadow:0 6px 18px rgba(0,0,0,.18); }
+.to-top[hidden]{ display:none; }
+@media (max-width:760px){ .to-top{ bottom:calc(84px + env(safe-area-inset-bottom, 0px)); } }
+@media print{ .to-top{ display:none; } }

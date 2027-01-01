@@ -90,7 +90,7 @@
         wrap.querySelector('[data-g="' + g.id + '"] .ab-grpb').appendChild(c); });
       count(); focus(); busy = false; mo.observe(h, { childList:true, subtree:true });
     };
-    const count = () => st.querySelectorAll('.ab-grp').forEach(s => { const n = [...s.querySelectorAll('.ax-hc')].filter(c => !c.hidden).length; s.querySelector('.ab-grph b').textContent = n; s.hidden = !n; });
+    const count = () => st.querySelectorAll('.ab-grp').forEach(s => { const n = [...s.querySelectorAll('.ax-hc')].filter(c => !c.hidden).length; const b = s.querySelector('.ab-grph b'); if (b.textContent !== String(n)) b.textContent = n; if (s.hidden !== !n) s.hidden = !n; });   // write only on change: the watchers below call this again
     // a calm new chat: only the cards with something real today (at most 3) sit under the ask box; the rest wait in the dashboard
     const EMPTY = /nothing due|no seller follow|will show here|nothing picked yet|0 answers used|loading|shows here once|reminders show here|no goals|nothing needs you|all clear/i;
     const FOCUS = ['rems', 'deals', 'abshaky', 'abclean', 'abnudge', 'abdeals', 'one13', 'last14', 'abfind', 'abagents', 'ablimits', 'abrestore', 'abgoals'];
@@ -117,9 +117,10 @@
         pick.forEach(c => row.appendChild(c));
         busy = false; const hh = home(); if (hh) mo.observe(hh, { childList:true, subtree:true });
       }
-      row.hidden = !pick.length; count(); dashLab();
+      if (row.hidden !== !pick.length) row.hidden = !pick.length; count(); dashLab();
     }, 250); };
     const dashLab = () => { const tb = st.querySelector('.ab-dashb'); if (!tb) return; const n = [...st.querySelectorAll('.ab-grp .ax-hc')].filter(c => !c.hidden).length, o = st.classList.contains('ab-dash');
+      const key = (o ? 1 : 0) + ':' + n + ':' + T(C, o ? 'Hide your dashboard' : 'Your dashboard'); if (tb.dataset.lab === key) return; tb.dataset.lab = key;   // rewriting the same label set off the watcher below, four times a second
       tb.innerHTML = '<span>' + T(C, o ? 'Hide your dashboard' : 'Your dashboard') + '</span><b>' + n + '</b><i aria-hidden="true"></i>'; };
     const mo = new MutationObserver(group);
     const watch = () => { const h = home(); if (!h) return false; group(); mo.observe(h, { childList:true, subtree:true }); new MutationObserver(() => { count(); focus(); }).observe(h, { attributes:true, subtree:true, attributeFilter:['hidden'] }); new MutationObserver(() => { if (!busy) focus(); }).observe(h, { characterData:true, subtree:true, childList:true }); return true; };
@@ -218,9 +219,11 @@
       brain.rotation.x = .18; brain.position.set(phone ? 0 : .55, phone ? .5 : .15, 0); scene.add(brain);
       const size = () => { const w = st.clientWidth, h = st.clientHeight; ren.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); brain.position.x = w > 900 ? .55 : 0; };
       const ro = new ResizeObserver(size); ro.observe(st); size();
-      let last = 0, heat = 0; const fps = phone ? 20 : 30;
+      let last = 0, heat = 0, seen = true; const fps = phone ? 20 : 30;
+      const io = window.IntersectionObserver ? new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; }) : null; if (io) io.observe(st);
       const frame = t => {
-        raf = requestAnimationFrame(frame); if (document.hidden || t - last < 1000 / fps) return; const dt = Math.min(.1, (t - last) / 1000 || .03); last = t;
+        if (!st.isConnected) { if (io) io.disconnect(); return stop(); }   // left the assistant: free the 3D layer
+        raf = requestAnimationFrame(frame); if (!seen || document.hidden || t - last < 1000 / fps) return; const dt = Math.min(.1, (t - last) / 1000 || .03); last = t;
         const s = st.dataset.st, busy = s && s !== 'ready'; heat += ((busy ? 1 : 0) - heat) * Math.min(1, dt * 2);
         brain.rotation.y += dt * (.05 + heat * .35); pm.opacity = .72 + heat * .25 + Math.sin(t / 900) * .05; if (lm) lm.opacity = .18 + heat * .14;
         const live = Math.round(S * (.25 + heat * .75));

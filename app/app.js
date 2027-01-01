@@ -1202,3 +1202,16 @@
   document.addEventListener('talents-signed-in', () => { try { db.rpc('set_my_lang', { p_lang: (window.AppLang && window.AppLang.lang) === 'ar' ? 'ar' : 'en' }).then(() => {}, () => {}); } catch (e) {} });
   db.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') { stopTimers(); show('vLogin'); document.dispatchEvent(new Event('talents-signed-out')); } });
 })();
+
+// Back to top: appears after a screen and a half of scrolling, one tap returns to the start of the page
+(function(){
+  'use strict';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'to-top'; b.hidden = true; b.setAttribute('aria-label', 'Back to top');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  b.addEventListener('click', () => window.scrollTo({ top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('rc-m') ? 'auto' : 'smooth' }));
+  let queued = false;
+  const check = () => { queued = false; const far = window.scrollY > window.innerHeight * 1.5; if (b.hidden === far) b.hidden = !far; };
+  const later = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  window.addEventListener('scroll', later, { passive:true }); window.addEventListener('hashchange', later); window.addEventListener('resize', later);
+  document.body.appendChild(b); check();
+})();

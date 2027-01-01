@@ -10,8 +10,9 @@
 
   function sync(){
     const on = isDark(), meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = on ? '#16140F' : '#FFFFFF';
-    document.querySelectorAll('[data-l5dark]').forEach(x => { if (x.type === 'checkbox') x.checked = on; else x.setAttribute('aria-pressed', String(on)); });
+    const color = on ? '#16140F' : '#FFFFFF';
+    if (meta && meta.content !== color) meta.content = color;
+    document.querySelectorAll('[data-l5dark]').forEach(x => { if (x.type === 'checkbox') x.checked = on; else if (x.getAttribute('aria-pressed') !== String(on)) x.setAttribute('aria-pressed', String(on)); });
   }
   function turn(on){
     const now = get('portalMood') || 'paper';

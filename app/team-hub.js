@@ -179,7 +179,7 @@
     // merged pages: one tab per set, its pages on a smaller row under it
     const sets = (cur.sets || []).map(([n, l]) => [n, l.filter(x => P.has(x))]).filter(x => x[1].length);
     const active = sets.find(x => x[1].includes(h));
-    const row = (cls, items) => { const r = el('div', cls); items.forEach(([x, text, on]) => { const a = link(x, 'th-tab' + (on ? ' on' : ''), text); if (on) a.setAttribute('aria-current', x === h ? 'page' : 'true'); r.appendChild(a); }); bar.appendChild(r); const now = r.querySelector('.on'); if (now) r.scrollLeft = Math.max(0, now.offsetLeft - r.offsetLeft - 24); };
+    const row = (cls, items) => { const r = el('div', cls); items.forEach(([x, text, on]) => { const a = link(x, 'th-tab' + (on ? ' on' : ''), text); if (on) a.setAttribute('aria-current', x === h ? 'page' : 'true'); r.appendChild(a); }); bar.appendChild(r); const now = r.querySelector('.on'); if (now) requestAnimationFrame(() => { if (r.isConnected) r.scrollLeft = Math.max(0, now.offsetLeft - r.offsetLeft - 24); }); };   // after layout, so the page isn't laid out twice
     if (active) {
       row('th-tabs', sets.map(x => [x[1][0], x[0], x === active]));
       if (active[1].length > 1) row('th-tabs th-sub', active[1].map(x => [x, P.get(x), x === h]));
