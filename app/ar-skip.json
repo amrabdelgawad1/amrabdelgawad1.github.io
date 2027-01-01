@@ -1,6 +1,11 @@
 {
  "note": "Text in the portal scripts that is not shown as words to translate: names, brands, codes, copied messages. The Arabic check (.github/smoke.mjs) ignores these.",
  "skip": [
+    "svg, .cnt, .nav-star",
+    "th-sec th-drop{}",
+    "th-plus th-drop",
+    "p-wrap th",
+    "p-card th-box",
     "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",
     "article, .cp-lesson, .lesson",
     "vb l7n-vb",

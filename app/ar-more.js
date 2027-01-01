@@ -11340,3 +11340,18 @@
 (function(){ const L = window.AppLang; if (!L || !L.AR) return;
   const P = {"Courses":"الكورسات","Study":"المذاكرة","My learning":"تعلّمي","Learners":"المتعلمين","Course tools":"أدوات الكورسات","Learning pages":"صفحات التعلّم","Back to your lesson":"ارجع للدرس بتاعك","Show the portal menu":"اعرض قائمة البوابة","Portal menu":"قائمة البوابة"};
   for (const k in P) if (!L.AR[k]) L.AR[k] = P[k]; })();
+
+// Team Hub (team-hub.js)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  const P = {"Team":"الفريق","Today":"اليوم","Shifts":"الورديات","Pay":"الأجور","Coaching":"التوجيه","Hiring":"التوظيف","People":"الفريق",
+      "Who is working and how it is going":"مين شغال والدنيا ماشية إزاي","Schedule, planner and requests":"الجدول والتخطيط والطلبات","Payroll, commissions and billing":"المرتبات والعمولات والفواتير",
+      "Messages, coaching and feedback":"الرسايل والتوجيه والآراء","Applicants through onboarding":"من التقديم لحد التهيئة","Access, roles and person files":"الصلاحيات والأدوار وملفات الأشخاص",
+      "Invite someone":"ادعي حد","Send an email":"ابعت إيميل","New announcement":"إعلان جديد","Add a job post":"ضيف إعلان وظيفة","Run payroll":"اعمل المرتبات","Plan shifts":"خطط الورديات",
+      "Home":"الرئيسية","Pages":"الصفحات","pages":"صفحة","Your team":"فريقك","On shift":"في الوردية","Coming up":"اللي جاي","Pinned":"المثبتة","Recent":"آخر ما فتحت",
+      "Search a team page":"دوّر على صفحة للفريق","No page with that name.":"مفيش صفحة بالاسم ده.","Pin":"ثبّت","Quick actions":"اختصارات","Team pages":"صفحات الفريق",
+      "Nothing waiting for you.":"مفيش حاجة مستنياك.","Nobody is clocked in":"مفيش حد فاتح وردية","Nothing coming up.":"مفيش حاجة جاية.",
+      "hours, last 7 days":"ساعة في آخر ٧ أيام","appointments, last 7 days":"ميعاد في آخر ٧ أيام","on shift now":"في الوردية دلوقتي",
+      "Shift requests":"طلبات الورديات","Time off requests":"طلبات الإجازة","Shift swaps":"تبديل الورديات","New applications":"طلبات توظيف جديدة","Sign-up requests":"طلبات التسجيل",
+      "Good morning, Amr":"صباح الخير يا عمرو","Good afternoon, Amr":"مساء الخير يا عمرو","Good evening, Amr":"مساء الخير يا عمرو","Cairo":"القاهرة","New York":"نيويورك",
+      "Time off":"إجازة","Interview":"مقابلة","Working":"يعمل","On break":"في استراحة"};
+  for (const k in P) if (!L.AR[k]) L.AR[k] = P[k]; })();
