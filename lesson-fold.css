@@ -3,7 +3,7 @@
 .lf > .lf-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; }
 .lf-btn{ flex:none; display:inline-flex; align-items:center; gap:4px; min-height:30px; padding:0 8px; margin-block:-6px; margin-inline:0 -8px;
   border:0; border-radius:8px; background:transparent; color:inherit; cursor:pointer;
-  font:600 12px/1 var(--sans, var(--body, Inter, system-ui, sans-serif)); letter-spacing:0; text-transform:none; opacity:.75; }
+  font:600 12px/1 var(--sans, var(--body, Inter, system-ui, sans-serif)); letter-spacing:0; text-transform:none; }
 html[dir="rtl"] .lf-btn, [dir="rtl"].lf .lf-btn{ font-family:"IBM Plex Sans Arabic", var(--sans, Inter, sans-serif); }
 .lf-btn:hover{ opacity:1; background:rgba(127,127,127,.12); }
 .lf-btn:focus-visible{ opacity:1; outline:2px solid currentColor; outline-offset:1px; }

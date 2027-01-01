@@ -206,7 +206,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 .cp-langs{ display:inline-flex; border:1px solid var(--line2); border-radius:8px; overflow:hidden; flex:none; }
 .cp-langs button{ min-width:40px; min-height:36px; padding:0 10px; border:0; background:var(--card); cursor:pointer; font-weight:700; font-size:14px; }
 .cp-langs button[lang="ar"]{ font-family:"IBM Plex Sans Arabic", var(--body); font-size:16px; }
-.cp-langs button[aria-pressed="true"]{ background:var(--ink); color:#fff; }
+.cp-langs button[aria-pressed="true"]{ background:var(--ink); color:var(--card,#fff); }
 .cp-trans{ max-width:860px; margin:0 auto 16px; padding:10px 14px; border-radius:8px; background:var(--accent-soft); border:1px solid #F5C3A8; color:var(--ink2); font-size:15px; }
 
 /* ---------- course search ---------- */
