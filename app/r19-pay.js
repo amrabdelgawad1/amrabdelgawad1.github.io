@@ -353,9 +353,40 @@
               (+c.uninvoiced_hours && c.company_id ? '<div class="px-tools"><a class="p-btn" href="#invoices/new/' + c.company_id + '/' + c.uninvoiced_from + '/' + c.uninvoiced_to + '">Invoice the ' + hrs(c.uninvoiced_hours) + ' not invoiced</a></div>' : '') + '<h3 class="r20-h">Invoices</h3>' + (c.invoices.length ? table(['#', 'Dates', 'Hours', 'Amount', 'Paid', 'Status'], c.invoices.map(i => tr(['<a href="#invoices/' + i.id + '"><b>' + esc(i.number) + '</b></a>', esc(short(i.from) + ' to ' + day(i.to)) + (i.inside ? '' : ' <small class="r19-sub">crosses these dates, not counted above</small>'), hrs(i.hours), usd(i.amount), usd(i.paid || 0), esc(i.status === 'paid' ? 'Paid' : i.status === 'part' ? 'Part paid' : i.status === 'sent' ? 'Sent' : 'Draft')]))) : empty('No invoice touches these dates.')) +
               '<h3 class="r20-h">By person</h3>' + (c.people.length ? table(['Person', 'Hours', 'Should bill', 'Not invoiced', 'Shifts with no rate'], c.people.map(p => tr([esc(p.name), hrs(p.hours), usd(p.should_bill), hrs(p.uninvoiced_hours), p.no_rate ? '<b>' + num(p.no_rate) + '</b>' : '0']))) : empty('No hourly shifts.')) + '</td></tr>';
             return h; }).join('') + '</tbody></table></div>' : empty('No team hours or invoices in these dates.')) +
-        '<p class="p-hint">Should bill uses the rate saved on each shift when it was logged. A shift counts as invoiced when an invoice for that client covers its date. Client paid comes from payments recorded on invoices; shifts marked paid before invoices existed still count, shown apart. Set a missing rate in Cash › Team hours › Clients.</p>';
+        '<p class="p-hint">Should bill uses the rate saved on each shift when it was logged. A shift counts as invoiced when an invoice for that client covers its date. Client paid comes from payments recorded on invoices; shifts marked paid before invoices existed still count, shown apart. Set a missing rate in Cash › Team hours › Clients.</p><div id="r19bDeals"></div>';
+      deals();
+    }
+    // Who you pay by the hour while the client pays you commission: their new shifts for that client bill $0
+    async function deals(){
+      const [d, m, c] = await Promise.all([safe(db().from('commission_deals').select('id,company_id,user_id').order('id')), safe(db().from('members').select('user_id,name,role,active').order('name')), safe(db().from('companies').select('id,name').order('name'))]);
+      const host = $('r19bDeals'); if (!ok() || !host) return;
+      if (d.error || m.error || c.error) { host.innerHTML = failed(d.error || m.error || c.error); return; }
+      const team = (m.data || []).filter(x => x.role !== 'owner'), cos = c.data || [];
+      const who = id => id ? ((team.find(x => x.user_id === id) || {}).name || 'Someone') : 'Everyone';
+      const co = id => (cos.find(x => x.id === id) || {}).name || '';
+      host.innerHTML = card('Commission deals', 'I pay them hourly, the client pays me commission',
+        (d.data || []).map(x => '<div class="p-row"><span><b>' + esc(who(x.user_id)) + '</b> · ' + esc(co(x.company_id)) + '</span><button type="button" class="p-btn is-ghost" data-r19deal="' + x.id + '">Remove</button></div>').join('') +
+        '<form class="px-form" id="r19dForm" novalidate>' + f('Person', '<select id="r19dWho"><option value="">Everyone</option>' + team.filter(x => x.active !== false).map(x => opt(x.user_id, x.name)).join('') + '</select>') +
+          f('Client', '<select id="r19dCo">' + cos.map(x => opt(x.id, x.name)).join('') + '</select>') +
+          '<div class="px-tools"><button type="submit" class="p-btn">Add deal</button><span class="p-hint" id="r19dMsg" role="status"></span></div></form>' +
+        '<p class="p-hint">Their new shifts for that client are paid as usual and bill the client $0. Older shifts stay as they are. Add your commission in Cash › Income when it arrives.</p>');
     }
     await load();
+    body.addEventListener('submit', async e => {
+      if (e.target.id !== 'r19dForm') return;
+      e.preventDefault();
+      if (!$('r19dCo').value) return;
+      const x = await safe(db().from('commission_deals').insert({ company_id:+$('r19dCo').value, user_id:$('r19dWho').value || null }));
+      if (x.error) { say('r19dMsg', /duplicate|once/.test(x.error.message || '') ? 'That deal is already there.' : errText(x, 'Couldn’t save it.')); return; }
+      deals();
+    });
+    body.addEventListener('click', async e => {
+      const b = e.target.closest('[data-r19deal]'); if (!b) return;
+      b.disabled = true;
+      const x = await safe(db().from('commission_deals').delete().eq('id', +b.dataset.r19deal));
+      if (x.error) { b.disabled = false; return; }
+      deals();
+    });
     body.addEventListener('change', e => {
       if (e.target.id === 'r19bP') { S.pre = e.target.value; if (PRE[S.pre][1]) [S.from, S.to] = PRE[S.pre][1](); load(); }
       if (e.target.id === 'r19bF' || e.target.id === 'r19bT') { const a = $('r19bF').value, b = $('r19bT').value; if (a && b && a <= b) { S.from = a; S.to = b; load(); } }
