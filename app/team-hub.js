@@ -141,6 +141,7 @@
     const h = pick(), hub = h === HUB.hash;
     const on = owner() && !!h;
     bar.hidden = !on; document.body.classList.toggle('th-open', on);
+    if (on) document.body.dataset.thBg = 'wash'; else delete document.body.dataset.thBg;
     foot.hidden = true; shut();
     if (!on) return;
     const cur = hub ? null : groupOf(h);
@@ -421,7 +422,7 @@
 
   function refresh(){
     drawer.classList.toggle('th-on', owner());
-    if (!owner()) { bar.hidden = foot.hidden = true; document.body.classList.remove('th-open'); return; }
+    if (!owner()) { bar.hidden = foot.hidden = true; document.body.classList.remove('th-open'); delete document.body.dataset.thBg; return; }
     drawBar();
     const a = bar.hidden ? null : drawer.querySelector('.th-hublink[href="' + HUB.hash + '"]');
     drawer.querySelectorAll('.th-hublink').forEach(x => { if (x !== a) x.classList.remove('on'); });

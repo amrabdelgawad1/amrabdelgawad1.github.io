@@ -74,8 +74,6 @@ body.th-open .p-ptabs, body.th-open .p-crumbs{ display:none !important; }
 .th .th-two{ grid-template-columns:1fr 1fr; }
 .th-cov em{ white-space:nowrap; }
 @media (max-width:760px){ .th .th-two{ grid-template-columns:1fr; } }
-/* background options: body[data-th-bg]. The page area is see-through so the colour reaches behind the cards */
+/* background wash: the page area is see-through so the colour reaches behind the cards */
 body.th-open[data-th-bg] #pView{ background:transparent; }
 body.th-open[data-th-bg="wash"]{ background-image:linear-gradient(180deg, color-mix(in srgb, var(--th-tint) 24%, var(--p-paper)) 0, color-mix(in srgb, var(--th-tint) 8%, var(--p-paper)) 520px, var(--p-paper) 900px); background-repeat:no-repeat; }
-body.th-open[data-th-bg="glow"]{ background-image:radial-gradient(720px 520px at 88% 120px, color-mix(in srgb, var(--th-tint) 30%, transparent), transparent 70%), radial-gradient(640px 520px at 22% 420px, color-mix(in srgb, #5b9be0 22%, transparent), transparent 70%), radial-gradient(760px 560px at 70% 820px, color-mix(in srgb, #2fb574 18%, transparent), transparent 70%); background-attachment:fixed; }
-body.th-open[data-th-bg="grid"]{ background-image:radial-gradient(color-mix(in srgb, var(--p-ink) 20%, transparent) 1.2px, transparent 1.3px); background-size:18px 18px; }
