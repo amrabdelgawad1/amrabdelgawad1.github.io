@@ -109,7 +109,7 @@
       b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(); });
       nav.appendChild(b);
     });
-    const plus = btn('th-plus th-drop', '+', () => pop(plus, QUICK.filter(q => P.has(q[0]))));
+    const plus = btn('th-plus th-drop', '+ New', () => pop(plus, QUICK.filter(q => P.has(q[0]))));
     plus.setAttribute('aria-label', 'Quick actions');
     const top = el('div', 'th-top'); top.append(nav, plus); bar.appendChild(top);
     if (hub) return;

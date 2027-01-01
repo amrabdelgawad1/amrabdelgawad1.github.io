@@ -11343,7 +11343,7 @@
 
 // Team Hub (team-hub.js)
 (function(){ const L = window.AppLang; if (!L || !L.AR) return;
-  const P = {"Team":"الفريق","Today":"اليوم","Shifts":"الورديات","Pay":"الأجور","Coaching":"التوجيه","Hiring":"التوظيف","People":"الفريق",
+  const P = {"+ New":"+ جديد","Team":"الفريق","Today":"اليوم","Shifts":"الورديات","Pay":"الأجور","Coaching":"التوجيه","Hiring":"التوظيف","People":"الفريق",
       "Who is working and how it is going":"مين شغال والدنيا ماشية إزاي","Schedule, planner and requests":"الجدول والتخطيط والطلبات","Payroll, commissions and billing":"المرتبات والعمولات والفواتير",
       "Messages, coaching and feedback":"الرسايل والتوجيه والآراء","Applicants through onboarding":"من التقديم لحد التهيئة","Access, roles and person files":"الصلاحيات والأدوار وملفات الأشخاص",
       "Invite someone":"ادعي حد","Send an email":"ابعت إيميل","New announcement":"إعلان جديد","Add a job post":"ضيف إعلان وظيفة","Run payroll":"اعمل المرتبات","Plan shifts":"خطط الورديات",

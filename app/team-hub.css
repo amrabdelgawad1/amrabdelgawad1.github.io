@@ -1,6 +1,6 @@
 /* Team Hub (team-hub.js). Colours come from the portal's look (--p-*), so light, dark and moods follow. */
 #drawer.th-on .th-in{ display:none !important; }
-body.th-open .p-ptabs{ display:none !important; }
+body.th-open .p-ptabs, body.th-open .p-crumbs{ display:none !important; }
 .th-bar{ max-width:1180px; margin:0 auto; padding:8px 16px 0; font-family:Inter,system-ui,sans-serif; }
 .th-bar[hidden], .th-foot[hidden], .th-menu[hidden], .th [hidden]{ display:none !important; }
 .th-top{ display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--p-line); }
@@ -9,7 +9,7 @@ body.th-open .p-ptabs{ display:none !important; }
 .th-sec:hover, .th-sec.on{ color:var(--p-ink); border-bottom-color:var(--p-accent); }
 .th-n{ min-width:18px; border-radius:99px; background:var(--p-accent); color:#fff; font:700 11px/18px Inter,sans-serif; text-align:center; }
 .th-caret{ width:6px; height:6px; border:solid currentColor; border-width:0 1.6px 1.6px 0; transform:rotate(45deg); margin:-3px 2px 0; }
-.th-plus{ flex:none; width:38px; height:38px; border-radius:10px; border:1px solid var(--p-line2); background:none; color:var(--p-ink); font:500 20px/1 Inter,sans-serif; cursor:pointer; }
+.th-plus{ flex:none; height:36px; padding:0 14px; white-space:nowrap; border-radius:10px; border:1px solid var(--p-line2); background:none; color:var(--p-ink); font:600 13px Inter,sans-serif; cursor:pointer; }
 .th-menu{ position:fixed; z-index:300; width:270px; max-width:calc(100vw - 16px); max-height:70vh; overflow:auto; padding:8px; background:var(--p-card); color:var(--p-ink); border:1px solid var(--p-line); border-radius:14px; box-shadow:0 18px 44px rgba(31,27,22,.22); }
 .th-menu a{ display:block; padding:10px; border-radius:8px; color:inherit; text-decoration:none; font:500 14.5px Inter,system-ui,sans-serif; }
 .th-menu a:hover, .th-menu a.on{ background:var(--p-soft); }
@@ -24,7 +24,7 @@ body.th-open .p-ptabs{ display:none !important; }
 .th-foot{ display:flex; justify-content:space-between; gap:10px; max-width:1180px; margin:0 auto; padding:8px 16px 24px; }
 .th-foot a{ min-height:40px; display:inline-flex; align-items:center; padding:0 14px; border-radius:99px; border:1px solid var(--p-line2); color:var(--p-ink); font:600 13px Inter,sans-serif; text-decoration:none; }
 
-.th{ max-width:1180px; margin:0 auto; font-family:Inter,system-ui,sans-serif; }
+#pView .p-wrap.th{ display:block; max-width:1180px; margin-inline:auto; padding-top:8px; font-family:Inter,system-ui,sans-serif; }
 .th-hello{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin:6px 0 14px; }
 .th-h1{ margin:0; font:400 30px/1.15 Anton,Impact,sans-serif; color:var(--p-ink); }
 .th-note{ color:var(--p-muted); font-size:13px; white-space:pre-wrap; }
