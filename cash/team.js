@@ -606,6 +606,7 @@ window.CashTeam = function(db){
       // Second pill: has the company paid you for these hours?
       const cp = tr.querySelector('.status.client');
       if (r.commission) { cp.classList.add('none'); cp.disabled = true; cp.querySelector('span').textContent = 'No hourly bill'; cp.title = 'Commission based: add your commission in Income when it comes in'; }
+      else if (r.billRate === 0) { cp.classList.add('none'); cp.disabled = true; cp.querySelector('span').textContent = 'Client pays commission'; cp.title = 'You pay their hours and bill the client $0: add your commission in Income when it comes in'; }
       else {
       cp.classList.add(r.clientPaid ? 'paid' : 'unpaid');
       cp.querySelector('span').textContent = r.clientPaid ? 'Company paid' : 'Company owes';

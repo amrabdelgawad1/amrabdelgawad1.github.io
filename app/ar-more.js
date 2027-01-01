@@ -11363,3 +11363,8 @@
   Object.assign(L.AR, {});
   if (L.RULES) L.RULES.push([/^([▲▼]) (\d+)( h)? vs the week before$/, (m, a, n, h) => a + ' ' + n + (h ? ' ساعة' : '') + ' عن الأسبوع اللي قبله']);
 })();
+
+// Commission deals (r19-pay.js, cash/team.js)
+(function(){ const L = window.AppLang; if (!L || !L.AR) return;
+  Object.assign(L.AR, {"Commission deals":"اتفاقات العمولة","I pay them hourly, the client pays me commission":"أنا بدفعلهم بالساعة، والعميل بيدفعلي عمولة","Everyone":"الكل","Add deal":"ضيف اتفاق","That deal is already there.":"الاتفاق ده موجود فعلًا.","Remove":"شيل","Person":"الشخص","Client":"العميل","Client pays commission":"العميل بيدفع عمولة","Their new shifts for that client are paid as usual and bill the client $0. Older shifts stay as they are. Add your commission in Cash › Income when it arrives.":"الورديات الجديدة للعميل ده بتتدفع عادي وبتتحسب على العميل بصفر. الورديات القديمة بتفضل زي ما هي. ضيف عمولتك في الخزينة › الدخل لما توصل.","You pay their hours and bill the client $0: add your commission in Income when it comes in":"أنت بتدفع ساعاتهم والعميل بيتحسب عليه صفر: ضيف عمولتك في الدخل لما توصل"});
+})();
