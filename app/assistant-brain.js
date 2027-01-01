@@ -694,9 +694,14 @@
     let w = 0, h = 0, flash = 0, flashCol = null, raf = 0;
     const size = () => { const b = r.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); w = b.width * 1.35; h = b.height * 1.35; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); };
     const stage = r.closest('.as-stage');
-    function frame(){
+    // 30 frames a second, only while the face is on screen; the size is watched instead of measured every frame
+    let seen = true, last = 0;
+    if (window.IntersectionObserver) new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; }).observe(r);
+    if (window.ResizeObserver) new ResizeObserver(() => size()).observe(r);
+    function frame(t){
       if (!cv.isConnected) return cancelAnimationFrame(raf);
-      if (cv.width === 0 || Math.abs(cv.width / (devicePixelRatio > 1 ? Math.min(devicePixelRatio, 2) : 1) - r.getBoundingClientRect().width * 1.35) > 4) size();
+      if (!seen || document.hidden || t - last < 33) { raf = requestAnimationFrame(frame); return; }
+      last = t; if (cv.width === 0) size();
       const busy = stage && (stage.dataset.st === 'thinking' || stage.dataset.st === 'talking'), k = busy ? 3.2 : 1;
       g.clearRect(0, 0, w, h); const cx = w / 2, cy = h / 2, R = Math.min(w, h);
       for (const p of P) { if (!still) p.a += p.s * k; const x = cx + Math.cos(p.a) * p.r * R, y = cy + Math.sin(p.a) * p.r * R * .42 + p.t * R * .18 * Math.cos(p.a), front = Math.sin(p.a) > 0;

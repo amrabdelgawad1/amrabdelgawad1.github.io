@@ -13,7 +13,9 @@
   function off(){
     if (menu) { menu.destroy(); menu = null; }
     if (bar) { bar.remove(); bar = null; }
-    drawn = ''; root.classList.remove('lt-page', 'lt-side');
+    drawn = '';
+    // only when set: removing a missing class still counts as a change to <html> and set off its watcher again, ~30 times a second
+    if (root.classList.contains('lt-page') || root.classList.contains('lt-side')) root.classList.remove('lt-page', 'lt-side');
   }
   function draw(){
     const page = location.hash.split('/')[0], head = document.querySelector('#vApp > .app-bar');
