@@ -60,3 +60,22 @@ body.th-open .p-ptabs, body.th-open .p-crumbs{ display:none !important; }
 @media (max-width:760px){ .th-two{ grid-template-columns:1fr; } .th-stats{ width:100%; } .th-stats a{ flex:1; } }
 @media (max-width:640px){ .th-cards{ grid-template-columns:minmax(0,1fr); } .th-plus{ display:none; } }
 @media (prefers-reduced-motion:reduce){ .th-cov{ transition:none; } }
+.th-sub{ padding-top:2px; }
+.th-sub .th-tab{ min-height:34px; background:none; font-weight:500; }
+.th-sub .th-tab.on{ background:var(--p-soft); border-color:var(--p-ink); color:var(--p-ink); font-weight:700; }
+.th-stats em{ display:block; font-style:normal; font-size:11.5px; font-weight:600; }
+.th-up{ color:#1F7A4D; } .th-down{ color:var(--p-accent); }
+.th-ask{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:10px 0; border-top:1px solid var(--p-line); }
+.th-ask b{ display:block; } .th-ask small{ display:block; }
+.th-acts{ display:flex; gap:8px; }
+.th-yes, .th-no{ min-height:40px; padding:0 16px; border-radius:99px; font:600 13px Inter,sans-serif; cursor:pointer; }
+.th-yes{ background:var(--p-ink); border:1px solid var(--p-ink); color:var(--p-paper); }
+.th-no{ background:none; border:1px solid var(--p-line2); color:var(--p-ink); }
+.th .th-two{ grid-template-columns:1fr 1fr; }
+.th-cov em{ white-space:nowrap; }
+@media (max-width:760px){ .th .th-two{ grid-template-columns:1fr; } }
+/* background options: body[data-th-bg]. The page area is see-through so the colour reaches behind the cards */
+body.th-open[data-th-bg] #pView{ background:transparent; }
+body.th-open[data-th-bg="wash"]{ background-image:linear-gradient(180deg, color-mix(in srgb, var(--th-tint) 24%, var(--p-paper)) 0, color-mix(in srgb, var(--th-tint) 8%, var(--p-paper)) 520px, var(--p-paper) 900px); background-repeat:no-repeat; }
+body.th-open[data-th-bg="glow"]{ background-image:radial-gradient(720px 520px at 88% 120px, color-mix(in srgb, var(--th-tint) 30%, transparent), transparent 70%), radial-gradient(640px 520px at 22% 420px, color-mix(in srgb, #5b9be0 22%, transparent), transparent 70%), radial-gradient(760px 560px at 70% 820px, color-mix(in srgb, #2fb574 18%, transparent), transparent 70%); background-attachment:fixed; }
+body.th-open[data-th-bg="grid"]{ background-image:radial-gradient(color-mix(in srgb, var(--p-ink) 20%, transparent) 1.2px, transparent 1.3px); background-size:18px 18px; }
