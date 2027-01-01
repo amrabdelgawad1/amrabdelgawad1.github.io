@@ -3,6 +3,7 @@
 // /free-tools/closing-costs/ (all in the browser) and /free-tools/rent-estimate/ (Census data through the Worker).
 (function(){
   'use strict';
+  const AR = document.documentElement.lang === 'ar', T = (en, ar) => AR ? ar : en;
   const API = 'https://amr-assistant.amrabdelgawad423.workers.dev';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
@@ -10,7 +11,7 @@
   const money = n => '$' + Math.round(n).toLocaleString('en-US');
   const day = d => { const t = Date.parse(d + 'T12:00:00Z'); return isNaN(t) ? esc(d) : new Date(t).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); };
   const get = p => fetch(API + p).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)));
-  const sorry = el => { if (el) el.innerHTML = '<p>This couldn’t load just now. Please try again in a minute.</p>'; };
+  const sorry = el => { if (el) el.innerHTML = '<p>' + T('This couldn’t load just now. Please try again in a minute.', 'ما حملش دلوقتي. جرب تاني بعد دقيقة.') + '</p>'; };
 
   // ---------------------------------------------------------------- ask me anything
   if ($('w6Ask')) {
@@ -95,15 +96,15 @@
   if ($('w6Cc')) {
     const st = $('ccState');
     st.innerHTML = Object.keys(NAMES).map(k => '<option value="' + k + '"' + (k === 'MI' ? ' selected' : '') + '>' + NAMES[k] + '</option>').join('');
-    const setTax = () => { const t = TAX[st.value] || [null]; $('ccTax').value = t[0] == null ? '' : t[0]; $('ccNote').textContent = (t[0] == null ? 'Type the rate for your county or city. ' : 'Statewide base rate, checked Dec 2026. ') + (t[1] || ''); calc(); };
+    const setTax = () => { const t = TAX[st.value] || [null]; $('ccTax').value = t[0] == null ? '' : t[0]; $('ccNote').textContent = (t[0] == null ? T('Type the rate for your county or city. ', 'اكتب النسبة بتاعة المقاطعة أو المدينة. ') : T('Statewide base rate, checked Dec 2026. ', 'النسبة الأساسية للولاية، متراجعة في ديسمبر 2026. ')) + (AR || !t[1] ? '' : t[1]); calc(); };
     const v = id => Math.max(0, Number($(id).value) || 0);
     const calc = () => {
-      const p = v('ccPrice'); if (!p) { $('ccOut').innerHTML = '<p>Enter the sale price.</p>'; return; }
-      const rows = [['Transfer tax', p * v('ccTax') / 100], ['Title and escrow', p * v('ccTitle') / 100], ['Recording and other fees', v('ccFees')], ['Agent commission', p * v('ccAgent') / 100], ['Loan costs', p * v('ccLoan') / 100]].filter(r => r[1] > 0);
+      const p = v('ccPrice'); if (!p) { $('ccOut').innerHTML = '<p>' + T('Enter the sale price.', 'اكتب سعر البيع.') + '</p>'; return; }
+      const rows = [[T('Transfer tax', 'ضريبة نقل الملكية'), p * v('ccTax') / 100], [T('Title and escrow', 'السند وحساب الضمان'), p * v('ccTitle') / 100], [T('Recording and other fees', 'التسجيل ورسوم تانية'), v('ccFees')], [T('Agent commission', 'عمولة الوكيل'), p * v('ccAgent') / 100], [T('Loan costs', 'تكاليف القرض'), p * v('ccLoan') / 100]].filter(r => r[1] > 0);
       const total = rows.reduce((s, r) => s + r[1], 0), who = $('ccWho').value;
       $('ccOut').innerHTML = '<table class="w6-table"><tbody>' + rows.map(r => '<tr><th scope="row">' + r[0] + '</th><td>' + money(r[1]) + '</td></tr>').join('') +
-        '<tr class="w6-total"><th scope="row">Estimated total</th><td>' + money(total) + '</td></tr></tbody></table><p>About <b>' + (total / p * 100).toFixed(1) + '%</b> of the price. ' +
-        (who === 'seller' ? 'The seller would walk away with about <b>' + money(p - total) + '</b> before any loan payoff.' : 'The buyer would need about <b>' + money(p + total) + '</b> including the price.') + '</p>';
+        '<tr class="w6-total"><th scope="row">' + T('Estimated total', 'الإجمالي التقريبي') + '</th><td>' + money(total) + '</td></tr></tbody></table><p>' + T('About ', 'حوالي ') + '<b>' + (total / p * 100).toFixed(1) + '%</b>' + T(' of the price. ', ' من السعر. ') +
+        (who === 'seller' ? T('The seller would walk away with about <b>' + money(p - total) + '</b> before any loan payoff.', 'البايع هيطلع بحوالي <b>' + money(p - total) + '</b> قبل سداد أي قرض.') : T('The buyer would need about <b>' + money(p + total) + '</b> including the price.', 'المشتري هيحتاج حوالي <b>' + money(p + total) + '</b> شامل السعر.')) + '</p>';
     };
     st.addEventListener('change', setTax); $('w6Cc').addEventListener('input', e => { if (e.target !== st) calc(); }); $('w6Cc').addEventListener('submit', e => e.preventDefault());
     setTax();
@@ -127,16 +128,16 @@
   // ---------------------------------------------------------------- rent estimate
   if ($('w6Rent')) {
     const show = async zip => {
-      const out = $('rOut'); out.innerHTML = '<p>Looking up ' + esc(zip) + '…</p>';
+      const out = $('rOut'); out.innerHTML = '<p>' + T('Looking up ', 'بندور على ') + esc(zip) + '…</p>';
       try {
         const r = await get('/public/rent?zip=' + encodeURIComponent(zip));
-        if (r.error && r.source) { out.innerHTML = '<p>Rent look-ups are still being set up and open soon. Until then, the Census Bureau\u2019s own data site has the same figures.</p>'; return; }
+        if (r.error && r.source) { out.innerHTML = '<p>' + T('Rent look-ups are still being set up and open soon. Until then, the Census Bureau\u2019s own data site has the same figures.', 'البحث عن الإيجار لسه بيتجهز. لحد ما يفتح، موقع بيانات التعداد الأمريكي فيه نفس الأرقام.') + '</p>'; return; }
         if (r.error) { out.innerHTML = '<p>' + esc(r.error) + '</p>'; return; }
-        const rows = [['All rentals (median)', r.median], ['Studio', r.studio], ['1 bedroom', r.one], ['2 bedrooms', r.two], ['3 bedrooms', r.three], ['4 bedrooms', r.four]].filter(x => x[1]);
-        out.innerHTML = '<table class="w6-table"><tbody>' + rows.map(x => '<tr><th scope="row">' + x[0] + '</th><td>' + money(x[1]) + ' a month</td></tr>').join('') + '</tbody></table><p class="fine">ZIP ' + esc(r.zip) + ', Census American Community Survey ' + (r.year - 4) + ' to ' + r.year + '. Bedroom groups with too few rentals are left out.</p>';
+        const rows = [[T('All rentals (median)', 'كل الإيجارات (الوسيط)'), r.median], [T('Studio', 'ستوديو'), r.studio], [T('1 bedroom', 'أوضة نوم'), r.one], [T('2 bedrooms', 'أوضتين'), r.two], [T('3 bedrooms', '3 أوض'), r.three], [T('4 bedrooms', '4 أوض'), r.four]].filter(x => x[1]);
+        out.innerHTML = '<table class="w6-table"><tbody>' + rows.map(x => '<tr><th scope="row">' + x[0] + '</th><td>' + money(x[1]) + T(' a month', ' في الشهر') + '</td></tr>').join('') + '</tbody></table><p class="fine">ZIP ' + esc(r.zip) + ', Census American Community Survey ' + (r.year - 4) + T(' to ', ' لـ ') + r.year + T('. Bedroom groups with too few rentals are left out.', '. الفئات اللي إيجاراتها قليلة قوي مش ظاهرة.') + '</p>';
       } catch (_) { sorry(out); }
     };
-    $('w6Rent').addEventListener('submit', e => { e.preventDefault(); const z = $('rZip').value.trim(); if (!/^\d{5}$/.test(z)) { $('rOut').innerHTML = '<p>Type a 5 digit ZIP code.</p>'; return; } history.replaceState(null, '', '?zip=' + z); show(z); });
+    $('w6Rent').addEventListener('submit', e => { e.preventDefault(); const z = $('rZip').value.trim(); if (!/^\d{5}$/.test(z)) { $('rOut').innerHTML = '<p>' + T('Type a 5 digit ZIP code.', 'اكتب ZIP من 5 أرقام.') + '</p>'; return; } history.replaceState(null, '', '?zip=' + z); show(z); });
     const z0 = new URLSearchParams(location.search).get('zip'); if (z0 && /^\d{5}$/.test(z0)) { $('rZip').value = z0; show(z0); }
   }
 })();
