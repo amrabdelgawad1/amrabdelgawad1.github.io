@@ -179,7 +179,7 @@
     else if (g && e.target === g) { e.preventDefault(); openGrp(g); }
   });
   const applyGroups = apply;
-  window.PortalNav = { refresh: () => apply() };
+  window.PortalNav = { refresh: () => apply(), pins: () => pins.slice(), togglePin };
 
   // ---------- bottom tabs (phones; the CSS shows them at 640px and below) ----------
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
@@ -204,7 +204,7 @@
   // Round 33 (P16): the 4 most used pages for each role, then More (the whole menu). Each role's list is in order of
   // use; a page this person can't open is skipped and the next one moves up, so the bar always fits what they have.
   const ROLE_TABS = {
-    owner:   [['#admin', 'Home', 'home', ['#admin', '#portal']], ['#team', 'Team', 'team', ['#team', '#teamview', '#live', '#requests', '#schedule', '#mytime', '#payroll', '#commissions', '#billing', '#payrev']], ['/app/deals/', 'Deals', 'deals', []], ['#overview', 'Cash', 'cash', ['#overview', '#income', '#expense', '#invoices', '#receipts', '#subscriptions', '#forecast', '#moneytools', '#invoicetools', '#wealth', '#mileage', '#cashinsights', '#cashplan', '#bizmoney', '#gettingpaid', '#investing', '#moneywatch', '#moneyrecords', '#quotes']], ['#messages', 'Messages', 'chat', ['#messages']]],
+    owner:   [['#admin', 'Home', 'home', ['#admin', '#portal']], ['#teamhub', 'Team', 'team', ['#teamhub', '#team', '#teamview', '#live', '#requests', '#schedule', '#mytime', '#payroll', '#commissions', '#billing', '#payrev']], ['/app/deals/', 'Deals', 'deals', []], ['#overview', 'Cash', 'cash', ['#overview', '#income', '#expense', '#invoices', '#receipts', '#subscriptions', '#forecast', '#moneytools', '#invoicetools', '#wealth', '#mileage', '#cashinsights', '#cashplan', '#bizmoney', '#gettingpaid', '#investing', '#moneywatch', '#moneyrecords', '#quotes']], ['#messages', 'Messages', 'chat', ['#messages']]],
     manager: [['#home', 'Home', 'home', ['#home']], ['#teamview', 'Team', 'team', ['#teamview', '#live', '#team', '#requests']], ['#track', 'My hours', 'clock', ['#track']], ['#messages', 'Messages', 'chat', ['#messages']], ['/app/learn/', 'Learning', 'book', []]],
     rep:     [['#home', 'Home', 'home', ['#home']], ['#track', 'My hours', 'clock', ['#track']], ['#mylists', 'My lists', 'list', ['#mylists', '#queue', '#callbacks', '#callhours']], ['/app/deals/', 'Deals', 'deals', []], ['/app/learn/', 'Learning', 'book', []], ['#messages', 'Messages', 'chat', ['#messages']]]
   };
